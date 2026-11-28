@@ -5,15 +5,17 @@ import Foundation
 enum LoadSynonyms {
     static let pickup = [
         "pu", "p/u", "pick ?ups?", "picks?", "origin", "loading",
-        "загрузка", "пикап", "берем", "берём", "carga", "recoge", "sale de", "yuklash", "oladi",
+        "загрузка", "пикап", "берем", "берём", "carga", "recoge", "sale de", "yuklash", "olish",
+        "oladi",
     ]
     static let delivery = [
         "del", "drops?", "deliver(?:y|ies)", "destination", "stop\\s*[2-9]",
-        "выгрузка", "деливери", "сдаем", "сдаём", "descarga", "entrega", "llega", "tushirish", "topshiradi",
+        "выгрузка", "деливери", "сдаем", "сдаём", "descarga", "entrega", "llega", "tushirish",
+        "yetkazish", "topshiradi",
     ]
     static let rate = [
         "rate", "total", "payout", "all[\\s-]?in", "price", "рейт", "ставка", "платят", "баксов",
-        "pago", "tarifa", "todo incluido", "narxi", "stavka", "jami",
+        "pago", "tarifa", "todo incluido", "narxi", "narx", "stavka", "jami",
     ]
     static let deadline = ["до", "before", "antes de(?: las)?", "gacha"]
     static let penalty = [

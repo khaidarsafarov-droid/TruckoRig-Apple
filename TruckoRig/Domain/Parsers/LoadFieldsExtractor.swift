@@ -106,6 +106,7 @@ public enum LoadFieldsExtractor {
         let relay = LoadMessageParser.parseDrafts(text, reference: reference).first.map(LoadFields.init)
             .flatMap { $0.tripId.isEmpty && $0.pointA.isEmpty && $0.pointB.isEmpty ? nil : $0 }
         let today = ParserDay(reference, timeZone: timeZone)
+        let pickupDay = PickupDateFinder.find(normalized, today: today)
         let chat = relay == nil
             ? ChatLoadParser.extract(normalized, today: today).map { LoadFields($0, timeZone: timeZone) } : nil
         let generic = LoadFields(RateConTextExtractor.extract(normalized), timeZone: timeZone)
@@ -126,14 +127,32 @@ public enum LoadFieldsExtractor {
             }
             // A revised confirmation lists the old rate too: the revised one is what the driver is paid.
             if let revised = money.revised, money.previous.contains(existing.rate) { existing.rate = revised }
-            return others.reduce(existing) { $0.fillingBlanks(from: $1) }
+            var filled = others.reduce(existing) { $0.fillingBlanks(from: $1) }
+            // The first pickup stop's date beats a header / issue / agreement date.
+            if let day = pickupDay?.date(timeZone: timeZone) ?? chat?.date { filled.date = day }
+            return withSignals(filled, normalized)
         }
         guard var best = others.first else { return LoadFields() }
         for next in others.dropFirst() { best = best.fillingBlanks(from: next) }
         let placeOrder = [structured, relay, chat, stops].compactMap { $0?.droppingImplausible() } + others
         if let a = placeOrder.first(where: { LoadFields.isPlace($0.pointA) })?.pointA { best.pointA = a }
         if let b = placeOrder.first(where: { LoadFields.isPlace($0.pointB) })?.pointB { best.pointB = b }
-        if let chatDate = chat?.date { best.date = chatDate }
-        return best
+        if let day = pickupDay?.date(timeZone: timeZone) ?? chat?.date { best.date = day }
+        return withSignals(best, normalized)
+    }
+
+    /// Unambiguous signals on top of the merged draft (Android `MessageParseService.withSignals`): a revised /
+    /// explicit total / currency-labelled rate, a missing id, miles that are really the rate or include deadhead, and
+    /// the last delivery stop of a multi-stop rate con.
+    private static func withSignals(_ draft: LoadFields, _ text: String) -> LoadFields {
+        var out = draft
+        if let rate = RateSignals.explicitRate(text) { out.rate = rate }
+        if out.tripId.isEmpty, let id = IdMilesSignals.loadId(text) { out.tripId = id }
+        if let miles = IdMilesSignals.miles(text), out.miles <= 0 || out.miles == out.rate || miles.loaded {
+            out.miles = miles.value
+        }
+        if let last = LastDeliveryFinder.find(text) { out.pointB = last }
+        if let first = LastDeliveryFinder.firstPickup(text) { out.pointA = first }
+        return out
     }
 }
