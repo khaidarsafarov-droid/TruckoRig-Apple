@@ -57,7 +57,7 @@ public struct LoadFields: Equatable, Sendable {
         return ParsedLoad(tripId: tripId, totalRate: rate, totalMiles: miles, date: date, stops: stops, rawMessage: raw)
     }
 
-    init(_ load: ParsedLoad) {
+    public init(_ load: ParsedLoad) {
         self.init(tripId: load.tripId, rate: load.totalRate, miles: load.totalMiles, pointA: load.pointA,
                   pointB: load.pointB, date: load.date)
     }

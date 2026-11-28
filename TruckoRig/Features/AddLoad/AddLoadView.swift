@@ -13,6 +13,20 @@ struct AddLoadView: View {
     @State private var isImportingDocument = false
     @State private var documentMessage: String?
 
+    /// Localized names of the filled fields the parser is unsure about, for the review card.
+    private var checkNames: [String] {
+        let miles = appState.settings.measurementSystem == .miles
+            ? String(localized: "load.totalMiles") : String(localized: "load.totalKilometers")
+        let names: [(String, String)] = [
+            ("trip", String(localized: "load.tripId")),
+            ("rate", String(localized: "load.totalRate")),
+            ("miles", miles),
+            ("pickup", String(localized: "stop.type.pickup")),
+            ("delivery", String(localized: "stop.type.delivery")),
+        ]
+        return names.filter { viewModel.checkFields.contains($0.0) }.map(\.1)
+    }
+
     var body: some View {
         @Bindable var model = viewModel
 
@@ -39,7 +53,12 @@ struct AddLoadView: View {
                         }
                     }
 
-                    LoadFormFields(draft: $model.draft, missing: viewModel.missingFields)
+                    if let review = viewModel.review {
+                        LoadReviewSection(review: review, checkNames: checkNames)
+                    }
+
+                    LoadFormFields(draft: $model.draft, missing: viewModel.missingFields,
+                                   check: viewModel.checkFields)
                     LoadExtraFields(draft: $model.draft)
 
                     StopsSection(
@@ -144,6 +163,8 @@ struct LoadFormFields: View {
     @Binding var draft: LoadDraft
     /// Required keys a partial paste left empty ("trip", "rate"); outlined in gold. Empty on the edit screen.
     var missing: Set<String> = []
+    /// Filled keys the parser is unsure about ("trip", "rate", "miles"); outlined in amber until edited.
+    var check: Set<String> = []
     @Environment(AppState.self) private var appState
 
     private var system: MeasurementSystem { appState.settings.measurementSystem }
@@ -158,13 +179,16 @@ struct LoadFormFields: View {
                 fieldID: "addLoad.tripId"
             )
             .missingOutline(missing.contains("trip"))
+            .checkOutline(check.contains("trip"))
             SoftNumberField(title: "load.totalRate", value: $draft.totalRate, money: true, fieldID: "addLoad.rate")
                 .missingOutline(missing.contains("rate"))
+                .checkOutline(check.contains("rate"))
             SoftNumberField(
                 title: UnitCopy.totalDistance(system),
                 value: UnitEntry.distance(stored: $draft.totalMiles, system: system),
                 fieldID: "addLoad.miles"
             )
+            .checkOutline(check.contains("miles"))
             DatePicker("load.date", selection: $draft.date, displayedComponents: .date)
 
             LabeledContent("stat.rpm") {
@@ -244,6 +268,18 @@ private extension View {
             self
                 .padding(4)
                 .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.brandGold, lineWidth: 1.5))
+        } else {
+            self
+        }
+    }
+
+    /// Amber outline around a filled field the parser is not sure about.
+    @ViewBuilder
+    func checkOutline(_ active: Bool) -> some View {
+        if active {
+            self
+                .padding(4)
+                .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.forestWarning, lineWidth: 1.5))
         } else {
             self
         }

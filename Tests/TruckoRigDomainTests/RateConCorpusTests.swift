@@ -73,4 +73,39 @@ final class RateConCorpusTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(Double(realPass) / Double(max(realTotal, 1)), 0.8, report.joined(separator: "\n"))
         XCTAssertGreaterThanOrEqual(Double(synthPass) / Double(max(synthTotal, 1)), 0.55)
     }
+
+    /// Broker names (real samples) and appointment dates must stay above the Android floors (90% / 70%).
+    func testBrokerAndWindowFloors() throws {
+        let root = try XCTUnwrap(root)
+        let index = try String(contentsOf: root.appendingPathComponent("index.csv"), encoding: .utf8)
+        let real = Set(index.components(separatedBy: "\n").dropFirst().filter { $0.contains(",real,") }
+            .map { String($0.prefix(3)) })
+        let samples = try FileManager.default.contentsOfDirectory(atPath: root.appendingPathComponent("samples").path)
+        let expectedDir = root.appendingPathComponent("expected")
+        var brokers = 0, brokerHits = 0, windows = 0, windowHits = 0
+        for file in try FileManager.default.contentsOfDirectory(atPath: expectedDir.path).sorted() {
+            let id = String(file.prefix(3))
+            guard let name = samples.first(where: { $0.hasPrefix(id + "_") }) else { continue }
+            let text = try String(contentsOf: root.appendingPathComponent("samples/\(name)"), encoding: .utf8)
+            let data = try Data(contentsOf: expectedDir.appendingPathComponent(file))
+            let expected = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+            let fields = LoadFieldsExtractor.extract(text, reference: reference)
+            let found = LoadReviewAnalyzer.analyze(text, fields: fields, today: reference)
+            let broker = (expected["broker"] as? String) ?? ""
+            let generic = ["template", "sample", "fixture"].contains { broker.lowercased().contains($0) }
+            if real.contains(id), !broker.isEmpty, !generic {
+                brokers += 1
+                let head = found.broker?.split(separator: " ").first.map(String.init) ?? ""
+                if !head.isEmpty, broker.lowercased().contains(head.lowercased()) { brokerHits += 1 }
+            }
+            for (key, got) in [("pickup", found.pickupWindow), ("delivery", found.deliveryWindow)] {
+                guard let date = (expected[key] as? [String: Any])?["date"] as? String, !date.isEmpty else { continue }
+                windows += 1
+                if got?.date == date { windowHits += 1 }
+            }
+        }
+        print("REVIEW brokers \(brokerHits)/\(brokers) windows \(windowHits)/\(windows)")
+        XCTAssertGreaterThanOrEqual(Double(brokerHits), Double(brokers) * 0.9)
+        XCTAssertGreaterThanOrEqual(Double(windowHits), Double(windows) * 0.7)
+    }
 }
