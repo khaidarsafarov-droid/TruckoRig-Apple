@@ -18,7 +18,8 @@ let package = Package(
         .testTarget(
             name: "TruckoRigDomainTests",
             dependencies: ["TruckoRigDomain"],
-            path: "Tests/TruckoRigDomainTests"
+            path: "Tests/TruckoRigDomainTests",
+            resources: [.copy("Resources/ratecon-corpus")]
         ),
     ]
 )

@@ -6,7 +6,7 @@ public enum TelegramInbound: Equatable, Sendable {
     /// The text looks like a load, but Trip ID, rate, or an address is missing.
     case missingFields([String])
     /// The text is a load with some fields found and others missing. Nothing is saved; the reply lists both.
-    case partialLoad(found: String, missing: [String])
+    case partialLoad(found: String, missing: [String], draft: TelegramPartialDraft)
     /// Paycheck, diesel, or DEF. The bot asks before writing the journal.
     case confirm(kind: String, amount: Double?, gallons: Double?, pricePerGallon: Double?, location: String?, driverName: String?, weekHint: String?)
     /// Settlement shape without a take-home total.
@@ -34,8 +34,12 @@ public enum TelegramIngest {
         )
         if autoSave { return .saveLoads(loads) }
         if loads.isEmpty && looksLikeLoad {
-            if let partial = LoadMessageParser.parseDrafts(text, reference: reference).first {
-                return .partialLoad(found: foundSummary(partial), missing: missingKeys(of: partial))
+            // Same merge as the add-load form: Relay draft, chat, ranked, stop-block and generic readings.
+            let fields = LoadFieldsExtractor.extract(text, reference: reference)
+            if !fields.isEmpty {
+                let draft = TelegramPartialDraft(fields: fields, raw: text)
+                if draft.missingKeys.isEmpty { return .saveLoads([draft.load]) }
+                return .partialLoad(found: foundSummary(draft.load), missing: draft.missingKeys, draft: draft)
             }
             return .missingFields(missing(in: text, languageFields: true))
         }
@@ -79,6 +83,14 @@ public enum TelegramIngest {
             }
         }
         if !loads.isEmpty { return .saveLoads(loads) }
+        // Not scored as a load, but the text names both ends of a trip (or a rate and one end): ask, don't reject.
+        let fields = LoadFieldsExtractor.extract(text, reference: reference)
+        let ends = [fields.pointA, fields.pointB].filter { !$0.isEmpty }.count
+        if ends == 2 || (ends == 1 && fields.rate > 0) {
+            let draft = TelegramPartialDraft(fields: fields, raw: text)
+            if draft.missingKeys.isEmpty { return .saveLoads([draft.load]) }
+            return .partialLoad(found: foundSummary(draft.load), missing: draft.missingKeys, draft: draft)
+        }
         return .unrecognized
     }
 

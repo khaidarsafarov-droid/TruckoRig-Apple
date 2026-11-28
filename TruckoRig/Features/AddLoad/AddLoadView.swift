@@ -39,11 +39,12 @@ struct AddLoadView: View {
                         }
                     }
 
-                    LoadFormFields(draft: $model.draft)
+                    LoadFormFields(draft: $model.draft, missing: viewModel.missingFields)
                     LoadExtraFields(draft: $model.draft)
 
                     StopsSection(
                         stops: $model.draft.stops,
+                        missing: viewModel.missingFields,
                         onEdit: { editingStop = StopEditTarget(index: $0) },
                         onAdd: { viewModel.addStop($0) },
                         onDelete: {
@@ -141,6 +142,8 @@ struct AddLoadView: View {
 /// Trip ID, money and date fields shared by add and edit.
 struct LoadFormFields: View {
     @Binding var draft: LoadDraft
+    /// Required keys a partial paste left empty ("trip", "rate"); outlined in gold. Empty on the edit screen.
+    var missing: Set<String> = []
     @Environment(AppState.self) private var appState
 
     private var system: MeasurementSystem { appState.settings.measurementSystem }
@@ -154,7 +157,9 @@ struct LoadFormFields: View {
                 autocapitalization: .characters,
                 fieldID: "addLoad.tripId"
             )
+            .missingOutline(missing.contains("trip"))
             SoftNumberField(title: "load.totalRate", value: $draft.totalRate, money: true, fieldID: "addLoad.rate")
+                .missingOutline(missing.contains("rate"))
             SoftNumberField(
                 title: UnitCopy.totalDistance(system),
                 value: UnitEntry.distance(stored: $draft.totalMiles, system: system),
@@ -174,6 +179,8 @@ struct LoadFormFields: View {
 /// Stop list with add, reorder and delete.
 struct StopsSection: View {
     @Binding var stops: [StopDraft]
+    /// "pickup" / "delivery" when a partial paste found no such stop: the add button is outlined in gold.
+    var missing: Set<String> = []
     let onEdit: (Int) -> Void
     let onAdd: (StopType) -> Void
     let onDelete: (IndexSet) -> Void
@@ -200,12 +207,14 @@ struct StopsSection: View {
                     Label("stop.addPickup", systemImage: "plus.circle")
                 }
                 .buttonStyle(.borderless)
+                .missingOutline(missing.contains("pickup"))
                 .accessibilityIdentifier("uitest.addPickup")
                 Spacer()
                 Button { onAdd(.delivery) } label: {
                     Label("stop.addDelivery", systemImage: "plus.circle")
                 }
                 .buttonStyle(.borderless)
+                .missingOutline(missing.contains("delivery"))
             }
             .font(.appCaptionMedium)
             .accessibilityElement(children: .contain)
@@ -226,3 +235,17 @@ struct StopEditTarget: Identifiable, Hashable {
     }
 }
 #endif
+
+private extension View {
+    /// Gold outline (Midnight & Gold accent) around a field a paste could not fill.
+    @ViewBuilder
+    func missingOutline(_ active: Bool) -> some View {
+        if active {
+            self
+                .padding(4)
+                .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.brandGold, lineWidth: 1.5))
+        } else {
+            self
+        }
+    }
+}
