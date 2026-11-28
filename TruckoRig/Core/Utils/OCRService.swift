@@ -57,11 +57,15 @@ enum OCRService {
             request.recognitionLanguages = languages
 
             let handler = VNImageRequestHandler(cgImage: cgImage, orientation: image.cgImagePropertyOrientation)
-            do {
-                try handler.perform([request])
-            } catch {
-                AppLog.media.notice("Text recognition could not start")
-                continuation.resume(returning: nil)
+            // `perform` is synchronous and can take a second or more on a full page. Run it off the
+            // caller's thread so the UI (and the Telegram engine on the main actor) keeps going.
+            DispatchQueue.global(qos: .userInitiated).async {
+                do {
+                    try handler.perform([request])
+                } catch {
+                    AppLog.media.notice("Text recognition could not start")
+                    continuation.resume(returning: nil)
+                }
             }
         }
     }

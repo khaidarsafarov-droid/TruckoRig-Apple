@@ -542,19 +542,41 @@ private struct MapChip: View {
 }
 
 private enum MapNumberFormat {
-    static func rpm(_ value: Double, locale: Locale) -> String {
+    /// Built once per locale and kind; list rows call these on every redraw.
+    private static let lock = NSLock()
+    private static var cache: [String: NumberFormatter] = [:]
+
+    private static func formatter(
+        _ kind: String, _ locale: Locale, configure: (NumberFormatter) -> Void
+    ) -> NumberFormatter {
+        let key = kind + "|" + locale.identifier
+        lock.lock()
+        defer { lock.unlock() }
+        if let existing = cache[key] { return existing }
         let formatter = NumberFormatter()
         formatter.locale = locale
-        formatter.minimumFractionDigits = 2
-        formatter.maximumFractionDigits = 2
+        configure(formatter)
+        cache[key] = formatter
+        return formatter
+    }
+
+    static func rpm(_ value: Double, locale: Locale) -> String {
+        let formatter = formatter("rpm", locale) {
+            $0.minimumFractionDigits = 2
+            $0.maximumFractionDigits = 2
+        }
+        lock.lock()
+        defer { lock.unlock() }
         return formatter.string(from: NSNumber(value: value)) ?? "0.00"
     }
 
     static func gross(_ value: Double, locale: Locale) -> String {
-        let formatter = NumberFormatter()
-        formatter.locale = locale
-        formatter.numberStyle = .decimal
-        formatter.maximumFractionDigits = 0
+        let formatter = formatter("gross", locale) {
+            $0.numberStyle = .decimal
+            $0.maximumFractionDigits = 0
+        }
+        lock.lock()
+        defer { lock.unlock() }
         return formatter.string(from: NSNumber(value: value.rounded())) ?? "0"
     }
 }
