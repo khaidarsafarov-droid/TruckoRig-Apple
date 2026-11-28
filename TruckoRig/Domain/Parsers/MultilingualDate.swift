@@ -29,8 +29,18 @@ enum MultilingualDate {
     private static let slash = Rx("(?<![\\d/$.])(\\d{1,2})/(\\d{1,2})(?:/(\\d{4}|\\d{2}))?(?![\\d/])")
     private static let dot = Rx("(?<![\\d$.,])(\\d{2})\\.(\\d{2})(?:\\.(\\d{4}|\\d{2}))?(?![\\d.])")
 
+    private static let monthNames = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"]
+    private static let monthWord = "(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\\.?"
+    /// `Dec 3`, `Dec 23, 2026`; a following `10:45` is a time, not a year.
+    private static let monthDay = Rx("\(letters)\(monthWord)\\s+(\\d{1,2})(?:,?\\s+(\\d{4}))?(?![\\d:])")
+    /// `23 Oct 2026`, `3 December`.
+    private static let dayMonth = Rx("(?<![\\d$.,])(\\d{1,2})\\s+\(monthWord)(?:,?\\s+(\\d{4}))?\(end)")
+
+    /// `tier` 0 is an explicit date or a today/tomorrow word, 1 a bare weekday name.
+    private typealias Hit = (tier: Int, at: String.Index, day: ParserDay)
+
     private static func dayFirst(_ doc: String) -> Bool {
-        let parts = slash.matches(in: doc).compactMap { m -> (Int, Int)? in
+        let parts = slash.matches(in: doc).filter { doc[$0.range] != "24/7" }.compactMap { m -> (Int, Int)? in
             guard let a = Int(m.groupOrEmpty(1)), let b = Int(m.groupOrEmpty(2)) else { return nil }
             return (a, b)
         }
@@ -38,30 +48,52 @@ enum MultilingualDate {
         return parts.contains(where: { $0.0 > 12 && $0.1 <= 12 })
     }
 
-    /// First date in `text`; `doc` (the whole message) decides the slash order.
-    static func extract(_ text: String, today: ParserDay, doc: String? = nil) -> ParserDay? {
+    /// First date in `text`; `doc` (the whole message) decides the slash order. An explicit date beats a weekday
+    /// name (`Pickup: Mon 12/14` is Dec 14, not the next Monday). `explicitOnly` skips today/tomorrow and weekdays.
+    static func extract(_ text: String, today: ParserDay, doc: String? = nil,
+                        explicitOnly: Bool = false) -> ParserDay? {
+        var hits: [Hit] = []
+        if !explicitOnly {
+            for (words, offset) in relative {
+                for m in Rx("\(letters)(?:\(words))\(end)").matches(in: text) {
+                    hits.append((0, m.range.lowerBound, today.adding(days: offset)))
+                }
+            }
+            for (words, weekday) in weekdays {
+                for m in Rx("\(letters)(?:\(words))\(end)").matches(in: text) {
+                    hits.append((1, m.range.lowerBound, today.adding(days: (weekday - today.isoWeekday + 7) % 7)))
+                }
+            }
+        }
         let dayFirst = dayFirst(doc ?? text)
-        var hits: [(String.Index, ParserDay)] = []
-        for (words, offset) in relative {
-            for m in Rx("\(letters)(?:\(words))\(end)").matches(in: text) {
-                hits.append((m.range.lowerBound, today.adding(days: offset)))
-            }
-        }
-        for (words, weekday) in weekdays {
-            for m in Rx("\(letters)(?:\(words))\(end)").matches(in: text) {
-                hits.append((m.range.lowerBound, today.adding(days: (weekday - today.isoWeekday + 7) % 7)))
-            }
-        }
         for m in slash.matches(in: text) where text[m.range] != "24/7" {
             guard let a = Int(m.groupOrEmpty(1)), let b = Int(m.groupOrEmpty(2)) else { continue }
             let (month, day) = dayFirst ? (b, a) : (a, b)
-            if let date = dateOf(today, month, day, m.groupOrEmpty(3)) { hits.append((m.range.lowerBound, date)) }
+            if let date = dateOf(today, month, day, m.groupOrEmpty(3)) { hits.append((0, m.range.lowerBound, date)) }
         }
         for m in dot.matches(in: text) {
             guard let day = Int(m.groupOrEmpty(1)), let month = Int(m.groupOrEmpty(2)) else { continue }
-            if let date = dateOf(today, month, day, m.groupOrEmpty(3)) { hits.append((m.range.lowerBound, date)) }
+            if let date = dateOf(today, month, day, m.groupOrEmpty(3)) { hits.append((0, m.range.lowerBound, date)) }
         }
-        return hits.min(by: { $0.0 < $1.0 })?.1
+        hits += monthNameHits(text, today: today)
+        return hits.min(by: { ($0.tier, $0.at) < ($1.tier, $1.at) })?.day
+    }
+
+    private static func monthNameHits(_ text: String, today: ParserDay) -> [Hit] {
+        var hits: [Hit] = []
+        for m in monthDay.matches(in: text) {
+            guard let month = monthNames.firstIndex(of: m.groupOrEmpty(1).lowercased()),
+                  let day = Int(m.groupOrEmpty(2)),
+                  let date = dateOf(today, month + 1, day, m.groupOrEmpty(3)) else { continue }
+            hits.append((0, m.range.lowerBound, date))
+        }
+        for m in dayMonth.matches(in: text) {
+            guard let month = monthNames.firstIndex(of: m.groupOrEmpty(2).lowercased()),
+                  let day = Int(m.groupOrEmpty(1)),
+                  let date = dateOf(today, month + 1, day, m.groupOrEmpty(3)) else { continue }
+            hits.append((0, m.range.lowerBound, date))
+        }
+        return hits
     }
 
     private static func dateOf(_ today: ParserDay, _ month: Int, _ day: Int, _ yearText: String) -> ParserDay? {

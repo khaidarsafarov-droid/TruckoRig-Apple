@@ -44,7 +44,7 @@ enum ChatLoadParser {
     // MARK: - Money
 
     private static let labelThenAmount = Rx(
-        "(?<![\\p{L}])(?:\(words(LoadSynonyms.rate)))[\\s:=\\-]{0,3}" +
+        "(?<![\\p{L}])(?:\(words(LoadSynonyms.rate)))[\\t :=\\-]{0,3}" +
             "(?:(?:\\$\\s*)(\\d[\\d,]*(?:\\.\\d{1,2})?)|(\\d[\\d,]*(?:\\.\\d{1,2})?)\\s*\\$)"
     )
     private static let amountThenLabel = Rx(
@@ -57,9 +57,31 @@ enum ChatLoadParser {
         return (100...35_000).contains(number) ? number : nil
     }
 
+    /// `рейт 3370`, `narx 2100`: a rate label straight before a number with no `$`, on the same line.
+    private static let labelThenBareAmount = Rx(
+        "(?<![\\p{L}])(?:\(words(LoadSynonyms.rate)))[\\t :=\\-]{0,3}(\\d[\\d,]*(?:\\.\\d{1,2})?)" +
+            "(?![\\d,./:]|\\s*(?:mi|mil|miles?|миль|мил|lbs?|k\\b|%))"
+    )
+    /// `SAV GA > KIN TN 12/18 2250 1506mi`: one bare amount on a route line that also states miles.
+    private static let bareAmount = Rx(
+        "(?<![\\d/.:$#,\\-])(\\d{3,5}(?:\\.\\d{2})?)(?![\\d/:.,]|\\s*(?:mi|mil|miles?|миль|мил|lbs?|k\\b|%|am|pm))"
+    )
+
+    private static func bareRouteRate(_ text: String) -> Double? {
+        let routeLines = text.components(separatedBy: "\n")
+            .filter { milesRegex.containsMatch(in: $0) && placesIn($0).count >= 2 }
+        for line in routeLines {
+            let amounts = bareAmount.matches(in: line).compactMap { amountOrNil($0.group(1)) }
+            if amounts.count == 1 { return amounts[0] }
+        }
+        return nil
+    }
+
     private static func findRate(_ text: String) -> Double? {
         labelThenAmount.matches(in: text).lazy.compactMap { amountOrNil($0.group(1) ?? $0.group(2)) }.first
             ?? amountThenLabel.matches(in: text).lazy.compactMap { amountOrNil($0.group(1)) }.first
+            ?? labelThenBareAmount.matches(in: text).lazy.compactMap { amountOrNil($0.group(1)) }.first
+            ?? bareRouteRate(text)
     }
 
     // MARK: - Miles

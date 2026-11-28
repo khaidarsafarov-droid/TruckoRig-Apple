@@ -46,10 +46,10 @@ enum RateConTextExtractor {
             "quick\\s*pay|detention|tonu|\\bper\\s*(?:hour|hr|day|occurrence|every|stop)|/\\s*(?:hr|day)|deadhead|" +
             "incentive|bonus|reserve|balance|discount|factor|\\bmax|\\bcap\\b|limit|up to|\\beach\\b|\\bnet\\s*\\d|" +
             "subtotal|weight|wgt|phone|\\bfax\\b|\\bmc\\b|\\bdot\\b|zip|\\bpo\\b|\\bbol\\b|\\bpage\\b|" +
-            "pallet|pieces|count"
+            "pallet|pieces|count|previous\\s+rate|prior\\s+rate|original\\s+rate|old\\s+rate|superseded"
     )
     private static let totalLabel = Rx(
-        "(?<![a-z])total(?!\\s*(?:weight|wt|wgt|mi\\b|miles|stops|pieces|pallets|count|distance))|" +
+        "(?<![a-z])t[o0]ta[li1|](?!\\s*(?:weight|wt|wgt|mi\\b|miles|stops|pieces|pallets|count|distance))|" +
             "carrier\\s*(?:freight\\s*)?(?:pay|total)|agreed|all[\\s-]?in|payout|net\\s*pay|estimated\\s*rate|" +
             "gross\\s*pay|\\bstavka|ставка|рейт|цена"
     )
@@ -68,14 +68,37 @@ enum RateConTextExtractor {
     private static func number(_ text: String) -> Double? { Double(text.replacingOccurrences(of: ",", with: "")) }
 
     private static func amountsOn(_ line: String, itemSum: Double = 0) -> [Double] {
-        amount.matches(in: line).compactMap { m in
+        let hits = amount.matches(in: line).compactMap { m -> (value: Double, dollar: Bool)? in
             guard let parsed = number(m.groupOrEmpty(1)) else { return nil }
             let whole = String(line[m.range])
             // OCR reads "$" as "5" ("51,850" for "$1,850"): checked against the itemised lines before the cap.
             let value = leadingFiveFix(parsed, itemSum: itemSum)
             let ok = whole.contains("$") || m.groupOrEmpty(1).contains(".") || moneyWord.containsMatch(in: line)
-            return (minRate...maxRate).contains(value) && ok ? value : nil
+            return (minRate...maxRate).contains(value) && ok ? (value, whole.contains("$")) : nil
         }
+        // "Total Rate: $1,275.00   Miles: 360": a dollar amount beats bare numbers from the other column.
+        let dollars = hits.filter(\.dollar)
+        return (dollars.isEmpty ? hits : dollars).map(\.value)
+    }
+
+    private static let previousLabel = Rx("previous\\s+rate|prior\\s+rate|original\\s+rate|old\\s+rate|superseded")
+    private static let revisedLabel = Rx("(?:revised|amended|updated|new)\\s+(?:total\\s+)?(?:rate|pay|amount)")
+
+    /// The explicit total, the itemised amounts (linehaul, fuel, ...), and the old/new pair of a revised confirmation.
+    static func rateBreakdown(_ raw: String)
+        -> (total: Double?, items: [Double], previous: [Double], revised: Double?) {
+        let lines = repairOcrMoney(raw).components(separatedBy: "\n").map { trimEnd($0) }
+            .map { perMile.replacing(in: $0, with: " ") }
+        let good = lines.filter { !badMoneyLine.containsMatch(in: $0) }
+        let itemSum = itemisedSum(lines)
+        let totals = good.filter { totalLabel.containsMatch(in: $0) }
+            .compactMap { amountsOn($0, itemSum: itemSum).last }
+        let items = good.filter { itemLabel.containsMatch(in: $0) && !totalLabel.containsMatch(in: $0) }
+            .compactMap { amountsOn($0).last }
+        let previous = lines.filter { previousLabel.containsMatch(in: $0) }.compactMap { amountsOn($0).last }
+        let revised = lines.filter { revisedLabel.containsMatch(in: $0) && !previousLabel.containsMatch(in: $0) }
+            .compactMap { amountsOn($0).last }.last
+        return (totals.isEmpty ? nil : mostCommonThenMax(totals), items, previous, revised)
     }
 
     private static func leadingFiveFix(_ value: Double, itemSum: Double) -> Double {
