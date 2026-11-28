@@ -74,6 +74,7 @@ public enum AmazonRelayParser {
             return .missingTripId
         }
         let rate = LoadMessageParser.totalRatePattern.firstMatch(in: normalized)?.group(1)
+            ?? LoadMessageParser.labeledRatePattern.firstMatch(in: normalized)?.group(1)
             ?? LoadMessageParser.inlineRatePattern.firstMatch(in: normalized)?.group(1)
         guard let rate, NumberParsing.parseMoney(rate) > 0 else { return .missingRate }
         return .missingAddress

@@ -31,7 +31,7 @@ final class AddLoadViewModel {
 
         let results = AmazonRelayParser.parseAll(relayText, reference: now)
         guard let first = results.first else {
-            errorMessage = AmazonRelayParser.diagnose(relayText).localizedMessage
+            fillFromPartial(now: now)
             return
         }
 
@@ -40,6 +40,22 @@ final class AddLoadViewModel {
         parseMessage = additionalParsed.isEmpty
             ? String(localized: "relay.parsed.one \(first.tripId)")
             : String(localized: "relay.parsed.many \(results.count)")
+    }
+
+    /// Text that is a load but lacks a required piece (no rate yet, no address): fill every field that was found,
+    /// leave the rest empty for the driver, and say what is missing instead of rejecting the paste.
+    private func fillFromPartial(now: Date) {
+        guard let partial = LoadMessageParser.parseDrafts(relayText, reference: now).first else {
+            errorMessage = AmazonRelayParser.diagnose(relayText).localizedMessage
+            return
+        }
+        draft = LoadDraft(parsed: partial, fallbackDate: now)
+        var missing: [String] = []
+        if partial.tripId.isEmpty { missing.append(String(localized: "relay.missing.tripId")) }
+        if partial.totalRate <= 0 { missing.append(String(localized: "relay.missing.rate")) }
+        if partial.pointA.isEmpty { missing.append(String(localized: "relay.missing.pickup")) }
+        if partial.pointB.isEmpty { missing.append(String(localized: "relay.missing.delivery")) }
+        parseMessage = String(localized: "relay.parsed.partial \(missing.joined(separator: ", "))")
     }
 
     func clearRelayText() {

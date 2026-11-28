@@ -81,6 +81,8 @@ public enum TelegramCopy {
         "sync_restore_not_active": "Restore mode is not active.",
         "sync_load_missing_fields": "📦 Looks like a load, but these are missing: %1$s.\nSend a file with those fields, or add the load in the app where you can fill them in.",
         "sync_load_found_ask": "📦 Found: %1$s\nStill missing: %2$s\nReply with the missing piece, or add the load in the app.",
+        // swiftlint:disable:next line_length
+        "sync_load_found_partial": "📦 Found: %1$s\nStill missing: %2$s\nI did not save it. Add the load in the app to fill in the rest.",
         "sync_load_undo_done": "Removed the last load this chat saved: %1$s",
         "sync_load_undo_none": "This chat has not saved a load to remove.",
         "sync_load_rate_updated": "Rate updated for %1$s\n%2$s",
@@ -205,6 +207,8 @@ public enum TelegramCopy {
         "sync_restore_not_active": "Режим восстановления не активен.",
         "sync_load_missing_fields": "📦 Похоже на груз, но не хватает данных: %1$s.\nДошлите файл с этими полями или добавьте груз в приложении — там можно дозаполнить вручную.",
         "sync_load_found_ask": "📦 Нашёл: %1$s\nЕщё нет: %2$s\nНапишите недостающее или добавьте груз в приложении.",
+        // swiftlint:disable:next line_length
+        "sync_load_found_partial": "📦 Нашёл: %1$s\nЕщё нет: %2$s\nНе сохранял. Добавьте груз в приложении и дозаполните остальное.",
         "sync_load_undo_done": "Удалил последний груз из этого чата: %1$s",
         "sync_load_undo_none": "В этом чате нет груза, который можно удалить.",
         "sync_load_rate_updated": "Ставка обновлена для %1$s\n%2$s",
@@ -329,6 +333,8 @@ public enum TelegramCopy {
         "sync_restore_not_active": "Le mode restauration n'est pas actif.",
         "sync_load_missing_fields": "📦 Cela ressemble à un voyage, mais il manque : %1$s.\nEnvoyez un fichier qui contient ces champs, ou ajoutez le voyage dans l'app où vous pouvez les remplir.",
         "sync_load_found_ask": "📦 Trouvé : %1$s\nManque encore : %2$s\nRépondez avec l'élément manquant, ou ajoutez le voyage dans l'app.",
+        // swiftlint:disable:next line_length
+        "sync_load_found_partial": "📦 Trouvé : %1$s\nManque encore : %2$s\nPas enregistré. Ajoutez le voyage dans l'app pour compléter.",
         "sync_load_undo_done": "Dernier voyage enregistré par cette conversation retiré : %1$s",
         "sync_load_undo_none": "Cette conversation n'a pas de voyage à retirer.",
         "sync_load_rate_updated": "Taux mis à jour pour %1$s\n%2$s",

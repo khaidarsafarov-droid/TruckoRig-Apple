@@ -15,6 +15,10 @@ public enum LoadMessageParser {
     static let totalRatePattern = Rx(#"Total\s*Rate\s*[:\s]*\$?\s*([\d.,]+)"#)
     static let totalMilesPattern = Rx(#"Total\s*Loaded\s*Miles\s*[:\s]*([\d.,]+)"#)
     static let inlineRatePattern = Rx(#"Rate\s+\$?([\d.,]+)"#)
+    /// `Rate: $1771.47`, `Payout - $1,200`. A bare "$" amount elsewhere (penalties) is never used.
+    static let labeledRatePattern = Rx(
+        #"(?<![A-Za-z])(?:Total\s*|Estimated\s*)?(?:Rate|Payout)\s*[:\-]\s*\$?\s*([\d.,]+)"#
+    )
     static let inlineMilesPattern = Rx(#"([\d.,]+)\s*mi\b"#)
     static let tripBlockSplitPattern = Rx(#"^Trip\s*ID"#, options: [.caseInsensitive, .anchorsMatchLines])
 
@@ -39,6 +43,28 @@ public enum LoadMessageParser {
         return splitTripBlocks(normalized).compactMap { block in
             let blockReference = history.reference(at: block.offset, fallback: reference)
             return parseBlock(block.text, rawMessage: rawMessage, reference: blockReference, times: times)
+        }
+    }
+
+    /// Like `parseAll`, but a trip with a missing Trip ID, rate or address is still returned with every field that
+    /// was found, so the Add screen and the Telegram bot can ask for the rest instead of rejecting the text.
+    public static func parseDrafts(
+        _ rawMessage: String,
+        reference: Date = Date(),
+        timeZone: TimeZone = .current
+    ) -> [ParsedLoad] {
+        let normalized = StyledTextNormalizer.normalize(
+            rawMessage.replacingOccurrences(of: "\r\n", with: "\n")
+                .trimmingCharacters(in: .whitespacesAndNewlines)
+        )
+        guard MessageClassifier.isLoadLike(normalized) else { return [] }
+        let history = ChatHistoryDates(text: normalized, timeZone: timeZone)
+        let times = RelayTimeParser(timeZone: timeZone)
+        return splitTripBlocks(normalized).compactMap { block in
+            let blockReference = history.reference(at: block.offset, fallback: reference)
+            return parseBlock(
+                block.text, rawMessage: rawMessage, reference: blockReference, times: times, allowPartial: true
+            )
         }
     }
 
@@ -78,9 +104,11 @@ public enum LoadMessageParser {
         _ block: String,
         rawMessage: String,
         reference: Date,
-        times: RelayTimeParser
+        times: RelayTimeParser,
+        allowPartial: Bool = false
     ) -> ParsedLoad? {
-        guard let tripId = Rx.firstCapture(in: block, patterns: tripIdPatterns)?.uppercased() else { return nil }
+        let foundTripId = Rx.firstCapture(in: block, patterns: tripIdPatterns)?.uppercased()
+        guard let tripId = foundTripId ?? (allowPartial ? "" : nil) else { return nil }
 
         let totalRate = parseRate(in: block)
         let totalMiles = NumberParsing.sanitizeLoadedMiles(parseMiles(in: block), totalRate: totalRate)
@@ -97,12 +125,20 @@ public enum LoadMessageParser {
 
         // A trip without money or without a single resolvable address is not a load — importing it
         // would create an empty row the driver has to clean up by hand.
+        if allowPartial {
+            // Draft mode: keep whatever was found so the form can be completed by hand.
+            let found = !tripId.isEmpty || parsed.totalRate > 0 || parsed.totalMiles > 0 || !parsed.stops.isEmpty
+            return found ? parsed : nil
+        }
         guard parsed.totalRate > 0, !parsed.pointA.isEmpty || !parsed.pointB.isEmpty else { return nil }
         return parsed
     }
 
     private static func parseRate(in block: String) -> Double {
         if let value = totalRatePattern.firstMatch(in: block)?.group(1) {
+            return NumberParsing.parseMoney(value)
+        }
+        if let value = labeledRatePattern.firstMatch(in: block)?.group(1), NumberParsing.parseMoney(value) > 0 {
             return NumberParsing.parseMoney(value)
         }
         if let value = inlineRatePattern.firstMatch(in: block)?.group(1) {

@@ -6,14 +6,44 @@ import Foundation
 /// every keyword in the parser.
 public enum StyledTextNormalizer {
 
+    /// De-styles letters, applies NFKC, replaces emoji / variation selectors / zero-width marks with
+    /// spaces, unifies dash variants to `-`, and trims every line. Newlines are kept.
     public static func normalize(_ input: String) -> String {
-        guard input.unicodeScalars.contains(where: { $0.value > 0xFFFF }) else { return input }
-        var output = String.UnicodeScalarView()
-        output.reserveCapacity(input.unicodeScalars.count)
+        var folded = String.UnicodeScalarView()
+        folded.reserveCapacity(input.unicodeScalars.count)
         for scalar in input.unicodeScalars {
-            output.append(deStyle(scalar))
+            folded.append(deStyle(scalar))
         }
-        return String(output)
+        let compatible = String(folded).precomposedStringWithCompatibilityMapping
+
+        var cleaned = String.UnicodeScalarView()
+        cleaned.reserveCapacity(compatible.unicodeScalars.count)
+        for scalar in compatible.unicodeScalars {
+            if dashes.contains(scalar.value) {
+                cleaned.append("-")
+            } else if isDecoration(scalar) {
+                cleaned.append(" ")
+            } else {
+                cleaned.append(scalar)
+            }
+        }
+        return String(cleaned)
+            .replacingOccurrences(of: "\r\n", with: "\n")
+            .split(separator: "\n", omittingEmptySubsequences: false)
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+            .joined(separator: "\n")
+    }
+
+    private static let dashes: Set<UInt32> = [0x2010, 0x2011, 0x2012, 0x2013, 0x2014, 0x2015, 0x2212]
+    private static let invisibles: Set<UInt32> = [0x200B, 0x200C, 0x200D, 0x2060, 0xFEFF, 0x20E3]
+
+    private static func isDecoration(_ scalar: Unicode.Scalar) -> Bool {
+        let code = scalar.value
+        if (0xFE00...0xFE0F).contains(code) || invisibles.contains(code) { return true }
+        switch scalar.properties.generalCategory {
+        case .otherSymbol, .surrogate, .privateUse: return true
+        default: return false
+        }
     }
 
     private static let letterBlocks: [(range: ClosedRange<UInt32>, base: UInt32)] = [

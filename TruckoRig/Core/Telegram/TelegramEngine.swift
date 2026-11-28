@@ -267,6 +267,9 @@ final class TelegramEngine {
         case .missingFields(let fields):
             let labels = fields.map { TelegramIngest.fieldLabel($0, language) }.joined(separator: ", ")
             return TelegramCopy.text("sync_load_missing_fields", language, labels)
+        case .partialLoad(let found, let missing):
+            let labels = missing.map { TelegramIngest.fieldLabel($0, language) }.joined(separator: ", ")
+            return TelegramCopy.text("sync_load_found_partial", language, found, labels)
         case .confirm(let kind, let amount, let gallons, let price, let location, let driver, let weekHint):
             prefsRememberConfirm(kind: kind, amount: amount, text: text, date: date, gallons: gallons, price: price, location: location, driver: driver, weekHint: weekHint, fileName: fileName)
             return confirmAsk(kind: kind, amount: amount)
