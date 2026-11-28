@@ -5,6 +5,8 @@ public enum TelegramInbound: Equatable, Sendable {
     case saveLoads([ParsedLoad])
     /// The text looks like a load, but Trip ID, rate, or an address is missing.
     case missingFields([String])
+    /// The text is a load with some fields found and others missing. Nothing is saved; the reply lists both.
+    case partialLoad(found: String, missing: [String])
     /// Paycheck, diesel, or DEF. The bot asks before writing the journal.
     case confirm(kind: String, amount: Double?, gallons: Double?, pricePerGallon: Double?, location: String?, driverName: String?, weekHint: String?)
     /// Settlement shape without a take-home total.
@@ -16,12 +18,14 @@ public enum TelegramInbound: Equatable, Sendable {
 public enum TelegramIngest {
     public static func decide(_ text: String, fileName: String? = nil, reference: Date = Date()) -> TelegramInbound {
         let loads = InboundLoadParser.parseAll(text, fileName: fileName, reference: reference)
-        let scores = ReceiptKindClassifier.scoreMap(text, fileName: fileName)
+        // Styled letters, emoji and em dashes would hide every keyword from the classifier.
+        let normalized = StyledTextNormalizer.normalize(text)
+        let scores = ReceiptKindClassifier.scoreMap(normalized, fileName: fileName)
         let loadScore = scores[.load] ?? 0
         let paycheckScore = scores[.paycheck] ?? 0
         let fuelScore = max(scores[.diesel] ?? 0, scores[.def] ?? 0)
         let looksLikeLoad = loadScore >= 6 && loadScore > paycheckScore && loadScore >= fuelScore
-        let kind = ReceiptKindClassifier.classify(text, fileName: fileName)
+        let kind = ReceiptKindClassifier.classify(normalized, fileName: fileName)
         let autoSave = !loads.isEmpty && paycheckScore < loadScore && LoadCandidateRanker.keepDespiteReceipt(
             kind: kind == .paycheck ? "paycheck" : (kind == .diesel ? "diesel" : "other"),
             loads: loads
@@ -30,6 +34,9 @@ public enum TelegramIngest {
         )
         if autoSave { return .saveLoads(loads) }
         if loads.isEmpty && looksLikeLoad {
+            if let partial = LoadMessageParser.parseDrafts(text, reference: reference).first {
+                return .partialLoad(found: foundSummary(partial), missing: missingKeys(of: partial))
+            }
             return .missingFields(missing(in: text, languageFields: true))
         }
         if kind == .paycheck || PaycheckTextParser.looksLikePaycheck(text, fileName: fileName) {
@@ -75,13 +82,35 @@ public enum TelegramIngest {
         return .unrecognized
     }
 
+    /// Keys (see `fieldLabel`) of the required pieces a partial draft does not have.
+    static func missingKeys(of load: ParsedLoad) -> [String] {
+        var keys: [String] = []
+        if load.tripId.isEmpty { keys.append("trip") }
+        if load.totalRate <= 0 { keys.append("rate") }
+        if load.pointA.isEmpty { keys.append("pickup") }
+        if load.pointB.isEmpty { keys.append("delivery") }
+        return keys
+    }
+
+    /// "T-114R1S5MH · 487 mi · West Jefferson, OH → Frailey Township, PA": only what was actually found.
+    static func foundSummary(_ load: ParsedLoad) -> String {
+        var parts: [String] = []
+        if !load.tripId.isEmpty { parts.append(load.tripId) }
+        if load.totalRate > 0 { parts.append("$" + String(format: "%.2f", load.totalRate)) }
+        if load.totalMiles > 0 { parts.append(String(format: "%.0f mi", load.totalMiles)) }
+        if !load.pointA.isEmpty || !load.pointB.isEmpty {
+            parts.append([load.pointA, load.pointB].filter { !$0.isEmpty }.joined(separator: " → "))
+        }
+        return parts.joined(separator: " · ")
+    }
+
     public static func missing(in text: String, languageFields: Bool) -> [String] {
         _ = languageFields
         var fields: [String] = []
         if !MessageClassifier.isLoadLike(text) || text.range(of: #"T-[A-Z0-9]{6,}|Trip\s*ID"#, options: [.regularExpression, .caseInsensitive]) == nil {
             fields.append("trip")
         }
-        if text.range(of: #"Total\s*Rate|Rate\s+\$"#, options: [.regularExpression, .caseInsensitive]) == nil {
+        if text.range(of: #"Total\s*Rate|Rate\s*[:\-]?\s*\$"#, options: [.regularExpression, .caseInsensitive]) == nil {
             fields.append("rate")
         }
         if text.range(of: #"\b(PU|DEL|pickup|delivery)\b"#, options: [.regularExpression, .caseInsensitive]) == nil {

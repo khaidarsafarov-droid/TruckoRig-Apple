@@ -17,7 +17,10 @@ extension LoadMessageParser {
         let pairs = parseLabelPairStops(in: block, reference: reference, times: times)
         if !pairs.isEmpty { return pairs }
 
-        return parsePipeStops(in: block, reference: reference, times: times)
+        let pipes = parsePipeStops(in: block, reference: reference, times: times)
+        if !pipes.isEmpty { return pipes }
+
+        return parseNumberedStops(in: block, reference: reference, times: times)
     }
 
     // MARK: - Multi-leg PU# blocks
@@ -207,7 +210,7 @@ extension LoadMessageParser {
 
     // MARK: - Helpers
 
-    private static func makeStop(
+    static func makeStop(
         type: StopType,
         stopNumber: Int,
         puNumber: String?,
@@ -251,4 +254,119 @@ extension LoadMessageParser {
         let trimmed = afterLabel.trimmingCharacters(in: .whitespaces)
         return trimmed.isEmpty ? nil : trimmed
     }
+}
+
+// MARK: - Numbered stop list (Amazon Relay "N#:" layout)
+
+/// Amazon Relay "stop list" layout (text already normalized, see `StyledTextNormalizer`):
+///
+///     1#: 115DZR7G2          (also `Stop 1: ...`, `Stop 1`)
+///     Loaded - Preloaded     (type hint)
+///     Fri, Nov 27, 10:45 AM EST
+///     CMH4                   (facility code)
+///     1550 W Main St
+///     West Jefferson, OH 43162-9747
+///     ------------------
+///
+/// The `N#:` id is the load/leg id, not the stop number. Stop 1 is the pickup (origin), the last stop is the
+/// delivery (destination); stops in between follow their type hint.
+extension LoadMessageParser {
+
+    private static let numberedHeader = Rx(
+        #"^(?:Stop\s*)?(\d{1,2})\s*(?:#\s*:?|:|\.)\s*([A-Z0-9][A-Z0-9\-]{3,})?$"#
+            + #"|^Stop\s*(\d{1,2})\s*[:\-]?\s*([A-Z0-9][A-Z0-9\-]{3,})?$"#
+    )
+    private static let numberedSeparator = Rx(#"^[-=_*~.\s]{3,}$"#)
+    private static let numberedTime = Rx(#"\d{1,2}:\d{2}"#)
+    private static let numberedHint = Rx(
+        #"^(?:loaded|empty|preloaded|pre-loaded|drop|live|hook|pick\s*up|pickup|delivery|unload|deliver)\b.*"#
+    )
+    private static let tripLevel = Rx(
+        #"^(?:(?:Total\s*)?(?:Rate|Payout)|Per\s*mile|Trip\b|Duration|Late\b|"#
+            + #"No\s+(?:Update|PU|DEL)|Penalt|Distance|Miles)"#
+    )
+    private static let deliveryWords = Rx(#"drop|unload|deliver"#)
+    private static let pickupWords = Rx(#"pick\s*up|pickup|live|load|hook"#)
+
+    private struct RawStop {
+        var id: String?
+        var hint: String?
+        var time = ""
+        var lines: [String] = []
+    }
+
+    static func parseNumberedStops(in block: String, reference: Date, times: RelayTimeParser) -> [StopDraft] {
+        let raw = collectNumbered(block)
+        guard !raw.isEmpty else { return [] }
+        let stops: [StopDraft] = raw.enumerated().map { index, item in
+            let type = numberedType(index: index, count: raw.count, hint: item.hint)
+            var stop = makeStop(
+                type: type,
+                stopNumber: index + 1,
+                puNumber: type == .pickup ? item.id : nil,
+                note: [item.hint, type == .delivery ? item.id : nil]
+                    .compactMap { $0 }.joined(separator: " · ").nilIfEmpty,
+                addressLines: item.lines,
+                scheduleText: item.time,
+                reference: reference,
+                times: times
+            )
+            stop.stopNumber = index + 1
+            return stop
+        }
+        return stops.filter { !$0.fullAddress.isEmpty || !$0.city.isEmpty }
+    }
+
+    private static func collectNumbered(_ block: String) -> [RawStop] {
+        var out: [RawStop] = []
+        var current: RawStop?
+        for rawLine in block.split(separator: "\n", omittingEmptySubsequences: true) {
+            let line = rawLine.trimmingCharacters(in: .whitespaces)
+            if line.isEmpty { continue }
+            let header = numberedHeader.firstMatch(in: line)
+            if header != nil || endsNumberedStop(line) {
+                if let finished = current { out.append(finished) }
+                if let header {
+                    current = RawStop(id: header.group(2) ?? header.group(4))
+                } else {
+                    current = nil
+                }
+            } else if current != nil {
+                if current?.hint == nil, numberedHint.containsMatch(in: line) {
+                    current?.hint = line
+                } else if current?.time.isEmpty == true, numberedTime.containsMatch(in: line) {
+                    current?.time = line
+                } else {
+                    current?.lines.append(line)
+                }
+            }
+        }
+        if let finished = current { out.append(finished) }
+        return out.filter { !$0.lines.isEmpty }
+    }
+
+    private static func endsNumberedStop(_ line: String) -> Bool {
+        numberedSeparator.containsMatch(in: line) || tripLevel.containsMatch(in: line)
+    }
+
+    private static func numberedType(index: Int, count: Int, hint: String?) -> StopType {
+        if index == 0 { return .pickup }
+        if index == count - 1 { return .delivery }
+        return typeFromHint(hint) ?? .pickup
+    }
+
+    /// Drop / unload / delivery words mean delivery; loaded / preloaded / live load / pickup / hook mean pickup;
+    /// a bare "Empty" means delivery. `nil` when there is no hint.
+    static func typeFromHint(_ hint: String?) -> StopType? {
+        let h = hint?.lowercased() ?? ""
+        if h.isEmpty { return nil }
+        if deliveryWords.containsMatch(in: h) { return .delivery }
+        if pickupWords.containsMatch(in: h) { return .pickup }
+        if h.contains("empty") { return .delivery }
+        return nil
+    }
+}
+
+private extension String {
+    var nilIfEmpty: String? { isEmpty ? nil : self }
 }

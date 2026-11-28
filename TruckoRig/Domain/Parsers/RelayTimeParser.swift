@@ -32,6 +32,15 @@ public struct RelayTimeParser: Sendable {
     private static let isoPattern = Rx(#"^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{1,2}):(\d{2}))?"#, options: [])
     private static let euPattern = Rx(#"^(\d{1,2})\.(\d{1,2})\.(\d{2,4})(?:\s+(\d{1,2}):(\d{2}))?"#, options: [])
     private static let relayPattern = Rx(#"^(\d{1,2})/(\d{1,2})(?:\s+(\d{1,2}):(\d{2}))?(?:\s+([A-Z]{2,4}))?\s*$"#, options: [])
+    /// `Fri, Nov 27, 10:45 AM EST`, `Nov 27 2026 18:00 EST`, `November 27`.
+    private static let namedMonthPattern = Rx(
+        #"^(?:[A-Za-z]{3,9},?\s+)?([A-Za-z]{3,9})\.?\s+(\d{1,2})(?:,?\s+(\d{4}))?"#
+            + #"(?:,?\s+(\d{1,2}):(\d{2})\s*([AP]M)?)?(?:\s+([A-Z]{2,4}))?\s*$"#
+    )
+    private static let monthNumbers: [String: Int] = [
+        "jan": 1, "feb": 2, "mar": 3, "apr": 4, "may": 5, "jun": 6,
+        "jul": 7, "aug": 8, "sep": 9, "oct": 10, "nov": 11, "dec": 12,
+    ]
     private static let trailingZonePattern = Rx(#"\b([A-Z]{2,4})\s*$"#, options: [])
 
     /// Fixed offsets for North American zone abbreviations Relay prints.
@@ -118,6 +127,32 @@ public struct RelayTimeParser: Sendable {
                 hour: Int(match.group(3) ?? "0") ?? 0,
                 minute: Int(match.group(4) ?? "0") ?? 0,
                 abbreviation: match.group(5) ?? ""
+            )
+        }
+
+        if let match = Self.namedMonthPattern.firstMatch(in: trimmed),
+           let month = Self.monthNumbers[String(match.groupOrEmpty(1).lowercased().prefix(3))] {
+            let day = Int(match.groupOrEmpty(2)) ?? 0
+            let year = Int(match.group(3) ?? "") ?? resolveYear(
+                month: month,
+                day: day,
+                yearHint: yearHint,
+                trustYearHint: trustYearHint,
+                reference: reference
+            )
+            var hour = Int(match.group(4) ?? "0") ?? 0
+            switch match.group(6)?.uppercased() {
+            case "PM" where hour < 12: hour += 12
+            case "AM" where hour == 12: hour = 0
+            default: break
+            }
+            return build(
+                year: year,
+                month: month,
+                day: day,
+                hour: hour,
+                minute: Int(match.group(5) ?? "0") ?? 0,
+                abbreviation: match.group(7) ?? ""
             )
         }
 
