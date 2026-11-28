@@ -236,14 +236,15 @@ enum TelegramBackgroundRegistrar {
         registered = true
         BGTaskScheduler.shared.register(forTaskWithIdentifier: identifier, using: nil) { task in
             guard let task = task as? BGProcessingTask else { return }
+            let once = BackgroundTaskOnce()
             let work = Task { @MainActor in
                 let ok = await TelegramRuntime.catchUp()
-                task.setTaskCompleted(success: ok)
+                once.complete(task, success: ok)
                 submit()
             }
             task.expirationHandler = {
                 work.cancel()
-                task.setTaskCompleted(success: false)
+                once.complete(task, success: false)
             }
         }
     }

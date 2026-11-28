@@ -94,6 +94,7 @@
 		298178F264A081BBAA2727F7 /* SoftUI.swift */ = {isa = PBXBuildFile; fileRef = 2CBA4FE9017AA6660C41025F /* SoftUI.swift */; };
 		238B516F853C6CBC771F3ECD /* ThemePalette.swift */ = {isa = PBXBuildFile; fileRef = 6FFFC95AA58C3210DBBA4FFB /* ThemePalette.swift */; };
 		534B6A2BDED296BB69268497 /* AppLog.swift */ = {isa = PBXBuildFile; fileRef = 79E3F919905E7EC566301483 /* AppLog.swift */; };
+		D907770F18D07E8A6FC2EA34 /* BackgroundTaskOnce.swift */ = {isa = PBXBuildFile; fileRef = B0FC5B865A0F4C6C1C11D403 /* BackgroundTaskOnce.swift */; };
 		3FE6E37D81E1733805CB6835 /* DateUtils.swift */ = {isa = PBXBuildFile; fileRef = A2CB2D6B64A9C53B569292E9 /* DateUtils.swift */; };
 		40721081B2854BE9A2DB0B99 /* LocationProvider.swift */ = {isa = PBXBuildFile; fileRef = 96504B9424D3E602FA85310E /* LocationProvider.swift */; };
 		B3DEF67D94C5A632591B98CD /* OCRService.swift */ = {isa = PBXBuildFile; fileRef = E2B035AF781CC96577EF33A1 /* OCRService.swift */; };
@@ -645,6 +646,7 @@
 		2CBA4FE9017AA6660C41025F /* SoftUI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SoftUI.swift"; sourceTree = "<group>"; };
 		6FFFC95AA58C3210DBBA4FFB /* ThemePalette.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ThemePalette.swift"; sourceTree = "<group>"; };
 		79E3F919905E7EC566301483 /* AppLog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppLog.swift"; sourceTree = "<group>"; };
+		B0FC5B865A0F4C6C1C11D403 /* BackgroundTaskOnce.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "BackgroundTaskOnce.swift"; sourceTree = "<group>"; };
 		A2CB2D6B64A9C53B569292E9 /* DateUtils.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DateUtils.swift"; sourceTree = "<group>"; };
 		96504B9424D3E602FA85310E /* LocationProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "LocationProvider.swift"; sourceTree = "<group>"; };
 		E2B035AF781CC96577EF33A1 /* OCRService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "OCRService.swift"; sourceTree = "<group>"; };
@@ -1209,6 +1211,7 @@
 			isa = PBXGroup;
 			children = (
 				79E3F919905E7EC566301483 /* AppLog.swift */,
+				B0FC5B865A0F4C6C1C11D403 /* BackgroundTaskOnce.swift */,
 				A2CB2D6B64A9C53B569292E9 /* DateUtils.swift */,
 				96504B9424D3E602FA85310E /* LocationProvider.swift */,
 				E2B035AF781CC96577EF33A1 /* OCRService.swift */,
@@ -2260,6 +2263,7 @@
 				298178F264A081BBAA2727F7 /* SoftUI.swift */,
 				238B516F853C6CBC771F3ECD /* ThemePalette.swift */,
 				534B6A2BDED296BB69268497 /* AppLog.swift */,
+				D907770F18D07E8A6FC2EA34 /* BackgroundTaskOnce.swift */,
 				3FE6E37D81E1733805CB6835 /* DateUtils.swift */,
 				40721081B2854BE9A2DB0B99 /* LocationProvider.swift */,
 				B3DEF67D94C5A632591B98CD /* OCRService.swift */,
