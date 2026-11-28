@@ -111,7 +111,11 @@ public enum LoadFieldsExtractor {
         let generic = LoadFields(RateConTextExtractor.extract(normalized), timeZone: timeZone)
         let stops = StopBlockExtractor.extract(normalized)
             .map { LoadFields(pointA: $0.pickup ?? "", pointB: $0.delivery ?? "") }
-        let others = [relay, chat, ranked, stops, generic].compactMap { $0?.droppingImplausible() }
+        // A ranked draft with no real pickup/delivery was read from a damaged text: its numbers rank after the
+        // generic reader's, which weighs the labelled totals.
+        let rankedFirst = ranked.map { $0.droppingImplausible().hasValidPlaces } ?? false
+        let ordered = rankedFirst ? [relay, chat, ranked, stops, generic] : [relay, chat, stops, generic, ranked]
+        let others = ordered.compactMap { $0?.droppingImplausible() }
         if let existing = ranked?.droppingImplausible(), existing.isComplete, existing.hasValidPlaces {
             return others.reduce(existing) { $0.fillingBlanks(from: $1) }
         }
