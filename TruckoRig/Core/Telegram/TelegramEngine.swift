@@ -185,6 +185,7 @@ final class TelegramEngine {
         case .clearPending(let chatId):
             prefs.setReceipt(chatId, nil)
             prefs.setPartialLoad(chatId, nil)
+            prefs.setLoadReview(chatId, nil)
             prefs.setTeach(chatId, nil)
         case .ingest(let chatId, let text, let date):
             let body = completePartial(chatId, text) ?? ingestReply(text, date: date, fileName: nil, chatId: chatId)
@@ -257,6 +258,10 @@ final class TelegramEngine {
     }
 
     private func deliverIngest(_ token: String, _ chatId: String, _ body: String) async -> Bool {
+        if let markup = pendingReviewMarkup {
+            pendingReviewMarkup = nil
+            return await reply(token, chatId, body, removeKeyboard: false, markup: markup)
+        }
         if let draft = pendingDraft {
             prefs.setReceipt(chatId, draft)
             pendingDraft = nil
@@ -312,9 +317,21 @@ final class TelegramEngine {
 
     private func ingestReply(_ text: String, date: Int64?, fileName: String?, chatId: String? = nil) -> String {
         pendingDraft = nil
+        pendingReviewMarkup = nil
         let reference = date.map { Date(timeIntervalSince1970: TimeInterval($0)) } ?? Date()
         switch TelegramIngest.decide(text, fileName: fileName, reference: reference) {
         case .saveLoads(let loads):
+            // A doubtful rate per mile or dates: ask «Да / Править» before writing the journal.
+            let flags = TelegramLoadReview.blockingFlags(loads, text: text, reference: reference)
+            if let chatId, !flags.isEmpty, let load = loads.first {
+                let review = TelegramLoadReviewDraft(
+                    raw: text, date: date, fileName: fileName,
+                    draft: TelegramPartialDraft(fields: LoadFields(load), raw: text), flags: flags
+                )
+                prefs.setLoadReview(chatId, review)
+                pendingReviewMarkup = TelegramLoadReview.keyboard(language)
+                return TelegramLoadReview.message(review, language)
+            }
             return saveLoads(loads, raw: text)
         case .missingFields(let fields):
             let labels = fields.map { TelegramIngest.fieldLabel($0, language) }.joined(separator: ", ")
@@ -343,6 +360,8 @@ final class TelegramEngine {
     }
 
     private var pendingDraft: TelegramReceiptDraft?
+    /// Inline «Да / Править» buttons for the reply `ingestReply` just built.
+    private var pendingReviewMarkup: String?
     /// Set when a journal write fails while handling the current update. See `reply`.
     private var writeFailed = false
 
@@ -353,6 +372,30 @@ final class TelegramEngine {
             return TelegramCopy.text("sync_diesel_save_ask", language, formatted)
         }
         return TelegramCopy.text("sync_paycheck_confirm_ask", language, formatted)
+    }
+
+    /// «Да» saves the load as read; «Править» asks for the doubtful rate again (or points to the app for dates).
+    private func loadReview(_ token: String, _ chatId: String, _ data: String) async -> Bool {
+        guard let review = prefs.loadReview(chatId) else {
+            return await reply(token, chatId, TelegramCopy.text("sync_receipt_expired", language), removeKeyboard: true)
+        }
+        if data == TelegramLoadReview.yes {
+            let reference = review.date.map { Date(timeIntervalSince1970: TimeInterval($0)) } ?? Date()
+            var loads = [review.draft.load]
+            let again = TelegramIngest.decide(review.raw, fileName: review.fileName, reference: reference)
+            if case .saveLoads(let parsed) = again { loads = parsed }
+            let body = saveLoads(loads, raw: review.raw)
+            // On a failed write the review stays, so the retried tap can still save it.
+            if !writeFailed { prefs.setLoadReview(chatId, nil) }
+            return await reply(token, chatId, body, removeKeyboard: true)
+        }
+        prefs.setLoadReview(chatId, nil)
+        if let draft = TelegramLoadReview.editDraft(review) {
+            prefs.setPartialLoad(chatId, draft)
+            return await reply(token, chatId, partialPrompt(draft), removeKeyboard: true)
+        }
+        let hint = TelegramCopy.text("sync_load_review_dates_hint", language)
+        return await reply(token, chatId, hint, removeKeyboard: true)
     }
 
     private func noteWriteFailure(_ error: Error) {
@@ -568,6 +611,7 @@ final class TelegramEngine {
     }
 
     private func receipt(_ token: String, _ chatId: String, _ data: String) async -> Bool {
+        if TelegramLoadReview.isCallback(data) { return await loadReview(token, chatId, data) }
         if data == TelegramReceiptData.cancel {
             prefs.setReceipt(chatId, nil)
             return await reply(token, chatId, TelegramCopy.text("sync_receipt_cancelled", language), removeKeyboard: true)

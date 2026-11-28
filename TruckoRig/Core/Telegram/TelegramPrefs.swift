@@ -128,6 +128,12 @@ final class TelegramPrefs {
         encode(key("partial-load.\(chatId)"), draft)
     }
 
+    /// A doubtful load waiting for «Да» / «Править».
+    func loadReview(_ chatId: String) -> TelegramLoadReviewDraft? { decode(key("load-review.\(chatId)")) }
+    func setLoadReview(_ chatId: String, _ draft: TelegramLoadReviewDraft?) {
+        encode(key("load-review.\(chatId)"), draft)
+    }
+
     func teach(_ chatId: String) -> TelegramTeachDraft? { decode(key("teach.\(chatId)")) }
     func setTeach(_ chatId: String, _ draft: TelegramTeachDraft?) { encode(key("teach.\(chatId)"), draft) }
 

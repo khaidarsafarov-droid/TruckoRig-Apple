@@ -221,6 +221,7 @@
 		BC7F50E9BF3305935F66BB7F /* TelegramFoundation.swift */ = {isa = PBXBuildFile; fileRef = 3E43520566618F3BD7D35FD9 /* TelegramFoundation.swift */; };
 		6D11BA4CF1D376B8AB731962 /* TelegramHTTP.swift */ = {isa = PBXBuildFile; fileRef = B249EA0DE1C7915F0F8271F7 /* TelegramHTTP.swift */; };
 		C288365A2FB5732B5CB82B21 /* TelegramIngest.swift */ = {isa = PBXBuildFile; fileRef = 265AC9773540258462A8600C /* TelegramIngest.swift */; };
+		D143CA9DEAB9A70503794A90 /* TelegramLoadReview.swift */ = {isa = PBXBuildFile; fileRef = 33B8CAD84FC2952426FBE670 /* TelegramLoadReview.swift */; };
 		E3FF8DB27EA2B6CDD30E6A49 /* TelegramPartialLoad.swift */ = {isa = PBXBuildFile; fileRef = 350760CE48C2C5A82CA6AB13 /* TelegramPartialLoad.swift */; };
 		DE71D13A285D11E6AB76E54B /* TelegramRouter.swift */ = {isa = PBXBuildFile; fileRef = AB0FAE50F5588FF5A602096D /* TelegramRouter.swift */; };
 		C1B6ED0423C2D778FE6AA316 /* TelegramRules.swift */ = {isa = PBXBuildFile; fileRef = 47227EDBF85F0CF4CBE27DA1 /* TelegramRules.swift */; };
@@ -458,6 +459,7 @@
 		43D694E4AC41FED4D15DA4EC /* TelegramFoundation.swift */ = {isa = PBXBuildFile; fileRef = 3E43520566618F3BD7D35FD9 /* TelegramFoundation.swift */; };
 		1F772CFE69F635A57D6FBD4E /* TelegramHTTP.swift */ = {isa = PBXBuildFile; fileRef = B249EA0DE1C7915F0F8271F7 /* TelegramHTTP.swift */; };
 		2A5C20236B6C54F71794704D /* TelegramIngest.swift */ = {isa = PBXBuildFile; fileRef = 265AC9773540258462A8600C /* TelegramIngest.swift */; };
+		F390AD87A1A2810CB9911D0F /* TelegramLoadReview.swift */ = {isa = PBXBuildFile; fileRef = 33B8CAD84FC2952426FBE670 /* TelegramLoadReview.swift */; };
 		42F74D61AB8477081FED36F9 /* TelegramPartialLoad.swift */ = {isa = PBXBuildFile; fileRef = 350760CE48C2C5A82CA6AB13 /* TelegramPartialLoad.swift */; };
 		F788B0B8BA95E5C472405573 /* TelegramRouter.swift */ = {isa = PBXBuildFile; fileRef = AB0FAE50F5588FF5A602096D /* TelegramRouter.swift */; };
 		BAAEFB398A55F64E95C15231 /* TelegramRules.swift */ = {isa = PBXBuildFile; fileRef = 47227EDBF85F0CF4CBE27DA1 /* TelegramRules.swift */; };
@@ -779,6 +781,7 @@
 		3E43520566618F3BD7D35FD9 /* TelegramFoundation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TelegramFoundation.swift"; sourceTree = "<group>"; };
 		B249EA0DE1C7915F0F8271F7 /* TelegramHTTP.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TelegramHTTP.swift"; sourceTree = "<group>"; };
 		265AC9773540258462A8600C /* TelegramIngest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TelegramIngest.swift"; sourceTree = "<group>"; };
+		33B8CAD84FC2952426FBE670 /* TelegramLoadReview.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TelegramLoadReview.swift"; sourceTree = "<group>"; };
 		350760CE48C2C5A82CA6AB13 /* TelegramPartialLoad.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TelegramPartialLoad.swift"; sourceTree = "<group>"; };
 		AB0FAE50F5588FF5A602096D /* TelegramRouter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TelegramRouter.swift"; sourceTree = "<group>"; };
 		47227EDBF85F0CF4CBE27DA1 /* TelegramRules.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TelegramRules.swift"; sourceTree = "<group>"; };
@@ -1539,6 +1542,7 @@
 				3E43520566618F3BD7D35FD9 /* TelegramFoundation.swift */,
 				B249EA0DE1C7915F0F8271F7 /* TelegramHTTP.swift */,
 				265AC9773540258462A8600C /* TelegramIngest.swift */,
+				33B8CAD84FC2952426FBE670 /* TelegramLoadReview.swift */,
 				350760CE48C2C5A82CA6AB13 /* TelegramPartialLoad.swift */,
 				AB0FAE50F5588FF5A602096D /* TelegramRouter.swift */,
 				47227EDBF85F0CF4CBE27DA1 /* TelegramRules.swift */,
@@ -2402,6 +2406,7 @@
 				BC7F50E9BF3305935F66BB7F /* TelegramFoundation.swift */,
 				6D11BA4CF1D376B8AB731962 /* TelegramHTTP.swift */,
 				C288365A2FB5732B5CB82B21 /* TelegramIngest.swift */,
+				D143CA9DEAB9A70503794A90 /* TelegramLoadReview.swift */,
 				E3FF8DB27EA2B6CDD30E6A49 /* TelegramPartialLoad.swift */,
 				DE71D13A285D11E6AB76E54B /* TelegramRouter.swift */,
 				C1B6ED0423C2D778FE6AA316 /* TelegramRules.swift */,
@@ -2628,6 +2633,7 @@
 				43D694E4AC41FED4D15DA4EC /* TelegramFoundation.swift */,
 				1F772CFE69F635A57D6FBD4E /* TelegramHTTP.swift */,
 				2A5C20236B6C54F71794704D /* TelegramIngest.swift */,
+				F390AD87A1A2810CB9911D0F /* TelegramLoadReview.swift */,
 				42F74D61AB8477081FED36F9 /* TelegramPartialLoad.swift */,
 				F788B0B8BA95E5C472405573 /* TelegramRouter.swift */,
 				BAAEFB398A55F64E95C15231 /* TelegramRules.swift */,
