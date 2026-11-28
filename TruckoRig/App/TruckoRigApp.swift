@@ -32,8 +32,13 @@ struct TruckoRigApp: App {
             }
             .task {
                 guard appState == nil else { return }
-                let state = AppState()
-                state.prepareJournal()
+                // Keychain, SQLCipher key derivation and the one-time migration run off the main
+                // thread; the window keeps its plain background until the journal is ready.
+                let persistence = await Task.detached(priority: .userInitiated) {
+                    AppState.openLocalStore()
+                }.value
+                let state = AppState(launching: persistence)
+                await state.prepareJournalAsync()
                 appState = state
                 state.bootstrap()
             }

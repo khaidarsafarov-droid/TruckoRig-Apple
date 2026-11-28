@@ -66,10 +66,20 @@ final class AppState {
 
     /// Opens the encrypted journal on this phone and copies a leftover SwiftData file once.
     convenience init() {
-        LocalStoreMigration.adoptPreviousAccountIfNeeded()
+        self.init(launching: Self.openLocalStore())
+    }
+
+    /// Real launch with a store opened off the main actor (see `TruckoRigApp`).
+    convenience init(launching persistence: PersistenceController) {
         let settings = AppSettings(scope: .local)
-        let persistence = PersistenceController(scope: .local)
         self.init(persistence: persistence, settings: settings, premium: PremiumController(), loadsCatalog: false)
+    }
+
+    /// Opens the local store: Keychain read, SQLCipher key derivation and the one-time SwiftData copy.
+    /// Safe to run off the main actor; nothing here touches UI state.
+    nonisolated static func openLocalStore() -> PersistenceController {
+        LocalStoreMigration.adoptPreviousAccountIfNeeded()
+        return PersistenceController(scope: .local)
     }
 
     /// Preview and test graph. Does not touch the Keychain, the SwiftData file, or StoreKit.
@@ -137,6 +147,13 @@ final class AppState {
         ensureProfileExists()
         hydrateImportedLoadFields()
         catalog.reloadNow(from: persistence.database)
+    }
+
+    /// Same as `prepareJournal`, but the first full read runs off the main actor.
+    func prepareJournalAsync() async {
+        ensureProfileExists()
+        hydrateImportedLoadFields()
+        await catalog.reloadAsync(from: persistence.database)
     }
 
     func bootstrap() {

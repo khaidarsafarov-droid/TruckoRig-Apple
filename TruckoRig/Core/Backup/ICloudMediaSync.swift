@@ -311,7 +311,13 @@ enum ICloudMediaBackground {
         request.requiresNetworkConnectivity = true
         request.requiresExternalPower = true
         request.earliestBeginDate = Date(timeIntervalSinceNow: delay)
-        try? BGTaskScheduler.shared.submit(request)
+        do {
+            try BGTaskScheduler.shared.submit(request)
+        } catch {
+            AppLog.persistence.error(
+                "Could not schedule iCloud media upload: \(error.localizedDescription, privacy: .public)"
+            )
+        }
     }
 }
 

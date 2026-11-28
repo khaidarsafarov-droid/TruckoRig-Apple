@@ -656,7 +656,13 @@ enum ICloudBackgroundRegistrar {
         request.requiresNetworkConnectivity = ICloudBackupPolicy.requiresNetwork
         request.requiresExternalPower = BackupSchedule.requiresExternalPower
         request.earliestBeginDate = Date(timeIntervalSinceNow: ICloudBackupPolicy.periodicInterval)
-        try? BGTaskScheduler.shared.submit(request)
+        do {
+            try BGTaskScheduler.shared.submit(request)
+        } catch {
+            AppLog.persistence.error(
+                "Could not schedule iCloud backup: \(error.localizedDescription, privacy: .public)"
+            )
+        }
         #endif
     }
 }
@@ -669,6 +675,9 @@ enum ICloudBackupRuntime {
         if UITestLaunch.suppressesSystemPrompts { return true }
         if let controller { return await controller.performPeriodic() }
         let persistence = PersistenceController(scope: .local)
+        // A journal that did not open is an empty in-memory store. Its few rows would look newer
+        // than the real backup, so the background task must never upload or restore through it.
+        guard !persistence.isEphemeral else { return false }
         let settings = AppSettings(scope: .local)
         let controller = ICloudBackupController()
         controller.bind(database: persistence.database, settings: settings, scope: .local)
@@ -680,6 +689,7 @@ enum ICloudBackupRuntime {
         if UITestLaunch.suppressesSystemPrompts { return true }
         if let controller { return await controller.performMediaBackground() }
         let persistence = PersistenceController(scope: .local)
+        guard !persistence.isEphemeral else { return false }
         let settings = AppSettings(scope: .local)
         let controller = ICloudBackupController()
         controller.bind(database: persistence.database, settings: settings, scope: .local)

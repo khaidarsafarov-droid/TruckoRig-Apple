@@ -55,6 +55,26 @@ final class RecordCatalog {
         }
     }
 
+    /// Same read, awaited without blocking the main thread. Used for the first catalog at launch.
+    func reloadAsync(_ tables: JournalTables = .all, from database: AppDatabase) async {
+        generation += 1
+        let token = generation
+        let result: Result<AppDatabase.StoredGraph, Error> = await withCheckedContinuation { continuation in
+            DispatchQueue.global(qos: .userInitiated).async {
+                continuation.resume(returning: Result { try database.fetchSlice(tables) })
+            }
+        }
+        guard generation == token else { return }
+        switch result {
+        case .success(let graph):
+            apply(graph, tables: tables)
+        case .failure(let error):
+            let description = error.localizedDescription
+            AppLog.persistence.error("Could not reload the journal: \(description, privacy: .public)")
+            onReadFailure?(description)
+        }
+    }
+
     /// Same read, waited on. Used while the first catalog is built, before the window is shown.
     func reloadNow(_ tables: JournalTables = .all, from database: AppDatabase) {
         generation += 1

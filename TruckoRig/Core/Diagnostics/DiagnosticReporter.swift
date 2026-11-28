@@ -49,7 +49,8 @@ enum DiagnosticReporter {
             do {
                 try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
                 let url = folder.appendingPathComponent("metrickit-\(Int(Date().timeIntervalSince1970)).json")
-                try data.write(to: url, options: [.atomic, .completeFileProtection])
+                // MetricKit can deliver while the phone is locked; complete protection would refuse the write.
+                try data.write(to: url, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
             } catch {
                 AppLog.diagnostics.error(
                     "Could not store a MetricKit report: \(error.localizedDescription, privacy: .public)"
