@@ -183,7 +183,7 @@ enum RateConTextExtractor {
     )
     private static let deliveryHeader = Rx(
         "^\\W*(?:\\d+\\W+)?(?:consignee|receiver|deliver(?:y|ies)|drop\\b|del\\b|destination|unloading|" +
-            "final\\s*deliv|" +
+            "final\\W*deliv|" +
             "stop\\s*\\d+\\s*[:\\-]?\\s*deliv)"
     )
     private static let cityStateZip = Rx(

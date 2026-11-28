@@ -111,13 +111,19 @@ public enum LoadFieldsExtractor {
         let generic = LoadFields(RateConTextExtractor.extract(normalized), timeZone: timeZone)
         let stops = StopBlockExtractor.extract(normalized)
             .map { LoadFields(pointA: $0.pickup ?? "", pointB: $0.delivery ?? "") }
-        let others = [relay, chat, ranked, stops, generic].compactMap { $0?.droppingImplausible() }
+        // A ranked draft with no real pickup/delivery was read from a damaged text: its numbers rank after the
+        // generic reader's, which weighs the labelled totals.
+        let rankedFirst = ranked.map { $0.droppingImplausible().hasValidPlaces } ?? false
+        let structured = StructuredLoadParser.extract(text).map { LoadFields($0, timeZone: timeZone) }
+        let ordered = rankedFirst
+            ? [structured, relay, chat, ranked, stops, generic] : [structured, relay, chat, stops, generic, ranked]
+        let others = ordered.compactMap { $0?.droppingImplausible() }
         if let existing = ranked?.droppingImplausible(), existing.isComplete, existing.hasValidPlaces {
             return others.reduce(existing) { $0.fillingBlanks(from: $1) }
         }
         guard var best = others.first else { return LoadFields() }
         for next in others.dropFirst() { best = best.fillingBlanks(from: next) }
-        let placeOrder = [relay, chat, stops].compactMap { $0?.droppingImplausible() } + others
+        let placeOrder = [structured, relay, chat, stops].compactMap { $0?.droppingImplausible() } + others
         if let a = placeOrder.first(where: { LoadFields.isPlace($0.pointA) })?.pointA { best.pointA = a }
         if let b = placeOrder.first(where: { LoadFields.isPlace($0.pointB) })?.pointB { best.pointB = b }
         if let chatDate = chat?.date { best.date = chatDate }
