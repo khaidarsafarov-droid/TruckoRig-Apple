@@ -12,6 +12,24 @@ public enum ShareFileRules {
     /// Inbox rows older than this are deleted the next time the app or the extension runs.
     public static let staleInterval: TimeInterval = 7 * 24 * 60 * 60
 
+    /// Pages read from a PDF of `total` pages: all of them up to `maxPages`; past that the first `maxPages - 1`
+    /// and the last one, because the carrier total often sits on the last page of a long rate confirmation.
+    public static func pageIndices(total: Int) -> [Int] {
+        guard total > maxPages else { return Array(0..<max(total, 0)) }
+        return Array(0..<(maxPages - 1)) + [total - 1]
+    }
+
+    /// `head` and `tail` page texts joined within `limit` characters. The tail (last page) is kept whole when it
+    /// fits; the head is cut first.
+    public static func joinWithinLimit(head: [String], tail: String?, limit: Int = maxText) -> String {
+        let headText = head.joined(separator: "\n\n")
+        guard let tail, !tail.isEmpty else { return String(headText.prefix(limit)) }
+        let keepTail = String(tail.prefix(limit))
+        let room = max(0, limit - keepTail.count - 2)
+        let cut = String(headText.prefix(room))
+        return cut.isEmpty ? keepTail : cut + "\n\n" + keepTail
+    }
+
     public static let allowedExtensions: Set<String> = ["pdf", "jpg", "jpeg", "png", "heic"]
 
     /// Extension to store, or nil when the header is not an allowed type.

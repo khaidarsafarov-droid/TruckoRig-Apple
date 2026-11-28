@@ -100,3 +100,21 @@ final class SecurityRulesTests: XCTestCase {
         XCTAssertTrue(FileManager.default.fileExists(atPath: orphan.path))
     }
 }
+
+extension SecurityRulesTests {
+    func testLongPDFKeepsItsLastPage() {
+        XCTAssertEqual(ShareFileRules.pageIndices(total: 0), [])
+        XCTAssertEqual(ShareFileRules.pageIndices(total: 12), Array(0..<12))
+        XCTAssertEqual(ShareFileRules.pageIndices(total: 30), Array(0..<30))
+        XCTAssertEqual(ShareFileRules.pageIndices(total: 31), Array(0..<29) + [30])
+        XCTAssertEqual(ShareFileRules.pageIndices(total: 80), Array(0..<29) + [79])
+    }
+
+    func testJoinKeepsTheLastPageWithinTheTextLimit() {
+        let head = [String(repeating: "a", count: 90)]
+        let joined = ShareFileRules.joinWithinLimit(head: head, tail: "TOTAL $3,200", limit: 50)
+        XCTAssertEqual(joined.count, 50)
+        XCTAssertTrue(joined.hasSuffix("\n\nTOTAL $3,200"))
+        XCTAssertEqual(ShareFileRules.joinWithinLimit(head: ["x", "y"], tail: nil, limit: 50), "x\n\ny")
+    }
+}

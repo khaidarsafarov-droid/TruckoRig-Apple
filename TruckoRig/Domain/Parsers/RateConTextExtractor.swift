@@ -240,8 +240,14 @@ enum RateConTextExtractor {
         return pickup ? rows.first?.first : rows.last?.last
     }
 
-    /// First and last `City, ST ZIP` in reading order: the fallback when no section header exists.
+    /// First and last `City, ST ZIP` in reading order: the fallback when no section header exists. The broker's
+    /// own header/footer address is skipped when two other cities remain.
     static func firstAndLastPlace(_ raw: String) -> (first: String?, last: String?) {
+        let places = BrokerAddressLines.preferNonBroker(raw, placesInOrder)
+        return (places.first, places.count > 1 ? places.last : nil)
+    }
+
+    private static func placesInOrder(_ raw: String) -> [String] {
         var places: [String] = []
         for line in raw.components(separatedBy: "\n") {
             for m in cityStateZip.matches(in: line) where StateCodes.all.contains(m.groupOrEmpty(2)) {
@@ -249,6 +255,6 @@ enum RateConTextExtractor {
                 if !places.contains(place) { places.append(place) }
             }
         }
-        return (places.first, places.count > 1 ? places.last : nil)
+        return places
     }
 }

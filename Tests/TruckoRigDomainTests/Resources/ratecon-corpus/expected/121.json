@@ -1,0 +1,20 @@
+{
+ "id": "121",
+ "broker": "synthetic (Gemini parser extras)",
+ "loadId": "553201",
+ "tripId": null,
+ "pickup": {
+  "type": "pickup",
+  "city": "Tacoma"
+ },
+ "delivery": {
+  "type": "delivery",
+  "city": "Boise"
+ },
+ "rate": {
+  "total": 3200,
+  "currency": "USD"
+ },
+ "miles": 495,
+ "note": "hand-checked synthetic sample; no real company or personal data"
+}

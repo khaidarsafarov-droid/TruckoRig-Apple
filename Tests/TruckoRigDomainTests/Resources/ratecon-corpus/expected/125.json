@@ -1,0 +1,20 @@
+{
+ "id": "125",
+ "broker": "synthetic (Gemini parser extras)",
+ "loadId": null,
+ "tripId": null,
+ "pickup": {
+  "type": "pickup",
+  "city": "Chicago"
+ },
+ "delivery": {
+  "type": "delivery",
+  "city": "Dallas"
+ },
+ "rate": {
+  "total": 1800,
+  "currency": "USD"
+ },
+ "miles": 925,
+ "note": "hand-checked synthetic sample; no real company or personal data"
+}

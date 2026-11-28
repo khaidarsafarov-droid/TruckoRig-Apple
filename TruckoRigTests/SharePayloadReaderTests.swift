@@ -13,13 +13,16 @@ final class SharePayloadReaderTests: XCTestCase {
         XCTAssertTrue(pdf.text.contains("2500"))
     }
 
-    func testPDFTextStopsAtThePageCap() async throws {
+    func testPDFTextStopsAtThePageCapButKeepsTheLastPage() async throws {
         let bytes = try fixture("thirty-one-pages.pdf")
         let pdf = await SharePayloadReader.pdfText(bytes)
         XCTAssertEqual(pdf.pages, ShareFileRules.maxPages)
         XCTAssertEqual(pdf.pages, 30)
         XCTAssertTrue(pdf.text.contains("PAGE01"))
-        XCTAssertFalse(pdf.text.contains("PAGE31ONLY"))
+        XCTAssertTrue(pdf.text.contains("PAGE29"))
+        // Past the cap the last page (where a long rate con states the total) replaces page 30.
+        XCTAssertFalse(pdf.text.contains("PAGE30"))
+        XCTAssertTrue(pdf.text.contains("PAGE31ONLY"))
     }
 
     func testPDFTextHonorsTheTextLimit() async throws {
