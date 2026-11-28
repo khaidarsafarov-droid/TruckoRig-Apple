@@ -187,6 +187,7 @@
 		10B10827BAABA3B7220A50B5 /* RelayTimeParser.swift */ = {isa = PBXBuildFile; fileRef = 75634311652C2593A2EA7443 /* RelayTimeParser.swift */; };
 		5800120E2EC80FA8299A6F75 /* ServiceReceiptParser.swift */ = {isa = PBXBuildFile; fileRef = A23569DC2D44504D3FD20C85 /* ServiceReceiptParser.swift */; };
 		B8FB14513A5E4D44B125B3D5 /* StopBlockExtractor.swift */ = {isa = PBXBuildFile; fileRef = 308D2082E5AE9D8823F13E97 /* StopBlockExtractor.swift */; };
+		98FC28029D5B0E2FBCF39C3D /* StructuredLoadParser.swift */ = {isa = PBXBuildFile; fileRef = 2576A01CAE534EFD45B2175B /* StructuredLoadParser.swift */; };
 		C4A49E6481471C7C872569D9 /* StyledTextNormalizer.swift */ = {isa = PBXBuildFile; fileRef = 019AB75FD2BE7966DE0494B9 /* StyledTextNormalizer.swift */; };
 		32F8CECE237EBA5605EC00C0 /* PaycheckTextParser.swift */ = {isa = PBXBuildFile; fileRef = 8EC5A3797B0A9A0F9C60778A /* PaycheckTextParser.swift */; };
 		E812A5D08CD02C98B4A55AD4 /* PremiumPolicy.swift */ = {isa = PBXBuildFile; fileRef = B623A1A76B97E0EEABA3595D /* PremiumPolicy.swift */; };
@@ -410,6 +411,7 @@
 		15F71441718F38203319D47D /* RelayTimeParser.swift */ = {isa = PBXBuildFile; fileRef = 75634311652C2593A2EA7443 /* RelayTimeParser.swift */; };
 		47D068D8E680AD9BA566DAAA /* ServiceReceiptParser.swift */ = {isa = PBXBuildFile; fileRef = A23569DC2D44504D3FD20C85 /* ServiceReceiptParser.swift */; };
 		C7873F4FD92EDB9BBDB7448F /* StopBlockExtractor.swift */ = {isa = PBXBuildFile; fileRef = 308D2082E5AE9D8823F13E97 /* StopBlockExtractor.swift */; };
+		087C2F1160ED9439BA700A8A /* StructuredLoadParser.swift */ = {isa = PBXBuildFile; fileRef = 2576A01CAE534EFD45B2175B /* StructuredLoadParser.swift */; };
 		1997D6AA9E37F56F1419CE64 /* StyledTextNormalizer.swift */ = {isa = PBXBuildFile; fileRef = 019AB75FD2BE7966DE0494B9 /* StyledTextNormalizer.swift */; };
 		E30A26FCD60FD94CABA82396 /* PaycheckTextParser.swift */ = {isa = PBXBuildFile; fileRef = 8EC5A3797B0A9A0F9C60778A /* PaycheckTextParser.swift */; };
 		5828558BDCE24882D893848A /* PremiumPolicy.swift */ = {isa = PBXBuildFile; fileRef = B623A1A76B97E0EEABA3595D /* PremiumPolicy.swift */; };
@@ -716,6 +718,7 @@
 		75634311652C2593A2EA7443 /* RelayTimeParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "RelayTimeParser.swift"; sourceTree = "<group>"; };
 		A23569DC2D44504D3FD20C85 /* ServiceReceiptParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ServiceReceiptParser.swift"; sourceTree = "<group>"; };
 		308D2082E5AE9D8823F13E97 /* StopBlockExtractor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "StopBlockExtractor.swift"; sourceTree = "<group>"; };
+		2576A01CAE534EFD45B2175B /* StructuredLoadParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "StructuredLoadParser.swift"; sourceTree = "<group>"; };
 		019AB75FD2BE7966DE0494B9 /* StyledTextNormalizer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "StyledTextNormalizer.swift"; sourceTree = "<group>"; };
 		8EC5A3797B0A9A0F9C60778A /* PaycheckTextParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PaycheckTextParser.swift"; sourceTree = "<group>"; };
 		B623A1A76B97E0EEABA3595D /* PremiumPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PremiumPolicy.swift"; sourceTree = "<group>"; };
@@ -1412,6 +1415,7 @@
 				75634311652C2593A2EA7443 /* RelayTimeParser.swift */,
 				A23569DC2D44504D3FD20C85 /* ServiceReceiptParser.swift */,
 				308D2082E5AE9D8823F13E97 /* StopBlockExtractor.swift */,
+				2576A01CAE534EFD45B2175B /* StructuredLoadParser.swift */,
 				019AB75FD2BE7966DE0494B9 /* StyledTextNormalizer.swift */,
 			);
 			path = "Parsers";
@@ -2309,6 +2313,7 @@
 				10B10827BAABA3B7220A50B5 /* RelayTimeParser.swift */,
 				5800120E2EC80FA8299A6F75 /* ServiceReceiptParser.swift */,
 				B8FB14513A5E4D44B125B3D5 /* StopBlockExtractor.swift */,
+				98FC28029D5B0E2FBCF39C3D /* StructuredLoadParser.swift */,
 				C4A49E6481471C7C872569D9 /* StyledTextNormalizer.swift */,
 				32F8CECE237EBA5605EC00C0 /* PaycheckTextParser.swift */,
 				E812A5D08CD02C98B4A55AD4 /* PremiumPolicy.swift */,
@@ -2521,6 +2526,7 @@
 				15F71441718F38203319D47D /* RelayTimeParser.swift */,
 				47D068D8E680AD9BA566DAAA /* ServiceReceiptParser.swift */,
 				C7873F4FD92EDB9BBDB7448F /* StopBlockExtractor.swift */,
+				087C2F1160ED9439BA700A8A /* StructuredLoadParser.swift */,
 				1997D6AA9E37F56F1419CE64 /* StyledTextNormalizer.swift */,
 				E30A26FCD60FD94CABA82396 /* PaycheckTextParser.swift */,
 				5828558BDCE24882D893848A /* PremiumPolicy.swift */,
