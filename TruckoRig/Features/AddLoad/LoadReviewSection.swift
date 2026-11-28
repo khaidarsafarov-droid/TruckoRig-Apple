@@ -3,25 +3,32 @@ import SwiftUI
 /// What the parser noticed about a pasted load: broker, appointment windows, warnings and fields to double-check.
 struct LoadReviewSection: View {
     let review: LoadReview
+    let details: LoadDetails?
     /// Names of the filled fields the parser is unsure about (already localized).
     let checkNames: [String]
 
     private var hasContent: Bool {
-        review.broker != nil || review.pickupWindow?.summary != nil || review.deliveryWindow?.summary != nil
-            || !review.flags.isEmpty || !checkNames.isEmpty
+        !(details?.stops.isEmpty ?? true) || review.pickupWindow?.summary != nil
+            || review.deliveryWindow?.summary != nil || !review.flags.isEmpty || !checkNames.isEmpty
+            || details != nil
     }
 
     var body: some View {
         if hasContent {
             Section("load.review.title") {
-                if let broker = review.broker {
-                    Label(String(localized: "load.review.broker \(broker)"), systemImage: "building.2")
-                }
-                if let pickup = review.pickupWindow?.summary {
-                    Label(String(localized: "load.review.pickupWindow \(pickup)"), systemImage: "arrow.up.circle")
-                }
-                if let delivery = review.deliveryWindow?.summary {
-                    Label(String(localized: "load.review.deliveryWindow \(delivery)"), systemImage: "arrow.down.circle")
+                if let stops = details?.stops, !stops.isEmpty {
+                    ForEach(Array(stops.enumerated()), id: \.offset) { _, stop in
+                        Label(stopText(stop), systemImage: stop.role == .intermediate
+                              ? "circle.dotted" : (stop.role == .pickup ? "arrow.up.circle" : "arrow.down.circle"))
+                    }
+                } else {
+                    if let pickup = review.pickupWindow?.summary {
+                        Label(String(localized: "load.review.pickupWindow \(pickup)"), systemImage: "arrow.up.circle")
+                    }
+                    if let delivery = review.deliveryWindow?.summary {
+                        Label(String(localized: "load.review.deliveryWindow \(delivery)"),
+                              systemImage: "arrow.down.circle")
+                    }
                 }
                 ForEach(ReviewFlag.allCases.filter { review.flags.contains($0) }, id: \.self) { flag in
                     Label(Self.text(for: flag), systemImage: "exclamationmark.triangle")
@@ -32,10 +39,17 @@ struct LoadReviewSection: View {
                           systemImage: "eye")
                         .foregroundStyle(Color.forestWarning)
                 }
+                if let details {
+                    AdditionalInfoView(details: details, broker: review.broker)
+                }
             }
             .font(.appCaption)
             .accessibilityIdentifier("addLoad.review")
         }
+    }
+
+    private func stopText(_ stop: StopDetail) -> String {
+        [stop.displayLocation, stop.windowSummary].compactMap { $0 }.joined(separator: " · ")
     }
 
     static func text(for flag: ReviewFlag) -> String {

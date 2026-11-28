@@ -70,8 +70,8 @@ final class RateConCorpusTests: XCTestCase {
         }
         print("CORPUS real \(realPass)/\(realTotal) synthetic \(synthPass)/\(synthTotal) " +
               "(before: real \(oldReal), synthetic \(oldSynth))\n" + report.joined(separator: "\n"))
-        XCTAssertGreaterThanOrEqual(Double(realPass) / Double(max(realTotal, 1)), 0.8, report.joined(separator: "\n"))
-        XCTAssertGreaterThanOrEqual(Double(synthPass) / Double(max(synthTotal, 1)), 0.55)
+        XCTAssertGreaterThanOrEqual(Double(realPass) / Double(max(realTotal, 1)), 0.9, report.joined(separator: "\n"))
+        XCTAssertGreaterThanOrEqual(Double(synthPass) / Double(max(synthTotal, 1)), 0.75)
     }
 
     /// Broker names (real samples) and appointment dates must stay above the Android floors (90% / 70%).

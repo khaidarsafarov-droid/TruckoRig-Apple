@@ -118,7 +118,14 @@ public enum LoadFieldsExtractor {
         let ordered = rankedFirst
             ? [structured, relay, chat, ranked, stops, generic] : [structured, relay, chat, stops, generic, ranked]
         let others = ordered.compactMap { $0?.droppingImplausible() }
-        if let existing = ranked?.droppingImplausible(), existing.isComplete, existing.hasValidPlaces {
+        if var existing = ranked?.droppingImplausible(), existing.isComplete, existing.hasValidPlaces {
+            // The existing reader took one line item (linehaul) while the text states a larger explicit total.
+            let money = RateConTextExtractor.rateBreakdown(normalized)
+            if let total = money.total, total > existing.rate, money.items.contains(existing.rate) {
+                existing.rate = total
+            }
+            // A revised confirmation lists the old rate too: the revised one is what the driver is paid.
+            if let revised = money.revised, money.previous.contains(existing.rate) { existing.rate = revised }
             return others.reduce(existing) { $0.fillingBlanks(from: $1) }
         }
         guard var best = others.first else { return LoadFields() }

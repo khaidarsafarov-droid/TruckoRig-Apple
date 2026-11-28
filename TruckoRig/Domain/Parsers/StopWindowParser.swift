@@ -127,7 +127,7 @@ enum StopWindowParser {
         make(Int(match.groupOrEmpty(first)), Int(match.groupOrEmpty(first + 1)), match.groupOrEmpty(first + 2))
     }
 
-    private static func make(_ hour: Int?, _ minute: Int?, _ amPm: String) -> Clock? {
+    static func make(_ hour: Int?, _ minute: Int?, _ amPm: String) -> Clock? {
         guard let hour, let minute else { return nil }
         let marker = amPm.lowercased()
         let hour24: Int
@@ -141,7 +141,7 @@ enum StopWindowParser {
         return (0...23).contains(hour24) && (0...59).contains(minute) ? Clock(hour: hour24, minute: minute) : nil
     }
 
-    private static func dateIn(_ text: String, year: Int) -> ParserDay? {
+    static func dateIn(_ text: String, year: Int) -> ParserDay? {
         if let m = isoDate.firstMatch(in: text),
            let day = ParserDay(year: Int(m.groupOrEmpty(1)) ?? 0, month: Int(m.groupOrEmpty(2)) ?? 0,
                                day: Int(m.groupOrEmpty(3)) ?? 0) {

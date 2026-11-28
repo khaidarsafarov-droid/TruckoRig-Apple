@@ -1,7 +1,18 @@
 import Foundation
 
 /// How sure the parser is about one field: `.low` values are outlined for the driver to check.
-public enum FieldConfidence: Sendable { case high, medium, low }
+public enum FieldConfidence: Sendable {
+    case high, medium, low
+
+    /// 0.95 = explicit label next to the value, 0.70 = value found in the text without a label, 0.50 = not backed.
+    public var score: Double {
+        switch self {
+        case .high: return 0.95
+        case .medium: return 0.70
+        case .low: return 0.50
+        }
+    }
+}
 
 /// The fields a review can grade.
 public enum ReviewField: String, Sendable, CaseIterable { case rate, miles, tripId, pickup, delivery, date }
@@ -52,6 +63,9 @@ public enum LoadReviewAnalyzer {
     private static let milesLabel = Rx("\\bmi(?:les?)?\\b|distance|millas|миль|км|\\bkm\\b")
     private static let idLabel = Rx("load|trip|order|pro\\b|po\\b|ref|confirmation|#|carga|рейс|груз|viaje")
     private static let digitComma = Rx("(?<=\\d),(?=\\d{3})")
+
+    /// The broker named in the text, if it is one of the well-known ones.
+    public static func broker(in text: String) -> String? { BrokerDetector.detect(text) }
 
     public static func analyze(_ text: String, fields: LoadFields, today: Date = Date()) -> LoadReview {
         let plain = digitComma.replacing(in: text, with: "")

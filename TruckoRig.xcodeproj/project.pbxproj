@@ -175,6 +175,8 @@
 		3C65A247D4A2C2D9FDA922CA /* ChatLoadParser.swift */ = {isa = PBXBuildFile; fileRef = A1DB7423B82A2EF4A8D9D695 /* ChatLoadParser.swift */; };
 		75090F70D3CD2E2AAFBC93FA /* DecimalInput.swift */ = {isa = PBXBuildFile; fileRef = 0C75965133619EDFD8CDC9C8 /* DecimalInput.swift */; };
 		40FE55AAF2824DFB3167D2FC /* InboundLoadParser.swift */ = {isa = PBXBuildFile; fileRef = 8733621AEFE558DCA08329F1 /* InboundLoadParser.swift */; };
+		9BE3FC665D10627D5A642761 /* LoadDetails.swift */ = {isa = PBXBuildFile; fileRef = ACB7A8FAF6FAFFDEA88E2858 /* LoadDetails.swift */; };
+		110A718222910A8286095438 /* LoadDetailsExtractor.swift */ = {isa = PBXBuildFile; fileRef = FE5B127BDBE39357662E7462 /* LoadDetailsExtractor.swift */; };
 		58B84BCFF8975E85FECBFAA8 /* LoadFieldsExtractor.swift */ = {isa = PBXBuildFile; fileRef = 8FF21A4176AA936C7407272F /* LoadFieldsExtractor.swift */; };
 		C847EC90E302FE861D39555A /* LoadMessageParser+Stops.swift */ = {isa = PBXBuildFile; fileRef = 3E85FFBBC720C322DADCAF64 /* LoadMessageParser+Stops.swift */; };
 		68CA7F22083534B474DDF67C /* LoadMessageParser.swift */ = {isa = PBXBuildFile; fileRef = 027730AD621A8AB3D50A37C0 /* LoadMessageParser.swift */; };
@@ -189,6 +191,7 @@
 		10B10827BAABA3B7220A50B5 /* RelayTimeParser.swift */ = {isa = PBXBuildFile; fileRef = 75634311652C2593A2EA7443 /* RelayTimeParser.swift */; };
 		5800120E2EC80FA8299A6F75 /* ServiceReceiptParser.swift */ = {isa = PBXBuildFile; fileRef = A23569DC2D44504D3FD20C85 /* ServiceReceiptParser.swift */; };
 		B8FB14513A5E4D44B125B3D5 /* StopBlockExtractor.swift */ = {isa = PBXBuildFile; fileRef = 308D2082E5AE9D8823F13E97 /* StopBlockExtractor.swift */; };
+		DDBDA1E6CC3127EF3731B94A /* StopTimeParser.swift */ = {isa = PBXBuildFile; fileRef = 6FE729874A80E2B7CC1D246B /* StopTimeParser.swift */; };
 		330711BBF4E268B086402108 /* StopWindowParser.swift */ = {isa = PBXBuildFile; fileRef = 40E6AD0013D17E8C84DC1986 /* StopWindowParser.swift */; };
 		98FC28029D5B0E2FBCF39C3D /* StructuredLoadParser.swift */ = {isa = PBXBuildFile; fileRef = 2576A01CAE534EFD45B2175B /* StructuredLoadParser.swift */; };
 		C4A49E6481471C7C872569D9 /* StyledTextNormalizer.swift */ = {isa = PBXBuildFile; fileRef = 019AB75FD2BE7966DE0494B9 /* StyledTextNormalizer.swift */; };
@@ -242,6 +245,7 @@
 		0102AD36EA83617733301F90 /* LoadRowView.swift */ = {isa = PBXBuildFile; fileRef = D717AEF67461754094A98129 /* LoadRowView.swift */; };
 		201936C227AE65F8D8957CA1 /* PeriodReportPDF.swift */ = {isa = PBXBuildFile; fileRef = 3E7DF9FC38D5EFF5AF3140B0 /* PeriodReportPDF.swift */; };
 		8CD6F39751EE35030387AD32 /* PeriodReportShare.swift */ = {isa = PBXBuildFile; fileRef = 31E590FB17A8D7D22618E780 /* PeriodReportShare.swift */; };
+		635C245DD456095DA37CF0F1 /* AdditionalInfoView.swift */ = {isa = PBXBuildFile; fileRef = F9BFD6A2C4A7C28BDF03E0F5 /* AdditionalInfoView.swift */; };
 		1ACFCEDAC512DBBC75C7B49D /* LoadCancelViews.swift */ = {isa = PBXBuildFile; fileRef = F40332AEF91CE94847BDCD5F /* LoadCancelViews.swift */; };
 		D84CBA8F7494E2A888E1C5D1 /* LoadDetailActions.swift */ = {isa = PBXBuildFile; fileRef = D70195CA58DD8E9B9D6C97BB /* LoadDetailActions.swift */; };
 		1374C865E85F31496DDF26D7 /* LoadDetailView.swift */ = {isa = PBXBuildFile; fileRef = DF8E50CF01F773C5FE9615F2 /* LoadDetailView.swift */; };
@@ -403,6 +407,8 @@
 		41BD128823AE12026F295066 /* ChatLoadParser.swift */ = {isa = PBXBuildFile; fileRef = A1DB7423B82A2EF4A8D9D695 /* ChatLoadParser.swift */; };
 		72D91420D4C1114C75E8C9F9 /* DecimalInput.swift */ = {isa = PBXBuildFile; fileRef = 0C75965133619EDFD8CDC9C8 /* DecimalInput.swift */; };
 		1C387DF17DC14E815F909556 /* InboundLoadParser.swift */ = {isa = PBXBuildFile; fileRef = 8733621AEFE558DCA08329F1 /* InboundLoadParser.swift */; };
+		A681FBB591660F27F101B62C /* LoadDetails.swift */ = {isa = PBXBuildFile; fileRef = ACB7A8FAF6FAFFDEA88E2858 /* LoadDetails.swift */; };
+		39F6E370A0822BE79D79075D /* LoadDetailsExtractor.swift */ = {isa = PBXBuildFile; fileRef = FE5B127BDBE39357662E7462 /* LoadDetailsExtractor.swift */; };
 		7147193F547397C7D26BD277 /* LoadFieldsExtractor.swift */ = {isa = PBXBuildFile; fileRef = 8FF21A4176AA936C7407272F /* LoadFieldsExtractor.swift */; };
 		7515112073A3AAB981176690 /* LoadMessageParser+Stops.swift */ = {isa = PBXBuildFile; fileRef = 3E85FFBBC720C322DADCAF64 /* LoadMessageParser+Stops.swift */; };
 		6B14D84B8128A0C35BFB096D /* LoadMessageParser.swift */ = {isa = PBXBuildFile; fileRef = 027730AD621A8AB3D50A37C0 /* LoadMessageParser.swift */; };
@@ -417,6 +423,7 @@
 		15F71441718F38203319D47D /* RelayTimeParser.swift */ = {isa = PBXBuildFile; fileRef = 75634311652C2593A2EA7443 /* RelayTimeParser.swift */; };
 		47D068D8E680AD9BA566DAAA /* ServiceReceiptParser.swift */ = {isa = PBXBuildFile; fileRef = A23569DC2D44504D3FD20C85 /* ServiceReceiptParser.swift */; };
 		C7873F4FD92EDB9BBDB7448F /* StopBlockExtractor.swift */ = {isa = PBXBuildFile; fileRef = 308D2082E5AE9D8823F13E97 /* StopBlockExtractor.swift */; };
+		52BC4324CF91EE9093B404E8 /* StopTimeParser.swift */ = {isa = PBXBuildFile; fileRef = 6FE729874A80E2B7CC1D246B /* StopTimeParser.swift */; };
 		C838DC8B99601E2988CD6C6A /* StopWindowParser.swift */ = {isa = PBXBuildFile; fileRef = 40E6AD0013D17E8C84DC1986 /* StopWindowParser.swift */; };
 		087C2F1160ED9439BA700A8A /* StructuredLoadParser.swift */ = {isa = PBXBuildFile; fileRef = 2576A01CAE534EFD45B2175B /* StructuredLoadParser.swift */; };
 		1997D6AA9E37F56F1419CE64 /* StyledTextNormalizer.swift */ = {isa = PBXBuildFile; fileRef = 019AB75FD2BE7966DE0494B9 /* StyledTextNormalizer.swift */; };
@@ -713,6 +720,8 @@
 		A1DB7423B82A2EF4A8D9D695 /* ChatLoadParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ChatLoadParser.swift"; sourceTree = "<group>"; };
 		0C75965133619EDFD8CDC9C8 /* DecimalInput.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DecimalInput.swift"; sourceTree = "<group>"; };
 		8733621AEFE558DCA08329F1 /* InboundLoadParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "InboundLoadParser.swift"; sourceTree = "<group>"; };
+		ACB7A8FAF6FAFFDEA88E2858 /* LoadDetails.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "LoadDetails.swift"; sourceTree = "<group>"; };
+		FE5B127BDBE39357662E7462 /* LoadDetailsExtractor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "LoadDetailsExtractor.swift"; sourceTree = "<group>"; };
 		8FF21A4176AA936C7407272F /* LoadFieldsExtractor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "LoadFieldsExtractor.swift"; sourceTree = "<group>"; };
 		3E85FFBBC720C322DADCAF64 /* LoadMessageParser+Stops.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "LoadMessageParser+Stops.swift"; sourceTree = "<group>"; };
 		027730AD621A8AB3D50A37C0 /* LoadMessageParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "LoadMessageParser.swift"; sourceTree = "<group>"; };
@@ -727,6 +736,7 @@
 		75634311652C2593A2EA7443 /* RelayTimeParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "RelayTimeParser.swift"; sourceTree = "<group>"; };
 		A23569DC2D44504D3FD20C85 /* ServiceReceiptParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ServiceReceiptParser.swift"; sourceTree = "<group>"; };
 		308D2082E5AE9D8823F13E97 /* StopBlockExtractor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "StopBlockExtractor.swift"; sourceTree = "<group>"; };
+		6FE729874A80E2B7CC1D246B /* StopTimeParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "StopTimeParser.swift"; sourceTree = "<group>"; };
 		40E6AD0013D17E8C84DC1986 /* StopWindowParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "StopWindowParser.swift"; sourceTree = "<group>"; };
 		2576A01CAE534EFD45B2175B /* StructuredLoadParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "StructuredLoadParser.swift"; sourceTree = "<group>"; };
 		019AB75FD2BE7966DE0494B9 /* StyledTextNormalizer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "StyledTextNormalizer.swift"; sourceTree = "<group>"; };
@@ -780,6 +790,7 @@
 		D717AEF67461754094A98129 /* LoadRowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "LoadRowView.swift"; sourceTree = "<group>"; };
 		3E7DF9FC38D5EFF5AF3140B0 /* PeriodReportPDF.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PeriodReportPDF.swift"; sourceTree = "<group>"; };
 		31E590FB17A8D7D22618E780 /* PeriodReportShare.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PeriodReportShare.swift"; sourceTree = "<group>"; };
+		F9BFD6A2C4A7C28BDF03E0F5 /* AdditionalInfoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AdditionalInfoView.swift"; sourceTree = "<group>"; };
 		F40332AEF91CE94847BDCD5F /* LoadCancelViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "LoadCancelViews.swift"; sourceTree = "<group>"; };
 		D70195CA58DD8E9B9D6C97BB /* LoadDetailActions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "LoadDetailActions.swift"; sourceTree = "<group>"; };
 		DF8E50CF01F773C5FE9615F2 /* LoadDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "LoadDetailView.swift"; sourceTree = "<group>"; };
@@ -1414,6 +1425,8 @@
 				A1DB7423B82A2EF4A8D9D695 /* ChatLoadParser.swift */,
 				0C75965133619EDFD8CDC9C8 /* DecimalInput.swift */,
 				8733621AEFE558DCA08329F1 /* InboundLoadParser.swift */,
+				ACB7A8FAF6FAFFDEA88E2858 /* LoadDetails.swift */,
+				FE5B127BDBE39357662E7462 /* LoadDetailsExtractor.swift */,
 				8FF21A4176AA936C7407272F /* LoadFieldsExtractor.swift */,
 				3E85FFBBC720C322DADCAF64 /* LoadMessageParser+Stops.swift */,
 				027730AD621A8AB3D50A37C0 /* LoadMessageParser.swift */,
@@ -1428,6 +1441,7 @@
 				75634311652C2593A2EA7443 /* RelayTimeParser.swift */,
 				A23569DC2D44504D3FD20C85 /* ServiceReceiptParser.swift */,
 				308D2082E5AE9D8823F13E97 /* StopBlockExtractor.swift */,
+				6FE729874A80E2B7CC1D246B /* StopTimeParser.swift */,
 				40E6AD0013D17E8C84DC1986 /* StopWindowParser.swift */,
 				2576A01CAE534EFD45B2175B /* StructuredLoadParser.swift */,
 				019AB75FD2BE7966DE0494B9 /* StyledTextNormalizer.swift */,
@@ -1644,6 +1658,7 @@
 		51A9D6C0CD2165D7235B9E53 /* LoadDetail */ = {
 			isa = PBXGroup;
 			children = (
+				F9BFD6A2C4A7C28BDF03E0F5 /* AdditionalInfoView.swift */,
 				F40332AEF91CE94847BDCD5F /* LoadCancelViews.swift */,
 				D70195CA58DD8E9B9D6C97BB /* LoadDetailActions.swift */,
 				DF8E50CF01F773C5FE9615F2 /* LoadDetailView.swift */,
@@ -2316,6 +2331,8 @@
 				3C65A247D4A2C2D9FDA922CA /* ChatLoadParser.swift */,
 				75090F70D3CD2E2AAFBC93FA /* DecimalInput.swift */,
 				40FE55AAF2824DFB3167D2FC /* InboundLoadParser.swift */,
+				9BE3FC665D10627D5A642761 /* LoadDetails.swift */,
+				110A718222910A8286095438 /* LoadDetailsExtractor.swift */,
 				58B84BCFF8975E85FECBFAA8 /* LoadFieldsExtractor.swift */,
 				C847EC90E302FE861D39555A /* LoadMessageParser+Stops.swift */,
 				68CA7F22083534B474DDF67C /* LoadMessageParser.swift */,
@@ -2330,6 +2347,7 @@
 				10B10827BAABA3B7220A50B5 /* RelayTimeParser.swift */,
 				5800120E2EC80FA8299A6F75 /* ServiceReceiptParser.swift */,
 				B8FB14513A5E4D44B125B3D5 /* StopBlockExtractor.swift */,
+				DDBDA1E6CC3127EF3731B94A /* StopTimeParser.swift */,
 				330711BBF4E268B086402108 /* StopWindowParser.swift */,
 				98FC28029D5B0E2FBCF39C3D /* StructuredLoadParser.swift */,
 				C4A49E6481471C7C872569D9 /* StyledTextNormalizer.swift */,
@@ -2383,6 +2401,7 @@
 				0102AD36EA83617733301F90 /* LoadRowView.swift */,
 				201936C227AE65F8D8957CA1 /* PeriodReportPDF.swift */,
 				8CD6F39751EE35030387AD32 /* PeriodReportShare.swift */,
+				635C245DD456095DA37CF0F1 /* AdditionalInfoView.swift */,
 				1ACFCEDAC512DBBC75C7B49D /* LoadCancelViews.swift */,
 				D84CBA8F7494E2A888E1C5D1 /* LoadDetailActions.swift */,
 				1374C865E85F31496DDF26D7 /* LoadDetailView.swift */,
@@ -2533,6 +2552,8 @@
 				41BD128823AE12026F295066 /* ChatLoadParser.swift */,
 				72D91420D4C1114C75E8C9F9 /* DecimalInput.swift */,
 				1C387DF17DC14E815F909556 /* InboundLoadParser.swift */,
+				A681FBB591660F27F101B62C /* LoadDetails.swift */,
+				39F6E370A0822BE79D79075D /* LoadDetailsExtractor.swift */,
 				7147193F547397C7D26BD277 /* LoadFieldsExtractor.swift */,
 				7515112073A3AAB981176690 /* LoadMessageParser+Stops.swift */,
 				6B14D84B8128A0C35BFB096D /* LoadMessageParser.swift */,
@@ -2547,6 +2568,7 @@
 				15F71441718F38203319D47D /* RelayTimeParser.swift */,
 				47D068D8E680AD9BA566DAAA /* ServiceReceiptParser.swift */,
 				C7873F4FD92EDB9BBDB7448F /* StopBlockExtractor.swift */,
+				52BC4324CF91EE9093B404E8 /* StopTimeParser.swift */,
 				C838DC8B99601E2988CD6C6A /* StopWindowParser.swift */,
 				087C2F1160ED9439BA700A8A /* StructuredLoadParser.swift */,
 				1997D6AA9E37F56F1419CE64 /* StyledTextNormalizer.swift */,
