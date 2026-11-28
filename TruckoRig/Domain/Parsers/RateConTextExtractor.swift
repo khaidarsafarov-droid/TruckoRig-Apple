@@ -210,12 +210,12 @@ enum RateConTextExtractor {
             "stop\\s*\\d+\\s*[:\\-]?\\s*deliv)"
     )
     private static let cityStateZip = Rx(
-        "([A-Za-z][A-Za-z.'\\-]*(?: [A-Za-z][A-Za-z.'\\-]*){0,2}),? ([A-Z]{2})\\s+" +
+        "(\(CityLetters.anyWord)(?: \(CityLetters.anyWord)){0,2}),? ([A-Z]{2})\\s+" +
             "(\\d{5}(?:-\\d{4})?|[A-Z]\\d[A-Z]\\s?\\d[A-Z]\\d)\\b",
         options: []
     )
     private static let cityComma = Rx(
-        "([A-Za-z][A-Za-z.'\\-]*(?: [A-Za-z][A-Za-z.'\\-]*){0,2}), ?([A-Z]{2})\\b", options: []
+        "(\(CityLetters.anyWord)(?: \(CityLetters.anyWord)){0,2}), ?([A-Z]{2})\\b", options: []
     )
     private static let window = 14
 

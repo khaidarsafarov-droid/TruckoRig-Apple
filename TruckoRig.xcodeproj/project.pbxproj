@@ -187,6 +187,7 @@
 		14685DC48AFDF9D02908F990 /* MessageClassifier.swift */ = {isa = PBXBuildFile; fileRef = 9743A44A081DA5F426F9FCE9 /* MessageClassifier.swift */; };
 		21752E577ECA496E29FE236A /* MultilingualDate.swift */ = {isa = PBXBuildFile; fileRef = 967E947FCC9671C860A72322 /* MultilingualDate.swift */; };
 		8D01BA589CA93312D4887B69 /* NumberParsing.swift */ = {isa = PBXBuildFile; fileRef = AD2D6FB5F03F03A2E7A62F31 /* NumberParsing.swift */; };
+		43B7CBF3ABE11AA4B79B92C6 /* ParserInput.swift */ = {isa = PBXBuildFile; fileRef = EFEFBBD5A088D7F6D93C30F2 /* ParserInput.swift */; };
 		AF22DCA2F5842422D708A501 /* ParserVocabulary.swift */ = {isa = PBXBuildFile; fileRef = 027295B9CBF8095055E1642A /* ParserVocabulary.swift */; };
 		5C77F8F030A547AD90CB8FC0 /* PickupDateFinder.swift */ = {isa = PBXBuildFile; fileRef = A8840B5B4DEE2C4D5664D3E7 /* PickupDateFinder.swift */; };
 		588346836AE1C1D9FF7AF9EA /* RateConTextExtractor.swift */ = {isa = PBXBuildFile; fileRef = 0E3F34AB104FFCC44B76CD8C /* RateConTextExtractor.swift */; };
@@ -421,6 +422,7 @@
 		3059CD6678CB8AAAB8CF3EE7 /* MessageClassifier.swift */ = {isa = PBXBuildFile; fileRef = 9743A44A081DA5F426F9FCE9 /* MessageClassifier.swift */; };
 		94D712C719F14E6688121E6E /* MultilingualDate.swift */ = {isa = PBXBuildFile; fileRef = 967E947FCC9671C860A72322 /* MultilingualDate.swift */; };
 		CEECBE9663CE11EEA6F8A36A /* NumberParsing.swift */ = {isa = PBXBuildFile; fileRef = AD2D6FB5F03F03A2E7A62F31 /* NumberParsing.swift */; };
+		B9BCC75A697AA5BFE1FB610A /* ParserInput.swift */ = {isa = PBXBuildFile; fileRef = EFEFBBD5A088D7F6D93C30F2 /* ParserInput.swift */; };
 		42148FBE304485054A64F29A /* ParserVocabulary.swift */ = {isa = PBXBuildFile; fileRef = 027295B9CBF8095055E1642A /* ParserVocabulary.swift */; };
 		5578C03F41EE0C230CD3F44F /* PickupDateFinder.swift */ = {isa = PBXBuildFile; fileRef = A8840B5B4DEE2C4D5664D3E7 /* PickupDateFinder.swift */; };
 		17DDB6137C59B5E9D8E5804C /* RateConTextExtractor.swift */ = {isa = PBXBuildFile; fileRef = 0E3F34AB104FFCC44B76CD8C /* RateConTextExtractor.swift */; };
@@ -739,6 +741,7 @@
 		9743A44A081DA5F426F9FCE9 /* MessageClassifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MessageClassifier.swift"; sourceTree = "<group>"; };
 		967E947FCC9671C860A72322 /* MultilingualDate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MultilingualDate.swift"; sourceTree = "<group>"; };
 		AD2D6FB5F03F03A2E7A62F31 /* NumberParsing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "NumberParsing.swift"; sourceTree = "<group>"; };
+		EFEFBBD5A088D7F6D93C30F2 /* ParserInput.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ParserInput.swift"; sourceTree = "<group>"; };
 		027295B9CBF8095055E1642A /* ParserVocabulary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ParserVocabulary.swift"; sourceTree = "<group>"; };
 		A8840B5B4DEE2C4D5664D3E7 /* PickupDateFinder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PickupDateFinder.swift"; sourceTree = "<group>"; };
 		0E3F34AB104FFCC44B76CD8C /* RateConTextExtractor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "RateConTextExtractor.swift"; sourceTree = "<group>"; };
@@ -1447,6 +1450,7 @@
 				9743A44A081DA5F426F9FCE9 /* MessageClassifier.swift */,
 				967E947FCC9671C860A72322 /* MultilingualDate.swift */,
 				AD2D6FB5F03F03A2E7A62F31 /* NumberParsing.swift */,
+				EFEFBBD5A088D7F6D93C30F2 /* ParserInput.swift */,
 				027295B9CBF8095055E1642A /* ParserVocabulary.swift */,
 				A8840B5B4DEE2C4D5664D3E7 /* PickupDateFinder.swift */,
 				0E3F34AB104FFCC44B76CD8C /* RateConTextExtractor.swift */,
@@ -2356,6 +2360,7 @@
 				14685DC48AFDF9D02908F990 /* MessageClassifier.swift */,
 				21752E577ECA496E29FE236A /* MultilingualDate.swift */,
 				8D01BA589CA93312D4887B69 /* NumberParsing.swift */,
+				43B7CBF3ABE11AA4B79B92C6 /* ParserInput.swift */,
 				AF22DCA2F5842422D708A501 /* ParserVocabulary.swift */,
 				5C77F8F030A547AD90CB8FC0 /* PickupDateFinder.swift */,
 				588346836AE1C1D9FF7AF9EA /* RateConTextExtractor.swift */,
@@ -2579,6 +2584,7 @@
 				3059CD6678CB8AAAB8CF3EE7 /* MessageClassifier.swift */,
 				94D712C719F14E6688121E6E /* MultilingualDate.swift */,
 				CEECBE9663CE11EEA6F8A36A /* NumberParsing.swift */,
+				B9BCC75A697AA5BFE1FB610A /* ParserInput.swift */,
 				42148FBE304485054A64F29A /* ParserVocabulary.swift */,
 				5578C03F41EE0C230CD3F44F /* PickupDateFinder.swift */,
 				17DDB6137C59B5E9D8E5804C /* RateConTextExtractor.swift */,

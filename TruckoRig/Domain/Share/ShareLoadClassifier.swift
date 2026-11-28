@@ -16,7 +16,7 @@ public enum ShareLoadClassifier {
         fileName: String? = nil,
         reference: Date = Date()
     ) -> ShareLoadVerdict {
-        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        let trimmed = ParserInput.prepare(text).trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return .rejected(.empty) }
 
         let haystack = [fileName?.replacingOccurrences(of: "-", with: " "), trimmed]
@@ -106,11 +106,12 @@ public enum ShareLoadClassifier {
         Rx(#"\b(T-[A-Z0-9]{5,})\b"#),
     ]
     private static let cityState = Rx(
-        #"\b([A-Za-z][A-Za-z .'\-]{1,40}?),\s*([A-Za-z]{2})\b(?:\s+(\d{5}(?:-\d{4})?))?"#
+        #"\b([A-Za-z\u00C0-\u024F][A-Za-z\u00C0-\u024F .'\-]{1,40}?),\s*([A-Za-z]{2})\b(?:\s+(\d{5}(?:-\d{4})?))?"#
     )
-    private static let canadian: Set<String> = [
+    /// Canadian provinces and territories, plus the unambiguous Mexican state codes.
+    private static let canadian: Set<String> = Set([
         "AB", "BC", "MB", "NB", "NL", "NS", "NT", "NU", "ON", "PE", "QC", "SK", "YT",
-    ]
+    ]).union(StateCodes.mexican)
 
     private static func keywordScore(_ text: String) -> Keywords {
         var points = 0

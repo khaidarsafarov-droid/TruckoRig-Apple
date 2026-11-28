@@ -1,0 +1,20 @@
+{
+ "id": "127",
+ "broker": "synthetic (Gemini parser extras)",
+ "loadId": "990412",
+ "tripId": null,
+ "pickup": {
+  "type": "pickup",
+  "city": "Laredo"
+ },
+ "delivery": {
+  "type": "delivery",
+  "city": "Cancún"
+ },
+ "rate": {
+  "total": 4900,
+  "currency": "USD"
+ },
+ "miles": 1780,
+ "note": "hand-checked synthetic sample; no real company or personal data"
+}

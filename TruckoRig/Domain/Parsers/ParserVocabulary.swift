@@ -24,12 +24,33 @@ enum LoadSynonyms {
     static let deadhead = ["deadhead", "empty", "пустой", "vac[ií]o", "bo'sh"]
 }
 
-/// US states, DC and Canadian provinces, plus full US state names for "SAYREVILLE,New Jersey 08872".
+/// Letters a city name may use in the regex classes: ASCII plus Latin-1 and Latin Extended accents, so
+/// `Montréal` and `San José` read whole. Cyrillic stays out, so a Russian label is never glued to a city.
+enum CityLetters {
+    /// Any case.
+    static let lo = "A-Za-z\\u00C0-\\u024F"
+    /// Capital first letter.
+    static let up = "A-Z\\u00C0-\\u00DE"
+    /// One word of a place, any case first letter: `[letter][letter.'-]*`.
+    static let anyWord = "[\(lo)][\(lo).'\\-]*"
+    /// One capitalised word, at least two letters: `[Capital][letter.'-]+`.
+    static let capWord = "[\(up)][\(lo).'\\-]+"
+    /// One capitalised word, one letter or more: `[Capital][letter.'-]*`.
+    static let capWordOpt = "[\(up)][\(lo).'\\-]*"
+}
+
+/// US states, DC, all Canadian provinces and territories, and the Mexican state codes that cannot be
+/// mistaken for a US state or a common word, plus full US state names for "SAYREVILLE,New Jersey 08872".
 enum StateCodes {
     static let all: Set<String> = Set((
         "AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT " +
-            "NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY ON QC BC AB MB NS NB"
-    ).split(separator: " ").map(String.init))
+            "NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY " +
+            "ON QC BC AB MB NS NB SK NL PE NT NU YT"
+    ).split(separator: " ").map(String.init)).union(mexican)
+
+    /// Mexico City (DF/CDMX) and states whose two-letter codes clash with no US state or parser word.
+    /// `NL` (Nuevo León) is already in the list as Newfoundland and Labrador.
+    static let mexican: Set<String> = ["DF", "QR", "JA", "GT", "QT", "SL", "AG", "YU"]
 
     static let byName: [String: String] = {
         let pairs = (

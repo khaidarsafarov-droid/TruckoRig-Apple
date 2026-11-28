@@ -1,0 +1,6 @@
+RATE CONFIRMATION
+Load Number: 448120
+Pickup: Fromagerie Laval, 12 Rue Principale, Saint-Jérôme, QC J7Z 1X3
+Delivery: Marché Central, 500 Commerce Dr, San José, CA 95113
+Miles: 3,050
+Total Rate: $6,800.00
