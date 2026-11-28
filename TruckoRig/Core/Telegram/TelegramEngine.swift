@@ -178,9 +178,10 @@ final class TelegramEngine {
             prefs.setRestore(chatId, active: active)
         case .clearPending(let chatId):
             prefs.setReceipt(chatId, nil)
+            prefs.setPartialLoad(chatId, nil)
             prefs.setTeach(chatId, nil)
         case .ingest(let chatId, let text, let date):
-            let body = ingestReply(text, date: date, fileName: nil)
+            let body = completePartial(chatId, text) ?? ingestReply(text, date: date, fileName: nil, chatId: chatId)
             if await deliverIngest(token, chatId, body) { return true }
         case .importText(let chatId, let text):
             if await reply(token, chatId, importReply(text, fileName: nil), removeKeyboard: true) { return true }
@@ -258,7 +259,24 @@ final class TelegramEngine {
         return await reply(token, chatId, body, removeKeyboard: true)
     }
 
-    private func ingestReply(_ text: String, date: Int64?, fileName: String?) -> String {
+    /// A short reply to "still missing: …" fills the next field; the load is saved once nothing is missing.
+    /// `nil` when there is no open partial load or the text is a new message.
+    private func completePartial(_ chatId: String, _ text: String) -> String? {
+        guard let open = prefs.partialLoad(chatId) else { return nil }
+        guard let filled = IncompleteLoadFill.apply(open, reply: text) else {
+            prefs.setPartialLoad(chatId, nil)
+            return nil
+        }
+        if filled.missingKeys.isEmpty {
+            prefs.setPartialLoad(chatId, nil)
+            return saveLoads([filled.load], raw: filled.raw)
+        }
+        prefs.setPartialLoad(chatId, filled)
+        let labels = filled.missingKeys.map { TelegramIngest.fieldLabel($0, language) }.joined(separator: ", ")
+        return TelegramCopy.text("sync_load_found_partial", language, TelegramIngest.foundSummary(filled.load), labels)
+    }
+
+    private func ingestReply(_ text: String, date: Int64?, fileName: String?, chatId: String? = nil) -> String {
         pendingDraft = nil
         let reference = date.map { Date(timeIntervalSince1970: TimeInterval($0)) } ?? Date()
         switch TelegramIngest.decide(text, fileName: fileName, reference: reference) {
@@ -267,7 +285,8 @@ final class TelegramEngine {
         case .missingFields(let fields):
             let labels = fields.map { TelegramIngest.fieldLabel($0, language) }.joined(separator: ", ")
             return TelegramCopy.text("sync_load_missing_fields", language, labels)
-        case .partialLoad(let found, let missing):
+        case .partialLoad(let found, let missing, let draft):
+            if let chatId { prefs.setPartialLoad(chatId, draft) }
             let labels = missing.map { TelegramIngest.fieldLabel($0, language) }.joined(separator: ", ")
             return TelegramCopy.text("sync_load_found_partial", language, found, labels)
         case .confirm(let kind, let amount, let gallons, let price, let location, let driver, let weekHint):
@@ -596,11 +615,11 @@ final class TelegramEngine {
             return await reply(token, fetch.chatId, importReply(text, fileName: fetch.fileName), removeKeyboard: true)
         }
         if let image = UIImage(data: data), let recognition = await OCRService.recognizeText(in: image), !recognition.text.isEmpty {
-            let body = ingestReply(recognition.text, date: fetch.date, fileName: fetch.fileName)
+            let body = ingestReply(recognition.text, date: fetch.date, fileName: fetch.fileName, chatId: fetch.chatId)
             return await deliverIngest(token, fetch.chatId, body)
         }
         if let text = String(data: data, encoding: .utf8), !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-            let body = ingestReply(text, date: fetch.date, fileName: fetch.fileName)
+            let body = ingestReply(text, date: fetch.date, fileName: fetch.fileName, chatId: fetch.chatId)
             return await deliverIngest(token, fetch.chatId, body)
         }
         return await reply(token, fetch.chatId, TelegramCopy.text("sync_receipt_empty_ocr", language), removeKeyboard: true)

@@ -123,6 +123,11 @@ final class TelegramPrefs {
     func receipt(_ chatId: String) -> TelegramReceiptDraft? { decode(key("pending-receipt.\(chatId)")) }
     func setReceipt(_ chatId: String, _ draft: TelegramReceiptDraft?) { encode(key("pending-receipt.\(chatId)"), draft) }
 
+    func partialLoad(_ chatId: String) -> TelegramPartialDraft? { decode(key("partial-load.\(chatId)")) }
+    func setPartialLoad(_ chatId: String, _ draft: TelegramPartialDraft?) {
+        encode(key("partial-load.\(chatId)"), draft)
+    }
+
     func teach(_ chatId: String) -> TelegramTeachDraft? { decode(key("teach.\(chatId)")) }
     func setTeach(_ chatId: String, _ draft: TelegramTeachDraft?) { encode(key("teach.\(chatId)"), draft) }
 

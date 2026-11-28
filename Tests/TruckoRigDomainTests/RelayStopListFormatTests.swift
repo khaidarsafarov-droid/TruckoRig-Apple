@@ -113,7 +113,7 @@ final class RelayStopListFormatTests: XCTestCase {
         let noRate = sample.split(separator: "\n", omittingEmptySubsequences: false)
             .filter { !$0.contains("𝗥𝗮𝘁𝗲") && !$0.contains("Per mile") }
             .joined(separator: "\n")
-        guard case .partialLoad(let found, let missing) = TelegramIngest.decide(noRate, reference: reference) else {
+        guard case .partialLoad(let found, let missing, _) = TelegramIngest.decide(noRate, reference: reference) else {
             return XCTFail("a trip without a rate must come back as a partial load")
         }
         XCTAssertTrue(found.contains("T-114R1S5MH"))

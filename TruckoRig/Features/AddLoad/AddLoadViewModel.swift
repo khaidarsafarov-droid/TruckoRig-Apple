@@ -15,6 +15,19 @@ final class AddLoadViewModel {
     var isSaving = false
     /// Extra trips found in the same paste, offered as a bulk import.
     private(set) var additionalParsed: [ParsedLoad] = []
+    /// Set after a paste that left required fields empty: those fields get a gold outline until filled.
+    private(set) var highlightMissing = false
+
+    /// Required fields still empty after a partial paste ("trip", "rate", "pickup", "delivery").
+    var missingFields: Set<String> {
+        guard highlightMissing else { return [] }
+        var keys: Set<String> = []
+        if draft.tripId.isEmpty { keys.insert("trip") }
+        if draft.totalRate <= 0 { keys.insert("rate") }
+        if draft.pointA.isEmpty { keys.insert("pickup") }
+        if draft.pointB.isEmpty { keys.insert("delivery") }
+        return keys
+    }
 
     var canSave: Bool { draft.isValid && !isSaving }
 
@@ -28,6 +41,7 @@ final class AddLoadViewModel {
         parseMessage = nil
         errorMessage = nil
         additionalParsed = []
+        highlightMissing = false
 
         let results = AmazonRelayParser.parseAll(relayText, reference: now)
         guard let first = results.first else {
@@ -44,12 +58,16 @@ final class AddLoadViewModel {
 
     /// Text that is a load but lacks a required piece (no rate yet, no address): fill every field that was found,
     /// leave the rest empty for the driver, and say what is missing instead of rejecting the paste.
+    /// Uses the same merge as Android: Relay draft first, then chat, ranked, stop-block and generic readings.
     private func fillFromPartial(now: Date) {
-        guard let partial = LoadMessageParser.parseDrafts(relayText, reference: now).first else {
+        let fields = LoadFieldsExtractor.extract(relayText, reference: now)
+        guard !fields.isEmpty else {
             errorMessage = AmazonRelayParser.diagnose(relayText).localizedMessage
             return
         }
+        let partial = fields.parsedLoad(raw: relayText)
         draft = LoadDraft(parsed: partial, fallbackDate: now)
+        highlightMissing = true
         var missing: [String] = []
         if partial.tripId.isEmpty { missing.append(String(localized: "relay.missing.tripId")) }
         if partial.totalRate <= 0 { missing.append(String(localized: "relay.missing.rate")) }
@@ -63,6 +81,7 @@ final class AddLoadViewModel {
         parseMessage = nil
         errorMessage = nil
         additionalParsed = []
+        highlightMissing = false
     }
 
     // MARK: - Stops

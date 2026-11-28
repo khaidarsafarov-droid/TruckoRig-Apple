@@ -51,6 +51,13 @@ struct Rx {
         return regex.firstMatch(in: string, options: [], range: nsRange) != nil
     }
 
+    /// `string` with every match replaced by `template` (`$1` style references allowed).
+    func replacing(in string: String, with template: String) -> String {
+        guard let regex else { return string }
+        let nsRange = NSRange(string.startIndex..<string.endIndex, in: string)
+        return regex.stringByReplacingMatches(in: string, options: [], range: nsRange, withTemplate: template)
+    }
+
     /// First non-blank capture group 1 across `patterns`, in order.
     static func firstCapture(in string: String, patterns: [Rx]) -> String? {
         for pattern in patterns {
