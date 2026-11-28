@@ -221,7 +221,6 @@
 		78B4F2FBB9371868A4306A97 /* AddLoadView.swift */ = {isa = PBXBuildFile; fileRef = A1D9BAE2B452EE01F7DB96E6 /* AddLoadView.swift */; };
 		C2F9C74AC31F4EB6834C1C5A /* AddLoadViewModel.swift */ = {isa = PBXBuildFile; fileRef = 2696B59F74FCB1C606B87648 /* AddLoadViewModel.swift */; };
 		F8F1BD03B8AE038C17BD9E9B /* LoadExtraFields.swift */ = {isa = PBXBuildFile; fileRef = DCF8EF623580488069E16ED6 /* LoadExtraFields.swift */; };
-		AEF1BA0622517F20B0F3993C /* LoadReviewSection.swift */ = {isa = PBXBuildFile; fileRef = 6A0FBF9D04266FCE041E68E1 /* LoadReviewSection.swift */; };
 		2F400245D1A24C3B4C908150 /* RelayTextInputView.swift */ = {isa = PBXBuildFile; fileRef = 52477D97544C9BBD1F5F44F5 /* RelayTextInputView.swift */; };
 		65FB6685D034537DAAA9FEF0 /* StopEditorView.swift */ = {isa = PBXBuildFile; fileRef = 871A518E3CA9EDECE14A2FA6 /* StopEditorView.swift */; };
 		62EBF3DCE58263973BF59B2E /* AnalyticsView.swift */ = {isa = PBXBuildFile; fileRef = 4DB7AEB7A88F44992679C094 /* AnalyticsView.swift */; };
@@ -245,7 +244,6 @@
 		0102AD36EA83617733301F90 /* LoadRowView.swift */ = {isa = PBXBuildFile; fileRef = D717AEF67461754094A98129 /* LoadRowView.swift */; };
 		201936C227AE65F8D8957CA1 /* PeriodReportPDF.swift */ = {isa = PBXBuildFile; fileRef = 3E7DF9FC38D5EFF5AF3140B0 /* PeriodReportPDF.swift */; };
 		8CD6F39751EE35030387AD32 /* PeriodReportShare.swift */ = {isa = PBXBuildFile; fileRef = 31E590FB17A8D7D22618E780 /* PeriodReportShare.swift */; };
-		635C245DD456095DA37CF0F1 /* AdditionalInfoView.swift */ = {isa = PBXBuildFile; fileRef = F9BFD6A2C4A7C28BDF03E0F5 /* AdditionalInfoView.swift */; };
 		1ACFCEDAC512DBBC75C7B49D /* LoadCancelViews.swift */ = {isa = PBXBuildFile; fileRef = F40332AEF91CE94847BDCD5F /* LoadCancelViews.swift */; };
 		D84CBA8F7494E2A888E1C5D1 /* LoadDetailActions.swift */ = {isa = PBXBuildFile; fileRef = D70195CA58DD8E9B9D6C97BB /* LoadDetailActions.swift */; };
 		1374C865E85F31496DDF26D7 /* LoadDetailView.swift */ = {isa = PBXBuildFile; fileRef = DF8E50CF01F773C5FE9615F2 /* LoadDetailView.swift */; };
@@ -766,7 +764,6 @@
 		A1D9BAE2B452EE01F7DB96E6 /* AddLoadView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AddLoadView.swift"; sourceTree = "<group>"; };
 		2696B59F74FCB1C606B87648 /* AddLoadViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AddLoadViewModel.swift"; sourceTree = "<group>"; };
 		DCF8EF623580488069E16ED6 /* LoadExtraFields.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "LoadExtraFields.swift"; sourceTree = "<group>"; };
-		6A0FBF9D04266FCE041E68E1 /* LoadReviewSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "LoadReviewSection.swift"; sourceTree = "<group>"; };
 		52477D97544C9BBD1F5F44F5 /* RelayTextInputView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "RelayTextInputView.swift"; sourceTree = "<group>"; };
 		871A518E3CA9EDECE14A2FA6 /* StopEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "StopEditorView.swift"; sourceTree = "<group>"; };
 		4DB7AEB7A88F44992679C094 /* AnalyticsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AnalyticsView.swift"; sourceTree = "<group>"; };
@@ -790,7 +787,6 @@
 		D717AEF67461754094A98129 /* LoadRowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "LoadRowView.swift"; sourceTree = "<group>"; };
 		3E7DF9FC38D5EFF5AF3140B0 /* PeriodReportPDF.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PeriodReportPDF.swift"; sourceTree = "<group>"; };
 		31E590FB17A8D7D22618E780 /* PeriodReportShare.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PeriodReportShare.swift"; sourceTree = "<group>"; };
-		F9BFD6A2C4A7C28BDF03E0F5 /* AdditionalInfoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AdditionalInfoView.swift"; sourceTree = "<group>"; };
 		F40332AEF91CE94847BDCD5F /* LoadCancelViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "LoadCancelViews.swift"; sourceTree = "<group>"; };
 		D70195CA58DD8E9B9D6C97BB /* LoadDetailActions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "LoadDetailActions.swift"; sourceTree = "<group>"; };
 		DF8E50CF01F773C5FE9615F2 /* LoadDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "LoadDetailView.swift"; sourceTree = "<group>"; };
@@ -1571,7 +1567,6 @@
 				A1D9BAE2B452EE01F7DB96E6 /* AddLoadView.swift */,
 				2696B59F74FCB1C606B87648 /* AddLoadViewModel.swift */,
 				DCF8EF623580488069E16ED6 /* LoadExtraFields.swift */,
-				6A0FBF9D04266FCE041E68E1 /* LoadReviewSection.swift */,
 				52477D97544C9BBD1F5F44F5 /* RelayTextInputView.swift */,
 				871A518E3CA9EDECE14A2FA6 /* StopEditorView.swift */,
 			);
@@ -1658,7 +1653,6 @@
 		51A9D6C0CD2165D7235B9E53 /* LoadDetail */ = {
 			isa = PBXGroup;
 			children = (
-				F9BFD6A2C4A7C28BDF03E0F5 /* AdditionalInfoView.swift */,
 				F40332AEF91CE94847BDCD5F /* LoadCancelViews.swift */,
 				D70195CA58DD8E9B9D6C97BB /* LoadDetailActions.swift */,
 				DF8E50CF01F773C5FE9615F2 /* LoadDetailView.swift */,
@@ -2377,7 +2371,6 @@
 				78B4F2FBB9371868A4306A97 /* AddLoadView.swift */,
 				C2F9C74AC31F4EB6834C1C5A /* AddLoadViewModel.swift */,
 				F8F1BD03B8AE038C17BD9E9B /* LoadExtraFields.swift */,
-				AEF1BA0622517F20B0F3993C /* LoadReviewSection.swift */,
 				2F400245D1A24C3B4C908150 /* RelayTextInputView.swift */,
 				65FB6685D034537DAAA9FEF0 /* StopEditorView.swift */,
 				62EBF3DCE58263973BF59B2E /* AnalyticsView.swift */,
@@ -2401,7 +2394,6 @@
 				0102AD36EA83617733301F90 /* LoadRowView.swift */,
 				201936C227AE65F8D8957CA1 /* PeriodReportPDF.swift */,
 				8CD6F39751EE35030387AD32 /* PeriodReportShare.swift */,
-				635C245DD456095DA37CF0F1 /* AdditionalInfoView.swift */,
 				1ACFCEDAC512DBBC75C7B49D /* LoadCancelViews.swift */,
 				D84CBA8F7494E2A888E1C5D1 /* LoadDetailActions.swift */,
 				1374C865E85F31496DDF26D7 /* LoadDetailView.swift */,
