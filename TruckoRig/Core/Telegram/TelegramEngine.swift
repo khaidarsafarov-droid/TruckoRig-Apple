@@ -45,6 +45,17 @@ final class TelegramEngine {
             )
         }
         let batch = TelegramBotAPI.parseUpdates(response.body, requestedOffset: offset > 0 ? offset : nil)
+        let (processed, _) = await process(batch, from: offset, token: token)
+        return TelegramPollOutcome(
+            processed: processed,
+            delaySeconds: TelegramSyncRules.delayAfterPoll(processed: processed, updatesNonEmpty: !batch.updates.isEmpty)
+        )
+    }
+
+    /// Handles one batch in order. A failed update is retried on the next poll; after
+    /// `maxPoisonRetries` it is skipped with a reply, so one bad message cannot block the chat.
+    /// Returns how many updates were handled and whether the batch stopped at a failure.
+    private func process(_ batch: TelegramUpdateBatch, from offset: Int64, token: String) async -> (Int, Bool) {
         var next = offset
         var processed = 0
         var stopped = false
@@ -78,13 +89,11 @@ final class TelegramEngine {
                 prefs.offset = next
             }
         }
-        return TelegramPollOutcome(
-            processed: processed,
-            delaySeconds: TelegramSyncRules.delayAfterPoll(processed: processed, updatesNonEmpty: !batch.updates.isEmpty)
-        )
+        return (processed, stopped)
     }
 
     /// Short poll used by pull-to-refresh and the background task. Timeout stays 0 so this is not the 25-second long poll.
+    /// Uses the same retry and skip rules as the long poll, so a failed update is not lost.
     func catchUp(token: String) async -> TelegramPollOutcome {
         let offset = prefs.offset
         let request = TelegramBotAPI.getUpdates(token: token, offset: offset > 0 ? offset : nil, timeoutSeconds: 0)
@@ -94,13 +103,8 @@ final class TelegramEngine {
                 return TelegramPollOutcome(failed: true, stop: response.status == 401, status: response.status)
             }
             let batch = TelegramBotAPI.parseUpdates(response.body, requestedOffset: offset > 0 ? offset : nil)
-            var next = offset
-            for update in batch.updates where update.updateId + 1 > next {
-                _ = await handle(update, token: token)
-                next = update.updateId + 1
-                prefs.offset = next
-            }
-            return TelegramPollOutcome(processed: batch.updates.count)
+            let (processed, stopped) = await process(batch, from: offset, token: token)
+            return TelegramPollOutcome(processed: processed, failed: stopped)
         } catch {
             return TelegramPollOutcome(failed: true)
         }
@@ -132,6 +136,8 @@ final class TelegramEngine {
 
     @discardableResult
     private func handle(_ update: TelegramUpdate, token: String) async -> Bool {
+        writeFailed = false
+        defer { writeFailed = false }
         let context = routerContext(for: update.chatId)
         let steps = TelegramRouter.steps(for: update, context: context)
         for step in steps {
@@ -235,6 +241,9 @@ final class TelegramEngine {
     /// `true` when Telegram did not accept the message, so the update can be retried.
     @discardableResult
     private func reply(_ token: String, _ chatId: String, _ text: String, removeKeyboard: Bool, markup: String? = nil) async -> Bool {
+        // A journal write failed while building this reply. Say nothing and let the update be retried,
+        // instead of telling the driver it was saved (or was a duplicate).
+        if writeFailed { return true }
         guard !chatId.isEmpty, !text.isEmpty else { return false }
         let markup = markup ?? (removeKeyboard ? TelegramMenu.removeKeyboardJSON : nil)
         do {
@@ -263,17 +272,40 @@ final class TelegramEngine {
     /// `nil` when there is no open partial load or the text is a new message.
     private func completePartial(_ chatId: String, _ text: String) -> String? {
         guard let open = prefs.partialLoad(chatId) else { return nil }
-        guard let filled = IncompleteLoadFill.apply(open, reply: text) else {
+        let filled: TelegramPartialDraft
+        switch IncompleteLoadFill.classify(open, reply: text) {
+        case .filled(let draft):
+            filled = draft
+        case .invalid:
+            // A typo ("abc" for the rate) keeps what the driver already sent and asks again.
+            let typos = (open.invalidReplies ?? 0) + 1
+            guard typos <= IncompleteLoadFill.maxInvalidReplies else {
+                prefs.setPartialLoad(chatId, nil)
+                return nil
+            }
+            var kept = open
+            kept.invalidReplies = typos
+            prefs.setPartialLoad(chatId, kept)
+            return partialPrompt(kept)
+        case .notAnswer:
             prefs.setPartialLoad(chatId, nil)
             return nil
         }
         if filled.missingKeys.isEmpty {
-            prefs.setPartialLoad(chatId, nil)
-            return saveLoads([filled.load], raw: filled.raw)
+            let body = saveLoads([filled.load], raw: filled.raw)
+            // Keep the draft when the save failed, so the retried update can finish it.
+            if !writeFailed { prefs.setPartialLoad(chatId, nil) }
+            return body
         }
         prefs.setPartialLoad(chatId, filled)
         let labels = filled.missingKeys.map { TelegramIngest.fieldLabel($0, language) }.joined(separator: ", ")
         return TelegramCopy.text("sync_load_found_partial", language, TelegramIngest.foundSummary(filled.load), labels)
+    }
+
+    /// "Found: … Still missing: …" for an open partial load.
+    private func partialPrompt(_ draft: TelegramPartialDraft) -> String {
+        let labels = draft.missingKeys.map { TelegramIngest.fieldLabel($0, language) }.joined(separator: ", ")
+        return TelegramCopy.text("sync_load_found_partial", language, TelegramIngest.foundSummary(draft.load), labels)
     }
 
     private func ingestReply(_ text: String, date: Int64?, fileName: String?, chatId: String? = nil) -> String {
@@ -309,6 +341,8 @@ final class TelegramEngine {
     }
 
     private var pendingDraft: TelegramReceiptDraft?
+    /// Set when a journal write fails while handling the current update. See `reply`.
+    private var writeFailed = false
 
     private func confirmAsk(kind: String, amount: Double?) -> String {
         guard let amount, amount > 0 else { return TelegramCopy.text("sync_amount_type_prompt", language) }
@@ -317,6 +351,11 @@ final class TelegramEngine {
             return TelegramCopy.text("sync_diesel_save_ask", language, formatted)
         }
         return TelegramCopy.text("sync_paycheck_confirm_ask", language, formatted)
+    }
+
+    private func noteWriteFailure(_ error: Error) {
+        writeFailed = true
+        AppLog.persistence.error("Telegram journal write failed: \(error.localizedDescription, privacy: .public)")
     }
 
     private func saveLoads(_ loads: [ParsedLoad], raw: String) -> String {
@@ -335,7 +374,10 @@ final class TelegramEngine {
             } catch LoadRepositoryError.duplicateTripId {
                 lines.append(TelegramIngest.duplicateReply(load.tripId, language))
             } catch {
-                lines.append(TelegramIngest.duplicateReply(load.tripId, language))
+                // Not a duplicate: the journal did not take the row. Retry the update instead of
+                // telling the driver the load is already there.
+                writeFailed = true
+                AppLog.persistence.error("Telegram load save failed: \(error.localizedDescription, privacy: .public)")
             }
         }
         }
@@ -546,12 +588,13 @@ final class TelegramEngine {
             if draft.kind == "unknown" { draft.kind = "paycheck" }
         }
         if draft.kind == "load" {
-            prefs.setReceipt(chatId, nil)
             let reference = draft.date.map { Date(timeIntervalSince1970: TimeInterval($0)) } ?? Date()
             let loads = LoadMessageParser.parseAll(draft.text, reference: reference)
             let replyText = loads.isEmpty
                 ? TelegramCopy.text("sync_receipt_load_parse_failed", language)
                 : saveLoads(loads, raw: draft.text)
+            // On a failed write the draft stays, so the retried button press can still save it.
+            if !writeFailed { prefs.setReceipt(chatId, nil) }
             return await reply(token, chatId, replyText, removeKeyboard: true)
         }
         guard let amount = draft.amount, amount > 0 else {
@@ -559,8 +602,9 @@ final class TelegramEngine {
             prefs.setReceipt(chatId, draft)
             return await reply(token, chatId, TelegramCopy.text("sync_amount_type_prompt", language), removeKeyboard: true)
         }
-        prefs.setReceipt(chatId, nil)
-        return await reply(token, chatId, writeReceipt(draft, amount: amount), removeKeyboard: true)
+        let body = writeReceipt(draft, amount: amount)
+        if !writeFailed { prefs.setReceipt(chatId, nil) }
+        return await reply(token, chatId, body, removeKeyboard: true)
     }
 
     private func writeReceipt(_ draft: TelegramReceiptDraft, amount: Double) -> String {
@@ -572,7 +616,14 @@ final class TelegramEngine {
         if draft.kind == "paycheck" {
             let existing = ((try? database.fetchGraph().paychecks) ?? []).contains { $0.weekNumber == ref.weekNumber && $0.year == ref.year }
             if existing { return TelegramCopy.text("sync_paycheck_exists", language, String(ref.weekNumber)) }
-            _ = try? finance.addPaycheck(amount: amount, date: date, company: nil, notes: nil, driverName: draft.driverName, rawText: draft.text, sourceFileName: draft.fileName)
+            do {
+                _ = try finance.addPaycheck(
+                    amount: amount, date: date, company: nil, notes: nil, driverName: draft.driverName,
+                    rawText: draft.text, sourceFileName: draft.fileName
+                )
+            } catch {
+                noteWriteFailure(error)
+            }
             return TelegramCopy.text("sync_last_paycheck", language, TelegramFigures.plainGrouped(amount), String(ref.weekNumber))
         }
         let salt = draft.kind == "def" ? "def" : nil
@@ -583,17 +634,21 @@ final class TelegramEngine {
         if duplicate { return TelegramCopy.text("sync_duplicate_diesel", language) }
         let gallons = draft.gallons ?? 0
         let price = draft.pricePerGallon ?? (gallons > 0 ? amount / gallons : 0)
-        _ = try? finance.addDiesel(
-            gallons: gallons,
-            totalCost: amount,
-            pricePerGallon: price,
-            location: draft.location,
-            state: nil,
-            date: date,
-            odometer: nil,
-            rawText: draft.text,
-            sourceFileName: salt
-        )
+        do {
+            _ = try finance.addDiesel(
+                gallons: gallons,
+                totalCost: amount,
+                pricePerGallon: price,
+                location: draft.location,
+                state: nil,
+                date: date,
+                odometer: nil,
+                rawText: draft.text,
+                sourceFileName: salt
+            )
+        } catch {
+            noteWriteFailure(error)
+        }
         let key = draft.kind == "def" ? "sync_last_def" : "sync_last_diesel"
         return TelegramCopy.text(key, language, TelegramFigures.plainGrouped(amount), String(ref.weekNumber))
     }

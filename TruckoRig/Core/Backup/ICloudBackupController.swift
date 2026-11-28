@@ -618,14 +618,15 @@ enum ICloudBackgroundRegistrar {
         registered = true
         BGTaskScheduler.shared.register(forTaskWithIdentifier: identifier, using: nil) { task in
             guard let task = task as? BGProcessingTask else { return }
+            let once = BackgroundTaskOnce()
             let work = Task { @MainActor in
                 let ok = await ICloudBackupRuntime.performBackgroundSync()
-                task.setTaskCompleted(success: ok)
+                once.complete(task, success: ok)
                 submit()
             }
             task.expirationHandler = {
                 work.cancel()
-                task.setTaskCompleted(success: false)
+                once.complete(task, success: false)
             }
         }
         BGTaskScheduler.shared.register(
@@ -633,13 +634,14 @@ enum ICloudBackgroundRegistrar {
             using: nil
         ) { task in
             guard let task = task as? BGProcessingTask else { return }
+            let once = BackgroundTaskOnce()
             let work = Task { @MainActor in
                 let ok = await ICloudBackupRuntime.performMediaSync()
-                task.setTaskCompleted(success: ok)
+                once.complete(task, success: ok)
             }
             task.expirationHandler = {
                 work.cancel()
-                task.setTaskCompleted(success: false)
+                once.complete(task, success: false)
             }
         }
         #endif

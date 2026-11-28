@@ -69,6 +69,45 @@ final class TelegramEngineTests: XCTestCase {
         XCTAssertEqual(stored.pointB ?? "", "Perrysburg, OH")
     }
 
+    func testCatchUpKeepsAnUpdateTelegramDidNotAccept() async throws {
+        let text = """
+        Trip ID: T-116KYL6KW
+        Total Rate: 2500.00
+        Total Loaded Miles: 850 mi
+        Pu-address: SWF2, Garner, NC
+        Del-address: TOL3, Perrysburg, OH
+        """
+        let transport = ScriptedTelegramTransport(
+            getUpdates: .success(TelegramHTTPResponse(status: 200, body: try updatesJSON(chat: 7, text: text)))
+        )
+        transport.acceptsMessages = false
+        let harness = try makeHarness(transport: transport)
+        harness.prefs.chatId = 7
+        let outcome = await harness.engine.catchUp(token: token)
+        XCTAssertTrue(outcome.failed)
+        // The offset stays put, so the next poll retries the update instead of dropping it.
+        XCTAssertEqual(harness.prefs.offset, 0)
+        XCTAssertEqual(harness.prefs.poison(8), 1)
+    }
+
+    func testTypoInFollowUpKeepsThePartialLoad() async throws {
+        let transport = ScriptedTelegramTransport(
+            getUpdates: .success(TelegramHTTPResponse(status: 200, body: try updatesJSON(chat: 7, text: "abc")))
+        )
+        let harness = try makeHarness(transport: transport)
+        harness.prefs.chatId = 7
+        var fields = LoadFields()
+        fields.tripId = "T-116KYL6KW"
+        fields.pointA = "Garner, NC"
+        fields.pointB = "Perrysburg, OH"
+        harness.prefs.setPartialLoad("7", TelegramPartialDraft(fields: fields, raw: "T-116KYL6KW"))
+        _ = await harness.engine.runOnce(token: token)
+        let kept = try XCTUnwrap(harness.prefs.partialLoad("7"))
+        XCTAssertEqual(kept.tripId, "T-116KYL6KW")
+        XCTAssertEqual(kept.invalidReplies, 1)
+        XCTAssertTrue(try harness.database.loads().isEmpty)
+    }
+
     private let token = "123456789:AAHabcdefghijklmnopqrstuvwxyz0123456789"
 
     private struct Harness {
@@ -115,7 +154,10 @@ private final class JournalWrites: @unchecked Sendable {
 /// Records every URL and answers `getUpdates` from a script. Other methods succeed.
 final class ScriptedTelegramTransport: TelegramTransport, @unchecked Sendable {
     var getUpdates: Result<TelegramHTTPResponse, Error>
+    /// When false, `sendMessage` answers 500 so the update counts as failed.
+    var acceptsMessages = true
     private(set) var urls: [String] = []
+    private(set) var sentTexts: [String] = []
 
     init(getUpdates: Result<TelegramHTTPResponse, Error>) {
         self.getUpdates = getUpdates
@@ -125,6 +167,10 @@ final class ScriptedTelegramTransport: TelegramTransport, @unchecked Sendable {
         urls.append(request.url)
         if request.url.contains("/getUpdates") {
             return try getUpdates.get()
+        }
+        if request.url.contains("/sendMessage") {
+            sentTexts.append(request.body ?? "")
+            if !acceptsMessages { return TelegramHTTPResponse(status: 500, body: #"{"ok":false}"#) }
         }
         return TelegramHTTPResponse(status: 200, body: #"{"ok":true,"result":true}"#)
     }

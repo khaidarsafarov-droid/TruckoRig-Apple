@@ -87,4 +87,26 @@ final class LoadFieldsExtractorTests: XCTestCase {
         XCTAssertEqual(draft.load.pointB, "Montgomery, PA")
         XCTAssertTrue(draft.missingKeys.isEmpty)
     }
+
+    func testTypoInFollowUpKeepsTheDraft() throws {
+        var draft = TelegramPartialDraft(fields: LoadFields(), raw: "")
+        draft.tripId = "T-114R1S5MH"
+        XCTAssertEqual(draft.missingKeys.first, "rate")
+        XCTAssertEqual(IncompleteLoadFill.classify(draft, reply: "abc"), .invalid(field: "rate"))
+        XCTAssertNil(IncompleteLoadFill.apply(draft, reply: "abc"))
+        XCTAssertEqual(IncompleteLoadFill.classify(draft, reply: "/cancel"), .notAnswer)
+        let paste = String(repeating: "Pickup somewhere far away. ", count: 3)
+        XCTAssertEqual(IncompleteLoadFill.classify(draft, reply: paste), .notAnswer)
+        guard case .filled(let filled) = IncompleteLoadFill.classify(draft, reply: "$1,900") else {
+            return XCTFail("a money reply must fill the rate")
+        }
+        XCTAssertEqual(filled.rate, 1900)
+        XCTAssertNil(filled.invalidReplies)
+    }
+
+    func testOldDraftWithoutCounterStillDecodes() throws {
+        let json = #"{"tripId":"T-1","rate":0,"miles":0,"pointA":"","pointB":"","raw":"x"}"#
+        let draft = try JSONDecoder().decode(TelegramPartialDraft.self, from: Data(json.utf8))
+        XCTAssertNil(draft.invalidReplies)
+    }
 }
