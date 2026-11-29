@@ -48,32 +48,53 @@ struct GoogleHeatmapMap: UIViewRepresentable {
     final class Coordinator: NSObject, GMSMapViewDelegate {
         var onSelect: (String) -> Void
         weak var mapView: GMSMapView?
-        private var signature = ""
+        /// One overlay per painted polygon, in the order SwiftUI handed them over.
+        private var overlays: [GMSPolygon] = []
+        private var styles: [String] = []
+        /// State codes in order. Same shapes means only colors can have changed.
+        private var shapeKey = ""
 
         init(onSelect: @escaping (String) -> Void) {
             self.onSelect = onSelect
         }
 
         func apply(_ polygons: [PaintedStatePolygon], on mapView: GMSMapView) {
-            let next = polygons.map { "\($0.stateCode):\($0.fillHex):\($0.strokeWidth):\($0.zIndex)" }
-                .joined(separator: "|")
-            guard next != signature else { return }
-            signature = next
+            let nextShapes = polygons.map(\.stateCode).joined(separator: "|")
+            let nextStyles = polygons.map(Self.style)
+            if nextShapes == shapeKey, overlays.count == polygons.count {
+                // Same states: restyle only the polygons whose fill, stroke or order changed.
+                for index in polygons.indices where nextStyles[index] != styles[index] {
+                    paint(overlays[index], with: polygons[index])
+                }
+                styles = nextStyles
+                return
+            }
+            shapeKey = nextShapes
+            styles = nextStyles
             mapView.clear()
-            for polygon in polygons {
+            overlays = polygons.map { polygon in
                 let overlay = GMSPolygon()
                 overlay.path = path(polygon.outer)
                 if !polygon.holes.isEmpty {
                     overlay.holes = polygon.holes.map(path)
                 }
-                overlay.fillColor = Self.color(polygon.fillHex)
-                overlay.strokeColor = Self.color(polygon.strokeHex)
-                overlay.strokeWidth = polygon.strokeWidth
-                overlay.zIndex = Int32(polygon.zIndex)
+                paint(overlay, with: polygon)
                 overlay.isTappable = true
                 overlay.userData = polygon.stateCode
                 overlay.map = mapView
+                return overlay
             }
+        }
+
+        private static func style(_ polygon: PaintedStatePolygon) -> String {
+            "\(polygon.fillHex):\(polygon.strokeHex):\(polygon.strokeWidth):\(polygon.zIndex)"
+        }
+
+        private func paint(_ overlay: GMSPolygon, with polygon: PaintedStatePolygon) {
+            overlay.fillColor = Self.color(polygon.fillHex)
+            overlay.strokeColor = Self.color(polygon.strokeHex)
+            overlay.strokeWidth = polygon.strokeWidth
+            overlay.zIndex = Int32(polygon.zIndex)
         }
 
         func mapView(_ mapView: GMSMapView, didTap overlay: GMSOverlay) {

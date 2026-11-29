@@ -190,7 +190,8 @@ final class TelegramEngine {
             let body = completePartial(chatId, text) ?? ingestReply(text, date: date, fileName: nil, chatId: chatId)
             if await deliverIngest(token, chatId, body) { return true }
         case .importText(let chatId, let text):
-            if await reply(token, chatId, importReply(text, fileName: nil), removeKeyboard: true) { return true }
+            let body = await importReply(text, fileName: nil)
+            if await reply(token, chatId, body, removeKeyboard: true) { return true }
         case .restoreText(let chatId, let text, let date):
             prefs.touchRestore(chatId)
             if await reply(token, chatId, restoreReply(text, date: date), removeKeyboard: true) { return true }
@@ -213,7 +214,8 @@ final class TelegramEngine {
     }
 
     private func routerContext(for chatId: String) -> TelegramRouterContext {
-        let graph = (try? database.fetchGraph()) ?? AppDatabase.StoredGraph(
+        // Only the tables the router counts; photos, scans and maintenance are not read per update.
+        let graph = (try? database.fetchSlice([.loads, .paychecks, .diesel])) ?? AppDatabase.StoredGraph(
             loads: [], paychecks: [], diesel: [], maintenance: [], maintenanceArchive: [],
             photos: [], scans: [], profile: nil, expenses: [], perDiemOverrides: []
         )
@@ -385,17 +387,20 @@ final class TelegramEngine {
         return lines.joined(separator: "\n\n")
     }
 
-    private func importReply(_ text: String, fileName: String?) -> String {
+    private func importReply(_ text: String, fileName: String?) async -> String {
         let started = Date()
-        let messages: [TelegramExportMessage]
-        if let fileName, TelegramFiles.isHTML(fileName, mime: nil) || TelegramExportText.isHTMLExport(text) {
-            messages = TelegramExportText.htmlMessages(text)
-        } else if let fileName, TelegramFiles.isJSON(fileName, mime: nil) || TelegramExportText.isJSONExport(text) {
-            messages = TelegramExportText.jsonMessages(text)
-        } else {
-            messages = [TelegramExportMessage(text: text, reference: nil)]
-        }
-        let loads = TelegramExportText.loads(in: messages)
+        // Splitting and parsing a chat export is the slow part; keep it off the main actor.
+        let loads = await Task.detached(priority: .userInitiated) {
+            let messages: [TelegramExportMessage]
+            if let fileName, TelegramFiles.isHTML(fileName, mime: nil) || TelegramExportText.isHTMLExport(text) {
+                messages = TelegramExportText.htmlMessages(text)
+            } else if let fileName, TelegramFiles.isJSON(fileName, mime: nil) || TelegramExportText.isJSONExport(text) {
+                messages = TelegramExportText.jsonMessages(text)
+            } else {
+                messages = [TelegramExportMessage(text: text, reference: nil)]
+            }
+            return TelegramExportText.loads(in: messages)
+        }.value
         let cap = (fileName?.lowercased().hasSuffix(".json") == true) ? TelegramBotAPI.jsonImportMaxLoads : TelegramBotAPI.importMaxLoads
         if loads.count > cap {
             return TelegramCopy.text("sync_import_too_many", language, String(loads.count), String(cap))
@@ -667,7 +672,8 @@ final class TelegramEngine {
         }
         if fetch.bulk || TelegramFiles.isHTML(fetch.fileName, mime: fetch.mime) || TelegramFiles.isJSON(fetch.fileName, mime: fetch.mime) || TelegramFiles.isExportText(name: fetch.fileName, mime: fetch.mime) {
             let text = String(decoding: data, as: UTF8.self)
-            return await reply(token, fetch.chatId, importReply(text, fileName: fetch.fileName), removeKeyboard: true)
+            let body = await importReply(text, fileName: fetch.fileName)
+            return await reply(token, fetch.chatId, body, removeKeyboard: true)
         }
         if let image = UIImage(data: data), let recognition = await OCRService.recognizeText(in: image), !recognition.text.isEmpty {
             let body = ingestReply(recognition.text, date: fetch.date, fileName: fetch.fileName, chatId: fetch.chatId)
