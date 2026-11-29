@@ -88,6 +88,7 @@ struct SettingsPremiumSection: View {
                 SubscriptionLegalNotice(
                     priceText: premium.displayPrice,
                     includesFreeMonth: premium.includesFreeMonth,
+                    trialLength: premium.trialLength(for: .monthly),
                     textColor: Color.heroTextMuted,
                     linkColor: Color.heroText
                 )
@@ -135,6 +136,8 @@ struct PremiumPaywallSheet: View {
             annualPriceText: premium.annualDisplayPrice,
             annualIncludesFreeMonth: premium.includesFreeMonth(for: .annual),
             annualSavingsPercent: premium.annualSavingsPercent,
+            trialLength: premium.trialLength(for: .monthly),
+            annualTrialLength: premium.trialLength(for: .annual),
             onSubscribe: { Task { await premium.purchase() } },
             onRestore: { Task { await premium.restore() } },
             onClose: onClose,

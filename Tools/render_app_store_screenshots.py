@@ -37,14 +37,14 @@ SLIDES = (
 )
 
 COPY = {
-    "premium_title": "First month free",
+    "premium_title": "7 days free",
     "premium_subtitle": "Then $2.99/month",
     "analytics_title": "Premium numbers",
     "analytics_subtitle": "Paycheck, diesel, and the routes that paid",
     "paywall_title": "TruckoRig Premium",
-    "paywall_body": "The first month is free. After that, the App Store charges $2.99 a month in the United States.",
+    "paywall_body": "The first 7 days are free. After that, the App Store charges $2.99 a month in the United States.",
     "paywall_terms": "Renews every month in the App Store until you cancel.",
-    "subscribe": "Try 1 month free",
+    "subscribe": "Try 7 days free",
     "restore": "Restore purchases",
     "analytics_heading": "My numbers",
     "analytics_sub": "Paychecks, diesel and routes",

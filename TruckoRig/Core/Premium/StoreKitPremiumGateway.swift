@@ -9,6 +9,9 @@ struct PremiumCatalog: Equatable, Sendable {
     /// Annual price from StoreKit. `nil` hides the annual choice (product not created or not returned).
     var annualDisplayPrice: String? = nil
     var annualIncludesFreeMonth: Bool = false
+    /// Free-trial length StoreKit reported for each plan. `nil` uses `StoreTrialLength.fallback`.
+    var monthlyTrial: StoreTrialLength? = nil
+    var annualTrial: StoreTrialLength? = nil
     /// Whole percent the year saves against twelve months, from StoreKit's numeric prices.
     var annualSavingsPercent: Int? = nil
 
@@ -25,6 +28,14 @@ struct PremiumCatalog: Equatable, Sendable {
         switch plan {
         case .monthly: return includesFreeMonth
         case .annual: return annualIncludesFreeMonth
+        }
+    }
+
+    /// Trial length to print for a plan: StoreKit's when known, else 7 days (month) / 14 days (year).
+    func trialLength(for plan: PremiumPlan) -> StoreTrialLength {
+        switch plan {
+        case .monthly: return StoreTrialLength.resolved(monthlyTrial, plan: .monthly)
+        case .annual: return StoreTrialLength.resolved(annualTrial, plan: .annual)
         }
     }
 }
@@ -94,11 +105,15 @@ final class StoreKitPremiumGateway: PremiumGateway {
         let products = try await products()
         let monthly = products[.monthly]
         let annual = products[.annual]
+        // Apple gives one introductory offer per group: a driver who already used it sees no trial.
+        let eligible = await Self.eligibleForIntroOffer(monthly ?? annual)
         return PremiumCatalog(
             displayPrice: monthly?.displayPrice,
-            includesFreeMonth: monthly.map(Self.offersFreeMonth) ?? false,
+            includesFreeMonth: eligible && (monthly.map(Self.offersFreeMonth) ?? false),
             annualDisplayPrice: annual?.displayPrice,
-            annualIncludesFreeMonth: annual.map(Self.offersFreeMonth) ?? false,
+            annualIncludesFreeMonth: eligible && (annual.map(Self.offersFreeMonth) ?? false),
+            monthlyTrial: monthly.flatMap(Self.trialLength),
+            annualTrial: annual.flatMap(Self.trialLength),
             annualSavingsPercent: PremiumPolicy.annualSavingsPercent(monthly: monthly?.price, annual: annual?.price)
         )
     }
@@ -200,6 +215,26 @@ final class StoreKitPremiumGateway: PremiumGateway {
             if let plan = PremiumPlan(productID: product.id) { byPlan[plan] = product }
         }
         return byPlan
+    }
+
+    /// `true` when StoreKit cannot tell (no product), so the copy does not hide a trial by mistake.
+    private static func eligibleForIntroOffer(_ product: Product?) async -> Bool {
+        guard let subscription = product?.subscription else { return true }
+        return await subscription.isEligibleForIntroOffer
+    }
+
+    /// Length of the free introductory offer, straight from StoreKit.
+    private static func trialLength(_ product: Product) -> StoreTrialLength? {
+        guard let intro = product.subscription?.introductoryOffer, intro.paymentMode == .freeTrial else { return nil }
+        let unit: StoreTrialLength.Unit
+        switch intro.period.unit {
+        case .day: unit = .day
+        case .week: unit = .week
+        case .month: unit = .month
+        case .year: unit = .year
+        @unknown default: return nil
+        }
+        return StoreTrialLength(periodValue: intro.period.value, unit: unit, periodCount: intro.periodCount)
     }
 
     private static func offersFreeMonth(_ product: Product) -> Bool {

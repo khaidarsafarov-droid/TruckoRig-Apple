@@ -1,6 +1,167 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "premium.trial.months %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld month"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld months"
+                }
+              }
+            }
+          }
+        },
+        "es": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld mes"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld meses"
+                }
+              }
+            }
+          }
+        },
+        "ru": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld месяц"
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld месяца"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld месяцев"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld месяца"
+                }
+              }
+            }
+          }
+        },
+        "fr": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld mois"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld mois"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "premium.pill.trial %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%@ free" } },
+        "es": { "stringUnit": { "state": "translated", "value": "%@ gratis" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "%@ бесплатно" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Essai gratuit : %@" } }
+      }
+    },
+    "premium.subscribe.trial %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Try %@ free" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Probar %@ gratis" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Попробовать %@ бесплатно" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Essayer %@ gratuitement" } }
+      }
+    },
+    "premium.subscribe.price %@ %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Try %@ free (then %@/month)" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Probar %@ gratis (luego %@/mes)" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Попробовать %@ бесплатно (далее %@/мес)" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Essayer %@ gratuitement (puis %@/mois)" } }
+      }
+    },
+    "premium.subscribe.annual.price %@ %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Try %@ free (then %@/year)" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Probar %@ gratis (luego %@/año)" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Попробовать %@ бесплатно (далее %@/год)" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Essayer %@ gratuitement (puis %@/an)" } }
+      }
+    },
+    "premium.legal.trial %@ %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "TruckoRig Premium is a monthly subscription. The first %@ are free, then %@ per month. It renews until you cancel. Cancel anytime in Settings." } },
+        "es": { "stringUnit": { "state": "translated", "value": "TruckoRig Premium es una suscripción mensual. Los primeros %@ son gratis y después cuesta %@ al mes. Se renueva hasta que la canceles. Cancela cuando quieras en Ajustes." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "TruckoRig Premium — месячная подписка. Первые %@ бесплатно, затем %@ в месяц. Она продлевается, пока вы её не отмените. Отмена в любой момент в Настройках." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "TruckoRig Premium est un abonnement mensuel. Gratuit pendant %@, puis %@ par mois. Il se renouvelle jusqu'à l'annulation. Annulez en tout temps dans Réglages." } }
+      }
+    },
+    "premium.legal.annual.trial %@ %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "TruckoRig Premium yearly is an auto-renewing yearly subscription. The first %@ are free, then %@ per year. It renews until you cancel. Cancel anytime in Settings." } },
+        "es": { "stringUnit": { "state": "translated", "value": "TruckoRig Premium anual es una suscripción anual de renovación automática. Los primeros %@ son gratis y después cuesta %@ al año. Se renueva hasta que la canceles. Cancela cuando quieras en Ajustes." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "TruckoRig Premium на год — автопродлеваемая годовая подписка. Первые %@ бесплатно, затем %@ в год. Она продлевается, пока вы её не отмените. Отмена в любой момент в Настройках." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "TruckoRig Premium annuel est un abonnement annuel à renouvellement automatique. Gratuit pendant %@, puis %@ par an. Il se renouvelle jusqu'à l'annulation. Annulez en tout temps dans Réglages." } }
+      }
+    },
+    "premium.legal.trial.noPrice %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "TruckoRig Premium is an auto-renewing subscription. The first %@ are free, then the App Store price shown at purchase. It renews until you cancel. Cancel anytime in Settings." } },
+        "es": { "stringUnit": { "state": "translated", "value": "TruckoRig Premium es una suscripción de renovación automática. Los primeros %@ son gratis y después se cobra el precio del App Store que ves al comprar. Se renueva hasta que la canceles. Cancela cuando quieras en Ajustes." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "TruckoRig Premium — автопродлеваемая подписка. Первые %@ бесплатно, затем цена App Store, которую вы увидите при покупке. Она продлевается, пока вы её не отмените. Отмена в любой момент в Настройках." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "TruckoRig Premium est un abonnement à renouvellement automatique. Gratuit pendant %@, puis le prix de l'App Store affiché à l'achat. Il se renouvelle jusqu'à l'annulation. Annulez en tout temps dans Réglages." } }
+      }
+    },
+    "premium.body.trial %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The first %@ are free. After that, the App Store charges the price shown on the button for your country." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Los primeros %@ son gratis. Después, el App Store cobra el precio del botón para tu país." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Первые %@ бесплатно. Дальше App Store списывает цену с кнопки — она зависит от вашей страны." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Gratuit pendant %@. Ensuite, l'App Store facture le prix indiqué sur le bouton pour votre pays." } }
+      }
+    },
     "premium.touch.loads %lld": {
       "extractionState": "manual",
       "localizations": {
@@ -675,15 +836,6 @@
         "fr": { "stringUnit": { "state": "translated", "value": "Moins qu'un gallon de diesel par mois. Vos données restent seulement sur votre téléphone." } }
       }
     },
-    "premium.pill.trial": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "1 month free" } },
-        "es": { "stringUnit": { "state": "translated", "value": "1 mes gratis" } },
-        "ru": { "stringUnit": { "state": "translated", "value": "1 месяц бесплатно" } },
-        "fr": { "stringUnit": { "state": "translated", "value": "1 mois gratuit" } }
-      }
-    },
     "premium.free.photos": {
       "extractionState": "manual",
       "localizations": {
@@ -774,15 +926,6 @@
         "fr": { "stringUnit": { "state": "translated", "value": "Économisez %lld %%" } }
       }
     },
-    "premium.subscribe.annual.price %@": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Try 1 month free (then %@/year)" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Probar 1 mes gratis (luego %@/año)" } },
-        "ru": { "stringUnit": { "state": "translated", "value": "Попробовать 1 месяц бесплатно (далее %@/год)" } },
-        "fr": { "stringUnit": { "state": "translated", "value": "Essayer 1 mois gratuit (puis %@/an)" } }
-      }
-    },
     "premium.subscribe.annual.paid %@": {
       "extractionState": "manual",
       "localizations": {
@@ -790,15 +933,6 @@
         "es": { "stringUnit": { "state": "translated", "value": "Suscribirse — %@/año" } },
         "ru": { "stringUnit": { "state": "translated", "value": "Подписаться — %@/год" } },
         "fr": { "stringUnit": { "state": "translated", "value": "S'abonner — %@/an" } }
-      }
-    },
-    "premium.legal.annual.trial %@": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "TruckoRig Premium yearly is an auto-renewing yearly subscription. The first month is free, then %@ per year. It renews until you cancel. Cancel anytime in Settings." } },
-        "es": { "stringUnit": { "state": "translated", "value": "TruckoRig Premium anual es una suscripción anual de renovación automática. El primer mes es gratis y después cuesta %@ al año. Se renueva hasta que la canceles. Cancela cuando quieras en Ajustes." } },
-        "ru": { "stringUnit": { "state": "translated", "value": "TruckoRig Premium на год — автопродлеваемая годовая подписка. Первый месяц бесплатно, затем %@ в год. Она продлевается, пока вы её не отмените. Отмена в любой момент в Настройках." } },
-        "fr": { "stringUnit": { "state": "translated", "value": "TruckoRig Premium annuel est un abonnement annuel à renouvellement automatique. Le premier mois est gratuit, puis %@ par an. Il se renouvelle jusqu'à l'annulation. Annulez en tout temps dans Réglages." } }
       }
     },
     "premium.legal.annual.paid %@": {
@@ -903,19 +1037,10 @@
     "premium.reminder.body.noPrice %@": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Your free month ends on %@. Then the monthly price in the App Store will be charged." } },
-        "es": { "stringUnit": { "state": "translated", "value": "El mes gratis termina el %@. Después se cobrará el precio mensual del App Store." } },
-        "ru": { "stringUnit": { "state": "translated", "value": "Бесплатный месяц заканчивается %@, дальше App Store спишет цену подписки" } },
-        "fr": { "stringUnit": { "state": "translated", "value": "Votre mois gratuit se termine le %@. Ensuite, le prix mensuel de l'App Store sera facturé." } }
-      }
-    },
-    "premium.legal.trial.noPrice": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "TruckoRig Premium is an auto-renewing subscription. The first month is free, then the App Store price shown at purchase. It renews until you cancel. Cancel anytime in Settings." } },
-        "es": { "stringUnit": { "state": "translated", "value": "TruckoRig Premium es una suscripción de renovación automática. El primer mes es gratis y después se cobra el precio del App Store que ves al comprar. Se renueva hasta que la canceles. Cancela cuando quieras en Ajustes." } },
-        "ru": { "stringUnit": { "state": "translated", "value": "TruckoRig Premium — автопродлеваемая подписка. Первый месяц бесплатно, затем цена App Store, которую вы увидите при покупке. Она продлевается, пока вы её не отмените. Отмена в любой момент в Настройках." } },
-        "fr": { "stringUnit": { "state": "translated", "value": "TruckoRig Premium est un abonnement à renouvellement automatique. Le premier mois est gratuit, puis le prix de l'App Store affiché à l'achat. Il se renouvelle jusqu'à l'annulation. Annulez en tout temps dans Réglages." } }
+        "en": { "stringUnit": { "state": "translated", "value": "Your free trial ends on %@. Then the subscription price in the App Store will be charged." } },
+        "es": { "stringUnit": { "state": "translated", "value": "La prueba gratis termina el %@. Después se cobrará el precio de la suscripción del App Store." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Пробный период заканчивается %@, дальше App Store спишет цену подписки" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Votre essai gratuit se termine le %@. Ensuite, le prix de l'abonnement de l'App Store sera facturé." } }
       }
     },
     "premium.legal.paid.noPrice": {
@@ -5722,25 +5847,25 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The first month is free. After that, the App Store charges the price shown on the button for your country."
+            "value": "The App Store charges the price shown on the button for your country."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "El primer mes es gratis. Después, el App Store cobra el precio del botón para tu país."
+            "value": "El App Store cobra el precio del botón para tu país."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Первый месяц бесплатно. Дальше App Store списывает цену с кнопки — она зависит от вашей страны."
+            "value": "App Store списывает цену с кнопки — она зависит от вашей страны."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le premier mois est gratuit. Ensuite, l'App Store facture le prix indiqué sur le bouton pour votre pays."
+            "value": "L'App Store facture le prix indiqué sur le bouton pour votre pays."
           }
         }
       }
@@ -5925,25 +6050,25 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "You're on the free version. The free month has not started — it starts only after you subscribe in the App Store."
+            "value": "You're on the free version. The App Store free trial has not started — it starts only after you subscribe in the App Store."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Estás en la versión gratis. El mes gratis aún no ha empezado: empieza solo al suscribirte en el App Store."
+            "value": "Estás en la versión gratis. La prueba gratis del App Store aún no ha empezado: empieza solo al suscribirte en el App Store."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Вы на бесплатной версии. Бесплатный месяц ещё не начался — он стартует только после подписки в App Store."
+            "value": "Вы на бесплатной версии. Пробный период App Store ещё не начался — он стартует только после подписки в App Store."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vous utilisez la version gratuite. Le mois gratuit n'a pas commencé — il ne commence qu'après votre abonnement dans l'App Store."
+            "value": "Vous utilisez la version gratuite. L'essai gratuit de l'App Store n'a pas commencé — il ne commence qu'après votre abonnement dans l'App Store."
           }
         }
       }
@@ -6012,25 +6137,25 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your free month ends on %@. Then %@/month will be charged."
+            "value": "Your free trial ends on %@. Then %@ will be charged."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "El mes gratis termina el %@. Después se cobrará %@/mes."
+            "value": "La prueba gratis termina el %@. Después se cobrará %@."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Бесплатный месяц заканчивается %@, дальше %@ в месяц"
+            "value": "Пробный период заканчивается %@, дальше %@"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Votre mois gratuit se termine le %@. Ensuite, %@/mois sera facturé."
+            "value": "Votre essai gratuit se termine le %@. Ensuite, %@ sera facturé."
           }
         }
       }
@@ -6041,25 +6166,25 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Free month ending"
+            "value": "Free trial ending"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "El mes gratis termina"
+            "value": "La prueba gratis termina"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Бесплатный месяц заканчивается"
+            "value": "Пробный период заканчивается"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fin du mois gratuit"
+            "value": "Fin de l'essai gratuit"
           }
         }
       }
@@ -6099,25 +6224,25 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Try 1 month free"
+            "value": "Try Premium"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Probar 1 mes gratis"
+            "value": "Probar Premium"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Попробовать 1 месяц бесплатно"
+            "value": "Попробовать Premium"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Essayer 1 mois gratuit"
+            "value": "Essayer Premium"
           }
         }
       }
@@ -6147,35 +6272,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "S'abonner — %@/mois"
-          }
-        }
-      }
-    },
-    "premium.subscribe.price %@": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Try 1 month free (then %@/month)"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Probar 1 mes gratis (luego %@/mes)"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Попробовать 1 месяц бесплатно (далее %@/мес)"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Essayer 1 mois gratuit (puis %@/mois)"
           }
         }
       }
@@ -6263,35 +6359,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Conditions d'utilisation (CLUF)"
-          }
-        }
-      }
-    },
-    "premium.legal.trial %@": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "TruckoRig Premium is a monthly subscription. The first month is free, then %@ per month. It renews until you cancel. Cancel anytime in Settings."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "TruckoRig Premium es una suscripción mensual. El primer mes es gratis y después cuesta %@ al mes. Se renueva hasta que la canceles. Cancela cuando quieras en Ajustes."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "TruckoRig Premium — месячная подписка. Первый месяц бесплатно, затем %@ в месяц. Она продлевается, пока вы её не отмените. Отмена в любой момент в Настройках."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "TruckoRig Premium est un abonnement mensuel. Le premier mois est gratuit, puis %@ par mois. Il se renouvelle jusqu'à l'annulation. Annulez en tout temps dans Réglages."
           }
         }
       }

@@ -193,12 +193,10 @@ final class PaywallFeatureListTests: XCTestCase {
     ]
 
     private static let body: [(String, String)] = [
-        ("en", "The first month is free. After that, the App Store charges the price shown on the button "
-            + "for your country."),
-        ("ru", "Первый месяц бесплатно. Дальше App Store списывает цену с кнопки — она зависит от вашей страны."),
-        ("es", "El primer mes es gratis. Después, el App Store cobra el precio del botón para tu país."),
-        ("fr", "Le premier mois est gratuit. Ensuite, l'App Store facture le prix indiqué sur le bouton "
-            + "pour votre pays."),
+        ("en", "The App Store charges the price shown on the button for your country."),
+        ("ru", "App Store списывает цену с кнопки — она зависит от вашей страны."),
+        ("es", "El App Store cobra el precio del botón para tu país."),
+        ("fr", "L'App Store facture le prix indiqué sur le bouton pour votre pays."),
     ]
 
     /// locale, title, benefit. Order matches `PaywallFeature.allCases`.
