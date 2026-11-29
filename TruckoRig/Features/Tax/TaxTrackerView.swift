@@ -98,7 +98,13 @@ struct TaxTrackerView: View {
                     SoftCard {
                         Text("tax.nextQuarter \(estimate.nextQuarterLabel)")
                             .font(.appHeadline)
-                        Text("tax.inDays \(estimate.daysUntilNextQuarter)")
+                        Group {
+                            if estimate.daysUntilNextQuarter == 0 {
+                                Text("tax.dueToday")
+                            } else {
+                                Text("tax.inDays \(estimate.daysUntilNextQuarter)")
+                            }
+                        }
                             .font(.appCaption)
                             .foregroundStyle(Color.forestTextSecondary)
                     }

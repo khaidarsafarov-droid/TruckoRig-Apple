@@ -18236,6 +18236,15 @@
         }
       }
     },
+    "tax.dueToday": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Due today" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Vence hoy" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Срок сегодня" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Échéance aujourd'hui" } }
+      }
+    },
     "tax.income": {
       "extractionState": "manual",
       "localizations": {
