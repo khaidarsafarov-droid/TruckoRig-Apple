@@ -42,7 +42,8 @@ struct LegalDocumentLinks: View {
 
 /// Price, period, free trial, and how to cancel. Guideline 3.1.2.
 struct SubscriptionLegalNotice: View {
-    var priceText: String
+    /// StoreKit price. `nil` (not loaded) keeps the terms without a number.
+    var priceText: String?
     var includesFreeMonth: Bool
     var textColor: Color = .forestTextSecondary
     var linkColor: Color = .forestPrimary
@@ -59,6 +60,9 @@ struct SubscriptionLegalNotice: View {
     }
 
     private var disclosure: LocalizedStringKey {
+        guard let priceText else {
+            return includesFreeMonth ? "premium.legal.trial.noPrice" : "premium.legal.paid.noPrice"
+        }
         if includesFreeMonth {
             return "premium.legal.trial \(priceText)"
         }

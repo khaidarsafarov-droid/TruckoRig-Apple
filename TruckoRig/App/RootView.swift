@@ -36,6 +36,7 @@ struct RootView: View {
                     TelegramBackgroundRegistrar.submit()
                     ICloudBackgroundRegistrar.submit()
                     appState.icloud.start()
+                    Task { await appState.premium.refreshIfStale() }
                 } else if phase == .background {
                     TelegramBackgroundRegistrar.submit()
                     ICloudBackgroundRegistrar.submit()
