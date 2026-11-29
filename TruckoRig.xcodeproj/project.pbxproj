@@ -117,6 +117,7 @@
 		83CD9B859D55E2203BE15087 /* DateFormatCache.swift */ = {isa = PBXBuildFile; fileRef = 5F2C3151E13094EEB1620E61 /* DateFormatCache.swift */; };
 		0A5466476D266FA9021B8563 /* GoalHeadline.swift */ = {isa = PBXBuildFile; fileRef = 8843A0F6E9846D511436076E /* GoalHeadline.swift */; };
 		A2B2C1D2AECD92AEDCC57D80 /* GoalMoneyMath.swift */ = {isa = PBXBuildFile; fileRef = 9EAEBE3183224DD8538AFFEC /* GoalMoneyMath.swift */; };
+		D17CA4EDC75FEEE47384ECE3 /* GoalNetMath.swift */ = {isa = PBXBuildFile; fileRef = 78A54791C9E0A958385FFB08 /* GoalNetMath.swift */; };
 		B9201D8E99B6550737AC9D20 /* LoadYieldCalculator.swift */ = {isa = PBXBuildFile; fileRef = 6276B810B4D94930DEACA223 /* LoadYieldCalculator.swift */; };
 		FBB26F7A7CEBA02D76DCC57B /* OnRoadCalendar.swift */ = {isa = PBXBuildFile; fileRef = C9586AD73DA70791A70A65EE /* OnRoadCalendar.swift */; };
 		E35E372B80EE11DC8A2B3F50 /* PeriodFinance.swift */ = {isa = PBXBuildFile; fileRef = AB6A692E324ABCB3AEA2BE7E /* PeriodFinance.swift */; };
@@ -357,6 +358,7 @@
 		B8F39BCE2F5F853C1462161A /* DateFormatCache.swift */ = {isa = PBXBuildFile; fileRef = 5F2C3151E13094EEB1620E61 /* DateFormatCache.swift */; };
 		E55058AC1E4DCC08C9B5200A /* GoalHeadline.swift */ = {isa = PBXBuildFile; fileRef = 8843A0F6E9846D511436076E /* GoalHeadline.swift */; };
 		9C2431F7BCA060C8598B645B /* GoalMoneyMath.swift */ = {isa = PBXBuildFile; fileRef = 9EAEBE3183224DD8538AFFEC /* GoalMoneyMath.swift */; };
+		EAE70C645A428C1166E8C6C6 /* GoalNetMath.swift */ = {isa = PBXBuildFile; fileRef = 78A54791C9E0A958385FFB08 /* GoalNetMath.swift */; };
 		F86AED66F39751207C742F2C /* LoadYieldCalculator.swift */ = {isa = PBXBuildFile; fileRef = 6276B810B4D94930DEACA223 /* LoadYieldCalculator.swift */; };
 		8D4F186D0BE353553EF9A512 /* OnRoadCalendar.swift */ = {isa = PBXBuildFile; fileRef = C9586AD73DA70791A70A65EE /* OnRoadCalendar.swift */; };
 		0341A7087BF8161A12E13F7A /* PeriodFinance.swift */ = {isa = PBXBuildFile; fileRef = AB6A692E324ABCB3AEA2BE7E /* PeriodFinance.swift */; };
@@ -680,6 +682,7 @@
 		5F2C3151E13094EEB1620E61 /* DateFormatCache.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DateFormatCache.swift"; sourceTree = "<group>"; };
 		8843A0F6E9846D511436076E /* GoalHeadline.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GoalHeadline.swift"; sourceTree = "<group>"; };
 		9EAEBE3183224DD8538AFFEC /* GoalMoneyMath.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GoalMoneyMath.swift"; sourceTree = "<group>"; };
+		78A54791C9E0A958385FFB08 /* GoalNetMath.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GoalNetMath.swift"; sourceTree = "<group>"; };
 		6276B810B4D94930DEACA223 /* LoadYieldCalculator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "LoadYieldCalculator.swift"; sourceTree = "<group>"; };
 		C9586AD73DA70791A70A65EE /* OnRoadCalendar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "OnRoadCalendar.swift"; sourceTree = "<group>"; };
 		AB6A692E324ABCB3AEA2BE7E /* PeriodFinance.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PeriodFinance.swift"; sourceTree = "<group>"; };
@@ -1296,6 +1299,7 @@
 				5F2C3151E13094EEB1620E61 /* DateFormatCache.swift */,
 				8843A0F6E9846D511436076E /* GoalHeadline.swift */,
 				9EAEBE3183224DD8538AFFEC /* GoalMoneyMath.swift */,
+				78A54791C9E0A958385FFB08 /* GoalNetMath.swift */,
 				6276B810B4D94930DEACA223 /* LoadYieldCalculator.swift */,
 				C9586AD73DA70791A70A65EE /* OnRoadCalendar.swift */,
 				AB6A692E324ABCB3AEA2BE7E /* PeriodFinance.swift */,
@@ -2309,6 +2313,7 @@
 				83CD9B859D55E2203BE15087 /* DateFormatCache.swift */,
 				0A5466476D266FA9021B8563 /* GoalHeadline.swift */,
 				A2B2C1D2AECD92AEDCC57D80 /* GoalMoneyMath.swift */,
+				D17CA4EDC75FEEE47384ECE3 /* GoalNetMath.swift */,
 				B9201D8E99B6550737AC9D20 /* LoadYieldCalculator.swift */,
 				FBB26F7A7CEBA02D76DCC57B /* OnRoadCalendar.swift */,
 				E35E372B80EE11DC8A2B3F50 /* PeriodFinance.swift */,
@@ -2538,6 +2543,7 @@
 				B8F39BCE2F5F853C1462161A /* DateFormatCache.swift */,
 				E55058AC1E4DCC08C9B5200A /* GoalHeadline.swift */,
 				9C2431F7BCA060C8598B645B /* GoalMoneyMath.swift */,
+				EAE70C645A428C1166E8C6C6 /* GoalNetMath.swift */,
 				F86AED66F39751207C742F2C /* LoadYieldCalculator.swift */,
 				8D4F186D0BE353553EF9A512 /* OnRoadCalendar.swift */,
 				0341A7087BF8161A12E13F7A /* PeriodFinance.swift */,

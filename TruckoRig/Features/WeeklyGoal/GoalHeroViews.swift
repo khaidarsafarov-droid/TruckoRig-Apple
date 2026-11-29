@@ -6,11 +6,16 @@ struct GoalHeroCard: View {
     let progress: WeeklyGoalProgress
     let measurement: MeasurementSystem
     let onEdit: () -> Void
+    /// Gross / after-diesel switch and breakeven; nil keeps the plain gross header.
+    var basis: GoalHeroBasis?
 
     var body: some View {
         SoftCard {
             if GoalHeadline.isGoalMet(progress) {
                 GoalMetBadge()
+            }
+            if let basis {
+                GoalBasisHeader(basis: basis)
             }
             HStack(spacing: Spacing.section) {
                 GoalProgressRing(progress: progress)
@@ -37,7 +42,11 @@ struct GoalHeroCard: View {
                     }
                 }
             }
-            GoalContextLine(progress: progress, measurement: measurement)
+            if let basis {
+                GoalBasisFooter(basis: basis, earned: progress.currentGross, onSetup: onEdit)
+            }
+            // RPM is always on gross, whatever the header basis.
+            GoalContextLine(progress: basis?.grossProgress ?? progress, measurement: measurement)
         }
     }
 
@@ -130,5 +139,77 @@ struct GoalEmptyCard: View {
                 .font(.appCaption)
                 .foregroundStyle(Color.forestTextSecondary)
         }
+    }
+}
+
+/// Header basis bundle (Android `GoalHeroBasis`).
+struct GoalHeroBasis {
+    var mode: Binding<GoalViewMode>
+    var weekDiesel: Double
+    var fixedCosts: Double
+    /// Gross-basis progress, for the "gross − diesel" line and the loads line.
+    var grossProgress: WeeklyGoalProgress
+}
+
+/// "Gross | After diesel" switch and the earned label above the amount.
+struct GoalBasisHeader: View {
+    let basis: GoalHeroBasis
+
+    var body: some View {
+        Picker("goal.basis", selection: basis.mode) {
+            Text("goal.basis.gross").tag(GoalViewMode.gross)
+            Text("goal.basis.afterDiesel").tag(GoalViewMode.afterDiesel)
+        }
+        .pickerStyle(.segmented)
+        Text(earnedLabel)
+            .font(.appCaption)
+            .foregroundStyle(Color.forestTextSecondary)
+    }
+
+    private var earnedLabel: LocalizedStringKey {
+        basis.mode.wrappedValue == .afterDiesel ? "goal.earned.afterDiesel" : "goal.earned.gross"
+    }
+}
+
+/// "Gross $X − diesel $Y" in after-diesel mode, then breakeven or a one-tap setup link.
+struct GoalBasisFooter: View {
+    let basis: GoalHeroBasis
+    let earned: Double
+    let onSetup: () -> Void
+
+    var body: some View {
+        let mode = basis.mode.wrappedValue
+        if mode == .afterDiesel {
+            let gross = Formatters.money(basis.grossProgress.currentGross)
+            let diesel = Formatters.money(basis.weekDiesel)
+            Text(String(localized: "goal.grossMinusDiesel \(gross) \(diesel)"))
+                .font(.appCaption)
+                .foregroundStyle(Color.forestTextSecondary)
+        }
+        if let breakeven = GoalNetMath.breakeven(
+            earned: earned,
+            fixedCosts: basis.fixedCosts,
+            weekDiesel: basis.weekDiesel,
+            mode: mode
+        ) {
+            Text(breakevenText(breakeven))
+                .font(.appCaptionMedium)
+                .foregroundStyle(breakeven.reached ? Color.brandGoldInk : Color.forestText)
+        } else {
+            Button(action: onSetup) {
+                Text("goal.breakeven.setup").underline()
+            }
+            .buttonStyle(.plain)
+            .font(.appCaption)
+            .foregroundStyle(Color.forestText)
+        }
+    }
+
+    private func breakevenText(_ breakeven: GoalBreakeven) -> String {
+        let threshold = Formatters.money(breakeven.threshold)
+        if breakeven.reached {
+            return String(localized: "goal.breakeven.reached \(threshold)")
+        }
+        return String(localized: "goal.breakeven.left \(Formatters.money(breakeven.left)) \(threshold)")
     }
 }

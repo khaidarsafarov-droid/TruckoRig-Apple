@@ -26048,6 +26048,105 @@
         "es": { "stringUnit": { "state": "translated", "value": "real" } },
         "fr": { "stringUnit": { "state": "translated", "value": "réel" } }
       }
+    },
+    "goal.basis": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Earnings basis" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Основа заработка" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Base de ingresos" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Base des gains" } }
+      }
+    },
+    "goal.basis.gross": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Gross" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Гросс" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Bruto" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Brut" } }
+      }
+    },
+    "goal.basis.afterDiesel": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "After diesel" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "После дизеля" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Tras diésel" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Après gasoil" } }
+      }
+    },
+    "goal.earned.gross": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Earned this week · gross" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Заработано за неделю · гросс" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Ganado esta semana · bruto" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Gagné cette semaine · brut" } }
+      }
+    },
+    "goal.earned.afterDiesel": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Earned this week · after diesel" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Заработано за неделю · после дизеля" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Ganado esta semana · tras diésel" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Gagné cette semaine · après gasoil" } }
+      }
+    },
+    "goal.grossMinusDiesel %@ %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Gross %@ − diesel %@" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Гросс %@ − дизель %@" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Bruto %@ − diésel %@" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Brut %@ − gasoil %@" } }
+      }
+    },
+    "goal.breakeven.reached %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Breakeven %@ — covered" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Окупаемость %@ — пройдена" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Equilibrio %@ — cubierto" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Seuil de rentabilité %@ — atteint" } }
+      }
+    },
+    "goal.breakeven.left %@ %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%@ to breakeven (%@)" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "До окупаемости %@ (из %@)" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Faltan %@ para el equilibrio (%@)" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Encore %@ avant la rentabilité (%@)" } }
+      }
+    },
+    "goal.breakeven.setup": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Add weekly fixed costs to see breakeven" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Укажите фикс-расходы — покажем окупаемость" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Añade costos fijos semanales para ver el equilibrio" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Ajoutez vos frais fixes hebdo pour voir la rentabilité" } }
+      }
+    },
+    "goal.fixedCosts": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Weekly fixed costs (optional)" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Фикс-расходы в неделю (необязательно)" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Costos fijos semanales (opcional)" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Frais fixes hebdo (facultatif)" } }
+      }
+    },
+    "goal.fixedCosts.hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Truck, trailer, insurance — for the breakeven mark" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Трак, прицеп, страховка — для отметки окупаемости" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Camión, remolque, seguro — para el punto de equilibrio" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Camion, remorque, assurance — pour le seuil" } }
+      }
     }
   },
   "version": "1.0"

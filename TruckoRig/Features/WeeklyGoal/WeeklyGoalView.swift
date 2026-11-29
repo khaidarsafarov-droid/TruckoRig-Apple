@@ -7,6 +7,9 @@ struct WeeklyGoalView: View {
 
     private var loads: [Load] { appState.catalog.loads }
     @State private var viewModel = WeeklyGoalViewModel()
+    @AppStorage(GoalPlanKeys.viewMode) private var viewModeRaw = GoalViewMode.gross.rawValue
+    @AppStorage(GoalPlanKeys.fixedCosts) private var fixedCosts: Double = 0
+    @State private var fixedCostsDraft = ""
 
     private var calendar: TruckingWeek { appState.settings.truckingWeek }
 
@@ -22,12 +25,14 @@ struct WeeklyGoalView: View {
             LazyVStack(spacing: Spacing.section) {
                 weekSwitcher
                 if progress.targetAmount > 0 {
+                    let header = headerProgress(progress)
                     GoalHeroCard(
-                        progress: progress,
+                        progress: header,
                         measurement: appState.settings.measurementSystem,
-                        onEdit: startEditing
+                        onEdit: startEditing,
+                        basis: heroBasis(progress)
                     )
-                    paceCard(progress)
+                    paceCard(header)
                 } else {
                     GoalEmptyCard(
                         progress: progress,
@@ -55,9 +60,11 @@ struct WeeklyGoalView: View {
             GoalEditorView(
                 draft: $model.goalDraft,
                 errorKey: $model.goalError,
-                suggestions: suggestedGoals
+                suggestions: suggestedGoals,
+                fixedCostsDraft: $fixedCostsDraft
             ) { newGoal in
                 appState.setWeeklyGoal(newGoal)
+                fixedCosts = WeeklyGoalInput.parseGoalAmount(fixedCostsDraft) ?? 0
             }
         }
         // The widget reads a precomputed snapshot, not the encrypted journal. Republish the
@@ -104,7 +111,35 @@ struct WeeklyGoalView: View {
         .foregroundStyle(Color.forestPrimary)
     }
 
+    // MARK: - Gross / after diesel
+
+    private var viewMode: Binding<GoalViewMode> {
+        Binding(
+            get: { GoalViewMode(rawValue: viewModeRaw) ?? .gross },
+            set: { viewModeRaw = $0.rawValue }
+        )
+    }
+
+    /// Fuel bought in the goal's week (same trucking week as the loads).
+    private func weekDiesel(_ progress: WeeklyGoalProgress) -> Double {
+        let ref = WeekRef(weekNumber: progress.weekNumber, year: progress.year)
+        return appState.catalog.diesel
+            .filter { calendar.week(for: $0.date) == ref }
+            .reduce(0) { $0 + $1.totalCost }
+    }
+
+    /// The header and pace switch basis; the day plan stays on gross (it is built from loads).
+    private func headerProgress(_ progress: WeeklyGoalProgress) -> WeeklyGoalProgress {
+        guard viewMode.wrappedValue == .afterDiesel else { return progress }
+        return GoalNetMath.afterDiesel(progress, weekDiesel: weekDiesel(progress))
+    }
+
+    private func heroBasis(_ progress: WeeklyGoalProgress) -> GoalHeroBasis {
+        GoalHeroBasis(mode: viewMode, weekDiesel: weekDiesel(progress), fixedCosts: fixedCosts, grossProgress: progress)
+    }
+
     private func startEditing() {
+        fixedCostsDraft = fixedCosts > 0 ? WeeklyGoalInput.format(fixedCosts) : ""
         viewModel.goalDraft = WeeklyGoalInput.format(appState.settings.weeklyGoal)
         viewModel.goalError = nil
         viewModel.isEditingGoal = true
@@ -343,6 +378,7 @@ struct GoalEditorView: View {
     @Binding var draft: String
     @Binding var errorKey: String?
     var suggestions: [Double]
+    @Binding var fixedCostsDraft: String
     let onSave: (Double) -> Void
 
     @Environment(\.dismiss) private var dismiss
@@ -375,6 +411,11 @@ struct GoalEditorView: View {
                         }
                     }
                 }
+                SoftTextField(title: "goal.fixedCosts", text: $fixedCostsDraft, keyboard: .decimalPad)
+                    .keyboardFocus(KeyboardField.goalFixedCosts, in: focusBinding)
+                Text("goal.fixedCosts.hint")
+                    .font(.appCaption)
+                    .foregroundStyle(Color.forestTextSecondary)
                 if errorKey != nil {
                     Text("goal.error.amount")
                         .font(.appCaption)
@@ -389,6 +430,12 @@ struct GoalEditorView: View {
                 }
                 ToolbarItem(placement: .cancellationAction) {
                     Button("action.cancel") { dismiss() }
+                }
+            }
+            .onChange(of: fixedCostsDraft) { _, newValue in
+                let sanitized = WeeklyGoalInput.sanitize(newValue)
+                if sanitized != newValue {
+                    fixedCostsDraft = sanitized
                 }
             }
             .onChange(of: draft) { _, newValue in
@@ -430,4 +477,10 @@ enum DayPlanMode {
             self = .plan
         }
     }
+}
+
+/// Goal-screen options stored on the device (not part of the journal backup yet).
+enum GoalPlanKeys {
+    static let viewMode = "truckorig.goalPlan.viewMode"
+    static let fixedCosts = "truckorig.goalPlan.fixedCosts"
 }
