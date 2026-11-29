@@ -10,11 +10,24 @@ struct WeeklyGoalView: View {
     @AppStorage(GoalPlanKeys.viewMode) private var viewModeRaw = GoalViewMode.gross.rawValue
     @AppStorage(GoalPlanKeys.fixedCosts) private var fixedCosts: Double = 0
     @State private var fixedCostsDraft = ""
+    @AppStorage(GoalPlanKeys.offDays) private var offDaysRaw = ""
+    @State private var expandedDay: Date?
 
     private var calendar: TruckingWeek { appState.settings.truckingWeek }
 
+    private var offDays: Set<Date> { GoalOffDays.parse(offDaysRaw, calendar: calendar.calendar) }
+
+    /// Week progress with the schedule and per-day need on work days (days off / 34h resets excluded).
     private var progress: WeeklyGoalProgress {
-        viewModel.progress(loads: loads, target: appState.settings.weeklyGoal, calendar: calendar, locale: AppLocale.locale)
+        let base = viewModel.progress(
+            loads: loads,
+            target: appState.settings.weeklyGoal,
+            calendar: calendar,
+            locale: AppLocale.locale
+        )
+        guard let start = calendar.startDate(of: WeekRef(weekNumber: base.weekNumber, year: base.year)),
+              viewModel.isCurrentWeek(in: calendar) else { return base }
+        return GoalWorkDays.adjust(base, start: start, today: Date(), off: offDays, calendar: calendar.calendar)
     }
 
     var body: some View {
@@ -30,9 +43,22 @@ struct WeeklyGoalView: View {
                         progress: header,
                         measurement: appState.settings.measurementSystem,
                         onEdit: startEditing,
-                        basis: heroBasis(progress)
+                        basis: heroBasis(progress),
+                        streakWeeks: GoalPlanTools.streak(metNewestFirst: pastWeeksMet(progress))
                     )
                     paceCard(header)
+                    // Loads are gross, so the helper works on the gross remainder.
+                    if showsLoadNeed(progress) {
+                        GoalLoadNeedCard(
+                            remaining: progress.remainingAmount,
+                            workDaysLeft: progress.daysRemainingInWeek,
+                            weekRate: GoalHeadline.ratePerMile(
+                                gross: progress.currentGross,
+                                miles: progress.totalMiles
+                            ),
+                            measurement: appState.settings.measurementSystem
+                        )
+                    }
                 } else {
                     GoalEmptyCard(
                         progress: progress,
@@ -198,7 +224,22 @@ struct WeeklyGoalView: View {
             }
             let mode = DayPlanMode(progress)
             ForEach(plan.rows, id: \.date) { row in
-                dayPlanRow(row, needed: plan.dailyNeeded, mode: mode)
+                let isOff = offDays.contains(row.date)
+                Button {
+                    expandedDay = expandedDay == row.date ? nil : row.date
+                } label: {
+                    if isOff && row.gross.cents == 0 {
+                        offDayRow(row)
+                    } else {
+                        dayPlanRow(row, needed: plan.dailyNeeded, mode: mode)
+                    }
+                }
+                .buttonStyle(.plain)
+                if expandedDay == row.date {
+                    GoalDayLoadsPanel(loads: loadsOn(row.date), isOff: isOff) {
+                        toggleOff(row.date)
+                    }
+                }
             }
         }
     }
@@ -243,6 +284,67 @@ struct WeeklyGoalView: View {
             }
         }
         .padding(.vertical, 4)
+        .contentShape(Rectangle())
+    }
+
+    /// A day marked off or a 34h reset: moon mark, no amount, not counted in the plan.
+    private func offDayRow(_ row: DayPlanRow) -> some View {
+        HStack(spacing: 12) {
+            Image(systemName: "moon.zzz.fill")
+                .foregroundStyle(Color.forestTextSecondary)
+                .frame(width: 28, height: 28)
+                .accessibilityLabel(Text("goal.day.off.cd"))
+            VStack(alignment: .leading, spacing: 2) {
+                Text(dayName(row.date))
+                    .font(.appCallout)
+                    .foregroundStyle(Color.forestText)
+                Text(dayDate(row.date))
+                    .font(.appCaption)
+                    .foregroundStyle(Color.forestTextSecondary)
+            }
+            Spacer()
+            VStack(alignment: .trailing, spacing: 2) {
+                Text("—")
+                    .font(.appHeadline)
+                    .foregroundStyle(Color.forestText)
+                Text("goal.day.off")
+                    .font(.appCaption)
+                    .foregroundStyle(Color.forestTextSecondary)
+            }
+        }
+        .padding(.vertical, 4)
+        .contentShape(Rectangle())
+    }
+
+    private func showsLoadNeed(_ progress: WeeklyGoalProgress) -> Bool {
+        progress.remainingAmount > 0 && progress.daysRemainingInWeek > 0 && viewModel.isCurrentWeek(in: calendar)
+    }
+
+    private func toggleOff(_ date: Date) {
+        offDaysRaw = GoalOffDays.toggling(date, in: offDaysRaw, today: Date(), calendar: calendar.calendar)
+    }
+
+    /// Loads that put money on `date`: pickup through finish.
+    private func loadsOn(_ date: Date) -> [Load] {
+        let cal = calendar.calendar
+        let day = cal.startOfDay(for: date)
+        return loads.filter { load in
+            cal.startOfDay(for: load.date) <= day && day <= cal.startOfDay(for: load.effectiveFinishDate)
+        }
+        .sorted { $0.totalRate > $1.totalRate }
+    }
+
+    /// Closed weeks before this one, newest first, judged against the current goal (streak chip).
+    private func pastWeeksMet(_ progress: WeeklyGoalProgress) -> [Bool] {
+        let ref = WeekRef(weekNumber: progress.weekNumber, year: progress.year)
+        return (1...6).map { back in
+            let week = calendar.shift(ref, by: -back)
+            return weekGross(week) >= progress.targetAmount && progress.targetAmount > 0
+        }
+    }
+
+    private func weekGross(_ week: WeekRef) -> Double {
+        loads.filter { $0.weekNumber == week.weekNumber && $0.year == week.year }.reduce(0) { $0 + $1.totalRate }
     }
 
     private func dayMark(_ row: DayPlanRow) -> some View {
@@ -299,6 +401,15 @@ struct WeeklyGoalView: View {
         return formatted.replacingOccurrences(of: ".", with: "").lowercased(with: AppLocale.locale)
     }
 
+    /// "+12%" / "−47%" against the week before.
+    private func weekChange(_ progress: WeeklyGoalProgress) -> String? {
+        let ref = WeekRef(weekNumber: progress.weekNumber, year: progress.year)
+        let previous = weekGross(calendar.shift(ref, by: -1))
+        let change = GoalPlanTools.changePercent(current: progress.currentGross, previous: previous)
+        guard let pct = change else { return nil }
+        return pct > 0 ? "+\(pct)%" : "\(pct)%"
+    }
+
     private func breakdownCard(_ progress: WeeklyGoalProgress) -> some View {
         SoftCard {
             SectionHeader(title: "goal.week")
@@ -309,6 +420,11 @@ struct WeeklyGoalView: View {
                     value: Formatters.miles(progress.totalMiles, system: appState.settings.measurementSystem)
                 )
                 StatTile(title: "stat.daysActive", value: progress.totalActiveDays.formatted(.number.precision(.fractionLength(1)).locale(AppLocale.locale)))
+            }
+            if let change = weekChange(progress) {
+                Text(String(localized: "goal.history.vsLast \(change)"))
+                    .font(.appCaption)
+                    .foregroundStyle(Color.forestTextSecondary)
             }
             HStack {
                 StatTile(title: "goal.remaining", value: Formatters.money(progress.remainingAmount))
@@ -483,4 +599,5 @@ enum DayPlanMode {
 enum GoalPlanKeys {
     static let viewMode = "truckorig.goalPlan.viewMode"
     static let fixedCosts = "truckorig.goalPlan.fixedCosts"
+    static let offDays = "truckorig.goalPlan.offDays"
 }

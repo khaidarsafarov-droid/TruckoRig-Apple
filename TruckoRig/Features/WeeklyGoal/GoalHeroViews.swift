@@ -8,11 +8,17 @@ struct GoalHeroCard: View {
     let onEdit: () -> Void
     /// Gross / after-diesel switch and breakeven; nil keeps the plain gross header.
     var basis: GoalHeroBasis?
+    var streakWeeks = 0
 
     var body: some View {
         SoftCard {
-            if GoalHeadline.isGoalMet(progress) {
-                GoalMetBadge()
+            if GoalHeadline.isGoalMet(progress) || streakWeeks >= 2 {
+                HStack(spacing: Spacing.tight) {
+                    if GoalHeadline.isGoalMet(progress) {
+                        GoalMetBadge()
+                    }
+                    GoalStreakChip(weeks: streakWeeks)
+                }
             }
             if let basis {
                 GoalBasisHeader(basis: basis)

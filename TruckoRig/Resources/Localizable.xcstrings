@@ -26147,6 +26147,141 @@
         "es": { "stringUnit": { "state": "translated", "value": "Camión, remolque, seguro — para el punto de equilibrio" } },
         "fr": { "stringUnit": { "state": "translated", "value": "Camion, remorque, assurance — pour le seuil" } }
       }
+    },
+    "goal.day.off": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "day off / reset" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "выходной / reset" } },
+        "es": { "stringUnit": { "state": "translated", "value": "descanso / reset" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "repos / reset" } }
+      }
+    },
+    "goal.day.off.cd": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Day off or 34-hour reset" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Выходной или 34-часовой reset" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Día libre o reset de 34 h" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Jour de repos ou reset 34 h" } }
+      }
+    },
+    "goal.day.markOff": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Mark day off / 34h reset" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Отметить выходной / 34h reset" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Marcar descanso / reset 34 h" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Marquer repos / reset 34 h" } }
+      }
+    },
+    "goal.day.markWork": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Make it a work day" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Сделать рабочим днём" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Volver a día de trabajo" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Remettre en jour travaillé" } }
+      }
+    },
+    "goal.day.noLoads": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "No loads on this day" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "В этот день грузов нет" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Sin cargas este día" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Aucun chargement ce jour" } }
+      }
+    },
+    "goal.need.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "What load do I need?" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Какой груз нужен?" } },
+        "es": { "stringUnit": { "state": "translated", "value": "¿Qué carga necesito?" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Quel chargement me faut-il ?" } }
+      }
+    },
+    "goal.need.summary %@ %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%@ to go · work days left: %lld" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Осталось %@ · раб. дней: %lld" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Faltan %@ · días de trabajo: %lld" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Reste %@ · jours travaillés : %lld" } }
+      }
+    },
+    "goal.need.oneLoad %@ %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "One load of ~%@ at %@" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "1 груз на ~%@ по %@" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Una carga de ~%@ a %@" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Un chargement de ~%@ à %@" } }
+      }
+    },
+    "goal.need.twoLoads %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "or two loads of %@ each" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "или 2 рейса по %@" } },
+        "es": { "stringUnit": { "state": "translated", "value": "o dos cargas de %@ cada una" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "ou deux chargements de %@ chacun" } }
+      }
+    },
+    "goal.need.rate %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Rate: %@" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Ставка: %@" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Tarifa: %@" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Tarif : %@" } }
+      }
+    },
+    "goal.need.offer": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Broker offer" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Предложение брокера" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Oferta del bróker" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Offre du courtier" } }
+      }
+    },
+    "goal.need.offerCloses": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "This load closes the week" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Этот груз закроет неделю" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Esta carga cierra la semana" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Ce chargement boucle la semaine" } }
+      }
+    },
+    "goal.need.offerLeft %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "After it, %@ still to go" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "После него останется %@" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Después faltarán %@" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Après lui, il restera %@" } }
+      }
+    },
+    "goal.history.vsLast %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%@ vs last week" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "%@ к прошлой неделе" } },
+        "es": { "stringUnit": { "state": "translated", "value": "%@ frente a la semana pasada" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "%@ par rapport à la semaine dernière" } }
+      }
+    },
+    "goal.streak %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Weeks in a row: %lld" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Недель подряд: %lld" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Semanas seguidas: %lld" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Semaines d'affilée : %lld" } }
+      }
     }
   },
   "version": "1.0"
