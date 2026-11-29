@@ -18,6 +18,7 @@ struct JournalView: View {
     @State private var showSurvey = false
     @State private var isChoosingShareFormat = false
     @State private var isShowingCalendar = false
+    @State private var isShowingMonthPicker = false
     @State private var shareActivity: PeriodReportActivity?
     /// iPad split view. The phone list uses `NavigationLink` instead.
     @State private var selectedLoadID: UUID?
@@ -236,6 +237,23 @@ struct JournalView: View {
                 }
             )
         }
+        .sheet(isPresented: $isShowingMonthPicker) {
+            let week = appState.settings.truckingWeek
+            MonthWeekPickerSheet(
+                week: week,
+                availableYears: journalYears,
+                initialMonth: viewModel.selectedMonth ?? Date(),
+                selectedWeek: viewModel.filter == .calendarWeek ? week.week(for: viewModel.selectedDay) : nil,
+                onSelectMonth: { month in
+                    viewModel.selectedMonth = month
+                    viewModel.filter = .thisMonth
+                },
+                onSelectWeek: { ref in
+                    viewModel.selectedDay = week.startDate(of: ref) ?? viewModel.selectedDay
+                    viewModel.filter = .calendarWeek
+                }
+            )
+        }
         .sheet(isPresented: $isAddingLoad) {
             AddLoadView()
                 .presentationDetents([.large])
@@ -381,6 +399,7 @@ struct JournalView: View {
                     dateChip("journal.filter.thisWeek", .thisWeek)
                     dateChip("journal.filter.onDate", .onDate)
                     dateChip("journal.filter.range", .dateRange)
+                    monthChip
                 }
             }
             if model.filter == .onDate || model.filter == .calendarWeek {
@@ -391,6 +410,38 @@ struct JournalView: View {
                 DatePicker("journal.filter.to", selection: $model.rangeEnd, in: model.rangeStart..., displayedComponents: .date)
             }
         }
+    }
+
+    /// Opens the month / week-of-month picker; shows the chosen month while it is active.
+    private var monthChip: some View {
+        let active = viewModel.filter == .thisMonth && viewModel.selectedMonth != nil
+        let title: String = {
+            guard active, let month = viewModel.selectedMonth else {
+                return String(localized: "journal.monthPicker.chip")
+            }
+            let calendar = appState.settings.truckingWeek.calendar
+            return DateUtils.string(month, format: "LLLL yyyy", locale: AppLocale.locale, calendar: calendar)
+                .capitalized(with: AppLocale.locale)
+        }()
+        return Button {
+            isShowingMonthPicker = true
+        } label: {
+            Text(verbatim: title)
+                .font(.appCaptionMedium)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 8)
+                .foregroundStyle(active ? Color.forestOnPrimary : Color.forestText)
+                .background(
+                    active ? AnyShapeStyle(Color.forestPrimary) : AnyShapeStyle(Color.forestSurfaceMuted),
+                    in: Capsule()
+                )
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("journalMonthPicker")
+    }
+
+    private var journalYears: [Int] {
+        Array(Set(loads.map(\.year))).sorted()
     }
 
     private func dateChip(_ key: LocalizedStringKey, _ filter: JournalViewModel.Filter) -> some View {
@@ -502,7 +553,8 @@ struct JournalView: View {
         let scope = PeriodReportBuilder.scope(
             home: PeriodReportShare.homePeriod(for: viewModel.filter),
             selectedDay: viewModel.selectedDay,
-            now: now,
+            // A month picked in the month picker shares that month, not the current one.
+            now: viewModel.filter == .thisMonth ? (viewModel.selectedMonth ?? now) : now,
             week: week
         )
         let request = PeriodReportShare.request(

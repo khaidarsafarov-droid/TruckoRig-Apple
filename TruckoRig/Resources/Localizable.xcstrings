@@ -1,6 +1,87 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "journal.monthPicker.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Choose month" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Elegir mes" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Выберите месяц" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Choisir le mois" } }
+      }
+    },
+    "journal.monthPicker.chip": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Month…" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Mes…" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Месяц…" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Mois…" } }
+      }
+    },
+    "journal.monthPicker.months": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Month" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Mes" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Месяц" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Mois" } }
+      }
+    },
+    "journal.monthPicker.weeks": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Week in month" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Semana del mes" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Неделя в месяце" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Semaine du mois" } }
+      }
+    },
+    "journal.monthPicker.whole": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Whole month" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Mes completo" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Весь месяц" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Mois entier" } }
+      }
+    },
+    "journal.monthPicker.weekN %lld %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Week %lld · %@" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Semana %lld · %@" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Неделя %lld · %@" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Semaine %lld · %@" } }
+      }
+    },
+    "journal.monthPicker.currentWeek %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "This week · %@" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Esta semana · %@" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Эта неделя · %@" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Cette semaine · %@" } }
+      }
+    },
+    "journal.monthPicker.prevYear": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Previous year" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Año anterior" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Предыдущий год" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Année précédente" } }
+      }
+    },
+    "journal.monthPicker.nextYear": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Next year" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Año siguiente" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Следующий год" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Année suivante" } }
+      }
+    },
     "journal.calendar.title": {
       "extractionState": "manual",
       "localizations": {
