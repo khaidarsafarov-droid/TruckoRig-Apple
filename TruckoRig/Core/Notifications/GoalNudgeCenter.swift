@@ -10,7 +10,14 @@ import UserNotifications
 enum GoalNudgeCenter {
     static let identifiers = ["truckorig.goalNudge.pace", "truckorig.goalNudge.result"]
 
-    static func sync(target: Double, gross: Double, weekStart: Date, settings: AppSettings, now: Date = Date()) {
+    static func sync(
+        target: Double,
+        gross: Double,
+        weekStart: Date,
+        settings: AppSettings,
+        premium: Bool,
+        now: Date = Date()
+    ) {
         let center = UNUserNotificationCenter.current()
         center.removePendingNotificationRequests(withIdentifiers: identifiers)
         guard GoalPlanKeys.nudgesEnabled, !UITestLaunch.suppressesSystemPrompts else { return }
@@ -20,6 +27,7 @@ enum GoalNudgeCenter {
             now: now,
             weekStart: weekStart,
             calendar: settings.truckingWeek.calendar,
+            includePace: premium,
             quiet: (settings.quietHoursEnabled, settings.quietStartHour, settings.quietEndHour)
         )
         guard !nudges.isEmpty else { return }

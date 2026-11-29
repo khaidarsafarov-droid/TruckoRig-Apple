@@ -22993,35 +22993,6 @@
         }
       }
     },
-    "premium.locked.goal": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The weekly goal is part of Premium."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Недельная цель входит в Premium."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La meta semanal es Premium."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "L'objectif hebdomadaire fait partie de Premium."
-          }
-        }
-      }
-    },
     "premium.locked.analytics": {
       "extractionState": "manual",
       "localizations": {
@@ -26371,6 +26342,42 @@
         "ru": { "stringUnit": { "state": "translated", "value": "Осталось %@ · отставание" } },
         "es": { "stringUnit": { "state": "translated", "value": "Faltan %@ · atrasado" } },
         "fr": { "stringUnit": { "state": "translated", "value": "Reste %@ · en retard" } }
+      }
+    },
+    "goal.premium.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Plan the rest of the week" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Спланируйте остаток недели" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Planifica el resto de la semana" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Planifiez la fin de la semaine" } }
+      }
+    },
+    "goal.premium.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Ahead / behind schedule, a day-by-day plan with days off, the load helper, after-diesel net and streaks are in Premium." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Опережение или отставание, план по дням с выходными, подбор груза, чистыми после дизеля и серии недель — в Premium." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Adelanto o retraso, plan por días con descansos, ayuda para elegir carga, neto tras diésel y rachas: en Premium." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Avance ou retard, plan jour par jour avec repos, aide au choix du chargement, net après gazole et séries : dans Premium." } }
+      }
+    },
+    "goal.premium.open": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "See Premium" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Открыть Premium" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Ver Premium" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Voir Premium" } }
+      }
+    },
+    "goal.premium.freeNote": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Your goal, progress and week numbers stay free." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Цель, прогресс и цифры недели остаются бесплатными." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Tu meta, el progreso y los números de la semana siguen gratis." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Votre objectif, la progression et les chiffres de la semaine restent gratuits." } }
       }
     }
   },

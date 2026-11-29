@@ -184,7 +184,7 @@ final class AppState {
 
     private func publishAfterReload(_ tables: JournalTables) {
         if tables.contains(.loads) || tables.contains(.profile) {
-            WidgetBridge.publishWeek(loads: catalog.loads, settings: settings)
+            WidgetBridge.publishWeek(loads: catalog.loads, settings: settings, premium: premium.isActive)
         }
         if tables.contains(.loads) {
             ShareImportIndexPublisher.publish(loads: catalog.loads)

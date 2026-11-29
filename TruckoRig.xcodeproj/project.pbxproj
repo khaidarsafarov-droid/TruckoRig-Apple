@@ -283,6 +283,7 @@
 		8B4ED60A785176648990FAB6 /* TaxTrackerView.swift */ = {isa = PBXBuildFile; fileRef = EEC971AF7240CF20B136736B /* TaxTrackerView.swift */; };
 		18F7085EB4CA9E22DBF979DA /* GoalHeroViews.swift */ = {isa = PBXBuildFile; fileRef = F57A85CFD04DDB4A7CF32108 /* GoalHeroViews.swift */; };
 		46527ED5A9313C2DC59FCBD1 /* GoalPlanToolsViews.swift */ = {isa = PBXBuildFile; fileRef = 0F57259814535596016367B0 /* GoalPlanToolsViews.swift */; };
+		4FFA8728B6391558F73B752B /* GoalPremiumTeaser.swift */ = {isa = PBXBuildFile; fileRef = E822C650FE21E68B8D638179 /* GoalPremiumTeaser.swift */; };
 		A6928436493C45AAF99A2C86 /* WeeklyGoalView.swift */ = {isa = PBXBuildFile; fileRef = 46C8B2AA6DFB2A4E36FB5CC5 /* WeeklyGoalView.swift */; };
 		0CF3069F3E4D30BC255B0EDC /* WeeklyGoalViewModel.swift */ = {isa = PBXBuildFile; fileRef = 97B5DAA946E65BA5AF521C8C /* WeeklyGoalViewModel.swift */; };
 		50837DBC0CE305ED0C2549CE /* WeeklyGoalWidgetView.swift */ = {isa = PBXBuildFile; fileRef = 524C870A8264FB24502BC989 /* WeeklyGoalWidgetView.swift */; };
@@ -854,6 +855,7 @@
 		EEC971AF7240CF20B136736B /* TaxTrackerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TaxTrackerView.swift"; sourceTree = "<group>"; };
 		F57A85CFD04DDB4A7CF32108 /* GoalHeroViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GoalHeroViews.swift"; sourceTree = "<group>"; };
 		0F57259814535596016367B0 /* GoalPlanToolsViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GoalPlanToolsViews.swift"; sourceTree = "<group>"; };
+		E822C650FE21E68B8D638179 /* GoalPremiumTeaser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GoalPremiumTeaser.swift"; sourceTree = "<group>"; };
 		46C8B2AA6DFB2A4E36FB5CC5 /* WeeklyGoalView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "WeeklyGoalView.swift"; sourceTree = "<group>"; };
 		97B5DAA946E65BA5AF521C8C /* WeeklyGoalViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "WeeklyGoalViewModel.swift"; sourceTree = "<group>"; };
 		524C870A8264FB24502BC989 /* WeeklyGoalWidgetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "WeeklyGoalWidgetView.swift"; sourceTree = "<group>"; };
@@ -1813,6 +1815,7 @@
 			children = (
 				F57A85CFD04DDB4A7CF32108 /* GoalHeroViews.swift */,
 				0F57259814535596016367B0 /* GoalPlanToolsViews.swift */,
+				E822C650FE21E68B8D638179 /* GoalPremiumTeaser.swift */,
 				46C8B2AA6DFB2A4E36FB5CC5 /* WeeklyGoalView.swift */,
 				97B5DAA946E65BA5AF521C8C /* WeeklyGoalViewModel.swift */,
 			);
@@ -2493,6 +2496,7 @@
 				8B4ED60A785176648990FAB6 /* TaxTrackerView.swift */,
 				18F7085EB4CA9E22DBF979DA /* GoalHeroViews.swift */,
 				46527ED5A9313C2DC59FCBD1 /* GoalPlanToolsViews.swift */,
+				4FFA8728B6391558F73B752B /* GoalPremiumTeaser.swift */,
 				A6928436493C45AAF99A2C86 /* WeeklyGoalView.swift */,
 				0CF3069F3E4D30BC255B0EDC /* WeeklyGoalViewModel.swift */,
 				50837DBC0CE305ED0C2549CE /* WeeklyGoalWidgetView.swift */,

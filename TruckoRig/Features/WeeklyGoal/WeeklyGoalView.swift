@@ -14,6 +14,11 @@ struct WeeklyGoalView: View {
     @AppStorage(GoalPlanKeys.offDays) private var offDaysRaw = ""
     @State private var expandedDay: Date?
     @Environment(\.horizontalSizeClass) private var sizeClass
+    @State private var showPaywall = false
+
+    /// Subscription or the 14-day in-app trial (`PremiumController.isActive`, GB-74/GB-76).
+    /// Free keeps the goal, ring, amount left and the week numbers; the planning tools are teased.
+    private var goalUnlocked: Bool { appState.premium.isActive }
 
     private var calendar: TruckingWeek { appState.settings.truckingWeek }
 
@@ -45,7 +50,7 @@ struct WeeklyGoalView: View {
                         VStack(spacing: Spacing.section) { goalSections(progress) }
                             .frame(maxWidth: .infinity, alignment: .top)
                         VStack(spacing: Spacing.section) {
-                            dayPlanCard(progress)
+                            planSection(progress)
                             breakdownCard(progress)
                         }
                         .frame(maxWidth: .infinity, alignment: .top)
@@ -56,14 +61,17 @@ struct WeeklyGoalView: View {
                 LazyVStack(spacing: Spacing.section) {
                     weekSwitcher
                     goalSections(progress)
-                    dayPlanCard(progress)
+                    planSection(progress)
                     breakdownCard(progress)
                 }
                 .padding(Spacing.standard)
             }
         }
         .forestBackground()
-        .premiumGated("premium.locked.goal")
+        .sheet(isPresented: $showPaywall) {
+            PremiumPaywallSheet(onClose: { showPaywall = false })
+                .environment(appState)
+        }
         .navigationTitle("tab.goal")
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
@@ -80,14 +88,22 @@ struct WeeklyGoalView: View {
                 appState.setWeeklyGoal(newGoal)
                 fixedCosts = WeeklyGoalInput.parseGoalAmount(fixedCostsDraft) ?? 0
                 // Re-plans the Thursday / Saturday reminders with the new goal and switch.
-                WidgetBridge.publishWeek(loads: appState.catalog.loads, settings: appState.settings)
+                WidgetBridge.publishWeek(
+                    loads: appState.catalog.loads,
+                    settings: appState.settings,
+                    premium: goalUnlocked
+                )
             }
         }
         // The widget reads a precomputed snapshot, not the encrypted journal. Republish the
         // current week when this screen recomputes it.
         .task(id: progress) {
             if viewModel.isCurrentWeek(in: calendar) {
-                WidgetBridge.publishWeek(loads: appState.catalog.loads, settings: appState.settings)
+                WidgetBridge.publishWeek(
+                    loads: appState.catalog.loads,
+                    settings: appState.settings,
+                    premium: goalUnlocked
+                )
             }
         }
     }
@@ -98,17 +114,20 @@ struct WeeklyGoalView: View {
     @ViewBuilder
     private func goalSections(_ progress: WeeklyGoalProgress) -> some View {
         if progress.targetAmount > 0 {
-            let header = headerProgress(progress)
+            let header = goalUnlocked ? headerProgress(progress) : progress
             GoalHeroCard(
                 progress: header,
                 measurement: appState.settings.measurementSystem,
                 onEdit: startEditing,
-                basis: heroBasis(progress),
-                streakWeeks: GoalPlanTools.streak(metNewestFirst: pastWeeksMet(progress))
+                basis: goalUnlocked ? heroBasis(progress) : nil,
+                streakWeeks: goalUnlocked ? GoalPlanTools.streak(metNewestFirst: pastWeeksMet(progress)) : 0,
+                premium: goalUnlocked
             )
-            paceCard(header)
+            if goalUnlocked {
+                paceCard(header)
+            }
             // Loads are gross, so the helper works on the gross remainder.
-            if showsLoadNeed(progress) {
+            if goalUnlocked, showsLoadNeed(progress) {
                 GoalLoadNeedCard(
                     remaining: progress.remainingAmount,
                     workDaysLeft: progress.daysRemainingInWeek,
@@ -128,6 +147,18 @@ struct WeeklyGoalView: View {
                 onPick: { appState.setWeeklyGoal($0) },
                 onCustom: startEditing
             )
+        }
+    }
+
+    /// Day plan for Premium; on the free plan the same card under the teaser. No prompt opens by itself.
+    @ViewBuilder
+    private func planSection(_ progress: WeeklyGoalProgress) -> some View {
+        if goalUnlocked || progress.targetAmount <= 0 {
+            dayPlanCard(progress)
+        } else {
+            GoalPremiumTeaser(onOpen: { showPaywall = true }) {
+                dayPlanCard(progress)
+            }
         }
     }
 
@@ -448,7 +479,7 @@ struct WeeklyGoalView: View {
                 )
                 StatTile(title: "stat.daysActive", value: progress.totalActiveDays.formatted(.number.precision(.fractionLength(1)).locale(AppLocale.locale)))
             }
-            if let change = weekChange(progress) {
+            if goalUnlocked, let change = weekChange(progress) {
                 Text(String(localized: "goal.history.vsLast \(change)"))
                     .font(.appCaption)
                     .foregroundStyle(Color.forestTextSecondary)

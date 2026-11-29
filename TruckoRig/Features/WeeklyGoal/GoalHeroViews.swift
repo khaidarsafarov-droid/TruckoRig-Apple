@@ -9,6 +9,8 @@ struct GoalHeroCard: View {
     /// Gross / after-diesel switch and breakeven; nil keeps the plain gross header.
     var basis: GoalHeroBasis?
     var streakWeeks = 0
+    /// Free plan: no ahead/behind verdict (the schedule is a Premium tool).
+    var premium = true
 
     var body: some View {
         SoftCard {
@@ -41,7 +43,7 @@ struct GoalHeroCard: View {
                     .font(.appCaption)
                     .foregroundStyle(Color.forestText)
                     .accessibilityHint(Text("goal.edit"))
-                    if let verdict = verdictText {
+                    if premium, let verdict = verdictText {
                         Text(verdict)
                             .font(.appCaptionMedium)
                             .foregroundStyle(verdictTint)
