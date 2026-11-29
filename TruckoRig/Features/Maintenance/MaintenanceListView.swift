@@ -13,6 +13,7 @@ struct MaintenanceListView: View {
     @State private var showsCamera = false
     @State private var showsLibrary = false
     @State private var viewingReceipt: ReceiptPath?
+    @State private var pendingDeletion: MaintenanceDeletion?
     @State private var isProcessingPhoto = false
     @State private var photoFailed = false
     @State private var archiveSeed = MaintenanceArchiveDraft(serviceDate: "")
@@ -106,6 +107,19 @@ struct MaintenanceListView: View {
         }
         .alert("maintenance.error.save", isPresented: $photoFailed) {
             Button("action.ok") {}
+        }
+        .alert(
+            pendingDeletion?.kind == .visit ? "maintenance.delete.visit.title" : "maintenance.delete.task.title",
+            isPresented: Binding(get: { pendingDeletion != nil }, set: { if !$0 { pendingDeletion = nil } }),
+            presenting: pendingDeletion
+        ) { deletion in
+            Button("action.delete", role: .destructive) {
+                deletion.perform()
+                pendingDeletion = nil
+            }
+            Button("action.cancel", role: .cancel) { pendingDeletion = nil }
+        } message: { deletion in
+            Text(deletion.kind == .visit ? "maintenance.delete.visit.message" : "maintenance.delete.task.message")
         }
     }
 
@@ -213,7 +227,7 @@ struct MaintenanceListView: View {
                 }
                 .buttonStyle(.softSecondary)
                 Spacer()
-                deleteButton { try? appState.financeRepository().delete(item.task) }
+                deleteButton(.task) { try? appState.financeRepository().delete(item.task) }
             }
         }
     }
@@ -265,7 +279,7 @@ struct MaintenanceListView: View {
                         .foregroundStyle(Color.forestTextSecondary)
                 }
                 Spacer()
-                deleteButton { try? appState.financeRepository().delete(task) }
+                deleteButton(.task) { try? appState.financeRepository().delete(task) }
             }
         }
     }
@@ -319,7 +333,7 @@ struct MaintenanceListView: View {
                         .foregroundStyle(Color.forestError)
                 }
                 Spacer(minLength: 0)
-                deleteButton {
+                deleteButton(.visit) {
                     try? appState.financeRepository().deleteVisit(
                         ids: visit.ids,
                         store: MediaStore(scope: appState.persistence.scope)
@@ -329,8 +343,11 @@ struct MaintenanceListView: View {
         }
     }
 
-    private func deleteButton(_ action: @escaping () -> Void) -> some View {
-        Button(role: .destructive, action: action) {
+    /// Nothing is deleted until the driver confirms (Android audit A5).
+    private func deleteButton(_ kind: MaintenanceDeletion.Kind, _ action: @escaping () -> Void) -> some View {
+        Button(role: .destructive) {
+            pendingDeletion = MaintenanceDeletion(kind: kind, perform: action)
+        } label: {
             Image(systemName: "trash")
                 .foregroundStyle(Color.forestTextSecondary)
         }
@@ -416,6 +433,13 @@ private func dateStatus(_ item: MaintenanceProgress) -> String {
     if days < 0 { return String(localized: "maintenance.overdue \(-days)") }
     if days == 0 { return String(localized: "maintenance.due.today") }
     return String(localized: "maintenance.days.left \(days)")
+}
+
+/// A delete waiting for the driver's yes.
+private struct MaintenanceDeletion {
+    enum Kind { case task, visit }
+    let kind: Kind
+    let perform: () -> Void
 }
 
 func linesTotal(_ amount: Double) -> String {

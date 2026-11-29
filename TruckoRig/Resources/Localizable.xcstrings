@@ -1,6 +1,60 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "maintenance.delete.task.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Delete this reminder?" } },
+        "es": { "stringUnit": { "state": "translated", "value": "¿Eliminar este recordatorio?" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Удалить это напоминание?" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Supprimer ce rappel ?" } }
+      }
+    },
+    "maintenance.delete.task.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The reminder and its progress are removed. This can't be undone." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Se eliminan el recordatorio y su progreso. No se puede deshacer." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Напоминание и его прогресс будут удалены. Отменить нельзя." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Le rappel et sa progression seront supprimés. Action irréversible." } }
+      }
+    },
+    "maintenance.delete.visit.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Delete this service record?" } },
+        "es": { "stringUnit": { "state": "translated", "value": "¿Eliminar este registro de servicio?" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Удалить запись о ремонте?" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Supprimer cet entretien ?" } }
+      }
+    },
+    "maintenance.delete.visit.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "All lines and the receipt photo are removed. This can't be undone." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Se eliminan todas las líneas y la foto del recibo. No se puede deshacer." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Все строки и фото чека будут удалены. Отменить нельзя." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Toutes les lignes et la photo du reçu seront supprimées. Action irréversible." } }
+      }
+    },
+    "gallery.delete.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Delete this file?" } },
+        "es": { "stringUnit": { "state": "translated", "value": "¿Eliminar este archivo?" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Удалить этот файл?" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Supprimer ce fichier ?" } }
+      }
+    },
+    "gallery.delete.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "It is removed from the load and from this device. This can't be undone." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Se elimina de la carga y de este dispositivo. No se puede deshacer." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Файл удалится из груза и с этого устройства. Отменить нельзя." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Il sera retiré du chargement et de cet appareil. Action irréversible." } }
+      }
+    },
     "action.back": {
       "extractionState": "manual",
       "localizations": {

@@ -209,6 +209,9 @@ final class AppState {
             guard let self else { return }
             MaintenanceReminderCenter.handle(action: action, taskID: taskID, in: self)
         }
+        premium.observeNotificationRoutes { [weak self] route in
+            Task { @MainActor in self?.open(route) }
+        }
         premium.installNotificationDelegate()
     }
 
@@ -253,6 +256,26 @@ final class AppState {
         case .addLoad:
             selectedTab = .journal
             pendingPresentation = .addLoad
+        }
+    }
+
+    /// Taps on paycheck / diesel reminders and pickup alarms. Opens a screen, never writes.
+    func open(_ route: NotificationTapRoute) {
+        switch route {
+        case .addPaycheck:
+            selectedTab = .journal
+            pendingPresentation = .addPaycheck
+        case .addDiesel:
+            selectedTab = .journal
+            pendingPresentation = .addDiesel
+        case .load(let id):
+            pendingPresentation = nil
+            selectedTab = .journal
+            if catalog.loads.contains(where: { $0.id == id }) {
+                highlightedLoadIDs = [id]
+            }
+        case .trial, .maintenance:
+            break
         }
     }
 

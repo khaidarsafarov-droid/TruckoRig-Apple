@@ -115,6 +115,10 @@ final class PremiumController {
         notificationDelegate.onMaintenance = handler
     }
 
+    func observeNotificationRoutes(_ handler: @escaping (NotificationTapRoute) -> Void) {
+        notificationDelegate.onRoute = handler
+    }
+
     /// The delegate has to exist before a tap on a notification launches the process.
     func installNotificationDelegate() {
         UNUserNotificationCenter.current().delegate = notificationDelegate
