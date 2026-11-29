@@ -188,6 +188,9 @@ struct MainTabView: View {
                 .tag(tab)
             }
         }
+        .onChange(of: appState.selectedTab) { _, _ in
+            FeedbackManager.play(.navSelect)
+        }
     }
 
     @ViewBuilder
@@ -263,6 +266,9 @@ struct SidebarView: View {
             .listStyle(.sidebar)
             .onChange(of: appState.highlightedLoadIDs) { _, ids in
                 if !ids.isEmpty { selection = .journal }
+            }
+            .onChange(of: selection) { _, _ in
+                FeedbackManager.play(.navSelect)
             }
         } detail: {
             NavigationStack {

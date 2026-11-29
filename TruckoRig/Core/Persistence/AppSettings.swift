@@ -36,6 +36,8 @@ final class AppSettings {
         self.weekStart = Self.readEnum(defaults, scope, .weekStart, default: .sunday)
         self.dieselWeekStart = Self.readEnum(defaults, scope, .dieselWeekStart, default: .sunday)
         self.reduceMotion = Self.read(defaults, scope, .reduceMotion, default: false)
+        self.soundEnabled = Self.read(defaults, scope, .soundEnabled, default: true)
+        self.vibrationEnabled = Self.read(defaults, scope, .vibrationEnabled, default: true)
         self.themeMode = Self.readThemeMode(defaults, scope)
         self.oledDark = Self.read(defaults, scope, .oledDark, default: false)
         self.rpmMinProfit = Self.read(defaults, scope, .rpmMinProfit, default: RPMThresholds.default.minProfit)
@@ -87,6 +89,10 @@ final class AppSettings {
     var dieselWeekStart: WeekStartDay { didSet { write(.dieselWeekStart, dieselWeekStart.rawValue) } }
     /// Skips decorative motion. Combined with the system Reduce Motion setting.
     var reduceMotion: Bool { didSet { write(.reduceMotion, reduceMotion) } }
+    /// Android `feedback_sound_enabled`: sound on load add and at the goal.
+    var soundEnabled: Bool { didSet { write(.soundEnabled, soundEnabled) } }
+    /// Android `feedback_vibration_enabled`: short haptic tap.
+    var vibrationEnabled: Bool { didSet { write(.vibrationEnabled, vibrationEnabled) } }
     var rpmMinProfit: Double { didSet { write(.rpmMinProfit, rpmMinProfit) } }
     var rpmTargetProfit: Double { didSet { write(.rpmTargetProfit, rpmTargetProfit) } }
     var onboardingComplete: Bool { didSet { write(.onboardingComplete, onboardingComplete) } }
@@ -177,6 +183,8 @@ final class AppSettings {
         case weekStart
         case dieselWeekStart = "diesel_week_start_day"
         case reduceMotion = "reduce_motion"
+        case soundEnabled = "feedback_sound_enabled"
+        case vibrationEnabled = "feedback_vibration_enabled"
         case rpmMinProfit
         case rpmTargetProfit
         case notifyMissingWeek
