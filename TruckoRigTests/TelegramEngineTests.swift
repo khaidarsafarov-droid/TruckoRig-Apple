@@ -108,6 +108,19 @@ final class TelegramEngineTests: XCTestCase {
         XCTAssertTrue(try harness.database.loads().isEmpty)
     }
 
+    func testStashKeepsOnlyTheNewestMessages() throws {
+        let name = "telegram-stash-\(UUID().uuidString)"
+        suiteNames.append(name)
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
+        let prefs = TelegramPrefs(defaults: defaults)
+        let rows = (1...80).map { TelegramStash(updateId: Int64($0), chatId: "7", text: "m\($0)", date: nil) }
+        prefs.setStash(rows)
+        let kept = prefs.stash()
+        XCTAssertEqual(kept.count, TelegramPrefs.stashLimit)
+        XCTAssertEqual(kept.first?.updateId, 31)
+        XCTAssertEqual(kept.last?.updateId, 80)
+    }
+
     private let token = "123456789:AAHabcdefghijklmnopqrstuvwxyz0123456789"
 
     private struct Harness {

@@ -132,7 +132,11 @@ final class TelegramPrefs {
     func setTeach(_ chatId: String, _ draft: TelegramTeachDraft?) { encode(key("teach.\(chatId)"), draft) }
 
     func stash() -> [TelegramStash] { decode(key("stash")) ?? [] }
-    func setStash(_ rows: [TelegramStash]) { encode(key("stash"), rows) }
+    /// Messages held until the chat is paired. Only the newest `stashLimit` are kept, so an unpaired
+    /// bot cannot grow this without bound.
+    func setStash(_ rows: [TelegramStash]) { encode(key("stash"), Array(rows.suffix(Self.stashLimit))) }
+
+    static let stashLimit = 50
 
     func poison(_ updateId: Int64) -> Int { defaults.integer(forKey: key("poison.\(updateId)")) }
     func setPoison(_ updateId: Int64, _ count: Int) {
