@@ -363,7 +363,8 @@ public enum TelegramRouter {
                     return [.send(chatId: update.chatId, text: TelegramCopy.text("sync_doc_not_supported", language))]
                 }
                 if let size = update.documentFileSize, size > TelegramBotAPI.importMaxBytes {
-                    return [.send(chatId: update.chatId, text: TelegramCopy.text("sync_import_file_too_large", language, "10"))]
+                    let tooLarge = TelegramCopy.text("sync_import_file_too_large", language, "10")
+                    return [.send(chatId: update.chatId, text: tooLarge)]
                 }
                 return [.fetch(TelegramFetch(
                     chatId: update.chatId,
