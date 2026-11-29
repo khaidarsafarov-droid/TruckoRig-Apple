@@ -7,6 +7,8 @@ public struct DayPlanRow: Equatable, Sendable {
         case pastMissed
         case today
         case future
+        /// A later day that already has a share of a load's gross.
+        case futureBooked
     }
 
     public var date: Date
@@ -18,6 +20,8 @@ public struct DayPlanRow: Equatable, Sendable {
     public var planPercent: Int
     /// 0…1 for the today ring.
     public var planFraction: Double
+    /// Fill-in amount for an empty future day, so the card can sum to the goal.
+    public var needed: MoneyCents = MoneyCents(cents: 0)
 
     public init(
         date: Date,
