@@ -13,7 +13,7 @@ final class AccountantWorkbookTests: XCTestCase {
         let summary = try rows(named: "Сводка", names: names, files: files)
         XCTAssertEqual(summary[0], ["TruckoRig — отчёт для бухгалтера", ""])
         XCTAssertEqual(summary[1], ["Год", "2026"])
-        XCTAssertEqual(summary[2], ["Валовой доход (paycheck), USD", "50000.00"])
+        XCTAssertEqual(summary[2], ["Валовой доход (зарплата), USD", "50000.00"])
         XCTAssertTrue(summary.contains(["Грузов", "2"]))
         XCTAssertTrue(summary.contains(["Сумма ставок грузов, USD", "3500.00"]))
         XCTAssertTrue(summary.contains(["Заправок дизеля", "1"]))
@@ -84,7 +84,7 @@ final class AccountantWorkbookTests: XCTestCase {
         let frenchLoads = try rows(named: "Voyages", names: frenchNames, files: french)
         XCTAssertEqual(
             frenchLoads[0],
-            ["Date", "Trip ID", "Trajet", "Taux, USD", "Milles", "RPM", "Jours en voyage"]
+            ["Date", "Trip ID", "Trajet", "Taux, USD", "Miles", "RPM", "Jours en voyage"]
         )
         XCTAssertEqual(frenchLoads[0].count, russianLoads[0].count)
         XCTAssertEqual(Array(frenchLoads.dropFirst()), Array(russianLoads.dropFirst()))

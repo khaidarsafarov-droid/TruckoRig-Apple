@@ -151,8 +151,19 @@ public enum TelegramCopy {
 
     public static let ru: [String: String] = [
         "sync_welcome": "🚛 Добро пожаловать в TruckoRig!\n\nПришлите rate confirmation откуда угодно: WhatsApp, почта, Amazon Relay или PDF. Скопируйте текст или перешлите файл в этот чат.\nТакже: платёжка (Grand Total) или чек за топливо (Total / gallons).\n\nБот слушает, пока TruckoRig открыт или работает в фоне. Если телефон полностью остановит приложение, бот догонит сообщения при следующем запуске.\n\n/help · /status · /import · /cancel",
-        "sync_help": "📋 Как пользоваться ботом TruckoRig\n\nПришлите rate confirmation из любого приложения — WhatsApp, почта, Amazon Relay или PDF. Telegram здесь только чат с ботом.\n\n1. Понятный груз сохраняется сразу. В ответе будут рейс, ставка, мили и города.\n2. Платёжка или чек за топливо просят подтвердить сумму. Нажмите кнопку или напишите число.\n3. Если нет ставки или города, бот покажет, что уже нашёл, и подождёт недостающее.\n\n/status — сколько записей в приложении\n/stats — эта неделя\n/import — массовый импорт\n/restore — заново загрузить сообщения, которые бот уже сохранил\n/dedup — удалить дубликаты\n/cancel — остановить импорт, восстановление или вопрос\n/undo — удалить последний груз, который сохранил этот чат\n/rate 2500 — исправить ставку этого груза\n/teach — запомнить подписи номера груза и ставки у брокера\n\nБот слушает, пока приложение открыто или в фоне. После полной остановки телефона он не продолжает работу. При следующем запуске догоняет пропущенное.",
-        "sync_status": "📊 Статус TruckoRig:\n• Лоудов: %1$d\n• Зарплат: %2$d\n• Дизель: %3$d\n\nБот активен в фоне. Перешлите новые данные — добавлю в приложение.",
+        "sync_help": "📋 Как пользоваться ботом TruckoRig\n\nПришлите rate confirmation из любого приложения — " +
+            "WhatsApp, почта, Amazon Relay или PDF. Telegram здесь только чат с ботом.\n\n1. Понятный груз " +
+            "сохраняется сразу. В ответе будут рейс, ставка, мили и города.\n2. Платёжка или чек за топливо " +
+            "просят подтвердить сумму. Нажмите кнопку или напишите число.\n3. Если нет ставки или города, бот " +
+            "покажет, что уже нашёл, и подождёт недостающее.\n\n/status — сколько записей в приложении\n/stats — " +
+            "эта неделя\n/import — массовый импорт\n/restore — заново загрузить сообщения, которые бот уже " +
+            "сохранил\n/dedup — удалить дубликаты\n/cancel — остановить импорт, восстановление или вопрос\n/undo " +
+            "— удалить последний груз, который сохранил этот чат\n/rate 2500 — исправить ставку этого " +
+            "груза\n/teach — запомнить подписи номера груза и ставки у брокера\n\nБот слушает, пока приложение " +
+            "открыто или в фоне. Если телефон полностью остановит приложение, бот перестанет работать. При " +
+            "следующем запуске догоняет пропущенное.",
+        "sync_status": "📊 Статус TruckoRig:\n• Грузов: %1$d\n• Зарплат: %2$d\n• Дизель: %3$d\n\nБот активен в " +
+            "фоне. Перешлите новые данные — бот добавит их в приложение.",
         "sync_help_load": "📦 Груз:\nСкопируйте rate confirmation из любого приложения — WhatsApp, почта, Amazon Relay — или пришлите фото, PDF или DOCX.\nПонятный груз сохраняется сразу. Если нет ставки или города, бот спросит только это.",
         "sync_help_pay": "💰 Зарплата / дизель / DEF:\nПришлите фото или файл стейтмента. Бот покажет сумму и другие цифры с документа. Если взял не ту — нажмите другую или напишите свою, например 4040.30.",
         "sync_processing": "Сообщение получил. Сейчас читаю.",
@@ -165,23 +176,26 @@ public enum TelegramCopy {
         "sync_stats_km": "📊 Статистика:\nВсего грузов: %1$d\nЗа эту неделю: %2$d\nДоход за неделю: $%3$s\nКилометры за неделю: %4$s",
         "sync_dedup_running": "🔍 Проверяю базу на дубликаты…",
         "sync_dedup_done_title": "🧹 Очистка дубликатов завершена",
-        "sync_dedup_scanned": "• Проверено лоудов: %1$d",
-        "sync_dedup_deleted_loads": "• Удалено лоудов: %1$d",
+        "sync_dedup_scanned": "• Проверено грузов: %1$d",
+        "sync_dedup_deleted_loads": "• Удалено грузов: %1$d",
         "sync_dedup_deleted_paychecks": "• Удалено зарплат: %1$d",
-        "sync_dedup_deleted_diesel": "• Удалено diesel: %1$d",
+        "sync_dedup_deleted_diesel": "• Удалено записей дизеля: %1$d",
         "sync_dedup_duration": "• Время: %1$d мс",
         "sync_dedup_none": "Дубликатов не найдено ✅",
-        "sync_dedup_removed_loads": "Удалённые лоуды:",
-        "sync_import_prompt": "📥 Режим импорта активирован\n\nОтправьте:\n\n1. HTML-файлы экспорта Telegram Desktop\n   messages.html, messages2.html…\n   (Настройки чата → Экспорт истории → HTML)\n\n2. Переписку Amazon Relay (текст)\n\n3. HTML-страницу или CSV / экспорт TruckoRig (.txt)\n\nЛимит: 100 лоудов · макс. файл 10 МБ · таймаут 30 сек\n/cancel — отмена",
+        "sync_dedup_removed_loads": "Удалённые грузы:",
+        "sync_import_prompt": "📥 Режим импорта активирован\n\nОтправьте:\n\n1. HTML-файлы экспорта Telegram " +
+            "Desktop\n   messages.html, messages2.html…\n   (Настройки чата → Экспорт истории → HTML)\n\n2. " +
+            "Переписку Amazon Relay (текст)\n\n3. HTML-страницу или CSV / экспорт TruckoRig (.txt)\n\nЛимит: 100 " +
+            "грузов · макс. файл 10 МБ · таймаут 30 сек\n/cancel — отмена",
         "sync_import_need_command": "Сначала отправьте /import для начала импорта.",
         "sync_import_empty_message": "❌ Пустое сообщение",
         "sync_import_analyzing": "⏳ Анализирую сообщение…",
         "sync_import_progress": "⏳ Импорт: %1$d/%2$d (%3$d%%)…",
         "sync_import_cancelled": "❌ Импорт отменён",
         "sync_import_and_restore_cancelled": "❌ Импорт и восстановление отменены",
-        "sync_import_too_many": "❌ Слишком много лоудов: %1$d (максимум %2$d)",
+        "sync_import_too_many": "❌ Слишком много грузов: %1$d (максимум %2$d)",
         "sync_import_timeout": "⏱️ Импорт прерван: превышен лимит %1$d сек",
-        "sync_import_nothing_found": "❌ Лоуды не найдены. Проверьте формат (Trip ID, Total Rate, PU/DEL).",
+        "sync_import_nothing_found": "❌ Грузы не найдены. Проверьте формат (Trip ID, Total Rate, PU/DEL).",
         "sync_import_error": "❌ Ошибка импорта: %1$s",
         "sync_import_done_title": "✅ Импорт завершён!",
         "sync_import_result_header": "📊 Результат:",
@@ -209,10 +223,11 @@ public enum TelegramCopy {
         "sync_import_files_processed": "• Файлов в этом импорте: %1$d 📁",
         "sync_import_json_analyzing": "📄 JSON-экспорт Telegram. Анализирую сообщения…",
         "sync_import_send_more": "Можно отправить ещё файлы (messages2.html, result.json…) или текст.\nФайлов в сессии: %1$d · /cancel — отмена",
-        "sync_restore_manual_prompt": "🔄 Отправьте мне старые сообщения с лоудами (по одному или несколько).\n\nДля выхода: /cancel",
+        "sync_restore_manual_prompt": "🔄 Отправьте старые сообщения с грузами (по одному или " +
+            "несколько).\n\nДля выхода: /cancel",
         "sync_restore_manual_added": "✅ Груз #%1$s добавлен: %2$d миль за $%3$s",
         "sync_restore_manual_added_km": "✅ Груз #%1$s добавлен: %2$d км за $%3$s",
-        "sync_restore_manual_not_load": "❌ Не похоже на лоуд. Пропускаю.",
+        "sync_restore_manual_not_load": "❌ Не похоже на груз. Пропущено.",
         "sync_restore_manual_cancelled": "Режим восстановления отменён.",
         "sync_restore_not_active": "Режим восстановления не активен.",
         "sync_load_missing_fields": "📦 Похоже на груз, но не хватает данных: %1$s.\nДошлите файл с этими полями или добавьте груз в приложении — там можно дозаполнить вручную.",
@@ -266,9 +281,11 @@ public enum TelegramCopy {
         "sync_receipt_load_parse_failed": "Не удалось собрать груз из файла. Пришлите rate confirmation или текст с Rate / Miles / адресами.",
         "sync_receipt_empty_ocr": "Не удалось прочитать текст из файла. Пришлите более чёткое фото или PDF.",
         "sync_receipt_extract_failed": "Не скачал файл: %1$s",
-        "sync_parse_failed": "❓ Не удалось распознать как лоуд, зарплату или дизель. Отправьте текст с Trip ID / Grand Total / fuel Total. /help — подсказка.",
-        "sync_ocr_disabled": "📷 OCR отключён. Скопируйте и отправьте текст лоуда, платёжки или чека.",
-        "sync_doc_not_supported": "📎 Для импорта лоудов отправьте HTML-файлы экспорта Telegram (messages.html) или /import.\nPDF/DOCX пока не поддерживаются — скопируйте текст или сфотографируйте страницу.",
+        "sync_parse_failed": "❓ Не удалось распознать как груз, зарплату или дизель. Отправьте текст с Trip ID " +
+            "/ Grand Total / fuel Total. /help — подсказка.",
+        "sync_ocr_disabled": "📷 OCR отключён. Скопируйте и отправьте текст груза, платёжки или чека.",
+        "sync_doc_not_supported": "📎 Для импорта грузов отправьте HTML-файлы экспорта Telegram (messages.html) " +
+            "или /import.\nPDF/DOCX пока не поддерживаются — скопируйте текст или сфотографируйте страницу.",
         "sync_paycheck_exists": "✅ Все данные уже заполнены. Зарплата за неделю %1$d уже в базе. Отправьте новые данные, чтобы их добавить.",
         "sync_last_paycheck": "📥 Синхронизация завершена!\nПоследнее добавленное: зарплата $%1$s (неделя %2$d)",
         "sync_duplicate_diesel": "✅ Все данные уже заполнены. Отправьте новые данные, чтобы их добавить.",
@@ -297,7 +314,8 @@ public enum TelegramCopy {
         "sync_chat_pair_required": "Pour associer cette conversation, appuyez sur Démarrer dans Telegram ou envoyez /start.",
         "sync_unpaired_replayed": "Importé : %1$d message(s) enregistré(s) avant l'association de cette conversation.",
         "sync_no_new_data": "🔄 Connexion établie, mais aucune nouvelle donnée à synchroniser.",
-        "sync_stats": "📊 Statistiques:\nVoyages au total : %1$d\nCette semaine : %2$d\nBrut hebdomadaire : $%3$s\nMilles hebdomadaires : %4$s",
+        "sync_stats": "📊 Statistiques:\nVoyages au total : %1$d\nCette semaine : %2$d\nBrut hebdomadaire : " +
+            "$%3$s\nMiles hebdomadaires : %4$s",
         "sync_stats_km": "📊 Statistiques:\nVoyages au total : %1$d\nCette semaine : %2$d\nBrut hebdomadaire : $%3$s\nKilomètres hebdomadaires : %4$s",
         "sync_dedup_running": "🔍 Recherche de doublons dans la base…",
         "sync_dedup_done_title": "🧹 Nettoyage des doublons terminé",

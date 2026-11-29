@@ -2003,7 +2003,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "«Нужно в день» делит остаток на оставшиеся дни. «Факт в день» — валовая на дни в пути."
+            "value": "«Нужно в день» делит остаток на оставшиеся дни. «Факт в день» — гросс, делённый на дни в пути."
           }
         },
         "fr": {
@@ -2235,7 +2235,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Валовая до расходов. Оставьте ноль, чтобы скрыть кольцо цели."
+            "value": "Гросс до расходов. Оставьте ноль, чтобы скрыть кольцо цели."
           }
         },
         "fr": {
@@ -2647,7 +2647,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Milles"
+            "value": "Miles"
           }
         }
       }
@@ -2925,13 +2925,13 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Disputas abiertas"
+            "value": "Reclamos abiertos"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Открытые споры"
+            "value": "Открытые диспуты"
           }
         },
         "fr": {
@@ -3378,7 +3378,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Спор"
+            "value": "Диспут"
           }
         },
         "fr": {
@@ -3430,13 +3430,13 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Disputa resuelta"
+            "value": "Reclamo resuelto"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Спор закрыт"
+            "value": "Диспут закрыт"
           }
         },
         "fr": {
@@ -3459,13 +3459,13 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Disputa abierta"
+            "value": "Reclamo abierto"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Спор открыт"
+            "value": "Диспут открыт"
           }
         },
         "fr": {
@@ -3674,7 +3674,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Les milles ne peuvent pas être négatifs"
+            "value": "Les miles ne peuvent pas être négatifs"
           }
         }
       }
@@ -4196,7 +4196,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Milles chargés"
+            "value": "Miles chargés"
           }
         }
       }
@@ -4509,7 +4509,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Записывайте расчёты, чтобы сравнивать их с валовой."
+            "value": "Записывайте расчёты, чтобы сравнивать их с гроссом."
           }
         },
         "fr": {
@@ -5785,7 +5785,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Загружаем цену из App Store…"
+            "value": "Загрузка цены из App Store…"
           }
         },
         "fr": {
@@ -6731,7 +6731,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Copiez le message de voyage d'Amazon Relay et collez-le ici. Le Trip ID, le taux, les milles et les arrêts se remplissent seuls."
+            "value": "Copiez le message de voyage d'Amazon Relay et collez-le ici. Le Trip ID, le taux, les miles et les arrêts se remplissent seuls."
           }
         }
       }
@@ -6870,7 +6870,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Распознаём документ…"
+            "value": "Распознавание документа…"
           }
         },
         "fr": {
@@ -7868,13 +7868,13 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Восстановлено: %lld грузов, %lld зарплат, %lld записей дизеля"
+            "value": "Восстановлено — рейсов: %lld, зарплат: %lld, записей дизеля: %lld"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Restauré : %lld voyage(s), %lld paie(s), %lld plein(s)"
+            "value": "Restauré — voyages : %lld, paies : %lld, pleins : %lld"
           }
         }
       }
@@ -8303,7 +8303,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Проверяем iCloud…"
+            "value": "Проверка iCloud…"
           }
         },
         "fr": {
@@ -9753,7 +9753,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Валовая"
+            "value": "Гросс"
           }
         },
         "fr": {
@@ -9817,7 +9817,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Milles"
+            "value": "Miles"
           }
         }
       }
@@ -11203,7 +11203,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Сохраняем фото…"
+            "value": "Сохранение фото…"
           }
         },
         "fr": {
@@ -13147,7 +13147,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Par milles"
+            "value": "Par miles"
           }
         }
       }
@@ -13205,7 +13205,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rappeler après (milles)"
+            "value": "Rappeler après (miles)"
           }
         }
       }
@@ -13373,13 +13373,13 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Проехано после ТО: %@ mi (%lld лоуд.) · осталось %@ mi"
+            "value": "Пройдено после ТО: %@ миль (рейсов: %lld) · осталось %@ миль"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Parcouru depuis l'entretien : %@ mi (%lld voyage(s)) · %@ mi restants"
+            "value": "Parcouru depuis l'entretien : %@ mi (voyages : %lld) · %@ mi restants"
           }
         }
       }
@@ -13402,7 +13402,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Одометр ≈ %@ / цель %@ mi"
+            "value": "Одометр ≈ %@ / цель %@ миль"
           }
         },
         "fr": {
@@ -13600,7 +13600,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Распознаём чек…"
+            "value": "Распознавание чека…"
           }
         },
         "fr": {
@@ -14012,7 +14012,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Entrez l'intervalle en milles"
+            "value": "Entrez l'intervalle en miles"
           }
         }
       }
@@ -14041,7 +14041,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Entrez les milles actuels du camion"
+            "value": "Entrez les miles actuels du camion"
           }
         }
       }
@@ -15027,7 +15027,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "En el viaje marca Disputa y elige una fecha de respuesta. Cuando se cierre, márcala como completada."
+            "value": "En el viaje marca Reclamo y elige una fecha de respuesta. Cuando se cierre, márcala como completada."
           }
         },
         "ru": {
@@ -15230,7 +15230,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cómo usar TruckoRig: viajes, disputas, meta semanal, diésel, nóminas, impuestos, mapa, informes, widget y copias. Todo se queda en este teléfono."
+            "value": "Cómo usar TruckoRig: viajes, reclamos, meta semanal, diésel, nóminas, impuestos, mapa, informes, widget y copias. Todo se queda en este teléfono."
           }
         },
         "ru": {
@@ -15358,7 +15358,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Menu → Entretien : rappels par milles ou par date, et entretiens terminés. Photographiez un reçu et l'app sépare chaque travail et le total."
+            "value": "Menu → Entretien : rappels par miles ou par date, et entretiens terminés. Photographiez un reçu et l'app sépare chaque travail et le total."
           }
         }
       }
@@ -17579,7 +17579,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sin analítica y sin identificador de publicidad. Los informes de fallos y de bloqueos permanecen en este teléfono hasta que usted los comparta. El OCR se ejecuta en el teléfono."
+            "value": "Sin analítica y sin identificador de publicidad. Los informes de fallos y de bloqueos permanecen en este teléfono hasta que los compartas. El OCR se ejecuta en el teléfono."
           }
         },
         "ru": {
@@ -18537,25 +18537,25 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tell us what to add, what to improve, what works, or what is broken. We receive the message by email."
+            "value": "Write what to add, what to improve, what works, or what is broken. The message goes to the developer by email."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dinos qué agregar, qué mejorar, qué funciona o qué está roto. Recibimos el mensaje por correo."
+            "value": "Escribe qué agregar, qué mejorar, qué funciona o qué está roto. El mensaje llega al desarrollador por correo."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Напишите, что добавить, что улучшить, что работает или что сломалось. Сообщение уйдёт нам на почту."
+            "value": "Напишите, что добавить, что улучшить, что работает или что сломалось. Сообщение уйдёт разработчику на почту."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dites-nous quoi ajouter, quoi améliorer, ce qui fonctionne ou ce qui est brisé. Nous recevons le message par courriel."
+            "value": "Écrivez quoi ajouter, quoi améliorer, ce qui fonctionne ou ce qui est brisé. Le message est envoyé au développeur par courriel."
           }
         }
       }
@@ -18943,25 +18943,25 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your opinion helps us make the app better for drivers."
+            "value": "Your feedback helps make the app better for drivers."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tu opinión nos ayuda a mejorar la app para los conductores."
+            "value": "Tu opinión ayuda a mejorar la app para los conductores."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ваш отзыв помогает нам делать приложение лучше для водителей."
+            "value": "Ваш отзыв помогает делать приложение лучше для водителей."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Votre avis nous aide à améliorer l'app pour les chauffeurs."
+            "value": "Votre avis aide à améliorer l'app pour les chauffeurs."
           }
         }
       }
@@ -19146,25 +19146,25 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Get a token from @BotFather and tap Add bot. We set the bot name to TruckoRig and use the app photo. The token is stored securely and is not shown on this screen."
+            "value": "Get a token from @BotFather and tap Add bot. The app sets the bot name to TruckoRig and uses the app photo. The token is stored securely and is not shown on this screen."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Obtén un token de @BotFather y toca Agregar bot. Ponemos el nombre del bot en TruckoRig y usamos la foto de la app. El token se guarda de forma segura y no se muestra en esta pantalla."
+            "value": "Obtén un token de @BotFather y toca Agregar bot. La app pone el nombre del bot en TruckoRig y usa la foto de la app. El token se guarda de forma segura y no se muestra en esta pantalla."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Получите токен у @BotFather и нажмите «Добавить бота». Мы зададим боту имя TruckoRig и фото приложения. Токен хранится в защищённом хранилище и не отображается на экране."
+            "value": "Получите токен у @BotFather и нажмите «Добавить бота». Приложение задаст боту имя TruckoRig и фото приложения. Токен хранится в защищённом хранилище и не отображается на экране."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Obtenez un jeton auprès de @BotFather et touchez Ajouter le bot. Nous nommons le bot TruckoRig et utilisons la photo de l'app. Le jeton est stocké de façon sécurisée et n'est pas affiché sur cet écran."
+            "value": "Obtenez un jeton auprès de @BotFather et touchez Ajouter le bot. L'app nomme le bot TruckoRig et utilise sa photo. Le jeton est stocké de façon sécurisée et n'est pas affiché sur cet écran."
           }
         }
       }
@@ -20422,25 +20422,25 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Geographic efficiency"
+            "value": "Rate map"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Eficiencia geográfica"
+            "value": "Mapa de tarifas"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Географическая эффективность"
+            "value": "Карта ставок"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Efficacité géographique"
+            "value": "Carte des tarifs"
           }
         }
       }
@@ -20652,21 +20652,69 @@
       "extractionState": "manual",
       "localizations": {
         "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "My RPM · week · %lld trip(s)"
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "My RPM · week · %lld trip"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "My RPM · week · %lld trips"
+                }
+              }
+            }
           }
         },
         "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mi RPM · semana · %lld viaje(s)"
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Mi RPM · semana · %lld viaje"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Mi RPM · semana · %lld viajes"
+                }
+              }
+            }
           }
         },
         "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Мои RPM · неделя · %lld рейс(ов)"
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Мои RPM · неделя · %lld рейс"
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Мои RPM · неделя · %lld рейса"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Мои RPM · неделя · %lld рейсов"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Мои RPM · неделя · %lld рейса"
+                }
+              }
+            }
           }
         },
         "fr": {
@@ -20693,21 +20741,69 @@
       "extractionState": "manual",
       "localizations": {
         "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "My RPM · month · %lld trip(s)"
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "My RPM · month · %lld trip"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "My RPM · month · %lld trips"
+                }
+              }
+            }
           }
         },
         "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mi RPM · mes · %lld viaje(s)"
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Mi RPM · mes · %lld viaje"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Mi RPM · mes · %lld viajes"
+                }
+              }
+            }
           }
         },
         "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Мои RPM · месяц · %lld рейс(ов)"
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Мои RPM · месяц · %lld рейс"
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Мои RPM · месяц · %lld рейса"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Мои RPM · месяц · %lld рейсов"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Мои RPM · месяц · %lld рейса"
+                }
+              }
+            }
           }
         },
         "fr": {
@@ -20734,21 +20830,69 @@
       "extractionState": "manual",
       "localizations": {
         "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "My RPM · year · %lld trip(s)"
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "My RPM · year · %lld trip"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "My RPM · year · %lld trips"
+                }
+              }
+            }
           }
         },
         "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mi RPM · año · %lld viaje(s)"
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Mi RPM · año · %lld viaje"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Mi RPM · año · %lld viajes"
+                }
+              }
+            }
           }
         },
         "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Мои RPM · год · %lld рейс(ов)"
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Мои RPM · год · %lld рейс"
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Мои RPM · год · %lld рейса"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Мои RPM · год · %lld рейсов"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Мои RPM · год · %lld рейса"
+                }
+              }
+            }
           }
         },
         "fr": {
@@ -20835,25 +20979,25 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Avg RPM: $%@/mi · %lld trip(s)"
+            "value": "Avg RPM: $%@/mi · trips: %lld"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "RPM prom.: $%@/mi · %lld viaje(s)"
+            "value": "RPM prom.: $%@/mi · viajes: %lld"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Средний RPM: $%@/миля · %lld рейс(ов)"
+            "value": "Средний RPM: $%@/миля · рейсов: %lld"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "RPM moyen : $%@/mi · %lld voyage(s)"
+            "value": "RPM moyen : $%@/mi · voyages : %lld"
           }
         }
       }
@@ -21219,25 +21363,25 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ → %@ · $%@/mi · %lld trip(s)"
+            "value": "%@ → %@ · $%@/mi · trips: %lld"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ → %@ · $%@/mi · %lld viaje(s)"
+            "value": "%@ → %@ · $%@/mi · viajes: %lld"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ → %@ · $%@/миля · %lld рейс(ов)"
+            "value": "%@ → %@ · $%@/миля · рейсов: %lld"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ → %@ · $%@/mi · %lld voyage(s)"
+            "value": "%@ → %@ · $%@/mi · voyages : %lld"
           }
         }
       }
@@ -21422,25 +21566,25 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ (%@) • %lld trip(s)"
+            "value": "%@ (%@) • trips: %lld"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ (%@) • %lld viaje(s)"
+            "value": "%@ (%@) • viajes: %lld"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ (%@) • %lld рейс(ов)"
+            "value": "%@ (%@) • рейсов: %lld"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ (%@) • %lld voyage(s)"
+            "value": "%@ (%@) • voyages : %lld"
           }
         }
       }
@@ -21916,7 +22060,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Milles"
+            "value": "Miles"
           }
         }
       }
@@ -21962,7 +22106,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hasta que usted elija, el francés usa kilómetros. Su elección se conserva y tiene prioridad sobre el idioma."
+            "value": "Hasta que elijas, el francés usa kilómetros. Tu elección se conserva y tiene prioridad sobre el idioma."
           }
         },
         "ru": {
@@ -22397,7 +22541,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fotografíe el recibo o la bomba. Los litros y el precio se completan automáticamente. Deje el resto en blanco y escríbalo usted mismo."
+            "value": "Fotografía el recibo o la bomba. Los litros y el precio se completan solos. Deja el resto en blanco y escríbelo tú."
           }
         },
         "ru": {
@@ -22426,7 +22570,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Introduzca los litros"
+            "value": "Ingresa los litros"
           }
         },
         "ru": {
@@ -22455,7 +22599,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Introduzca el precio por litro"
+            "value": "Ingresa el precio por litro"
           }
         },
         "ru": {
@@ -22635,13 +22779,13 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Проехано после ТО: %@ км (%lld лоуд.) · осталось %@ км"
+            "value": "Пройдено после ТО: %@ км (рейсов: %lld) · осталось %@ км"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Parcouru depuis l'entretien : %@ km (%lld voyage(s)) · %@ km restants"
+            "value": "Parcouru depuis l'entretien : %@ km (voyages : %lld) · %@ km restants"
           }
         }
       }
@@ -22687,7 +22831,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Introduzca el intervalo en kilómetros"
+            "value": "Ingresa el intervalo en kilómetros"
           }
         },
         "ru": {
@@ -22716,7 +22860,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Introduzca los kilómetros actuales del camión"
+            "value": "Ingresa los kilómetros actuales del camión"
           }
         },
         "ru": {
@@ -22739,25 +22883,25 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Avg RPM: $%@/km · %lld trip(s)"
+            "value": "Avg RPM: $%@/km · trips: %lld"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "RPM promedio: $%@/km · %lld viaje(s)"
+            "value": "RPM promedio: $%@/km · viajes: %lld"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Средний RPM: $%@/км · %lld рейс(ов)"
+            "value": "Средний RPM: $%@/км · рейсов: %lld"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "RPM moyen : $%@/km · %lld voyage(s)"
+            "value": "RPM moyen : $%@/km · voyages : %lld"
           }
         }
       }
@@ -22797,25 +22941,25 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ → %@ · $%@/km · %lld trip(s)"
+            "value": "%@ → %@ · $%@/km · trips: %lld"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ → %@ · $%@/km · %lld viaje(s)"
+            "value": "%@ → %@ · $%@/km · viajes: %lld"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ → %@ · $%@/км · %lld рейс(ов)"
+            "value": "%@ → %@ · $%@/км · рейсов: %lld"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ → %@ · $%@/km · %lld voyage(s)"
+            "value": "%@ → %@ · $%@/km · voyages : %lld"
           }
         }
       }
@@ -23354,7 +23498,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Прибавить сумму спора к ставке"
+            "value": "Прибавить сумму диспута к ставке"
           }
         },
         "es": {
@@ -23418,7 +23562,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "El texto está en el campo. Revise el viaje antes de guardar."
+            "value": "El texto está en el campo. Revisa el viaje antes de guardar."
           }
         },
         "fr": {
@@ -23882,7 +24026,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Elija un viaje"
+            "value": "Elige un viaje"
           }
         },
         "fr": {
@@ -24114,7 +24258,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Añada su nombre"
+            "value": "Añade tu nombre"
           }
         },
         "fr": {
@@ -24143,7 +24287,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Guarde el primer viaje"
+            "value": "Guarda el primer viaje"
           }
         },
         "fr": {
@@ -24630,13 +24774,13 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cancelada a menos de 2 horas del pickup: normalmente se paga TONU."
+            "value": "Cancelada a menos de 2 horas de la recogida: normalmente se paga TONU."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Отмена менее чем за 2 часа до пикапа: обычно платят TONU."
+            "value": "Отмена менее чем за 2 часа до погрузки: обычно платят TONU."
           }
         },
         "fr": {
@@ -25152,7 +25296,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Millas que condujo vacío hasta recoger esta carga. Ejemplo: la carga es de 1,000 mi y condujo 100 mi hasta ella — escriba 100. Esas millas se suman a este viaje."
+            "value": "Millas que condujiste vacío hasta recoger esta carga. Ejemplo: la carga es de 1,000 mi y condujiste 100 mi hasta ella — escribe 100. Esas millas se suman a este viaje."
           }
         },
         "ru": {
@@ -25239,13 +25383,13 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Añadir disputa"
+            "value": "Agregar reclamo"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Добавить спор"
+            "value": "Добавить диспут"
           }
         },
         "fr": {
@@ -25699,10 +25843,30 @@
     "share.checking": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Checking…" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Comprobando…" } },
-        "fr": { "stringUnit": { "state": "translated", "value": "Vérification…" } },
-        "ru": { "stringUnit": { "state": "translated", "value": "Проверяем…" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checking…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comprobando…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vérification…"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проверка…"
+          }
+        }
       }
     },
     "share.done": {
@@ -25762,10 +25926,30 @@
     "share.unavailable": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "TruckoRig couldn't open its shared folder, so nothing was added." } },
-        "es": { "stringUnit": { "state": "translated", "value": "TruckoRig no pudo abrir su carpeta compartida, así que no se añadió nada." } },
-        "fr": { "stringUnit": { "state": "translated", "value": "TruckoRig n'a pas pu ouvrir son dossier partagé, donc rien n'a été ajouté." } },
-        "ru": { "stringUnit": { "state": "translated", "value": "TruckoRig не смог открыть общую папку, поэтому ничего не добавлено." } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TruckoRig couldn't open its shared folder, so nothing was added."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TruckoRig no pudo abrir tu carpeta compartida, así que no se añadió nada."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TruckoRig n'a pas pu ouvrir son dossier partagé, donc rien n'a été ajouté."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TruckoRig не смог открыть общую папку, поэтому ничего не добавлено."
+          }
+        }
       }
     }
   },

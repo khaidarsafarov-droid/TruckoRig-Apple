@@ -175,7 +175,7 @@ public struct AccountantWorkbookCopy: Equatable, Sendable {
     public static let russian = AccountantWorkbookCopy(
         summaryTitle: "TruckoRig — отчёт для бухгалтера",
         year: "Год",
-        grossIncome: "Валовой доход (paycheck), USD",
+        grossIncome: "Валовой доход (зарплата), USD",
         loadCount: "Грузов",
         loadSum: "Сумма ставок грузов, USD",
         dieselCount: "Заправок дизеля",
@@ -226,7 +226,7 @@ public struct AccountantWorkbookCopy: Equatable, Sendable {
         hint: "Chaque feuille est un tableau distinct. Ouvrez-le dans Excel ou Google Sheets. Envoyez-le par Telegram, WhatsApp ou courriel.",
         summarySheet: "Sommaire",
         loadsSheet: "Voyages",
-        loadsHeader: ["Date", "Trip ID", "Trajet", "Taux, USD", "Milles", "RPM", "Jours en voyage"],
+        loadsHeader: ["Date", "Trip ID", "Trajet", "Taux, USD", "Miles", "RPM", "Jours en voyage"],
         dieselSheet: "Diesel",
         dieselHeader: [
             "Semaine", "Année", "Début de la semaine", "Fin de la semaine", "Montant, USD",
