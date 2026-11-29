@@ -1,6 +1,42 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "goal.day.plan.norm %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Daily norm (goal ÷ 7): %@" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Norma diaria (objetivo ÷ 7): %@" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Дневная норма (цель ÷ 7): %@" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Norme quotidienne (objectif ÷ 7) : %@" } }
+      }
+    },
+    "goal.day.byLoad %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "on load · %lld%% of plan" } },
+        "es": { "stringUnit": { "state": "translated", "value": "por carga · %lld%% del plan" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "по грузу · %lld%% плана" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "selon le chargement · %lld%% du plan" } }
+      }
+    },
+    "goal.day.booked.cd": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Day with a planned load" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Día con una carga prevista" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "День с запланированным грузом" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Jour avec un chargement prévu" } }
+      }
+    },
+    "goal.day.plan.reconcile %@ %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Days %@ · week total %@ — some pay falls in another week" } },
+        "es": { "stringUnit": { "state": "translated", "value": "En días %@ · total de la semana %@ — parte cae en otra semana" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "В днях %@ · в итоге недели %@ — часть груза в другой неделе" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Jours %@ · total de la semaine %@ — une partie tombe sur une autre semaine" } }
+      }
+    },
     "action.back": {
       "extractionState": "manual",
       "localizations": {
@@ -25371,35 +25407,6 @@
         }
       }
     },
-    "goal.day.planned": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "planned"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "planificado"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "в плане"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "prévu"
-          }
-        }
-      }
-    },
     "maintenance.action.done": {
       "extractionState": "manual",
       "localizations": {
@@ -26283,6 +26290,15 @@
         "fr": { "stringUnit": { "state": "translated", "value": "Semaines d'affilée : %lld" } }
       }
     },
+    "goal.day.plan.normWork %lld %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Daily norm (goal ÷ work days: %lld): %@" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Дневная норма (цель ÷ рабочие дни: %lld): %@" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Norma diaria (objetivo ÷ días de trabajo: %lld): %@" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Norme quotidienne (objectif ÷ jours travaillés : %lld) : %@" } }
+      }
+    },
     "goal.nudges.toggle": {
       "extractionState": "manual",
       "localizations": {
@@ -26371,15 +26387,6 @@
         "ru": { "stringUnit": { "state": "translated", "value": "Осталось %@ · отставание" } },
         "es": { "stringUnit": { "state": "translated", "value": "Faltan %@ · atrasado" } },
         "fr": { "stringUnit": { "state": "translated", "value": "Reste %@ · en retard" } }
-      }
-    },
-    "goal.day.plan.normWork %lld %@": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Daily norm (goal ÷ work days: %lld): %@" } },
-        "ru": { "stringUnit": { "state": "translated", "value": "Дневная норма (цель ÷ рабочие дни: %lld): %@" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Norma diaria (objetivo ÷ días de trabajo: %lld): %@" } },
-        "fr": { "stringUnit": { "state": "translated", "value": "Norme quotidienne (objectif ÷ jours travaillés : %lld) : %@" } }
       }
     }
   },
