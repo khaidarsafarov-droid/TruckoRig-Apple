@@ -77,7 +77,10 @@ struct LoadDetailView: View {
             Text(restoreMessage)
         }
         .confirmationDialog("journal.delete.confirm", isPresented: $isConfirmingDelete, titleVisibility: .visible) {
-            Button("action.delete", role: .destructive) { delete() }
+            Button("action.delete", role: .destructive) {
+                FeedbackManager.play(.deleteGesture)
+                delete()
+            }
             Button("action.cancel", role: .cancel) {}
         }
         .alert(

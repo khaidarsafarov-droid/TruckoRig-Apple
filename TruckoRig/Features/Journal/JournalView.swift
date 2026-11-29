@@ -162,6 +162,7 @@ struct JournalView: View {
                         .listRowBackground(Color.clear)
                         .swipeActions(edge: .trailing) {
                             Button(role: .destructive) {
+                                FeedbackManager.play(.swipeAction)
                                 viewModel.loadPendingDeletion = load
                             } label: {
                                 Label("action.delete", systemImage: "trash")
@@ -239,7 +240,10 @@ struct JournalView: View {
             isPresented: .isPresented($model.loadPendingDeletion),
             titleVisibility: .visible
         ) {
-            Button("action.delete", role: .destructive) { deletePending() }
+            Button("action.delete", role: .destructive) {
+                FeedbackManager.play(.deleteGesture)
+                deletePending()
+            }
             Button("action.cancel", role: .cancel) {}
         } message: {
             Text(viewModel.loadPendingDeletion?.tripId ?? "")
