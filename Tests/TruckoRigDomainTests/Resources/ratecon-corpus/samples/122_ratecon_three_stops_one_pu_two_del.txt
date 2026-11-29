@@ -1,0 +1,19 @@
+RATE CONFIRMATION
+Load Number: 664120
+Stop 1: Pick Up
+Harvest Mills
+400 Grain Rd
+Omaha, NE 68102
+Appointment: 11/02/2026 08:00
+Stop 2: Delivery
+Prairie Bakery
+15 Oven St
+Des Moines, IA 50309
+Appointment: 11/02/2026 15:00
+Stop 3: Delivery
+Lakeside Markets
+900 Shore Dr
+Chicago, IL 60607
+Appointment: 11/03/2026 09:00
+Total Miles: 640
+Carrier Total Pay: $2,150.00

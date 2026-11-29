@@ -1,0 +1,6 @@
+RATE CONFIRMATION
+Load # 902211
+Pickup: Prairie Grain Co, Saskatoon, SK S7K 0J5
+Delivery: Red River Foods, Winnipeg, MB R3C 1A1
+Distance: 830 km
+Total Carrier Pay: $2,300.00

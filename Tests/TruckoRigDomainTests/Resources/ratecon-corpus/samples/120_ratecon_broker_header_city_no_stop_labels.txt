@@ -1,0 +1,8 @@
+RATE CONFIRMATION
+Broker: Lakeshore Freight Brokerage
+100 Main St, Chicago, IL 60601
+MC# 123456
+Load 778899
+Dallas, TX 75201
+Atlanta, GA 30301
+Total $2,100.00

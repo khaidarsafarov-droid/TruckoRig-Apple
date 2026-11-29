@@ -1,0 +1,28 @@
+RATE CONFIRMATION
+Load Number: 775330
+Stop 1: Pick Up
+Riverbend Plastics
+10 Mold Ave
+Columbus, OH 43215
+Stop 2: Pick Up
+Keystone Pallets
+22 Timber Ln
+Pittsburgh, PA 15222
+Stop 3: Delivery
+Metro Hardware
+5 Tool Way
+Harrisburg, PA 17101
+Stop 4: Delivery
+Garden State Supply
+77 Depot Rd
+Newark, NJ 07102
+Stop 5: Delivery
+Harbor Retail
+31 Pier St
+Providence, RI 02903
+Stop 6: Delivery
+Boston Home Goods
+9 Beacon Blvd
+Boston, MA 02110
+Total Miles: 905
+Total Rate: $4,350.00

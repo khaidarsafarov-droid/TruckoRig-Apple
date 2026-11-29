@@ -31,7 +31,8 @@ enum ChatLoadParser {
 
     static func extract(_ raw: String, today: ParserDay? = nil) -> ExtractedLoadFields? {
         guard looksLikeChat(raw) else { return nil }
-        let text = deadlineClause.replacing(in: penaltyClause.replacing(in: raw, with: " "), with: " ")
+        let latin = CyrillicCities.toLatin(raw)
+        let text = deadlineClause.replacing(in: penaltyClause.replacing(in: latin, with: " "), with: " ")
         let (pickup, delivery) = stops(text)
         let fields = ExtractedLoadFields(
             rate: findRate(text), miles: findMiles(text), loadId: findLoadId(text),

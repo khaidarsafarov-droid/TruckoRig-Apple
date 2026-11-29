@@ -133,7 +133,8 @@ public enum ShareLoadClassifier {
         signals.tripId = tripId(in: text)
         signals.origin = labeledPlace(text, labels: ["shipper", "pick up", "pickup", "pu-address", "pu address", "origin"]) ?? ""
         signals.destination = labeledPlace(text, labels: ["consignee", "delivery", "del-address", "del address", "destination"]) ?? ""
-        let places = allPlaces(text)
+        // The broker's own office address is not a stop when two other cities remain.
+        let places = BrokerAddressLines.preferNonBroker(text, allPlaces)
         if signals.origin.isEmpty, let first = places.first { signals.origin = first }
         if signals.destination.isEmpty {
             signals.destination = places.first { !samePlace($0, signals.origin) } ?? ""

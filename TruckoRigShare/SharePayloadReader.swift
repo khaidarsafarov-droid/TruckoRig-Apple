@@ -91,13 +91,20 @@ enum SharePayloadReader {
     static func pdfText(_ bytes: Data) async -> (text: String, pages: Int) {
         guard bytes.count <= ShareFileRules.maxBytes else { return ("", 0) }
         guard let document = PDFDocument(data: bytes) else { return ("", 0) }
-        let pages = min(document.pageCount, ShareFileRules.maxPages)
+        let indices = ShareFileRules.pageIndices(total: document.pageCount)
+        let pages = indices.count
         var parts: [String] = []
-        for index in 0..<pages {
+        var lastPage: String?
+        for index in indices {
             guard let page = document.page(at: index), let text = page.string, !text.isEmpty else { continue }
-            parts.append(text)
+            // A long rate con keeps its last page (the carrier total) even past the page cap.
+            if document.pageCount > ShareFileRules.maxPages, index == document.pageCount - 1 {
+                lastPage = text
+            } else {
+                parts.append(text)
+            }
         }
-        let layer = String(parts.joined(separator: "\n\n").prefix(textLimit))
+        let layer = ShareFileRules.joinWithinLimit(head: parts, tail: lastPage, limit: textLimit)
             .trimmingCharacters(in: .whitespacesAndNewlines)
         if layer.count >= 40 || bytes.count > maxOCRBytes { return (layer, pages) }
         var recognized: [String] = []

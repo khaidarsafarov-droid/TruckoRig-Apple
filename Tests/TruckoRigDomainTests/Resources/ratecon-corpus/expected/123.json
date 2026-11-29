@@ -1,0 +1,20 @@
+{
+ "id": "123",
+ "broker": "synthetic (Gemini parser extras)",
+ "loadId": "775330",
+ "tripId": null,
+ "pickup": {
+  "type": "pickup",
+  "city": "Columbus"
+ },
+ "delivery": {
+  "type": "delivery",
+  "city": "Boston"
+ },
+ "rate": {
+  "total": 4350,
+  "currency": "USD"
+ },
+ "miles": 905,
+ "note": "hand-checked synthetic sample; no real company or personal data"
+}

@@ -79,18 +79,21 @@ public struct LoadFields: Equatable, Sendable {
     private static let generatedId = Rx("^(?:M-\\d{8}-[A-F0-9]{6}|T-1\\d{9})$")
     private static let timeLike = Rx("\\d{1,2}:\\d{2}|^\\d+\\s|\\s{3,}|\\*|@", options: [])
     private static let cityState = Rx(
-        "[\(CityLetters.lo)][\(CityLetters.lo).'\\- ]*,?\\s+[A-Z]{2}\\b(?:\\s+\\d{5}(?:-\\d{4})?)?\\s*$", options: []
+        "[\(CityLetters.lo)][\(CityLetters.lo).'\\- ]*,?\\s+([A-Z]{2})\\b(?:\\s+\\d{5}(?:-\\d{4})?)?\\s*$", options: []
     )
     private static let plainPlace = Rx("^\(CityLetters.capWord)(?: \(CityLetters.capWord)){0,2}$", options: [])
     private static let facilityWord = Rx(
-        "billing|facility|plant|distribution|warehouse|reduced|center|\\binc\\b|llc|logistics|broker|sees"
+        "billing|facility|plant|distribution|warehouse|reduced|center|\\binc\\b|llc|logistics|broker|sees|" +
+            "storage|grocer|\\bfoods?\\b"
     )
 
     /// True when `value` looks like a city (optionally with state/ZIP), not a facility or label.
     static func isPlace(_ value: String) -> Bool {
         let v = value.trimmingCharacters(in: .whitespaces)
         guard !v.isEmpty else { return false }
-        let shaped = cityState.containsMatch(in: v) || plainPlace.containsMatch(in: v)
+        // "Prairie Grain Co, SA" is a facility cut at its first comma: SA is no state or province.
+        let cityShaped = cityState.firstMatch(in: v).map { StateCodes.all.contains($0.groupOrEmpty(1)) } ?? false
+        let shaped = cityShaped || plainPlace.containsMatch(in: v)
         return shaped && !facilityWord.containsMatch(in: v)
     }
 }
