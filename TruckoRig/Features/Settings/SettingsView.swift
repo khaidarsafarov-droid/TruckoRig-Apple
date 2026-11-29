@@ -22,6 +22,17 @@ struct SettingsView: View {
 
     private var settings: AppSettings { appState.settings }
 
+    /// Same text as Android "Share the app": intro, App Store and Google Play links.
+    static var shareAppText: String {
+        StoreListings.shareText(
+            intro: String(localized: "settings.shareApp.intro"),
+            androidLabel: String(localized: "settings.shareApp.androidLabel"),
+            iosLabel: String(localized: "settings.shareApp.iosLabel"),
+            playURL: StoreListings.playStoreHTTPSURL(),
+            appStoreURL: StoreListings.appStoreHTTPSURL()
+        )
+    }
+
     private var quietRange: String {
         let start = String(format: "%02d:00", settings.quietStartHour)
         let end = String(format: "%02d:00", settings.quietEndHour)
@@ -226,6 +237,19 @@ struct SettingsView: View {
                 NavigationLink { PrivacyView() } label: { Label("screen.privacy", systemImage: "lock") }
                 NavigationLink { AboutView() } label: { Label("screen.about", systemImage: "info.circle") }
                 NavigationLink { ImprovementFeedbackView() } label: { Label("improve.title", systemImage: "envelope") }
+                ShareLink(
+                    item: Self.shareAppText,
+                    subject: Text("settings.shareApp.chooser"),
+                    message: Text("settings.shareApp.chooser")
+                ) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Label("settings.shareApp.title", systemImage: "square.and.arrow.up")
+                        Text("settings.shareApp.subtitle")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                .accessibilityIdentifier("settingsShareApp")
             }
 
             Section("settings.about") {

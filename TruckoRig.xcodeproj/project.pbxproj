@@ -217,6 +217,7 @@
 		30A65540B8E65A1466209385 /* ShareFileRules.swift */ = {isa = PBXBuildFile; fileRef = 8980FF096619F13700D4F489 /* ShareFileRules.swift */; };
 		6A46C72B9A00A56A6ECB8DF2 /* ShareLoadClassifier.swift */ = {isa = PBXBuildFile; fileRef = FCFC2A5F4205705CFBA2EF58 /* ShareLoadClassifier.swift */; };
 		F5AF5F849FDEE2F129D64364 /* ShareLoadModels.swift */ = {isa = PBXBuildFile; fileRef = CC3E3672744CA2A690DF4B44 /* ShareLoadModels.swift */; };
+		A8483E84E2EF19961412F4E3 /* StoreListings.swift */ = {isa = PBXBuildFile; fileRef = 125B12A3162822FFB136282E /* StoreListings.swift */; };
 		87EB4E74F31E439EBE46A010 /* AccountantWorkbook.swift */ = {isa = PBXBuildFile; fileRef = 5841FEE2A9A66DA71AA9E2D4 /* AccountantWorkbook.swift */; };
 		8869A36CAF7FBF5C7899B2FA /* TaxEstimate.swift */ = {isa = PBXBuildFile; fileRef = 0D1C5D92402947DE5E17B496 /* TaxEstimate.swift */; };
 		57D48107DCAD176096D80F9D /* XlsxWorkbook.swift */ = {isa = PBXBuildFile; fileRef = D15C682BE89F64CB2B7A8001 /* XlsxWorkbook.swift */; };
@@ -456,6 +457,7 @@
 		A4C3AB85F1E92009CA40DE6E /* ShareFileRules.swift */ = {isa = PBXBuildFile; fileRef = 8980FF096619F13700D4F489 /* ShareFileRules.swift */; };
 		A524FA06355FBBEA5F925065 /* ShareLoadClassifier.swift */ = {isa = PBXBuildFile; fileRef = FCFC2A5F4205705CFBA2EF58 /* ShareLoadClassifier.swift */; };
 		50E14DA852AD019CF5C1FD4A /* ShareLoadModels.swift */ = {isa = PBXBuildFile; fileRef = CC3E3672744CA2A690DF4B44 /* ShareLoadModels.swift */; };
+		599D0ECF27F2F3E9C91A1B29 /* StoreListings.swift */ = {isa = PBXBuildFile; fileRef = 125B12A3162822FFB136282E /* StoreListings.swift */; };
 		B3934BAE61EA107BF030B1CE /* AccountantWorkbook.swift */ = {isa = PBXBuildFile; fileRef = 5841FEE2A9A66DA71AA9E2D4 /* AccountantWorkbook.swift */; };
 		B5CA380E0A0945ACB127BB16 /* TaxEstimate.swift */ = {isa = PBXBuildFile; fileRef = 0D1C5D92402947DE5E17B496 /* TaxEstimate.swift */; };
 		B2BDA31761DC14F639F5792E /* XlsxWorkbook.swift */ = {isa = PBXBuildFile; fileRef = D15C682BE89F64CB2B7A8001 /* XlsxWorkbook.swift */; };
@@ -781,6 +783,7 @@
 		8980FF096619F13700D4F489 /* ShareFileRules.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ShareFileRules.swift"; sourceTree = "<group>"; };
 		FCFC2A5F4205705CFBA2EF58 /* ShareLoadClassifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ShareLoadClassifier.swift"; sourceTree = "<group>"; };
 		CC3E3672744CA2A690DF4B44 /* ShareLoadModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ShareLoadModels.swift"; sourceTree = "<group>"; };
+		125B12A3162822FFB136282E /* StoreListings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "StoreListings.swift"; sourceTree = "<group>"; };
 		5841FEE2A9A66DA71AA9E2D4 /* AccountantWorkbook.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AccountantWorkbook.swift"; sourceTree = "<group>"; };
 		0D1C5D92402947DE5E17B496 /* TaxEstimate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TaxEstimate.swift"; sourceTree = "<group>"; };
 		D15C682BE89F64CB2B7A8001 /* XlsxWorkbook.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "XlsxWorkbook.swift"; sourceTree = "<group>"; };
@@ -1531,6 +1534,7 @@
 				8980FF096619F13700D4F489 /* ShareFileRules.swift */,
 				FCFC2A5F4205705CFBA2EF58 /* ShareLoadClassifier.swift */,
 				CC3E3672744CA2A690DF4B44 /* ShareLoadModels.swift */,
+				125B12A3162822FFB136282E /* StoreListings.swift */,
 			);
 			path = "Share";
 			sourceTree = "<group>";
@@ -2412,6 +2416,7 @@
 				30A65540B8E65A1466209385 /* ShareFileRules.swift */,
 				6A46C72B9A00A56A6ECB8DF2 /* ShareLoadClassifier.swift */,
 				F5AF5F849FDEE2F129D64364 /* ShareLoadModels.swift */,
+				A8483E84E2EF19961412F4E3 /* StoreListings.swift */,
 				87EB4E74F31E439EBE46A010 /* AccountantWorkbook.swift */,
 				8869A36CAF7FBF5C7899B2FA /* TaxEstimate.swift */,
 				57D48107DCAD176096D80F9D /* XlsxWorkbook.swift */,
@@ -2640,6 +2645,7 @@
 				A4C3AB85F1E92009CA40DE6E /* ShareFileRules.swift */,
 				A524FA06355FBBEA5F925065 /* ShareLoadClassifier.swift */,
 				50E14DA852AD019CF5C1FD4A /* ShareLoadModels.swift */,
+				599D0ECF27F2F3E9C91A1B29 /* StoreListings.swift */,
 				B3934BAE61EA107BF030B1CE /* AccountantWorkbook.swift */,
 				B5CA380E0A0945ACB127BB16 /* TaxEstimate.swift */,
 				B2BDA31761DC14F639F5792E /* XlsxWorkbook.swift */,
