@@ -121,6 +121,47 @@ final class TelegramEngineTests: XCTestCase {
         XCTAssertEqual(kept.last?.updateId, 80)
     }
 
+    func testDoubtfulLoadWaitsForYes() async throws {
+        let lowRate = Self.lowRateLoad
+        let transport = ScriptedTelegramTransport(
+            getUpdates: .success(TelegramHTTPResponse(status: 200, body: try updatesJSON(chat: 7, text: lowRate)))
+        )
+        let harness = try makeHarness(transport: transport)
+        harness.prefs.chatId = 7
+        _ = await harness.engine.runOnce(token: token)
+        XCTAssertTrue(try harness.database.loads().isEmpty)
+        XCTAssertNotNil(harness.prefs.loadReview("7"))
+        XCTAssertTrue(transport.sentTexts.contains { $0.contains("inline_keyboard") })
+
+        transport.getUpdates = .success(TelegramHTTPResponse(
+            status: 200, body: try callbackJSON(chat: 7, data: TelegramLoadReview.yes, updateId: 9)
+        ))
+        _ = await harness.engine.runOnce(token: token)
+        XCTAssertEqual(try harness.database.loads().count, 1)
+        XCTAssertNil(harness.prefs.loadReview("7"))
+    }
+
+    func testEditAsksForTheRateAgain() async throws {
+        let lowRate = Self.lowRateLoad
+        let transport = ScriptedTelegramTransport(
+            getUpdates: .success(TelegramHTTPResponse(status: 200, body: try updatesJSON(chat: 7, text: lowRate)))
+        )
+        let harness = try makeHarness(transport: transport)
+        harness.prefs.chatId = 7
+        _ = await harness.engine.runOnce(token: token)
+        transport.getUpdates = .success(TelegramHTTPResponse(
+            status: 200, body: try callbackJSON(chat: 7, data: TelegramLoadReview.edit, updateId: 9)
+        ))
+        _ = await harness.engine.runOnce(token: token)
+        XCTAssertTrue(try harness.database.loads().isEmpty)
+        XCTAssertNil(harness.prefs.loadReview("7"))
+        XCTAssertEqual(harness.prefs.partialLoad("7")?.missingKeys, ["rate"])
+    }
+
+    /// $300 for 1,000 miles: a rate per mile no broker pays.
+    private static let lowRateLoad = "Load #: 4455667\nPickup: Dallas, TX 75201\nDelivery: Atlanta, GA 30301\n" +
+        "Rate: $300.00\nMiles: 1,000"
+
     private let token = "123456789:AAHabcdefghijklmnopqrstuvwxyz0123456789"
 
     private struct Harness {
@@ -139,6 +180,22 @@ final class TelegramEngineTests: XCTestCase {
         let prefs = TelegramPrefs(defaults: defaults)
         let engine = TelegramEngine(database: database, settings: settings, prefs: prefs, session: transport)
         return Harness(database: database, prefs: prefs, engine: engine)
+    }
+
+    private func callbackJSON(chat: Int, data: String, updateId: Int) throws -> String {
+        let payload: [String: Any] = [
+            "ok": true,
+            "result": [[
+                "update_id": updateId,
+                "callback_query": [
+                    "id": "cb-\(updateId)",
+                    "data": data,
+                    "message": ["message_id": 4, "chat": ["id": chat, "type": "private"]],
+                ],
+            ]],
+        ]
+        let json = try JSONSerialization.data(withJSONObject: payload)
+        return String(decoding: json, as: UTF8.self)
     }
 
     private func updatesJSON(chat: Int, text: String) throws -> String {
