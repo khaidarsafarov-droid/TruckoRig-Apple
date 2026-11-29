@@ -46,7 +46,8 @@ struct AnalyticsView: View {
             .padding(.bottom, 24)
         }
         .forestBackground()
-        .premiumGated("premium.locked.analytics")
+        .premiumGated("premium.locked.analytics", entry: .analytics, blurred: true)
+        .onAppear { appState.noteTrialTrigger(.analyticsOpened) }
         .navigationBarBackButtonHidden(true)
         .toolbar(.hidden, for: .navigationBar)
     }

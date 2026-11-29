@@ -21,6 +21,9 @@ public struct BackupData: Equatable, Sendable {
     public var originPlatform: String?
     public var miscExpenses: [BackupMiscExpense]?
     public var perDiemOverrides: [BackupPerDiemOverride]?
+    /// iOS only, optional: start of the 14-day in-app trial (epoch millis). On restore the app keeps
+    /// the earlier of this and its own date, so a reinstall plus restore cannot reset the trial.
+    public var trialStartedAt: Int64?
 
     public init(
         schemaVersion: Int = 0,
@@ -36,7 +39,8 @@ public struct BackupData: Equatable, Sendable {
         originDevice: String? = nil,
         originPlatform: String? = nil,
         miscExpenses: [BackupMiscExpense]? = nil,
-        perDiemOverrides: [BackupPerDiemOverride]? = nil
+        perDiemOverrides: [BackupPerDiemOverride]? = nil,
+        trialStartedAt: Int64? = nil
     ) {
         self.schemaVersion = schemaVersion
         self.version = version
@@ -52,6 +56,7 @@ public struct BackupData: Equatable, Sendable {
         self.originPlatform = originPlatform
         self.miscExpenses = miscExpenses
         self.perDiemOverrides = perDiemOverrides
+        self.trialStartedAt = trialStartedAt
     }
 }
 

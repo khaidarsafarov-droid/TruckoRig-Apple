@@ -10,9 +10,12 @@ enum PremiumCopy {
         return .autoupdatingCurrent
     }
 
+    /// No StoreKit price means no number in the text, never a hardcoded US price.
     static func reminderBody(trialEnd: Date, price: String?, locale: Locale) -> String {
         let date = DateUtils.mediumDate(trialEnd, locale: locale)
-        let shown = PremiumPolicy.displayPrice(price)
+        guard let shown = PremiumPolicy.displayPrice(price) else {
+            return String(localized: "premium.reminder.body.noPrice \(date)", locale: locale)
+        }
         return String(localized: "premium.reminder.body \(date) \(shown)", locale: locale)
     }
 }
@@ -28,14 +31,61 @@ final class PremiumController {
     private var listen: Task<Void, Never>?
 
     #if SIDELOAD
-    private(set) var isActive = true
+    private(set) var subscriptionActive = true
     #else
-    private(set) var isActive = false
+    private(set) var subscriptionActive = false
     #endif
     private(set) var didRefresh = false
+    /// What the gates check: a real subscription, or the 14-day in-app trial.
+    /// Banners and store-trial reminders look at `subscriptionActive` only.
+    var isActive: Bool {
+        subscriptionActive || isInAppTrial
+    }
+
+    /// First launch (Keychain), the start of the in-app trial. Nil in tests and previews.
+    var trialStart: Date?
+
+    /// Every feature is open for `ReverseTrialPolicy.days` after the first launch.
+    var isInAppTrial: Bool {
+        _ = revision
+        return ReverseTrialPolicy.isOpen(start: trialStart, now: now())
+    }
+
+    /// Passive badge «Premium: осталось N дн.» on the Premium screen.
+    var trialDaysLeft: Int? {
+        _ = revision
+        guard !subscriptionActive else { return nil }
+        let left = ReverseTrialPolicy.daysLeft(start: trialStart, now: now())
+        return left > 0 ? left : nil
+    }
+
+    /// Trial start as epoch millis, for the backup file.
+    var trialStartMillis: Int64? {
+        trialStart.map { Int64(($0.timeIntervalSince1970 * 1000).rounded()) }
+    }
+
+    func adoptEarlierTrialStart(millis: Int64) {
+        guard millis > 0 else { return }
+        adoptEarlierTrialStart(Date(timeIntervalSince1970: TimeInterval(millis) / 1000))
+    }
+
+    /// A restored backup can only move the start earlier, and the Keychain follows.
+    /// Without a recorded start (tests, previews) nothing changes.
+    func adoptEarlierTrialStart(_ candidate: Date?) {
+        guard trialStart != nil else { return }
+        guard let earliest = ReverseTrialPolicy.earliest(trialStart, candidate), earliest != trialStart else { return }
+        trialStart = earliest
+        FirstLaunchStore().lower(to: earliest)
+        revision += 1
+    }
+
     private(set) var catalog = PremiumCatalog(displayPrice: nil, includesFreeMonth: true)
     private(set) var purchaseError: String?
     private(set) var revision = 0
+    /// Plan of the active subscription, when StoreKit said which one.
+    private(set) var activePlan: PremiumPlan?
+    /// Last time StoreKit answered. In memory only: a new launch always asks again.
+    private(set) var lastCheck: Date?
 
     var now: () -> Date = Date.init
     var calendar = Calendar.current
@@ -65,6 +115,8 @@ final class PremiumController {
         )
         if UITestLaunch.isEnabled {
             markOfferHandled()
+        } else {
+            trialStart = FirstLaunchStore().ensure()
         }
     }
 
@@ -78,8 +130,26 @@ final class PremiumController {
         )
     }
 
-    var displayPrice: String {
-        PremiumPolicy.displayPrice(catalog.displayPrice ?? store.read().formattedPrice)
+    /// Monthly price from StoreKit, or `nil`. Never a hardcoded catalog price.
+    var displayPrice: String? {
+        PremiumPolicy.displayPrice(catalog.displayPrice)
+    }
+
+    /// Annual price from StoreKit. `nil` hides the annual choice.
+    var annualDisplayPrice: String? {
+        catalog.offersAnnual ? catalog.displayPrice(for: .annual) : nil
+    }
+
+    var annualSavingsPercent: Int? {
+        catalog.annualSavingsPercent
+    }
+
+    func displayPrice(for plan: PremiumPlan) -> String? {
+        catalog.displayPrice(for: plan)
+    }
+
+    func includesFreeMonth(for plan: PremiumPlan) -> Bool {
+        catalog.includesFreeMonth(for: plan)
     }
 
     var includesFreeMonth: Bool {
@@ -90,7 +160,7 @@ final class PremiumController {
         _ = revision
         guard didRefresh else { return false }
         return PremiumPolicy.shouldPromptForSubscription(
-            subscribed: isActive,
+            subscribed: subscriptionActive,
             offerAlreadyHandled: store.wasOfferHandled()
         )
     }
@@ -98,7 +168,7 @@ final class PremiumController {
     var shouldShowBanner: Bool {
         _ = revision
         let decision = TrialReminderPolicy.decide(
-            premiumActive: isActive,
+            premiumActive: subscriptionActive,
             state: store.read(),
             now: now()
         )
@@ -142,19 +212,33 @@ final class PremiumController {
         await apply(entitlement: entitlement, catalog: loaded, now: now())
     }
 
+    /// Launch and every return to the foreground. Catches refunds and expiries on the next resume.
+    func refreshIfStale() async {
+        revision += 1 // the in-app trial is time-based: recheck it on every return to the app
+        guard listen != nil else { return }
+        guard PremiumPolicy.shouldRefreshOnForeground(now: now(), lastCheck: lastCheck) else { return }
+        await refresh()
+    }
+
     func apply(entitlement: PremiumEntitlement?, catalog: PremiumCatalog, now: Date) async {
         #if SIDELOAD
         self.catalog = catalog
         didRefresh = true
-        isActive = true
+        lastCheck = now
+        subscriptionActive = true
         revision += 1
         return
         #else
         self.catalog = catalog
         didRefresh = true
-        let price = catalog.displayPrice ?? entitlement?.displayPrice
+        lastCheck = now
+        // Price of the plan the driver is on (monthly or annual), as StoreKit formats it.
+        let price = entitlement?.plan.flatMap { catalog.displayPrice(for: $0) }
+            ?? catalog.displayPrice
+            ?? entitlement?.displayPrice
         if let entitlement, entitlement.isActive {
-            isActive = true
+            subscriptionActive = true
+            activePlan = entitlement.plan
             markOfferHandled()
             let trialEnd = StoreKitTrialEnd.date(from: entitlement.facts)
             if let trialEnd, now < trialEnd {
@@ -164,7 +248,8 @@ final class PremiumController {
                 store.clearActiveTrial()
             }
         } else {
-            isActive = false
+            subscriptionActive = false
+            activePlan = nil
             await cancelPendingReminder()
             store.clearActiveTrial()
         }
@@ -173,10 +258,10 @@ final class PremiumController {
         #endif
     }
 
-    func purchase() async {
+    func purchase(plan: PremiumPlan = .monthly) async {
         purchaseError = nil
         do {
-            switch try await gateway.purchase() {
+            switch try await gateway.purchase(plan: plan) {
             case .success, .pending:
                 markOfferHandled()
                 await refresh()
@@ -225,7 +310,7 @@ final class PremiumController {
 
     private func syncReminder(now: Date) async {
         let state = store.read()
-        let decision = TrialReminderPolicy.decide(premiumActive: isActive, state: state, now: now)
+        let decision = TrialReminderPolicy.decide(premiumActive: subscriptionActive, state: state, now: now)
         switch decision.work {
         case .cancel:
             await cancelPendingReminder()

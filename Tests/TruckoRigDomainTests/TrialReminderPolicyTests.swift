@@ -143,11 +143,36 @@ final class TrialReminderPolicyTests: XCTestCase {
         XCTAssertEqual(decision.triggerAt, trigger)
     }
 
-    func testPriceFallsBackToTheUsCatalogPrice() {
-        XCTAssertEqual(PremiumPolicy.usMonthlyPrice, "$2.99")
-        XCTAssertEqual(PremiumPolicy.displayPrice(nil), "$2.99")
-        XCTAssertEqual(PremiumPolicy.displayPrice("  "), "$2.99")
+    func testPriceComesOnlyFromStoreKit() {
+        XCTAssertNil(PremiumPolicy.displayPrice(nil))
+        XCTAssertNil(PremiumPolicy.displayPrice("  "))
         XCTAssertEqual(PremiumPolicy.displayPrice(" 2,99 € "), "2,99 €")
+    }
+
+    func testPlansMatchAppStoreConnectIDs() {
+        XCTAssertEqual(PremiumPlan.monthly.productID, "premium_monthly_subscription")
+        XCTAssertEqual(PremiumPlan.annual.productID, "premium_yearly_subscription")
+        XCTAssertEqual(PremiumPolicy.allProductIDs, ["premium_monthly_subscription", "premium_yearly_subscription"])
+        XCTAssertEqual(PremiumPlan(productID: "premium_yearly_subscription"), .annual)
+        XCTAssertNil(PremiumPlan(productID: "other"))
+    }
+
+    func testAnnualSavingsFromStorePrices() {
+        let monthly = Decimal(string: "2.99")
+        let annual = Decimal(string: "24.99")
+        XCTAssertEqual(PremiumPolicy.annualSavingsPercent(monthly: monthly, annual: annual), 30)
+        XCTAssertNil(PremiumPolicy.annualSavingsPercent(monthly: nil, annual: annual))
+        XCTAssertNil(PremiumPolicy.annualSavingsPercent(monthly: monthly, annual: Decimal(string: "40")))
+        XCTAssertEqual(PremiumPolicy.usMonthlyCatalogPrice, Decimal(string: "2.99"))
+        XCTAssertEqual(PremiumPolicy.usAnnualCatalogPrice, Decimal(string: "24.99"))
+    }
+
+    func testForegroundRefreshAge() {
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        XCTAssertTrue(PremiumPolicy.shouldRefreshOnForeground(now: now, lastCheck: nil))
+        XCTAssertFalse(PremiumPolicy.shouldRefreshOnForeground(now: now, lastCheck: now.addingTimeInterval(-60)))
+        XCTAssertTrue(PremiumPolicy.shouldRefreshOnForeground(now: now, lastCheck: now.addingTimeInterval(-301)))
+        XCTAssertTrue(PremiumPolicy.shouldRefreshOnForeground(now: now, lastCheck: now.addingTimeInterval(3_600)))
     }
 
     func testFirstRunIsShownOnceBeforeAnySubscription() {

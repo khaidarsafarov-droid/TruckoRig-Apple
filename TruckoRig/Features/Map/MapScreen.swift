@@ -21,23 +21,15 @@ struct MapScreen: View {
     }
 }
 
+/// After the trial: the driver's own map under a blur, or the locked pane with no loads yet.
 private struct MapPremiumLock: View {
     @Environment(AppState.self) private var appState
-    @State private var showPaywall = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.standard) {
-            Text("premium.locked.map")
-                .font(.appBody)
-                .foregroundStyle(Color.forestText)
-            Button("premium.subscribe") { showPaywall = true }
-                .buttonStyle(.softPrimary)
-        }
-        .padding(Spacing.standard)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .sheet(isPresented: $showPaywall) {
-            PremiumPaywallSheet(onClose: { showPaywall = false })
-                .environment(appState)
+        if appState.catalog.loads.contains(where: { !$0.isCancelled }) {
+            PremiumBlurredTeaser(entry: .map) { MapScreenBody() }
+        } else {
+            PremiumLockedPane(message: "premium.locked.map", entry: .map)
         }
     }
 }

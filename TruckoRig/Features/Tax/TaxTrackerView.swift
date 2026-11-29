@@ -79,6 +79,17 @@ struct TaxTrackerView: View {
         )
     }
 
+    /// Soft teaser for free drivers: fuel already in the journal this year.
+    private var dieselTeaser: String? {
+        let calendar = Calendar.current
+        let year = calendar.component(.year, from: Date())
+        let total = appState.catalog.diesel
+            .filter { calendar.component(.year, from: $0.date) == year }
+            .reduce(0) { $0 + $1.totalCost }
+        guard total > 0 else { return nil }
+        return String(localized: "premium.teaser.tax \(USMoneyFormat.currency(total, fractionDigits: 0))")
+    }
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Spacing.standard) {
@@ -130,7 +141,7 @@ struct TaxTrackerView: View {
             .padding(Spacing.standard)
         }
         .forestBackground()
-        .premiumGated("premium.locked.tax")
+        .premiumGated("premium.locked.tax", entry: .tax, teaser: dieselTeaser, blurred: true)
         .navigationTitle("screen.tax")
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {

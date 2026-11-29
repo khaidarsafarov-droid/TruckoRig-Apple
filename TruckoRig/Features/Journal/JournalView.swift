@@ -14,7 +14,7 @@ struct JournalView: View {
     @State private var cameraLoad: Load?
     @State private var scannerLoad: Load?
     @State private var syncNotice: String?
-    @State private var showSurveyPaywall = false
+    @State private var paywallEntry: PaywallEntry?
     @State private var showSurvey = false
     @State private var isChoosingShareFormat = false
     @State private var shareActivity: PeriodReportActivity?
@@ -126,7 +126,7 @@ struct JournalView: View {
 
             if showSurvey {
                 Day7SurveyBanner(
-                    onSubscribe: { showSurveyPaywall = true },
+                    onSubscribe: { paywallEntry = .general },
                     onEnough: {
                         var record = Day7SurveyStore(scope: appState.persistence.scope).load(now: Date())
                         record = Day7SurveyPolicy.optOut(record)
@@ -250,12 +250,19 @@ struct JournalView: View {
             actions: { Button("action.ok") {} },
             message: { Text(viewModel.errorMessage ?? "") }
         )
-        .sheet(isPresented: $showSurveyPaywall) {
-            PremiumPaywallSheet(onClose: { showSurveyPaywall = false })
+        .sheet(item: $paywallEntry) { entry in
+            PremiumPaywallSheet(entry: entry, onClose: { paywallEntry = nil })
                 .environment(appState)
         }
         .confirmationDialog("journal.share", isPresented: $isChoosingShareFormat, titleVisibility: .visible) {
-            Button("journal.share.pdf") { queueShare(.pdf) }
+            // Text summary stays free; the PDF period report is part of Premium exports.
+            Button("journal.share.pdf") {
+                if appState.premium.isActive {
+                    queueShare(.pdf)
+                } else {
+                    paywallEntry = .export
+                }
+            }
             Button("journal.share.text") { queueShare(.text) }
             Button("action.cancel", role: .cancel) {}
         }

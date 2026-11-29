@@ -4,6 +4,9 @@ import UIKit
 /// Geotagged camera. A load (journal card, load screen, or the widget picker) is saved on each
 /// shot. A free session only watermarks the latest Trip ID and writes the rows when the driver
 /// saves the batch — the same split as Android `CameraViewModel`.
+///
+/// Basic photos are free (Gemini Free/Premium review). The GPS proof stamp — coordinates and
+/// city on the photo — is Premium; a free photo keeps the Trip ID and time only.
 struct CameraView: View {
 
     var load: Load? = nil
@@ -48,7 +51,6 @@ struct CameraView: View {
                 unavailable
             }
         }
-        .premiumGated("premium.locked.camera")
         .navigationTitle("camera.title")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.hidden, for: .tabBar)
@@ -135,7 +137,14 @@ struct CameraView: View {
                     }
                 }
                 .padding(Spacing.standard)
-                if !locationProvider.isAuthorized {
+                if !gpsStampEnabled {
+                    Text("camera.gps.premium")
+                        .font(.appCaption)
+                        .foregroundStyle(Color.forestText)
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 8)
+                        .background(Color.forestCard.faded(to: 0.9), in: Capsule())
+                } else if !locationProvider.isAuthorized {
                     Text("camera.noGps")
                         .font(.appCaption)
                         .foregroundStyle(Color.forestText)
@@ -189,8 +198,12 @@ struct CameraView: View {
         }
     }
 
+    private var gpsStampEnabled: Bool { appState.premium.isActive }
+
     private func prepare() {
-        locationProvider.requestAuthorization()
+        if gpsStampEnabled {
+            locationProvider.requestAuthorization()
+        }
         if let explicit = CameraAttachContext.fromExplicit(
             attachLoadId: load?.id.uuidString,
             attachTripId: load?.tripId,
@@ -215,7 +228,7 @@ struct CameraView: View {
         isProcessing = true
         defer { isProcessing = false }
         let timestamp = Date()
-        let fix = await locationProvider.currentLocation()
+        let fix = gpsStampEnabled ? await locationProvider.currentLocation() : nil
         let stamp = await PhotoGeotag.stamp(for: fix)
         let unknownLabel = locale.language.languageCode?.identifier == "fr"
             ? String(localized: "media.location.unknown", locale: locale)

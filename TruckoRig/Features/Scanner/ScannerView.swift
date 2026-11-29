@@ -74,7 +74,7 @@ struct ScannerView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .forestBackground()
-        .premiumGated("premium.locked.scanner")
+        .premiumGated("premium.locked.scanner", entry: .scanner)
         .navigationTitle(pending == nil ? "scanner.title" : "scanner.results")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.hidden, for: .tabBar)

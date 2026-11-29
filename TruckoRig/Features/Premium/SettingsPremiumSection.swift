@@ -42,10 +42,23 @@ struct SettingsPremiumSection: View {
     var body: some View {
         let premium = appState.premium
         VStack(alignment: .leading, spacing: 12) {
-            Text("premium.title")
-                .font(.appHeadline)
-                .foregroundStyle(Color.heroText)
-            if premium.isActive {
+            HStack {
+                Text("premium.title")
+                    .font(.appHeadline)
+                    .foregroundStyle(Color.heroText)
+                Spacer(minLength: 8)
+                if let days = premium.trialDaysLeft {
+                    // Passive badge during the 14-day in-app trial. Not a prompt.
+                    Text(String(localized: "premium.trial.badge \(days)"))
+                        .font(.appCaptionMedium)
+                        .foregroundStyle(Color.brandGold)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 4)
+                        .overlay(Capsule().strokeBorder(Color.brandGold.opacity(0.6), lineWidth: 1))
+                        .accessibilityIdentifier("truckorig.premium.trialBadge")
+                }
+            }
+            if premium.subscriptionActive {
                 Text("premium.active")
                     .font(.appBody)
                     .foregroundStyle(Color.heroText)
@@ -109,25 +122,35 @@ struct SettingsPremiumSection: View {
 
 struct PremiumPaywallSheet: View {
     @Environment(AppState.self) private var appState
+    var entry: PaywallEntry = .general
     var onClose: () -> Void
 
     var body: some View {
+        let premium = appState.premium
         PaywallView(
-            priceText: appState.premium.displayPrice,
-            includesFreeMonth: appState.premium.includesFreeMonth,
-            isLoading: !appState.premium.didRefresh,
-            onSubscribe: { Task { await appState.premium.purchase() } },
-            onRestore: { Task { await appState.premium.restore() } },
-            onClose: onClose
+            priceText: premium.displayPrice,
+            includesFreeMonth: premium.includesFreeMonth,
+            isLoading: !premium.didRefresh,
+            entry: entry,
+            annualPriceText: premium.annualDisplayPrice,
+            annualIncludesFreeMonth: premium.includesFreeMonth(for: .annual),
+            annualSavingsPercent: premium.annualSavingsPercent,
+            onSubscribe: { Task { await premium.purchase() } },
+            onRestore: { Task { await premium.restore() } },
+            onClose: onClose,
+            onSubscribePlan: { plan in Task { await premium.purchase(plan: plan) } }
         )
+        .onChange(of: premium.subscriptionActive) { _, active in
+            if active { onClose() }
+        }
         .alert(
             "error.title",
             isPresented: Binding(
-                get: { appState.premium.purchaseError != nil },
-                set: { if !$0 { appState.premium.clearPurchaseError() } }
+                get: { premium.purchaseError != nil },
+                set: { if !$0 { premium.clearPurchaseError() } }
             ),
-            actions: { Button("action.ok") { appState.premium.clearPurchaseError() } },
-            message: { Text(appState.premium.purchaseError ?? "") }
+            actions: { Button("action.ok") { premium.clearPurchaseError() } },
+            message: { Text(premium.purchaseError ?? "") }
         )
     }
 }

@@ -7,6 +7,7 @@ struct WeeklyGoalView: View {
 
     private var loads: [Load] { appState.catalog.loads }
     @State private var viewModel = WeeklyGoalViewModel()
+    @State private var showPaywall = false
 
     private var calendar: TruckingWeek { appState.settings.truckingWeek }
 
@@ -22,14 +23,18 @@ struct WeeklyGoalView: View {
             LazyVStack(spacing: Spacing.section) {
                 weekSwitcher
                 ringCard(progress)
-                paceCard(progress)
-                dayPlanCard(progress)
+                if appState.premium.isActive {
+                    paceCard(progress)
+                    afterDieselCard(progress)
+                    dayPlanCard(progress)
+                } else if appState.premium.didRefresh {
+                    paceTeaserCard
+                }
                 breakdownCard(progress)
             }
             .padding(Spacing.standard)
         }
         .forestBackground()
-        .premiumGated("premium.locked.goal")
         .navigationTitle("tab.goal")
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
@@ -39,6 +44,10 @@ struct WeeklyGoalView: View {
                     viewModel.isEditingGoal = true
                 }
             }
+        }
+        .sheet(isPresented: $showPaywall) {
+            PremiumPaywallSheet(entry: .goal, onClose: { showPaywall = false })
+                .environment(appState)
         }
         .sheet(isPresented: $model.isEditingGoal) {
             GoalEditorView(
@@ -142,6 +151,44 @@ struct WeeklyGoalView: View {
             Text("goal.pace.hint")
                 .font(.appCaption)
                 .foregroundStyle(Color.forestTextSecondary)
+        }
+    }
+
+    /// Free goal: target and progress stay open. Pace, the day plan, and «после дизеля» are Premium.
+    private var paceTeaserCard: some View {
+        SoftCard {
+            HStack(alignment: .top, spacing: Spacing.tight) {
+                Image(systemName: "crown.fill")
+                    .foregroundStyle(Color.brandGoldInk)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: Spacing.tight) {
+                    Text("goal.premium.teaser.title")
+                        .font(.appHeadline)
+                        .foregroundStyle(Color.forestText)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Text("goal.premium.teaser.body")
+                        .font(.appCaption)
+                        .foregroundStyle(Color.forestTextSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Button("premium.locked.open") { showPaywall = true }
+                        .buttonStyle(.softPrimary)
+                }
+            }
+        }
+        .accessibilityIdentifier("truckorig.goal.premium.teaser")
+    }
+
+    /// Week gross minus the diesel bought in the same trucking week.
+    private func afterDieselCard(_ progress: WeeklyGoalProgress) -> some View {
+        let ref = WeekRef(weekNumber: progress.weekNumber, year: progress.year)
+        let diesel = WeekDiesel.total(appState.catalog.diesel, in: ref, week: calendar)
+        return SoftCard {
+            SectionHeader(title: "goal.afterDiesel")
+            HStack {
+                StatTile(title: "goal.afterDiesel.gross", value: Formatters.money(progress.currentGross))
+                StatTile(title: "goal.afterDiesel.diesel", value: Formatters.money(diesel))
+                StatTile(title: "goal.afterDiesel.net", value: Formatters.money(progress.currentGross - diesel))
+            }
         }
     }
 
@@ -392,5 +439,14 @@ struct GoalEditorView: View {
         }
         onSave(amount)
         dismiss()
+    }
+}
+
+/// Diesel spent inside one trucking week (purchase date, same bounds as paychecks).
+enum WeekDiesel {
+    static func total(_ fills: [Diesel], in ref: WeekRef, week: TruckingWeek) -> Double {
+        guard let start = week.startDate(of: ref), let end = week.endDate(of: ref) else { return 0 }
+        let endExclusive = week.calendar.date(byAdding: .day, value: 1, to: end) ?? end
+        return fills.filter { $0.date >= start && $0.date < endExclusive }.reduce(0) { $0 + $1.totalCost }
     }
 }

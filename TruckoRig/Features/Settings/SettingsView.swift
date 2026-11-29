@@ -355,7 +355,8 @@ struct SettingsView: View {
             let file = try BackupService.exportFile(
                 from: appState.persistence.database,
                 settings: appState.settings,
-                identity: BackupIdentityStore.standard()
+                identity: BackupIdentityStore.standard(),
+                trialStartedAt: appState.premium.trialStartMillis
             )
             exportDocument = BackupJSONDocument(data: file.data)
             exportLoadCount = file.loadCount
@@ -457,6 +458,7 @@ struct SettingsView: View {
         pendingJSON = nil
         pendingUnbound = false
         pendingForeign = false
+        if let started = report.trialStartedAt { appState.premium.adoptEarlierTrialStart(millis: started) }
         appState.reloadJournal()
         statusMessage = String(
             localized: "settings.backup.success \(report.loads) \(report.paychecks) \(report.diesel)"

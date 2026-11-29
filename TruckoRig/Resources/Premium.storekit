@@ -93,7 +93,7 @@
           ],
           "displayPrice" : "2.99",
           "familyShareable" : false,
-          "groupNumber" : 1,
+          "groupNumber" : 2,
           "internalID" : "A1000002",
           "introductoryOffer" : {
             "displayPrice" : "0",
@@ -109,12 +109,12 @@
               "locale" : "en_US"
             },
             {
-              "description" : "Первый месяц бесплатно, дальше цена за месяц.",
+              "description" : "\u041f\u0435\u0440\u0432\u044b\u0439 \u043c\u0435\u0441\u044f\u0446 \u0431\u0435\u0441\u043f\u043b\u0430\u0442\u043d\u043e, \u0434\u0430\u043b\u044c\u0448\u0435 \u0446\u0435\u043d\u0430 \u0437\u0430 \u043c\u0435\u0441\u044f\u0446.",
               "displayName" : "TruckoRig Premium",
               "locale" : "ru"
             },
             {
-              "description" : "Primer mes gratis y después el precio mensual.",
+              "description" : "Primer mes gratis y despu\u00e9s el precio mensual.",
               "displayName" : "TruckoRig Premium",
               "locale" : "es"
             }
@@ -122,6 +122,50 @@
           "productID" : "premium_monthly_subscription",
           "recurringSubscriptionPeriod" : "P1M",
           "referenceName" : "Premium Monthly",
+          "subscriptionGroupID" : "A1000001",
+          "type" : "RecurringSubscription",
+          "winbackOffers" : [
+
+          ]
+        },
+        {
+          "adHocOffers" : [
+
+          ],
+          "codeOffers" : [
+
+          ],
+          "displayPrice" : "24.99",
+          "familyShareable" : false,
+          "groupNumber" : 1,
+          "internalID" : "A1000003",
+          "introductoryOffer" : {
+            "displayPrice" : "0",
+            "internalID" : "free-month-annual",
+            "numberOfPeriods" : 1,
+            "paymentMode" : "free",
+            "subscriptionPeriod" : "P1M"
+          },
+          "localizations" : [
+            {
+              "description" : "First month free, then the yearly price. Same Premium tools as the monthly plan.",
+              "displayName" : "TruckoRig Premium (yearly)",
+              "locale" : "en_US"
+            },
+            {
+              "description" : "\u041f\u0435\u0440\u0432\u044b\u0439 \u043c\u0435\u0441\u044f\u0446 \u0431\u0435\u0441\u043f\u043b\u0430\u0442\u043d\u043e, \u0434\u0430\u043b\u044c\u0448\u0435 \u0446\u0435\u043d\u0430 \u0437\u0430 \u0433\u043e\u0434.",
+              "displayName" : "TruckoRig Premium (\u0433\u043e\u0434)",
+              "locale" : "ru"
+            },
+            {
+              "description" : "Primer mes gratis y despu\u00e9s el precio anual.",
+              "displayName" : "TruckoRig Premium (anual)",
+              "locale" : "es"
+            }
+          ],
+          "productID" : "premium_yearly_subscription",
+          "recurringSubscriptionPeriod" : "P1Y",
+          "referenceName" : "Premium Yearly",
           "subscriptionGroupID" : "A1000001",
           "type" : "RecurringSubscription",
           "winbackOffers" : [
