@@ -36,53 +36,49 @@ final class PremiumController {
     private(set) var subscriptionActive = false
     #endif
     private(set) var didRefresh = false
-    /// Saved loads, for the optional «everything open until the 3rd load» mode.
-    var loadCountProvider: () -> Int = { 0 }
-
-    /// What the gates check: a real subscription, or (only when `UpsellPolicy.unlockPremiumUntilFirstOffer`
-    /// is switched on) a journal with fewer than `UpsellPolicy.firstOfferLoadCount` loads.
-    /// Offers, banners and trial reminders look at `subscriptionActive` only.
+    /// What the gates check: a real subscription, or the 14-day in-app trial.
+    /// Banners and store-trial reminders look at `subscriptionActive` only.
     var isActive: Bool {
-        subscriptionActive
-            || isOpenWeek
-            || UpsellPolicy.premiumUnlockedByLoads(loadCount: loadCountProvider())
+        subscriptionActive || isInAppTrial
     }
 
-    /// First launch, for the open week (`OpenWeekPolicy.days`). Nil in tests and previews.
-    var openWeekStart: Date?
+    /// First launch (Keychain), the start of the in-app trial. Nil in tests and previews.
+    var trialStart: Date?
 
-    /// Everything is open in the first week after install.
-    var isOpenWeek: Bool {
+    /// Every feature is open for `ReverseTrialPolicy.days` after the first launch.
+    var isInAppTrial: Bool {
         _ = revision
-        return OpenWeekPolicy.isOpen(start: openWeekStart, now: now())
+        return ReverseTrialPolicy.isOpen(start: trialStart, now: now())
     }
 
-    /// «Premium открыт ещё N дней» while the week runs and the driver has not subscribed.
-    var openWeekDaysLeft: Int? {
+    /// Passive badge «Premium: осталось N дн.» on the Premium screen.
+    var trialDaysLeft: Int? {
         _ = revision
         guard !subscriptionActive else { return nil }
-        let left = OpenWeekPolicy.daysLeft(start: openWeekStart, now: now())
+        let left = ReverseTrialPolicy.daysLeft(start: trialStart, now: now())
         return left > 0 ? left : nil
     }
 
-    /// The one paywall when the open week ends.
-    var shouldShowOpenWeekEnd: Bool {
-        _ = revision
-        guard didRefresh else { return false }
-        return OpenWeekPolicy.endOfferDue(
-            start: openWeekStart,
-            now: now(),
-            subscribed: subscriptionActive,
-            alreadyShown: UserDefaults.standard.bool(forKey: Self.openWeekEndShownKey)
-        )
+    /// Trial start as epoch millis, for the backup file.
+    var trialStartMillis: Int64? {
+        trialStart.map { Int64(($0.timeIntervalSince1970 * 1000).rounded()) }
     }
 
-    static let openWeekEndShownKey = "truckorig.premium.openWeekEndShown"
+    func adoptEarlierTrialStart(millis: Int64) {
+        guard millis > 0 else { return }
+        adoptEarlierTrialStart(Date(timeIntervalSince1970: TimeInterval(millis) / 1000))
+    }
 
-    func markOpenWeekEndShown() {
-        UserDefaults.standard.set(true, forKey: Self.openWeekEndShownKey)
+    /// A restored backup can only move the start earlier, and the Keychain follows.
+    /// Without a recorded start (tests, previews) nothing changes.
+    func adoptEarlierTrialStart(_ candidate: Date?) {
+        guard trialStart != nil else { return }
+        guard let earliest = ReverseTrialPolicy.earliest(trialStart, candidate), earliest != trialStart else { return }
+        trialStart = earliest
+        FirstLaunchStore().lower(to: earliest)
         revision += 1
     }
+
     private(set) var catalog = PremiumCatalog(displayPrice: nil, includesFreeMonth: true)
     private(set) var purchaseError: String?
     private(set) var revision = 0
@@ -120,7 +116,7 @@ final class PremiumController {
         if UITestLaunch.isEnabled {
             markOfferHandled()
         } else {
-            openWeekStart = FirstLaunchStore().ensure()
+            trialStart = FirstLaunchStore().ensure()
         }
     }
 
@@ -154,17 +150,6 @@ final class PremiumController {
 
     func includesFreeMonth(for plan: PremiumPlan) -> Bool {
         catalog.includesFreeMonth(for: plan)
-    }
-
-    /// Free-month end StoreKit reported for the active trial, and its purchase id.
-    var trialEnd: Date? {
-        _ = revision
-        return store.read().trialEnd
-    }
-
-    var trialPurchaseID: String {
-        _ = revision
-        return store.read().purchaseID
     }
 
     var includesFreeMonth: Bool {
@@ -225,7 +210,7 @@ final class PremiumController {
 
     /// Launch and every return to the foreground. Catches refunds and expiries on the next resume.
     func refreshIfStale() async {
-        revision += 1 // the open week is time-based: recheck it on every return to the app
+        revision += 1 // the in-app trial is time-based: recheck it on every return to the app
         guard listen != nil else { return }
         guard PremiumPolicy.shouldRefreshOnForeground(now: now(), lastCheck: lastCheck) else { return }
         await refresh()

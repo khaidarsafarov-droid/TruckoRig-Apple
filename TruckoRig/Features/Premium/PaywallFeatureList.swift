@@ -54,7 +54,7 @@ enum PaywallFeature: String, CaseIterable, Identifiable {
     /// The outcome that answers why the driver tapped a locked tool.
     static func focus(for entry: PaywallEntry) -> PaywallFeature? {
         switch entry {
-        case .general, .openWeekEnd: return nil
+        case .general, .trialEnded: return nil
         case .telegram, .scanner, .camera: return .automation
         case .map, .analytics: return .insights
         case .tax: return .tax
@@ -82,7 +82,7 @@ enum PaywallHeadline {
         case .camera: return "premium.headline.camera"
         case .export: return "premium.headline.export"
         case .goal: return "premium.headline.goal"
-        case .openWeekEnd: return "premium.headline.openWeekEnd"
+        case .trialEnded: return "premium.headline.trialEnded"
         }
     }
 

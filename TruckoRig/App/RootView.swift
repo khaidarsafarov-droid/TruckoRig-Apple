@@ -31,6 +31,7 @@ struct RootView: View {
             .onChange(of: scenePhase) { _, phase in
                 appState.telegram.noteDriverPresence(phase == .active)
                 if phase == .active {
+                    appState.noteTrialTrigger(.appOpened)
                     appState.importSharedLoads()
                     appState.scheduleReminders()
                     TelegramBackgroundRegistrar.submit()
@@ -56,35 +57,25 @@ struct RootView: View {
                 MainTabView()
             }
         }
-        .padOrPhoneCover(
-            isPresented: Binding(
-                // The offer waits for the 3rd saved load (UpsellPolicy.firstOfferLoadCount).
-                get: {
-                    appState.premium.shouldShowFirstRun
-                        && appState.catalog.loads.count >= UpsellPolicy.firstOfferLoadCount
-                        && !appState.premium.shouldShowOpenWeekEnd
-                },
-                set: { presented in
-                    if !presented { appState.premium.declineFirstRun() }
-                }
-            )
-        ) {
-            PremiumFirstRunOffer()
+        // The three in-app trial touches (ReverseTrialPolicy). No sales push notifications.
+        .sheet(item: Binding(
+            get: { appState.pendingTrialTouch },
+            set: { appState.pendingTrialTouch = $0 }
+        )) { touch in
+            TrialTouchSheet(touch: touch)
                 .environment(appState)
         }
-        // One paywall when the open week (OpenWeekPolicy.days) ends without a subscription.
-        .sheet(
-            isPresented: Binding(
-                get: { appState.settings.onboardingComplete && appState.premium.shouldShowOpenWeekEnd },
-                set: { presented in
-                    if !presented { appState.premium.markOpenWeekEndShown() }
-                }
-            )
-        ) {
-            PremiumPaywallSheet(entry: .openWeekEnd) {
-                appState.premium.markOpenWeekEndShown()
+        .onChange(of: appState.premium.didRefresh) { _, ready in
+            if ready { appState.noteTrialTrigger(.appOpened) }
+        }
+        .onChange(of: appState.catalog.loads.count) { old, new in
+            // One more load = a save (a launch, import or restore adds many at once).
+            guard new == old + 1 else { return }
+            Task { @MainActor in
+                // Lets the editor sheet finish closing so the touch sheet can present.
+                try? await Task.sleep(nanoseconds: 700_000_000)
+                appState.noteTrialTrigger(.loadSaved)
             }
-            .environment(appState)
         }
         .modifier(WidgetRouteCover(route: presentation))
     }

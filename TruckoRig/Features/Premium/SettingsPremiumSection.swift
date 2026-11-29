@@ -42,9 +42,22 @@ struct SettingsPremiumSection: View {
     var body: some View {
         let premium = appState.premium
         VStack(alignment: .leading, spacing: 12) {
-            Text("premium.title")
-                .font(.appHeadline)
-                .foregroundStyle(Color.heroText)
+            HStack {
+                Text("premium.title")
+                    .font(.appHeadline)
+                    .foregroundStyle(Color.heroText)
+                Spacer(minLength: 8)
+                if let days = premium.trialDaysLeft {
+                    // Passive badge during the 14-day in-app trial. Not a prompt.
+                    Text(String(localized: "premium.trial.badge \(days)"))
+                        .font(.appCaptionMedium)
+                        .foregroundStyle(Color.brandGold)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 4)
+                        .overlay(Capsule().strokeBorder(Color.brandGold.opacity(0.6), lineWidth: 1))
+                        .accessibilityIdentifier("truckorig.premium.trialBadge")
+                }
+            }
             if premium.subscriptionActive {
                 Text("premium.active")
                     .font(.appBody)

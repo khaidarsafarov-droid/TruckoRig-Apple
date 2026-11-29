@@ -602,4 +602,14 @@ final class BackupFileFormatTests: XCTestCase {
         XCTAssertNil(decoded.miscExpenses)
         XCTAssertNil(decoded.perDiemOverrides)
     }
+
+    func testTrialStartRoundTripsAndStaysOptional() throws {
+        let backup = BackupData(exportedAt: 1, trialStartedAt: 1_800_000_000_000)
+        let json = BackupDataCodec.encode(backup)
+        XCTAssertTrue(json.contains(#""trialStartedAt":1800000000000"#))
+        XCTAssertEqual(try BackupDataCodec.decode(json).trialStartedAt, 1_800_000_000_000)
+        let plain = BackupDataCodec.encode(BackupData(exportedAt: 1))
+        XCTAssertFalse(plain.contains("trialStartedAt"))
+        XCTAssertNil(try BackupDataCodec.decode(plain).trialStartedAt)
+    }
 }

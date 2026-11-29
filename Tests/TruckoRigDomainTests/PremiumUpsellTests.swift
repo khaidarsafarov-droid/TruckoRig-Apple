@@ -2,108 +2,87 @@ import XCTest
 @testable import TruckoRigDomain
 
 final class PremiumUpsellTests: XCTestCase {
-    private var calendar: Calendar {
-        var cal = Calendar(identifier: .gregorian)
-        cal.timeZone = TimeZone(identifier: "America/New_York") ?? .current
-        return cal
+    private let start = Date(timeIntervalSince1970: 1_800_000_000)
+    private let day: TimeInterval = 86_400
+
+    private func at(day number: Int, hour: Double = 10) -> Date {
+        start.addingTimeInterval(TimeInterval(number - 1) * day + hour * 3600)
     }
 
-    private func date(_ y: Int, _ m: Int, _ d: Int, _ h: Int) -> Date {
-        calendar.date(from: DateComponents(year: y, month: m, day: d, hour: h)) ?? Date()
+    private func due(
+        _ now: Date,
+        trigger: TrialTrigger,
+        shown: Set<TrialTouch> = [],
+        subscribed: Bool = false
+    ) -> TrialTouch? {
+        ReverseTrialPolicy.dueTouch(start: start, now: now, subscribed: subscribed, shown: shown, trigger: trigger)
     }
 
-    func testFirstLoadOfferWaitsForALoad() {
-        XCTAssertFalse(UpsellPolicy.firstLoadOfferDue(loadCount: 0, subscribed: false, offerAlreadyHandled: false))
-        XCTAssertFalse(UpsellPolicy.firstLoadOfferDue(loadCount: 1, subscribed: false, offerAlreadyHandled: false))
-        XCTAssertFalse(UpsellPolicy.firstLoadOfferDue(loadCount: 2, subscribed: false, offerAlreadyHandled: false))
-        XCTAssertTrue(UpsellPolicy.firstLoadOfferDue(loadCount: 3, subscribed: false, offerAlreadyHandled: false))
-        XCTAssertEqual(UpsellPolicy.firstOfferLoadCount, 3)
-        XCTAssertFalse(UpsellPolicy.firstLoadOfferDue(loadCount: 3, subscribed: true, offerAlreadyHandled: false))
-        XCTAssertFalse(UpsellPolicy.firstLoadOfferDue(loadCount: 3, subscribed: false, offerAlreadyHandled: true))
+    func testTrialLastsFourteenDays() {
+        XCTAssertEqual(ReverseTrialPolicy.days, 14)
+        XCTAssertTrue(ReverseTrialPolicy.isOpen(start: start, now: start))
+        XCTAssertTrue(ReverseTrialPolicy.isOpen(start: start, now: at(day: 14, hour: 23)))
+        XCTAssertFalse(ReverseTrialPolicy.isOpen(start: start, now: at(day: 15, hour: 0)))
+        XCTAssertFalse(ReverseTrialPolicy.isOpen(start: start, now: start.addingTimeInterval(-60)))
+        XCTAssertFalse(ReverseTrialPolicy.isOpen(start: nil, now: start))
     }
 
-    func testOpenWeekLastsSevenDaysThenOneEndOffer() {
-        let start = date(2026, 11, 29, 10)
-        let day: TimeInterval = 24 * 60 * 60
-        XCTAssertEqual(OpenWeekPolicy.days, 7)
-        XCTAssertTrue(OpenWeekPolicy.isOpen(start: start, now: start))
-        XCTAssertEqual(OpenWeekPolicy.daysLeft(start: start, now: start), 7)
-        XCTAssertEqual(OpenWeekPolicy.daysLeft(start: start, now: start.addingTimeInterval(6.5 * day)), 1)
-        XCTAssertFalse(OpenWeekPolicy.isOpen(start: start, now: start.addingTimeInterval(7 * day)))
-        XCTAssertEqual(OpenWeekPolicy.daysLeft(start: start, now: start.addingTimeInterval(7 * day)), 0)
-        // A clock set back does not reopen it; no start (tests, previews) means closed.
-        XCTAssertFalse(OpenWeekPolicy.isOpen(start: start, now: start.addingTimeInterval(-day)))
-        XCTAssertFalse(OpenWeekPolicy.isOpen(start: nil, now: start))
-        let after = start.addingTimeInterval(8 * day)
-        XCTAssertTrue(OpenWeekPolicy.endOfferDue(start: start, now: after, subscribed: false, alreadyShown: false))
-        XCTAssertFalse(OpenWeekPolicy.endOfferDue(start: start, now: after, subscribed: true, alreadyShown: false))
-        XCTAssertFalse(OpenWeekPolicy.endOfferDue(start: start, now: after, subscribed: false, alreadyShown: true))
-        XCTAssertFalse(OpenWeekPolicy.endOfferDue(start: start, now: start, subscribed: false, alreadyShown: false))
+    func testDaysLeftCountsDown() {
+        XCTAssertEqual(ReverseTrialPolicy.daysLeft(start: start, now: start), 14)
+        XCTAssertEqual(ReverseTrialPolicy.daysLeft(start: start, now: at(day: 7)), 8)
+        XCTAssertEqual(ReverseTrialPolicy.daysLeft(start: start, now: at(day: 14, hour: 23)), 1)
+        XCTAssertEqual(ReverseTrialPolicy.daysLeft(start: start, now: at(day: 15)), 0)
+        XCTAssertEqual(ReverseTrialPolicy.daysLeft(start: nil, now: start), 0)
     }
 
-    func testUnlockUntilThirdLoadIsOffByDefaultAndStopsAtThree() {
-        XCTAssertFalse(UpsellPolicy.unlockPremiumUntilFirstOffer)
-        XCTAssertFalse(UpsellPolicy.premiumUnlockedByLoads(loadCount: 0))
-        XCTAssertTrue(UpsellPolicy.premiumUnlockedByLoads(loadCount: 0, enabled: true))
-        XCTAssertTrue(UpsellPolicy.premiumUnlockedByLoads(loadCount: 2, enabled: true))
-        XCTAssertFalse(UpsellPolicy.premiumUnlockedByLoads(loadCount: 3, enabled: true))
+    func testWeekRecapOnDaySevenAfterALoadSave() {
+        XCTAssertNil(due(at(day: 6), trigger: .loadSaved))
+        XCTAssertNil(due(at(day: 7), trigger: .appOpened))
+        XCTAssertNil(due(at(day: 7), trigger: .analyticsOpened))
+        XCTAssertEqual(due(at(day: 7), trigger: .loadSaved), .weekRecap)
+        XCTAssertEqual(due(at(day: 11), trigger: .loadSaved), .weekRecap)
+        XCTAssertNil(due(at(day: 8), trigger: .loadSaved, shown: [.weekRecap]))
     }
 
-    func testWeekCloseOnlyOnTheLastAfternoonOncePerWeek() {
-        let saturday = date(2026, 11, 28, 0)
-        let afternoon = date(2026, 11, 28, 16)
-        let morning = date(2026, 11, 28, 9)
-        let friday = date(2026, 11, 27, 18)
-        func due(
-            _ now: Date,
-            gross: Double = 4_200,
-            premium: Bool = false,
-            record: UpsellRecord = UpsellRecord()
-        ) -> Bool {
-            UpsellPolicy.weekCloseDue(
-                now: now, weekEnd: saturday, calendar: calendar, weekGross: gross,
-                weekKey: "2026-W48", premiumActive: premium, record: record
-            )
-        }
-        XCTAssertTrue(due(afternoon))
-        XCTAssertFalse(due(morning))
-        XCTAssertFalse(due(friday))
-        XCTAssertFalse(due(afternoon, gross: 0))
-        XCTAssertFalse(due(afternoon, premium: true))
-        let weekKey = UpsellPolicy.key(.weekClose, period: "2026-W48")
-        let shown = UpsellPolicy.recordShown(UpsellRecord(), key: weekKey, now: afternoon)
-        XCTAssertFalse(due(afternoon, record: shown))
+    func testValueReportFromDayTwelveOnLoadOrAnalytics() {
+        XCTAssertNil(due(at(day: 12), trigger: .appOpened))
+        XCTAssertEqual(due(at(day: 12), trigger: .loadSaved), .valueReport)
+        XCTAssertEqual(due(at(day: 13), trigger: .analyticsOpened), .valueReport)
+        // A recap missed before day 12 is not shown later.
+        XCTAssertNil(due(at(day: 13), trigger: .loadSaved, shown: [.valueReport]))
     }
 
-    func testDieselHintAfterThirdReceiptAndRateLimit() {
-        let now = date(2026, 11, 20, 10)
-        func hint(_ count: Int, _ premium: Bool, _ record: UpsellRecord) -> Bool {
-            UpsellPolicy.dieselHintDue(dieselCount: count, premiumActive: premium, record: record, now: now)
-        }
-        XCTAssertFalse(hint(2, false, UpsellRecord()))
-        XCTAssertTrue(hint(3, false, UpsellRecord()))
-        XCTAssertFalse(hint(3, true, UpsellRecord()))
-        let recent = UpsellRecord(lastShownAt: now.addingTimeInterval(-3_600), handled: [])
-        XCTAssertFalse(hint(5, false, recent))
-        let old = UpsellRecord(lastShownAt: now.addingTimeInterval(-4 * 86_400), handled: [])
-        XCTAssertTrue(hint(5, false, old))
-        let future = UpsellRecord(lastShownAt: now.addingTimeInterval(86_400), handled: [])
-        XCTAssertTrue(UpsellPolicy.gapAllows(future, now: now))
-        let done = UpsellRecord(lastShownAt: nil, handled: [UpsellPolicy.key(.dieselReceipts)])
-        XCTAssertFalse(hint(5, false, done))
+    func testEndedOnceOnFirstOpenAfterTheTrial() {
+        XCTAssertEqual(due(at(day: 15), trigger: .appOpened), .ended)
+        XCTAssertEqual(due(at(day: 40), trigger: .loadSaved), .ended)
+        XCTAssertNil(due(at(day: 15), trigger: .appOpened, shown: [.ended]))
     }
 
-    func testTrialValueCardDay25UntilTheReminder() {
-        let end = date(2026, 12, 30, 12)
-        func value(_ premium: Bool, _ trialEnd: Date?, _ now: Date, _ dismissed: Bool) -> Bool {
-            TrialValuePolicy.due(premiumActive: premium, trialEnd: trialEnd, now: now, dismissed: dismissed)
-        }
-        XCTAssertFalse(value(true, end, end.addingTimeInterval(-6 * 86_400), false))
-        XCTAssertTrue(value(true, end, end.addingTimeInterval(-5 * 86_400), false))
-        XCTAssertTrue(value(true, end, end.addingTimeInterval(-4 * 86_400), false))
-        XCTAssertFalse(value(true, end, end.addingTimeInterval(-3 * 86_400), false))
-        XCTAssertFalse(value(true, end, end.addingTimeInterval(-4 * 86_400), true))
-        XCTAssertFalse(value(true, nil, end, false))
-        XCTAssertFalse(value(false, end, end.addingTimeInterval(-4 * 86_400), false))
+    func testSubscriberSeesNoTouch() {
+        XCTAssertNil(due(at(day: 7), trigger: .loadSaved, subscribed: true))
+        XCTAssertNil(due(at(day: 12), trigger: .analyticsOpened, subscribed: true))
+        XCTAssertNil(due(at(day: 15), trigger: .appOpened, subscribed: true))
+    }
+
+    func testTouchKeysAreStable() {
+        XCTAssertEqual(TrialTouch.weekRecap.key, "trial.weekRecap")
+        XCTAssertEqual(TrialTouch.valueReport.key, "trial.valueReport")
+        XCTAssertEqual(TrialTouch.ended.key, "trial.ended")
+    }
+
+    func testRestoreKeepsTheEarliestStart() {
+        let later = start.addingTimeInterval(5 * day)
+        XCTAssertEqual(ReverseTrialPolicy.earliest(later, start), start)
+        XCTAssertEqual(ReverseTrialPolicy.earliest(start, later), start)
+        XCTAssertEqual(ReverseTrialPolicy.earliest(nil, start), start)
+        XCTAssertEqual(ReverseTrialPolicy.earliest(start, nil), start)
+        XCTAssertNil(ReverseTrialPolicy.earliest(nil, nil))
+    }
+
+    func testValueReportMath() {
+        let report = TrialValueReport(loads: 9, gross: 12_400, diesel: 3_100, miles: 5_000)
+        XCTAssertEqual(report.netAfterDiesel, 9_300, accuracy: 0.001)
+        XCTAssertEqual(report.rpm ?? 0, 2.48, accuracy: 0.0001)
+        XCTAssertNil(TrialValueReport(loads: 0, gross: 0, diesel: 0, miles: 0).rpm)
     }
 }

@@ -1,7 +1,7 @@
 {
   "sourceLanguage": "en",
   "strings": {
-    "premium.openWeek.hint %lld": {
+    "premium.touch.loads %lld": {
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -10,13 +10,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "Premium is open for %lld more day"
+                  "value": "%lld load"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "Premium is open for %lld more days"
+                  "value": "%lld loads"
                 }
               }
             }
@@ -28,13 +28,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "Premium abierto %lld día más"
+                  "value": "%lld carga"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "Premium abierto %lld días más"
+                  "value": "%lld cargas"
                 }
               }
             }
@@ -46,25 +46,25 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "Premium открыт ещё %lld день"
+                  "value": "%lld груз"
                 }
               },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "Premium открыт ещё %lld дня"
+                  "value": "%lld груза"
                 }
               },
               "many": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "Premium открыт ещё %lld дней"
+                  "value": "%lld грузов"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "Premium открыт ещё %lld дня"
+                  "value": "%lld груза"
                 }
               }
             }
@@ -76,13 +76,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "Premium ouvert encore %lld jour"
+                  "value": "%lld chargement"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "Premium ouvert encore %lld jours"
+                  "value": "%lld chargements"
                 }
               }
             }
@@ -90,13 +90,427 @@
         }
       }
     },
-    "premium.headline.openWeekEnd": {
+    "premium.touch.days %lld": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Your Premium week is over — keep the tools that pay" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Tu semana Premium terminó: conserva lo que te hace ganar" } },
-        "ru": { "stringUnit": { "state": "translated", "value": "Неделя Premium закончилась — оставьте то, что приносит деньги" } },
-        "fr": { "stringUnit": { "state": "translated", "value": "Votre semaine Premium est finie : gardez ce qui rapporte" } }
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld day"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld days"
+                }
+              }
+            }
+          }
+        },
+        "es": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld día"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld días"
+                }
+              }
+            }
+          }
+        },
+        "ru": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld день"
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld дня"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld дней"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld дня"
+                }
+              }
+            }
+          }
+        },
+        "fr": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld jour"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld jours"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "premium.trial.badge %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Premium: %lld day left"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Premium: %lld days left"
+                }
+              }
+            }
+          }
+        },
+        "es": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Premium: queda %lld día"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Premium: quedan %lld días"
+                }
+              }
+            }
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Premium: осталось %lld дн."
+          }
+        },
+        "fr": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Premium : encore %lld jour"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Premium : encore %lld jours"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "premium.teaser.counted %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Counted from your %lld load — open in Premium"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Counted from your %lld loads — open in Premium"
+                }
+              }
+            }
+          }
+        },
+        "es": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Calculado con tu %lld carga — abrir en Premium"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Calculado con tus %lld cargas — abrir en Premium"
+                }
+              }
+            }
+          }
+        },
+        "ru": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Посчитано по вашему %lld грузу — открыть в Premium"
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Посчитано по вашим %lld грузам — открыть в Premium"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Посчитано по вашим %lld грузам — открыть в Premium"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Посчитано по вашим %lld грузам — открыть в Premium"
+                }
+              }
+            }
+          }
+        },
+        "fr": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Calculé sur votre %lld chargement — ouvrir dans Premium"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Calculé sur vos %lld chargements — ouvrir dans Premium"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "premium.touch.recap.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "A week in TruckoRig: first numbers" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Una semana en TruckoRig: primeras cifras" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Неделя в TruckoRig: первые цифры" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Une semaine dans TruckoRig : premiers chiffres" } }
+      }
+    },
+    "premium.touch.recap.body %@ %@ %@ %@ %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "In 7 days you've logged %@ worth %@ and %@ of diesel. Your average RPM is %@, net after diesel %@." } },
+        "es": { "stringUnit": { "state": "translated", "value": "En 7 días ya registraste %@ por %@ y %@ de diésel. Tu RPM promedio es %@ y neto después del diésel, %@." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "За 7 дней вы уже учли %@ на сумму %@ и %@ на дизель. Ваш средний RPM — %@, чистыми после дизеля — %@." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "En 7 jours, vous avez enregistré %@ pour %@ et %@ de diesel. Votre RPM moyen est de %@, net après diesel %@." } }
+      }
+    },
+    "premium.touch.recap.open %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Full access to analytics, the RPM map, the scanner and exports stays open for %@ more — no card, no subscription. Try it in real work." } },
+        "es": { "stringUnit": { "state": "translated", "value": "El acceso completo a análisis, mapa de RPM, escáner y exportación sigue abierto %@ más, sin tarjeta ni suscripción. Pruébalo en el trabajo real." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Полный доступ к аналитике, карте RPM, сканеру и экспорту открыт для вас ещё %@ — без карты и подписок. Тестируйте в реальной работе." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "L’accès complet aux analyses, à la carte RPM, au numériseur et aux exports reste ouvert encore %@, sans carte ni abonnement. Testez-le en vrai." } }
+      }
+    },
+    "premium.touch.recap.ok": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Got it, back to work" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Entendido, a trabajar" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Понятно, работаем дальше" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Compris, on continue" } }
+      }
+    },
+    "premium.touch.value.title %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Premium tools close in %@" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Las herramientas Premium se cierran en %@" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Через %@ Premium-инструменты закроются" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Les outils Premium se ferment dans %@" } }
+      }
+    },
+    "premium.touch.value.body %@ %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "In two weeks TruckoRig counted %@ and %@ gross for you, split your diesel costs and built your RPM stats." } },
+        "es": { "stringUnit": { "state": "translated", "value": "En dos semanas TruckoRig contó %@ y %@ brutos para ti, repartió el gasto en diésel y armó tus estadísticas de RPM." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "За две недели TruckoRig посчитал для вас %@ и %@ вала, разложил расходы на дизель и собрал статистику по RPM." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "En deux semaines, TruckoRig a compté %@ et %@ de brut pour vous, réparti le diesel et établi vos stats RPM." } }
+      }
+    },
+    "premium.touch.value.warning %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "In %@ the load journal, diesel and backup stay free forever, while after-diesel analytics, the RPM map, the PDF scanner, taxes and exports move to Premium." } },
+        "es": { "stringUnit": { "state": "translated", "value": "En %@ el diario de cargas, el diésel y el respaldo siguen gratis para siempre; el análisis después del diésel, el mapa de RPM, el escáner PDF, los impuestos y la exportación pasan a Premium." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Через %@ журнал грузов, дизель и бэкап останутся бесплатными навсегда, а аналитика «после дизеля», карта RPM, PDF-сканер, налоги и экспорт перейдут в Premium." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Dans %@, le journal, le diesel et la sauvegarde restent gratuits pour toujours ; l’analyse après diesel, la carte RPM, le numériseur PDF, les impôts et les exports passent en Premium." } }
+      }
+    },
+    "premium.touch.value.price %@ %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "It costs %@/mo (less than a truck-stop coffee) or %@/yr." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Cuesta %@/mes (menos que un café en la parada) o %@/año." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Цена вопроса — %@/мес (дешевле кофе на трак-стопе) или %@/год." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Ça coûte %@/mois (moins qu’un café au relais) ou %@/an." } }
+      }
+    },
+    "premium.touch.value.priceMonth %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "It costs %@/mo (less than a truck-stop coffee)." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Cuesta %@/mes (menos que un café en la parada)." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Цена вопроса — %@/мес (дешевле кофе на трак-стопе)." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Ça coûte %@/mois (moins qu’un café au relais)." } }
+      }
+    },
+    "premium.touch.value.noHidden": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "No hidden charges: manage or cancel the subscription in 2 taps in the App Store." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Sin cargos ocultos: gestiona o cancela la suscripción en 2 toques en el App Store." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Никаких скрытых списаний: управлять подпиской и отменить её можно в 2 клика в App Store." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Aucun débit caché : gérez ou annulez l’abonnement en 2 touches dans l’App Store." } }
+      }
+    },
+    "premium.touch.plan.month %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%@ / month" } },
+        "es": { "stringUnit": { "state": "translated", "value": "%@ / mes" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "%@ / мес" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "%@ / mois" } }
+      }
+    },
+    "premium.touch.plan.year %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%@ / year" } },
+        "es": { "stringUnit": { "state": "translated", "value": "%@ / año" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "%@ / год" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "%@ / an" } }
+      }
+    },
+    "premium.touch.value.keep": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Keep Premium" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Mantener Premium" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Оставить Premium" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Garder Premium" } }
+      }
+    },
+    "premium.touch.value.later": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Remind me later" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Recordarme después" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Напомнить позже" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Me le rappeler plus tard" } }
+      }
+    },
+    "premium.touch.ended.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Free test is over — your data is safe" } },
+        "es": { "stringUnit": { "state": "translated", "value": "La prueba gratis terminó: tus datos siguen aquí" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Бесплатный тест завершён — ваши данные на месте" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "L’essai gratuit est terminé — vos données sont là" } }
+      }
+    },
+    "premium.touch.ended.body %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "All your %@, diesel receipts, paychecks and backups are saved and stay available for free forever." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Todas tus %@, recibos de diésel, pagos y respaldos están guardados y siguen disponibles gratis para siempre." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Все ваши %@, чеки на дизель, зарплаты и бэкапы сохранены и останутся доступны бесплатно навсегда." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Tous vos %@, reçus de diesel, chèques de paie et sauvegardes sont conservés et restent gratuits pour toujours." } }
+      }
+    },
+    "premium.touch.ended.more": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "If you'd rather see real earnings after diesel, check the RPM map, scan documents to PDF and export reports for taxes, bring full access back any time." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Si prefieres ver la ganancia real después del diésel, revisar el mapa de RPM, escanear a PDF y exportar informes para impuestos, recupera el acceso completo cuando quieras." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Если вам удобнее видеть реальный заработок «после дизеля», проверять карту RPM, сканировать документы в PDF и выгружать отчёты для налогов — верните полный доступ в любой момент." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Si vous préférez voir le gain réel après diesel, consulter la carte RPM, numériser en PDF et exporter des rapports pour les impôts, réactivez l’accès complet quand vous voulez." } }
+      }
+    },
+    "premium.touch.ended.back %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Bring back Premium (%@/mo)" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Recuperar Premium (%@/mes)" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Вернуть Premium (%@/мес)" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Retrouver Premium (%@/mois)" } }
+      }
+    },
+    "premium.touch.ended.stay": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Stay on the free version" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Seguir con la versión gratis" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Остаться на бесплатной версии" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Rester sur la version gratuite" } }
+      }
+    },
+    "premium.headline.trialEnded": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Bring back the tools that pay" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Recupera las herramientas que te hacen ganar" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Верните инструменты, которые приносят деньги" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Retrouvez les outils qui rapportent" } }
       }
     },
     "premium.benefit.automation.title": {
@@ -414,15 +828,6 @@
         "fr": { "stringUnit": { "state": "translated", "value": "Chargements, diesel, paies, photos et sauvegarde restent gratuits pour toujours." } }
       }
     },
-    "premium.teaser.map %lld": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Loads already in your journal: %lld. Premium colours their states by rate per mile." } },
-        "es": { "stringUnit": { "state": "translated", "value": "Cargas ya en tu diario: %lld. Premium colorea sus estados por tarifa por milla." } },
-        "ru": { "stringUnit": { "state": "translated", "value": "Грузов уже в журнале: %lld. Premium раскрасит их штаты по ставке за милю." } },
-        "fr": { "stringUnit": { "state": "translated", "value": "Chargements déjà dans votre journal : %lld. Premium colore leurs États selon le tarif au mille." } }
-      }
-    },
     "premium.teaser.tax %@": {
       "extractionState": "manual",
       "localizations": {
@@ -493,87 +898,6 @@
         "es": { "stringUnit": { "state": "translated", "value": "El sello GPS en las fotos está en Premium" } },
         "ru": { "stringUnit": { "state": "translated", "value": "GPS-метка на фото — в Premium" } },
         "fr": { "stringUnit": { "state": "translated", "value": "Le repère GPS sur les photos est dans Premium" } }
-      }
-    },
-    "premium.upsell.weekClose.title %@": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Week closes today: %@ gross" } },
-        "es": { "stringUnit": { "state": "translated", "value": "La semana cierra hoy: %@ brutos" } },
-        "ru": { "stringUnit": { "state": "translated", "value": "Неделя закрывается: %@ гросса" } },
-        "fr": { "stringUnit": { "state": "translated", "value": "La semaine se termine aujourd'hui : %@ brut" } }
-      }
-    },
-    "premium.upsell.weekClose.body": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "See which loads and states paid best this week — in Premium analytics." } },
-        "es": { "stringUnit": { "state": "translated", "value": "Mira qué cargas y estados pagaron mejor esta semana, en el análisis Premium." } },
-        "ru": { "stringUnit": { "state": "translated", "value": "Посмотрите, какие грузы и штаты дали лучшую ставку за неделю — в аналитике Premium." } },
-        "fr": { "stringUnit": { "state": "translated", "value": "Voyez quels chargements et États ont le mieux payé cette semaine — dans les analyses Premium." } }
-      }
-    },
-    "premium.upsell.weekClose.action": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "See week analytics" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Ver análisis de la semana" } },
-        "ru": { "stringUnit": { "state": "translated", "value": "Аналитика недели" } },
-        "fr": { "stringUnit": { "state": "translated", "value": "Voir l'analyse de la semaine" } }
-      }
-    },
-    "premium.upsell.trialValue.title": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Your free month so far" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Tu mes gratis hasta ahora" } },
-        "ru": { "stringUnit": { "state": "translated", "value": "Ваш бесплатный месяц" } },
-        "fr": { "stringUnit": { "state": "translated", "value": "Votre mois gratuit jusqu'ici" } }
-      }
-    },
-    "premium.upsell.trialValue.body %lld %@ %lld": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Loads: %lld · gross %@ · diesel receipts: %lld" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Cargas: %lld · bruto %@ · recibos de diésel: %lld" } },
-        "ru": { "stringUnit": { "state": "translated", "value": "Грузов: %lld · гросс %@ · чеков дизеля: %lld" } },
-        "fr": { "stringUnit": { "state": "translated", "value": "Chargements : %lld · brut %@ · reçus de diesel : %lld" } }
-      }
-    },
-    "premium.upsell.trialValue.renews": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "The subscription renews in about five days at the App Store price. You can cancel in Settings." } },
-        "es": { "stringUnit": { "state": "translated", "value": "La suscripción se renueva en unos cinco días al precio del App Store. Puedes cancelarla en Ajustes." } },
-        "ru": { "stringUnit": { "state": "translated", "value": "Подписка продлится примерно через 5 дней по цене App Store. Отменить можно в Настройках." } },
-        "fr": { "stringUnit": { "state": "translated", "value": "L'abonnement se renouvelle dans environ cinq jours au prix de l'App Store. Vous pouvez l'annuler dans Réglages." } }
-      }
-    },
-    "premium.upsell.diesel.title %@": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Diesel on file: %@" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Diésel registrado: %@" } },
-        "ru": { "stringUnit": { "state": "translated", "value": "Дизеля занесено на %@" } },
-        "fr": { "stringUnit": { "state": "translated", "value": "Diesel enregistré : %@" } }
-      }
-    },
-    "premium.upsell.diesel.body": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "TruckoRig can already estimate your quarterly tax and per diem from it." } },
-        "es": { "stringUnit": { "state": "translated", "value": "TruckoRig ya puede estimar tu impuesto trimestral y per diem con esto." } },
-        "ru": { "stringUnit": { "state": "translated", "value": "TruckoRig уже может оценить по нему квартальный налог и Per Diem." } },
-        "fr": { "stringUnit": { "state": "translated", "value": "TruckoRig peut déjà en tirer votre impôt trimestriel et le per diem." } }
-      }
-    },
-    "premium.upsell.diesel.action": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "See the tax estimate" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Ver la estimación" } },
-        "ru": { "stringUnit": { "state": "translated", "value": "Посмотреть налог" } },
-        "fr": { "stringUnit": { "state": "translated", "value": "Voir l'estimation" } }
       }
     },
     "premium.reminder.body.noPrice %@": {
@@ -5620,209 +5944,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Vous utilisez la version gratuite. Le mois gratuit n'a pas commencé — il ne commence qu'après votre abonnement dans l'App Store."
-          }
-        }
-      }
-    },
-    "premium.offer.body": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The free month starts only after you subscribe in the App Store. If you skip, the journal stays free."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "El mes gratis empieza solo al suscribirte en el App Store. Si lo omites, el diario sigue gratis."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Бесплатный месяц начинается только после подписки в App Store. Если пропустить, журнал останется бесплатным."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Le mois gratuit commence seulement après l'abonnement dans l'App Store. Si vous passez, le journal reste gratuit."
-          }
-        }
-      }
-    },
-    "premium.offer.continue": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Continue with the free version"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Seguir con la versión gratis"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Остаться на бесплатной версии"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Continuer avec la version gratuite"
-          }
-        }
-      }
-    },
-    "premium.offer.feature.insights": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Analytics and weekly goal"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Analítica y meta semanal"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Аналитика и цель на неделю"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Analytique et objectif hebdomadaire"
-          }
-        }
-      }
-    },
-    "premium.offer.feature.telegram": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Telegram import"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Importación de Telegram"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Импорт из Telegram"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Importation Telegram"
-          }
-        }
-      }
-    },
-    "premium.offer.feature.tools": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Scanner, map, and export"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Escáner, mapa y exportación"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Сканер, карта и экспорт"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Numériseur, carte et exportation"
-          }
-        }
-      }
-    },
-    "premium.offer.price %@": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Then %@ a month, cancel anytime"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Luego %@ al mes, cancela cuando quieras"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Потом %@ в месяц, отмена в любой момент"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Puis %@ par mois, annulation en tout temps"
-          }
-        }
-      }
-    },
-    "premium.offer.title": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "First month free"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Primer mes gratis"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Первый месяц бесплатно"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Premier mois gratuit"
           }
         }
       }

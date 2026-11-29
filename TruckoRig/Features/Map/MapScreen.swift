@@ -21,18 +21,16 @@ struct MapScreen: View {
     }
 }
 
+/// After the trial: the driver's own map under a blur, or the locked pane with no loads yet.
 private struct MapPremiumLock: View {
     @Environment(AppState.self) private var appState
 
     var body: some View {
-        PremiumLockedPane(message: "premium.locked.map", entry: .map, teaser: teaser)
-    }
-
-    /// Soft teaser on the driver's own journal: how many loads the map would already colour.
-    private var teaser: String? {
-        let count = appState.catalog.loads.filter { !$0.isCancelled }.count
-        guard count > 0 else { return nil }
-        return String(localized: "premium.teaser.map \(count)")
+        if appState.catalog.loads.contains(where: { !$0.isCancelled }) {
+            PremiumBlurredTeaser(entry: .map) { MapScreenBody() }
+        } else {
+            PremiumLockedPane(message: "premium.locked.map", entry: .map)
+        }
     }
 }
 

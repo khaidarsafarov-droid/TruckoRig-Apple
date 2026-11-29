@@ -28,6 +28,8 @@ enum BackupService {
         var loads: Int
         var paychecks: Int
         var diesel: Int
+        /// Trial start carried by the file, if any. The caller keeps the earlier date.
+        var trialStartedAt: Int64?
     }
 
     enum Failure: Error, Equatable {
@@ -49,7 +51,8 @@ enum BackupService {
         accountId: String = BackupAccount.localDev,
         exportedAt: Int64 = nowMillis(),
         originDevice: String? = nil,
-        originPlatform: String? = nil
+        originPlatform: String? = nil,
+        trialStartedAt: Int64? = nil
     ) throws -> ExportFile {
         var backup = BackupJournalMapper.export(
             graph: try database.fetchGraph(),
@@ -60,6 +63,7 @@ enum BackupService {
         )
         backup.originDevice = originDevice
         backup.originPlatform = originPlatform
+        backup.trialStartedAt = trialStartedAt
         guard BackupDataCodec.hasExportableContent(backup) else { throw Failure.empty }
         let json = BackupDataCodec.encode(backup)
         return ExportFile(
@@ -163,7 +167,12 @@ enum BackupService {
             profile.weeklyGoal = settings.weeklyGoal
             try database.save(profile)
         }
-        return Report(loads: backup.loads.count, paychecks: backup.paychecks.count, diesel: backup.diesel.count)
+        return Report(
+            loads: backup.loads.count,
+            paychecks: backup.paychecks.count,
+            diesel: backup.diesel.count,
+            trialStartedAt: backup.trialStartedAt
+        )
     }
 
     static func userMessage(for error: Failure) -> String {
