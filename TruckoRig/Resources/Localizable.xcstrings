@@ -25927,6 +25927,15 @@
         "fr": { "stringUnit": { "state": "translated", "value": "Texte brut" } }
       }
     },
+    "journal.share.preparing": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Preparing report…" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Preparando informe…" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Готовим отчёт…" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Préparation du rapport…" } }
+      }
+    },
     "share.added": {
       "extractionState": "manual",
       "localizations": {
