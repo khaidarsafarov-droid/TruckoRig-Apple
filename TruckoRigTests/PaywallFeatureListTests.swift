@@ -148,8 +148,9 @@ final class PaywallFeatureListTests: XCTestCase {
         for (locale, title) in terms {
             XCTAssertEqual(Self.text("premium.legal.terms", locale: locale), title, locale)
         }
-        let trial = Self.text("premium.legal.trial %@", locale: "en")
-        XCTAssertTrue(trial.contains("%@"))
+        let trial = Self.text("premium.legal.trial %@ %@", locale: "en")
+        // Trial length and price both come from StoreKit: two placeholders.
+        XCTAssertEqual(trial.components(separatedBy: "%@").count - 1, 2)
         XCTAssertTrue(trial.localizedCaseInsensitiveContains("month"))
         XCTAssertTrue(trial.localizedCaseInsensitiveContains("free"))
         XCTAssertTrue(trial.localizedCaseInsensitiveContains("Settings"))
@@ -158,8 +159,12 @@ final class PaywallFeatureListTests: XCTestCase {
         XCTAssertTrue(paid.localizedCaseInsensitiveContains("month"))
         XCTAssertTrue(paid.localizedCaseInsensitiveContains("Settings"))
         for locale in ["ru", "es", "fr"] {
-            XCTAssertNotEqual(Self.text("premium.legal.trial %@", locale: locale), trial, locale)
-            XCTAssertTrue(Self.text("premium.legal.trial %@", locale: locale).contains("%@"), locale)
+            XCTAssertNotEqual(Self.text("premium.legal.trial %@ %@", locale: locale), trial, locale)
+            XCTAssertEqual(
+                Self.text("premium.legal.trial %@ %@", locale: locale).components(separatedBy: "%@").count - 1,
+                2,
+                locale
+            )
             XCTAssertTrue(Self.text("premium.legal.paid %@", locale: locale).contains("%@"), locale)
         }
     }
