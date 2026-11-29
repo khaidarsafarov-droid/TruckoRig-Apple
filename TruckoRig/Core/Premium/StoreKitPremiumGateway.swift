@@ -3,8 +3,30 @@ import StoreKit
 import UIKit
 
 struct PremiumCatalog: Equatable, Sendable {
+    /// Monthly price exactly as StoreKit formats it. `nil` until StoreKit answers.
     var displayPrice: String?
     var includesFreeMonth: Bool
+    /// Annual price from StoreKit. `nil` hides the annual choice (product not created or not returned).
+    var annualDisplayPrice: String? = nil
+    var annualIncludesFreeMonth: Bool = false
+    /// Whole percent the year saves against twelve months, from StoreKit's numeric prices.
+    var annualSavingsPercent: Int? = nil
+
+    var offersAnnual: Bool { PremiumPolicy.displayPrice(annualDisplayPrice) != nil }
+
+    func displayPrice(for plan: PremiumPlan) -> String? {
+        switch plan {
+        case .monthly: return PremiumPolicy.displayPrice(displayPrice)
+        case .annual: return PremiumPolicy.displayPrice(annualDisplayPrice)
+        }
+    }
+
+    func includesFreeMonth(for plan: PremiumPlan) -> Bool {
+        switch plan {
+        case .monthly: return includesFreeMonth
+        case .annual: return annualIncludesFreeMonth
+        }
+    }
 }
 
 struct PremiumEntitlement: Equatable, Sendable {
@@ -12,6 +34,7 @@ struct PremiumEntitlement: Equatable, Sendable {
     var purchaseID: String
     var facts: SubscriptionPeriodFacts
     var displayPrice: String?
+    var plan: PremiumPlan? = nil
 }
 
 enum PremiumPurchaseOutcome: Equatable {
@@ -26,9 +49,17 @@ protocol PremiumGateway: AnyObject {
     func loadCatalog() async throws -> PremiumCatalog
     func currentEntitlement() async throws -> PremiumEntitlement?
     func purchase() async throws -> PremiumPurchaseOutcome
+    func purchase(plan: PremiumPlan) async throws -> PremiumPurchaseOutcome
     func restore() async throws
     func showManageSubscriptions() async
     func updates() -> AsyncStream<Void>
+}
+
+extension PremiumGateway {
+    /// Gateways that only know one product treat every plan as that product.
+    func purchase(plan: PremiumPlan) async throws -> PremiumPurchaseOutcome {
+        try await purchase()
+    }
 }
 
 /// Preview and test stand-in. Premium stays off and nothing is scheduled.
@@ -54,22 +85,30 @@ final class InactivePremiumGateway: PremiumGateway {
 }
 
 /// StoreKit 2. The trial end is the transaction expiration, or the renewal date when that is all StoreKit sent.
+///
+/// Nothing is cached between launches: Premium is off until StoreKit answers, and the answer is
+/// read again on every launch and foreground (`PremiumController.refreshIfStale`).
 @MainActor
 final class StoreKitPremiumGateway: PremiumGateway {
     func loadCatalog() async throws -> PremiumCatalog {
-        guard let product = try await product() else {
-            return PremiumCatalog(displayPrice: nil, includesFreeMonth: false)
-        }
-        let intro = product.subscription?.introductoryOffer
-        let freeMonth = intro?.paymentMode == .freeTrial || intro?.id == PremiumPolicy.freeMonthOfferID
-        return PremiumCatalog(displayPrice: product.displayPrice, includesFreeMonth: freeMonth)
+        let products = try await products()
+        let monthly = products[.monthly]
+        let annual = products[.annual]
+        return PremiumCatalog(
+            displayPrice: monthly?.displayPrice,
+            includesFreeMonth: monthly.map(Self.offersFreeMonth) ?? false,
+            annualDisplayPrice: annual?.displayPrice,
+            annualIncludesFreeMonth: annual.map(Self.offersFreeMonth) ?? false,
+            annualSavingsPercent: PremiumPolicy.annualSavingsPercent(monthly: monthly?.price, annual: annual?.price)
+        )
     }
 
     func currentEntitlement() async throws -> PremiumEntitlement? {
-        let product = try await product()
-        let price = product?.displayPrice
-        if let subscription = product?.subscription {
-            let statuses = try await subscription.status
+        // Offline the product list can fail; the signed entitlements below still answer.
+        let products = (try? await products()) ?? [:]
+        // Statuses are per subscription group, so any product in the group returns both plans.
+        if let subscription = products.values.compactMap(\.subscription).first,
+           let statuses = try? await subscription.status {
             let mapped: [PremiumEntitlement] = statuses.compactMap { status in
                 guard let transaction = try? status.transaction.payloadValue,
                       let renewal = try? status.renewalInfo.payloadValue else { return nil }
@@ -77,7 +116,7 @@ final class StoreKitPremiumGateway: PremiumGateway {
                     state: status.state,
                     transaction: transaction,
                     renewalDate: renewal.renewalDate,
-                    price: price
+                    products: products
                 )
             }
             if let trial = mapped.first(where: { $0.isActive && $0.facts.introductoryFreeTrial }) {
@@ -87,21 +126,28 @@ final class StoreKitPremiumGateway: PremiumGateway {
                 return active
             }
         }
+        // Signed on-device entitlements: still works when the product list did not load.
         for await result in Transaction.currentEntitlements {
             guard let transaction = try? result.payloadValue,
-                  transaction.productID == PremiumPolicy.productID else { continue }
+                  PremiumPlan(productID: transaction.productID) != nil,
+                  transaction.revocationDate == nil else { continue }
+            if let expiration = transaction.expirationDate, expiration < Date() { continue }
             return Self.entitlement(
                 state: .subscribed,
                 transaction: transaction,
                 renewalDate: nil,
-                price: price
+                products: products
             )
         }
         return nil
     }
 
     func purchase() async throws -> PremiumPurchaseOutcome {
-        guard let product = try await product() else { return .unavailable }
+        try await purchase(plan: .monthly)
+    }
+
+    func purchase(plan: PremiumPlan) async throws -> PremiumPurchaseOutcome {
+        guard let product = try await products()[plan] else { return .unavailable }
         switch try await product.purchase() {
         case .success(let verification):
             let transaction = try verification.payloadValue
@@ -146,8 +192,19 @@ final class StoreKitPremiumGateway: PremiumGateway {
         }
     }
 
-    private func product() async throws -> Product? {
-        try await Product.products(for: [PremiumPolicy.productID]).first
+    /// Only products StoreKit returned. A plan missing from App Store Connect is simply absent.
+    private func products() async throws -> [PremiumPlan: Product] {
+        let loaded = try await Product.products(for: PremiumPolicy.allProductIDs)
+        var byPlan: [PremiumPlan: Product] = [:]
+        for product in loaded {
+            if let plan = PremiumPlan(productID: product.id) { byPlan[plan] = product }
+        }
+        return byPlan
+    }
+
+    private static func offersFreeMonth(_ product: Product) -> Bool {
+        let intro = product.subscription?.introductoryOffer
+        return intro?.paymentMode == .freeTrial || intro?.id == PremiumPolicy.freeMonthOfferID
     }
 
     /// Copies StoreKit's dates. Does not add a month to the purchase date.
@@ -155,8 +212,9 @@ final class StoreKitPremiumGateway: PremiumGateway {
         state: Product.SubscriptionInfo.RenewalState,
         transaction: Transaction,
         renewalDate: Date?,
-        price: String?
+        products: [PremiumPlan: Product]
     ) -> PremiumEntitlement {
+        let plan = PremiumPlan(productID: transaction.productID)
         let entitled: Bool
         switch state {
         case .subscribed, .inGracePeriod, .inBillingRetryPeriod:
@@ -174,7 +232,8 @@ final class StoreKitPremiumGateway: PremiumGateway {
             isActive: entitled,
             purchaseID: String(transaction.originalID),
             facts: facts,
-            displayPrice: price
+            displayPrice: plan.flatMap { products[$0]?.displayPrice },
+            plan: plan
         )
     }
 

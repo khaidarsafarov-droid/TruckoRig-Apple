@@ -31,7 +31,8 @@ final class PaywallLayoutProbe {
 
 /// Paywall. The content scrolls, and the subscribe button stays above the taller bottom obstruction.
 struct PaywallView: View {
-    var priceText: String
+    /// StoreKit price. `nil` shows the button without a number.
+    var priceText: String?
     var includesFreeMonth: Bool
     var isLoading: Bool
     /// Home-indicator (or test) inset. `nil` reads the safe area.
@@ -142,6 +143,9 @@ struct PaywallView: View {
 
     private var subscribeLabel: LocalizedStringKey {
         if isLoading { return "premium.price.loading" }
+        guard let priceText else {
+            return includesFreeMonth ? "premium.subscribe" : "premium.subscribe.plain"
+        }
         if includesFreeMonth { return "premium.subscribe.price \(priceText)" }
         return "premium.subscribe.paid \(priceText)"
     }

@@ -12,10 +12,12 @@ struct PremiumFirstRunOffer: View {
                     .font(.appLargeTitle)
                     .foregroundStyle(Color.brandGoldInk)
                     .fixedSize(horizontal: false, vertical: true)
-                Text("premium.offer.price \(premium.displayPrice)")
-                    .font(.appHeadline)
-                    .foregroundStyle(Color.forestText)
-                    .fixedSize(horizontal: false, vertical: true)
+                if let price = premium.displayPrice {
+                    Text("premium.offer.price \(price)")
+                        .font(.appHeadline)
+                        .foregroundStyle(Color.forestText)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 Text("premium.offer.body")
                     .font(.appBody)
                     .foregroundStyle(Color.forestTextSecondary)

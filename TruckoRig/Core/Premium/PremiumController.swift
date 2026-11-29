@@ -10,9 +10,12 @@ enum PremiumCopy {
         return .autoupdatingCurrent
     }
 
+    /// No StoreKit price means no number in the text, never a hardcoded US price.
     static func reminderBody(trialEnd: Date, price: String?, locale: Locale) -> String {
         let date = DateUtils.mediumDate(trialEnd, locale: locale)
-        let shown = PremiumPolicy.displayPrice(price)
+        guard let shown = PremiumPolicy.displayPrice(price) else {
+            return String(localized: "premium.reminder.body.noPrice \(date)", locale: locale)
+        }
         return String(localized: "premium.reminder.body \(date) \(shown)", locale: locale)
     }
 }
@@ -36,6 +39,10 @@ final class PremiumController {
     private(set) var catalog = PremiumCatalog(displayPrice: nil, includesFreeMonth: true)
     private(set) var purchaseError: String?
     private(set) var revision = 0
+    /// Plan of the active subscription, when StoreKit said which one.
+    private(set) var activePlan: PremiumPlan?
+    /// Last time StoreKit answered. In memory only: a new launch always asks again.
+    private(set) var lastCheck: Date?
 
     var now: () -> Date = Date.init
     var calendar = Calendar.current
@@ -78,8 +85,26 @@ final class PremiumController {
         )
     }
 
-    var displayPrice: String {
-        PremiumPolicy.displayPrice(catalog.displayPrice ?? store.read().formattedPrice)
+    /// Monthly price from StoreKit, or `nil`. Never a hardcoded catalog price.
+    var displayPrice: String? {
+        PremiumPolicy.displayPrice(catalog.displayPrice)
+    }
+
+    /// Annual price from StoreKit. `nil` hides the annual choice.
+    var annualDisplayPrice: String? {
+        catalog.offersAnnual ? catalog.displayPrice(for: .annual) : nil
+    }
+
+    var annualSavingsPercent: Int? {
+        catalog.annualSavingsPercent
+    }
+
+    func displayPrice(for plan: PremiumPlan) -> String? {
+        catalog.displayPrice(for: plan)
+    }
+
+    func includesFreeMonth(for plan: PremiumPlan) -> Bool {
+        catalog.includesFreeMonth(for: plan)
     }
 
     var includesFreeMonth: Bool {
@@ -138,19 +163,32 @@ final class PremiumController {
         await apply(entitlement: entitlement, catalog: loaded, now: now())
     }
 
+    /// Launch and every return to the foreground. Catches refunds and expiries on the next resume.
+    func refreshIfStale() async {
+        guard listen != nil else { return }
+        guard PremiumPolicy.shouldRefreshOnForeground(now: now(), lastCheck: lastCheck) else { return }
+        await refresh()
+    }
+
     func apply(entitlement: PremiumEntitlement?, catalog: PremiumCatalog, now: Date) async {
         #if SIDELOAD
         self.catalog = catalog
         didRefresh = true
+        lastCheck = now
         isActive = true
         revision += 1
         return
         #else
         self.catalog = catalog
         didRefresh = true
-        let price = catalog.displayPrice ?? entitlement?.displayPrice
+        lastCheck = now
+        // Price of the plan the driver is on (monthly or annual), as StoreKit formats it.
+        let price = entitlement?.plan.flatMap { catalog.displayPrice(for: $0) }
+            ?? catalog.displayPrice
+            ?? entitlement?.displayPrice
         if let entitlement, entitlement.isActive {
             isActive = true
+            activePlan = entitlement.plan
             markOfferHandled()
             let trialEnd = StoreKitTrialEnd.date(from: entitlement.facts)
             if let trialEnd, now < trialEnd {
@@ -161,6 +199,7 @@ final class PremiumController {
             }
         } else {
             isActive = false
+            activePlan = nil
             await cancelPendingReminder()
             store.clearActiveTrial()
         }
@@ -169,10 +208,10 @@ final class PremiumController {
         #endif
     }
 
-    func purchase() async {
+    func purchase(plan: PremiumPlan = .monthly) async {
         purchaseError = nil
         do {
-            switch try await gateway.purchase() {
+            switch try await gateway.purchase(plan: plan) {
             case .success, .pending:
                 markOfferHandled()
                 await refresh()

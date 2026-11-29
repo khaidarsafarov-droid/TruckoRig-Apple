@@ -1,6 +1,42 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "premium.reminder.body.noPrice %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Your free month ends on %@. Then the monthly price in the App Store will be charged." } },
+        "es": { "stringUnit": { "state": "translated", "value": "El mes gratis termina el %@. Después se cobrará el precio mensual del App Store." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Бесплатный месяц заканчивается %@, дальше App Store спишет цену подписки" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Votre mois gratuit se termine le %@. Ensuite, le prix mensuel de l'App Store sera facturé." } }
+      }
+    },
+    "premium.legal.trial.noPrice": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "TruckoRig Premium is an auto-renewing subscription. The first month is free, then the App Store price shown at purchase. It renews until you cancel. Cancel anytime in Settings." } },
+        "es": { "stringUnit": { "state": "translated", "value": "TruckoRig Premium es una suscripción de renovación automática. El primer mes es gratis y después se cobra el precio del App Store que ves al comprar. Se renueva hasta que la canceles. Cancela cuando quieras en Ajustes." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "TruckoRig Premium — автопродлеваемая подписка. Первый месяц бесплатно, затем цена App Store, которую вы увидите при покупке. Она продлевается, пока вы её не отмените. Отмена в любой момент в Настройках." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "TruckoRig Premium est un abonnement à renouvellement automatique. Le premier mois est gratuit, puis le prix de l'App Store affiché à l'achat. Il se renouvelle jusqu'à l'annulation. Annulez en tout temps dans Réglages." } }
+      }
+    },
+    "premium.legal.paid.noPrice": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "TruckoRig Premium is an auto-renewing subscription at the App Store price shown at purchase. It renews until you cancel. Cancel anytime in Settings." } },
+        "es": { "stringUnit": { "state": "translated", "value": "TruckoRig Premium es una suscripción de renovación automática al precio del App Store que ves al comprar. Se renueva hasta que la canceles. Cancela cuando quieras en Ajustes." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "TruckoRig Premium — автопродлеваемая подписка по цене App Store, которую вы увидите при покупке. Она продлевается, пока вы её не отмените. Отмена в любой момент в Настройках." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "TruckoRig Premium est un abonnement à renouvellement automatique au prix de l'App Store affiché à l'achat. Il se renouvelle jusqu'à l'annulation. Annulez en tout temps dans Réglages." } }
+      }
+    },
+    "premium.subscribe.plain": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Subscribe" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Suscribirse" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Оформить подписку" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "S'abonner" } }
+      }
+    },
     "action.back": {
       "extractionState": "manual",
       "localizations": {
@@ -4787,25 +4823,25 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The first month is free. After that, the App Store charges the monthly price on the button — $2.99 in the United States."
+            "value": "The first month is free. After that, the App Store charges the price shown on the button for your country."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "El primer mes es gratis. Después, el App Store cobra el precio del botón: 2,99 $ al mes en Estados Unidos."
+            "value": "El primer mes es gratis. Después, el App Store cobra el precio del botón para tu país."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Первый месяц бесплатно. Дальше App Store списывает цену на кнопке — в США это 2,99 $ в месяц."
+            "value": "Первый месяц бесплатно. Дальше App Store списывает цену с кнопки — она зависит от вашей страны."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le premier mois est gratuit. Ensuite, l'App Store facture le prix mensuel indiqué sur le bouton — 2,99 $ aux États-Unis."
+            "value": "Le premier mois est gratuit. Ensuite, l'App Store facture le prix indiqué sur le bouton pour votre pays."
           }
         }
       }
