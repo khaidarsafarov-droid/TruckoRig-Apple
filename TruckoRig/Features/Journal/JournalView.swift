@@ -125,6 +125,13 @@ struct JournalView: View {
                 .listRowBackground(Color.clear)
             }
 
+            if let days = appState.premium.openWeekDaysLeft {
+                OpenWeekHint(days: days) { paywallEntry = .general }
+                    .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 16))
+                    .listRowSeparator(.hidden)
+                    .listRowBackground(Color.clear)
+            }
+
             if showSurvey {
                 Day7SurveyBanner(
                     onSubscribe: { paywallEntry = .general },

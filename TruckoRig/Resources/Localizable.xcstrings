@@ -1,6 +1,104 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "premium.openWeek.hint %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Premium is open for %lld more day"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Premium is open for %lld more days"
+                }
+              }
+            }
+          }
+        },
+        "es": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Premium abierto %lld día más"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Premium abierto %lld días más"
+                }
+              }
+            }
+          }
+        },
+        "ru": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Premium открыт ещё %lld день"
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Premium открыт ещё %lld дня"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Premium открыт ещё %lld дней"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Premium открыт ещё %lld дня"
+                }
+              }
+            }
+          }
+        },
+        "fr": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Premium ouvert encore %lld jour"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Premium ouvert encore %lld jours"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "premium.headline.openWeekEnd": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Your Premium week is over — keep the tools that pay" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Tu semana Premium terminó: conserva lo que te hace ganar" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Неделя Premium закончилась — оставьте то, что приносит деньги" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Votre semaine Premium est finie : gardez ce qui rapporte" } }
+      }
+    },
     "premium.benefit.automation.title": {
       "extractionState": "manual",
       "localizations": {

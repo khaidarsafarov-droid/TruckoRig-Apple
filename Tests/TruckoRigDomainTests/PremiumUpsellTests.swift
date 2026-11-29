@@ -22,6 +22,25 @@ final class PremiumUpsellTests: XCTestCase {
         XCTAssertFalse(UpsellPolicy.firstLoadOfferDue(loadCount: 3, subscribed: false, offerAlreadyHandled: true))
     }
 
+    func testOpenWeekLastsSevenDaysThenOneEndOffer() {
+        let start = date(2026, 11, 29, 10)
+        let day: TimeInterval = 24 * 60 * 60
+        XCTAssertEqual(OpenWeekPolicy.days, 7)
+        XCTAssertTrue(OpenWeekPolicy.isOpen(start: start, now: start))
+        XCTAssertEqual(OpenWeekPolicy.daysLeft(start: start, now: start), 7)
+        XCTAssertEqual(OpenWeekPolicy.daysLeft(start: start, now: start.addingTimeInterval(6.5 * day)), 1)
+        XCTAssertFalse(OpenWeekPolicy.isOpen(start: start, now: start.addingTimeInterval(7 * day)))
+        XCTAssertEqual(OpenWeekPolicy.daysLeft(start: start, now: start.addingTimeInterval(7 * day)), 0)
+        // A clock set back does not reopen it; no start (tests, previews) means closed.
+        XCTAssertFalse(OpenWeekPolicy.isOpen(start: start, now: start.addingTimeInterval(-day)))
+        XCTAssertFalse(OpenWeekPolicy.isOpen(start: nil, now: start))
+        let after = start.addingTimeInterval(8 * day)
+        XCTAssertTrue(OpenWeekPolicy.endOfferDue(start: start, now: after, subscribed: false, alreadyShown: false))
+        XCTAssertFalse(OpenWeekPolicy.endOfferDue(start: start, now: after, subscribed: true, alreadyShown: false))
+        XCTAssertFalse(OpenWeekPolicy.endOfferDue(start: start, now: after, subscribed: false, alreadyShown: true))
+        XCTAssertFalse(OpenWeekPolicy.endOfferDue(start: start, now: start, subscribed: false, alreadyShown: false))
+    }
+
     func testUnlockUntilThirdLoadIsOffByDefaultAndStopsAtThree() {
         XCTAssertFalse(UpsellPolicy.unlockPremiumUntilFirstOffer)
         XCTAssertFalse(UpsellPolicy.premiumUnlockedByLoads(loadCount: 0))

@@ -88,3 +88,32 @@ struct UpsellCardChrome<Content: View>: View {
         )
     }
 }
+
+/// Subtle line while every Premium feature is open in the first week: «Premium открыт ещё N дней».
+struct OpenWeekHint: View {
+    let days: Int
+    var onTap: () -> Void
+
+    var body: some View {
+        Button(action: onTap) {
+            HStack(spacing: 6) {
+                Image(systemName: "sparkles")
+                    .foregroundStyle(Color.brandGold)
+                    .accessibilityHidden(true)
+                Text(String(localized: "premium.openWeek.hint \(days)"))
+                    .font(.appCaptionMedium)
+                    .foregroundStyle(Color.forestTextSecondary)
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.right")
+                    .font(.caption2.weight(.semibold))
+                    .foregroundStyle(Color.forestTextSecondary)
+                    .accessibilityHidden(true)
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 8)
+            .background(Capsule().strokeBorder(Color.brandGold.opacity(0.45), lineWidth: 1))
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("truckorig.premium.openWeekHint")
+    }
+}

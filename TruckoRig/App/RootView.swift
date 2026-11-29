@@ -62,6 +62,7 @@ struct RootView: View {
                 get: {
                     appState.premium.shouldShowFirstRun
                         && appState.catalog.loads.count >= UpsellPolicy.firstOfferLoadCount
+                        && !appState.premium.shouldShowOpenWeekEnd
                 },
                 set: { presented in
                     if !presented { appState.premium.declineFirstRun() }
@@ -70,6 +71,20 @@ struct RootView: View {
         ) {
             PremiumFirstRunOffer()
                 .environment(appState)
+        }
+        // One paywall when the open week (OpenWeekPolicy.days) ends without a subscription.
+        .sheet(
+            isPresented: Binding(
+                get: { appState.settings.onboardingComplete && appState.premium.shouldShowOpenWeekEnd },
+                set: { presented in
+                    if !presented { appState.premium.markOpenWeekEndShown() }
+                }
+            )
+        ) {
+            PremiumPaywallSheet(entry: .openWeekEnd) {
+                appState.premium.markOpenWeekEndShown()
+            }
+            .environment(appState)
         }
         .modifier(WidgetRouteCover(route: presentation))
     }

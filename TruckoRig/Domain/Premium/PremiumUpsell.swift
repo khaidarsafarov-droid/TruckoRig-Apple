@@ -14,6 +14,8 @@ public enum PaywallEntry: String, CaseIterable, Equatable, Identifiable, Sendabl
     case camera
     case export
     case goal
+    /// The one paywall when the first-week open period ends.
+    case openWeekEnd
 }
 
 /// Soft sales moments. Each one is shown at most once per its period, and never two within
@@ -148,4 +150,34 @@ public struct TrialValueSummary: Equatable, Sendable {
     }
 
     public var isEmpty: Bool { loads == 0 && dieselReceipts == 0 }
+}
+
+/// Every Premium feature is open for the first days after the first install, then Premium is
+/// gated with soft teasers. The start date survives a reinstall (Keychain on iOS).
+public enum OpenWeekPolicy {
+    /// Length of the open period after the first launch.
+    public static let days = 7
+
+    public static func end(start: Date) -> Date {
+        start.addingTimeInterval(TimeInterval(days) * 24 * 60 * 60)
+    }
+
+    /// A clock set before the recorded start does not reopen the week.
+    public static func isOpen(start: Date?, now: Date) -> Bool {
+        guard let start else { return false }
+        return now >= start && now < end(start: start)
+    }
+
+    /// Whole days left, rounded up: 7 on the first day, 1 on the last.
+    public static func daysLeft(start: Date?, now: Date) -> Int {
+        guard let start, isOpen(start: start, now: now) else { return 0 }
+        let remaining = end(start: start).timeIntervalSince(now)
+        return min(days, max(1, Int((remaining / (24 * 60 * 60)).rounded(.up))))
+    }
+
+    /// One paywall when the open week is over, for drivers who did not subscribe.
+    public static func endOfferDue(start: Date?, now: Date, subscribed: Bool, alreadyShown: Bool) -> Bool {
+        guard let start, !subscribed, !alreadyShown else { return false }
+        return now >= end(start: start)
+    }
 }

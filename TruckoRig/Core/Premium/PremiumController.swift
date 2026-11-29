@@ -43,7 +43,45 @@ final class PremiumController {
     /// is switched on) a journal with fewer than `UpsellPolicy.firstOfferLoadCount` loads.
     /// Offers, banners and trial reminders look at `subscriptionActive` only.
     var isActive: Bool {
-        subscriptionActive || UpsellPolicy.premiumUnlockedByLoads(loadCount: loadCountProvider())
+        subscriptionActive
+            || isOpenWeek
+            || UpsellPolicy.premiumUnlockedByLoads(loadCount: loadCountProvider())
+    }
+
+    /// First launch, for the open week (`OpenWeekPolicy.days`). Nil in tests and previews.
+    var openWeekStart: Date?
+
+    /// Everything is open in the first week after install.
+    var isOpenWeek: Bool {
+        _ = revision
+        return OpenWeekPolicy.isOpen(start: openWeekStart, now: now())
+    }
+
+    /// «Premium открыт ещё N дней» while the week runs and the driver has not subscribed.
+    var openWeekDaysLeft: Int? {
+        _ = revision
+        guard !subscriptionActive else { return nil }
+        let left = OpenWeekPolicy.daysLeft(start: openWeekStart, now: now())
+        return left > 0 ? left : nil
+    }
+
+    /// The one paywall when the open week ends.
+    var shouldShowOpenWeekEnd: Bool {
+        _ = revision
+        guard didRefresh else { return false }
+        return OpenWeekPolicy.endOfferDue(
+            start: openWeekStart,
+            now: now(),
+            subscribed: subscriptionActive,
+            alreadyShown: UserDefaults.standard.bool(forKey: Self.openWeekEndShownKey)
+        )
+    }
+
+    static let openWeekEndShownKey = "truckorig.premium.openWeekEndShown"
+
+    func markOpenWeekEndShown() {
+        UserDefaults.standard.set(true, forKey: Self.openWeekEndShownKey)
+        revision += 1
     }
     private(set) var catalog = PremiumCatalog(displayPrice: nil, includesFreeMonth: true)
     private(set) var purchaseError: String?
@@ -81,6 +119,8 @@ final class PremiumController {
         )
         if UITestLaunch.isEnabled {
             markOfferHandled()
+        } else {
+            openWeekStart = FirstLaunchStore().ensure()
         }
     }
 
@@ -185,6 +225,7 @@ final class PremiumController {
 
     /// Launch and every return to the foreground. Catches refunds and expiries on the next resume.
     func refreshIfStale() async {
+        revision += 1 // the open week is time-based: recheck it on every return to the app
         guard listen != nil else { return }
         guard PremiumPolicy.shouldRefreshOnForeground(now: now(), lastCheck: lastCheck) else { return }
         await refresh()
