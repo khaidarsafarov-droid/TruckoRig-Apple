@@ -21,8 +21,23 @@ struct WeeklyGoalView: View {
         ScrollView {
             LazyVStack(spacing: Spacing.section) {
                 weekSwitcher
-                ringCard(progress)
-                paceCard(progress)
+                if progress.targetAmount > 0 {
+                    GoalHeroCard(
+                        progress: progress,
+                        measurement: appState.settings.measurementSystem,
+                        onEdit: startEditing
+                    )
+                    paceCard(progress)
+                } else {
+                    GoalEmptyCard(
+                        progress: progress,
+                        suggestions: suggestedGoals,
+                        lastWeekGross: lastWeekGross,
+                        measurement: appState.settings.measurementSystem,
+                        onPick: { appState.setWeeklyGoal($0) },
+                        onCustom: startEditing
+                    )
+                }
                 dayPlanCard(progress)
                 breakdownCard(progress)
             }
@@ -33,11 +48,7 @@ struct WeeklyGoalView: View {
         .navigationTitle("tab.goal")
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                Button("goal.edit") {
-                    viewModel.goalDraft = WeeklyGoalInput.format(appState.settings.weeklyGoal)
-                    viewModel.goalError = nil
-                    viewModel.isEditingGoal = true
-                }
+                Button("goal.edit", action: startEditing)
             }
         }
         .sheet(isPresented: $model.isEditingGoal) {
@@ -93,55 +104,46 @@ struct WeeklyGoalView: View {
         .foregroundStyle(Color.forestPrimary)
     }
 
-    private func ringCard(_ progress: WeeklyGoalProgress) -> some View {
-        SoftCard {
-            HStack(spacing: Spacing.section) {
-                GoalProgressRing(progress: progress)
-                    .frame(width: 132, height: 132)
-
-                VStack(alignment: .leading, spacing: Spacing.tight) {
-                    Text(Formatters.money(progress.currentGross))
-                        .font(.appNumberLarge)
-                        .foregroundStyle(Color.forestText)
-                        .minimumScaleFactor(0.6)
-                        .lineLimit(1)
-
-                    if progress.targetAmount > 0 {
-                        Text("goal.of \(Formatters.money(progress.targetAmount))")
-                            .font(.appCaption)
-                            .foregroundStyle(Color.forestTextSecondary)
-                    } else {
-                        Text("goal.notSet")
-                            .font(.appCaption)
-                            .foregroundStyle(Color.forestTextSecondary)
-                    }
-
-                    Label(progress.paceStatus.title, systemImage: progress.paceStatus.systemImage)
-                        .font(.appCaptionMedium)
-                        .foregroundStyle(progress.paceStatus.tint)
-                }
-            }
-        }
+    private func startEditing() {
+        viewModel.goalDraft = WeeklyGoalInput.format(appState.settings.weeklyGoal)
+        viewModel.goalError = nil
+        viewModel.isEditingGoal = true
     }
 
     private func paceCard(_ progress: WeeklyGoalProgress) -> some View {
         SoftCard {
             SectionHeader(title: "goal.pace")
-            HStack {
-                StatTile(
-                    title: "goal.dailyNeeded",
-                    value: progress.dailyTargetNeeded > 0 ? Formatters.money(progress.dailyTargetNeeded) : "—"
-                )
-                StatTile(
-                    title: "goal.actualDaily",
-                    value: progress.actualDailyYield > 0 ? Formatters.money(progress.actualDailyYield) : "—",
-                    tint: progress.paceStatus.tint
-                )
-                StatTile(title: "goal.daysLeft", value: "\(progress.daysRemainingInWeek)")
+            if GoalHeadline.isGoalMet(progress) {
+                // Goal met: no "$0 needed" or negative numbers, just the surplus and the pace.
+                HStack {
+                    StatTile(
+                        title: "goal.overGoal",
+                        value: "+" + Formatters.money(GoalHeadline.overGoal(progress)),
+                        tint: .brandGoldInk
+                    )
+                    StatTile(title: "goal.avgPerDay", value: Formatters.money(GoalHeadline.averagePerDay(progress)))
+                }
+            } else {
+                paceTiles(progress)
             }
             Text("goal.pace.hint")
                 .font(.appCaption)
                 .foregroundStyle(Color.forestTextSecondary)
+        }
+    }
+
+    private func paceTiles(_ progress: WeeklyGoalProgress) -> some View {
+        HStack {
+            StatTile(
+                title: "goal.dailyNeeded",
+                value: progress.dailyTargetNeeded > 0 ? Formatters.money(progress.dailyTargetNeeded) : "—"
+            )
+            StatTile(
+                title: "goal.actualDaily",
+                value: progress.actualDailyYield > 0 ? Formatters.money(progress.actualDailyYield) : "—",
+                tint: progress.paceStatus.tint
+            )
+            StatTile(title: "goal.daysLeft", value: "\(progress.daysRemainingInWeek)")
         }
     }
 
@@ -153,26 +155,35 @@ struct WeeklyGoalView: View {
                     .font(.appHeadline)
                     .foregroundStyle(Color.forestText)
                 Spacer()
-                Text(String(localized: "goal.days.left.chip \(progress.daysRemainingInWeek)"))
-                    .font(.appCaptionMedium)
-                    .foregroundStyle(Color.forestPrimary)
+                if !GoalHeadline.isGoalMet(progress) {
+                    Text(String(localized: "goal.days.left.chip \(progress.daysRemainingInWeek)"))
+                        .font(.appCaptionMedium)
+                        .foregroundStyle(Color.brandGoldInk)
+                }
             }
+            let mode = DayPlanMode(progress)
             ForEach(plan.rows, id: \.date) { row in
-                dayPlanRow(row, needed: plan.dailyNeeded)
+                dayPlanRow(row, needed: plan.dailyNeeded, mode: mode)
             }
         }
     }
 
-    private func dayPlanRow(_ row: DayPlanRow, needed: Double) -> some View {
+    private func dayPlanRow(_ row: DayPlanRow, needed: Double, mode: DayPlanMode) -> some View {
         let future = row.status == .future
         let booked = future && row.gross.cents > 0
         let today = row.status == .today
-        let amount = USMoneyFormat.currency(booked || !future ? row.gross.dollars : needed)
+        // With the goal met or not set there is nothing left to plan: future days show "—".
+        let openFuture = future && !booked && mode != .plan
+        let amount = openFuture ? "—" : USMoneyFormat.currency(booked || !future ? row.gross.dollars : needed)
         let caption: String
         if booked {
             caption = String(localized: "goal.day.planned")
+        } else if openFuture {
+            caption = mode == .goalMet ? String(localized: "goal.day.closed") : ""
         } else if future {
             caption = String(localized: "goal.day.needed")
+        } else if mode == .noGoal {
+            caption = String(localized: "goal.day.factOnly")
         } else {
             caption = String(localized: "goal.day.fact \(row.planPercent)")
         }
@@ -208,7 +219,8 @@ struct WeeklyGoalView: View {
         case .future: label = String(localized: "goal.day.future.cd")
         }
         return Image(systemName: markSymbol(row.status))
-            .foregroundStyle(row.status == .pastMissed ? Color.forestError : Color.forestPrimary)
+            // A short day is not an error: neutral mark, gold for days that hit the plan.
+            .foregroundStyle(row.status == .pastMissed ? Color.forestTextSecondary : Color.brandGoldInk)
             .frame(width: 28, height: 28)
             .accessibilityLabel(label)
     }
@@ -216,19 +228,21 @@ struct WeeklyGoalView: View {
     private func markSymbol(_ status: DayPlanRow.Status) -> String {
         switch status {
         case .pastMet: return "checkmark.circle.fill"
-        case .pastMissed: return "xmark.circle"
+        case .pastMissed: return "minus.circle"
         case .today: return "circle.circle"
         case .future: return "circle"
         }
     }
 
     private var suggestedGoals: [Double] {
-        let calendar = appState.settings.truckingWeek
-        let previous = calendar.previousWeek()
-        let gross = loads
+        SuggestedWeeklyGoals.amounts(closedWeekGross: lastWeekGross)
+    }
+
+    private var lastWeekGross: Double {
+        let previous = appState.settings.truckingWeek.previousWeek()
+        return loads
             .filter { $0.weekNumber == previous.weekNumber && $0.year == previous.year }
             .reduce(0) { $0 + $1.totalRate }
-        return SuggestedWeeklyGoals.amounts(closedWeekGross: gross)
     }
 
     private func dayName(_ date: Date) -> String {
@@ -275,7 +289,8 @@ struct GoalProgressRing: View {
     @Environment(\.cabinReduceMotion) private var reduceMotion
 
     private var expectedFraction: Double {
-        guard progress.targetAmount > 0 else { return 0 }
+        // No schedule marker once the goal is met or when there is no goal.
+        guard progress.targetAmount > 0, !GoalHeadline.isGoalMet(progress) else { return 0 }
         return min(1, progress.expectedGrossByNow / progress.targetAmount)
     }
 
@@ -286,14 +301,19 @@ struct GoalProgressRing: View {
 
             Circle()
                 .trim(from: 0, to: progress.progressFraction)
-                .stroke(progress.paceStatus.tint, style: StrokeStyle(lineWidth: 14, lineCap: .round))
+                .stroke(
+                    AngularGradient(colors: [Color.goldStart, Color.goldEnd], center: .center),
+                    style: StrokeStyle(lineWidth: 14, lineCap: .round)
+                )
                 .rotationEffect(.degrees(-90))
                 .animation(reduceMotion ? nil : .easeOut(duration: 0.4), value: progress.progressFraction)
 
-            Circle()
-                .trim(from: max(0, expectedFraction - 0.004), to: min(1, expectedFraction + 0.004))
-                .stroke(Color.forestTextSecondary, style: StrokeStyle(lineWidth: 18, lineCap: .butt))
-                .rotationEffect(.degrees(-90))
+            if expectedFraction > 0 {
+                Circle()
+                    .trim(from: max(0, expectedFraction - 0.004), to: min(1, expectedFraction + 0.004))
+                    .stroke(Color.forestText, style: StrokeStyle(lineWidth: 18, lineCap: .butt))
+                    .rotationEffect(.degrees(-90))
+            }
 
             VStack(spacing: 0) {
                 Text(percentText)
@@ -392,5 +412,22 @@ struct GoalEditorView: View {
         }
         onSave(amount)
         dismiss()
+    }
+}
+
+/// What the day plan can promise: a plan, facts only (no goal), or nothing left (goal met).
+enum DayPlanMode {
+    case plan
+    case noGoal
+    case goalMet
+
+    init(_ progress: WeeklyGoalProgress) {
+        if progress.targetAmount <= 0 {
+            self = .noGoal
+        } else if GoalHeadline.isGoalMet(progress) {
+            self = .goalMet
+        } else {
+            self = .plan
+        }
     }
 }

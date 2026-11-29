@@ -1898,35 +1898,6 @@
         }
       }
     },
-    "goal.notSet": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No goal set for this week"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No hay meta para esta semana"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Цель на неделю не задана"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aucun objectif pour cette semaine"
-          }
-        }
-      }
-    },
     "goal.of %@": {
       "extractionState": "manual",
       "localizations": {
@@ -25950,6 +25921,132 @@
             "value": "TruckoRig не смог открыть общую папку, поэтому ничего не добавлено."
           }
         }
+      }
+    },
+    "goal.verdict.ahead %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Ahead of schedule by %@" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Опережаете график на %@" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Adelantado %@" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "En avance de %@" } }
+      }
+    },
+    "goal.verdict.behind %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Behind schedule by %@" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Отстаёте от графика на %@" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Atrasado %@" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "En retard de %@" } }
+      }
+    },
+    "goal.verdict.onPace": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Right on pace" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Идёте по графику" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Justo a tiempo" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Pile dans le rythme" } }
+      }
+    },
+    "goal.overGoal.amount %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "+%@ over goal" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "+%@ сверх цели" } },
+        "es": { "stringUnit": { "state": "translated", "value": "+%@ sobre la meta" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "+%@ au-delà de l'objectif" } }
+      }
+    },
+    "goal.overGoal": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Over goal" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Сверх цели" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Sobre la meta" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Au-delà de l'objectif" } }
+      }
+    },
+    "goal.avgPerDay": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Average per day" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Средний темп/день" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Promedio por día" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Moyenne par jour" } }
+      }
+    },
+    "goal.context.line %lld %@ %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Loads: %lld · %@ · %@" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Грузов: %lld · %@ · %@" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Cargas: %lld · %@ · %@" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Chargements : %lld · %@ · %@" } }
+      }
+    },
+    "goal.empty.soFar": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "This week so far" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "За неделю уже" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Esta semana van" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Cette semaine, déjà" } }
+      }
+    },
+    "goal.empty.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Set a goal in 1 tap" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Задайте цель в 1 тап" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Fija una meta en 1 toque" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Fixez un objectif en 1 geste" } }
+      }
+    },
+    "goal.empty.source %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Based on last week: %@" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "По прошлой неделе: %@" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Según la semana pasada: %@" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "D'après la semaine dernière : %@" } }
+      }
+    },
+    "goal.empty.custom": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Custom amount" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Своя сумма" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Otra cantidad" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Autre montant" } }
+      }
+    },
+    "goal.empty.hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "You can change it any time by tapping the goal." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Цель можно поменять в любой момент — нажмите на неё." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Puedes cambiarla cuando quieras tocando la meta." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Modifiable à tout moment en touchant l'objectif." } }
+      }
+    },
+    "goal.day.closed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "goal closed" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "цель закрыта" } },
+        "es": { "stringUnit": { "state": "translated", "value": "meta cumplida" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "objectif atteint" } }
+      }
+    },
+    "goal.day.factOnly": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "actual" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "факт" } },
+        "es": { "stringUnit": { "state": "translated", "value": "real" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "réel" } }
       }
     }
   },
