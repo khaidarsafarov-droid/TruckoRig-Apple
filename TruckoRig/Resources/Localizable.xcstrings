@@ -18265,6 +18265,15 @@
         }
       }
     },
+    "tax.income.netNote": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Some paychecks have no gross amount, so the estimate uses take-home (net) pay for them." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Algunos pagos no tienen monto bruto, así que la estimación usa el pago neto para ellos." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "У части зарплат нет суммы до вычетов, поэтому для них оценка считает сумму на руки (нетто)." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Certaines paies n'ont pas de montant brut : l'estimation utilise alors le net pour celles-ci." } }
+      }
+    },
     "tax.nextQuarter %@": {
       "extractionState": "manual",
       "localizations": {
@@ -18454,30 +18463,10 @@
     "tax.send.diesel": {
       "extractionState": "manual",
       "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Diesel only"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Solo diésel"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Только дизель"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Diesel seulement"
-          }
-        }
+        "en": { "stringUnit": { "state": "translated", "value": "Diesel" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Diésel" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Дизель" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Diesel" } }
       }
     },
     "tax.send.empty": {
@@ -18507,6 +18496,15 @@
             "value": "Rien à envoyer pour cette année"
           }
         }
+      }
+    },
+    "tax.send.noneSelected": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Choose at least one section to send." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Elige al menos una sección para enviar." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Выберите хотя бы один раздел для отправки." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Choisissez au moins une section à envoyer." } }
       }
     },
     "tax.send.hint %lld": {
@@ -18541,88 +18539,28 @@
     "tax.send.loads": {
       "extractionState": "manual",
       "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Loads only"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Solo cargas"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Только грузы"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Voyages seulement"
-          }
-        }
+        "en": { "stringUnit": { "state": "translated", "value": "Loads" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Cargas" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Грузы" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Voyages" } }
       }
     },
     "tax.send.maintenance": {
       "extractionState": "manual",
       "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Maintenance only"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Solo mantenimiento"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Только ТО / расходы"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Entretien seulement"
-          }
-        }
+        "en": { "stringUnit": { "state": "translated", "value": "Maintenance" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Mantenimiento" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "ТО / расходы" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Entretien" } }
       }
     },
     "tax.send.perDiem": {
       "extractionState": "manual",
       "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Per diem only"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Solo per diem"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Только суточные"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Per diem seulement"
-          }
-        }
+        "en": { "stringUnit": { "state": "translated", "value": "Per diem" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Per diem" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Суточные" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Per diem" } }
       }
     },
     "tax.taxable": {
