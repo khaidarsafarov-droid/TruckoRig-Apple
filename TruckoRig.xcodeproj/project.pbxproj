@@ -73,10 +73,12 @@
 		F1B2BB637FC0E34C47B8D28C /* WeekReindexer.swift */ = {isa = PBXBuildFile; fileRef = 97345C3015F38C2FED601B83 /* WeekReindexer.swift */; };
 		977D401F0F8FA8D7C9F8E27E /* WidgetBridge.swift */ = {isa = PBXBuildFile; fileRef = E30048804E0843EB21F639BF /* WidgetBridge.swift */; };
 		05FE1F4EE23C614F0660D86C /* WidgetGoalPublish.swift */ = {isa = PBXBuildFile; fileRef = 71A05DAC2FCBC835324F8483 /* WidgetGoalPublish.swift */; };
+		8EB219FB1FD6343B08921545 /* FirstLaunchStore.swift */ = {isa = PBXBuildFile; fileRef = 58101D58AB0AD5E76BADA495 /* FirstLaunchStore.swift */; };
 		C5F261ADC67C57B65C4210FC /* PremiumController.swift */ = {isa = PBXBuildFile; fileRef = 58E3D822C67F417420AB1A00 /* PremiumController.swift */; };
 		1F731BD062337EAC85294CF1 /* PremiumLocalStore.swift */ = {isa = PBXBuildFile; fileRef = 6E2880B814B3D0BE6D75ADAA /* PremiumLocalStore.swift */; };
 		8C9E0FFCDEAB74E4A0F037D0 /* StoreKitPremiumGateway.swift */ = {isa = PBXBuildFile; fileRef = 1B04FD251467F771AED17E12 /* StoreKitPremiumGateway.swift */; };
 		64500F05D825DF95F6C389A4 /* TrialNotificationCenter.swift */ = {isa = PBXBuildFile; fileRef = 9404946154788D50EA73D843 /* TrialNotificationCenter.swift */; };
+		E29F4B01496238A6D32D3C42 /* UpsellStore.swift */ = {isa = PBXBuildFile; fileRef = 461B353A7C1002F6C4899E6E /* UpsellStore.swift */; };
 		81F739C8607C6C62816F6B63 /* PayloadSealer.swift */ = {isa = PBXBuildFile; fileRef = 12AFB2387EE88E9C4997CEA7 /* PayloadSealer.swift */; };
 		878FDB09292869616D901C55 /* ShareFileHash.swift */ = {isa = PBXBuildFile; fileRef = DEA0A3EB70AE5336568A5D4A /* ShareFileHash.swift */; };
 		8368DBE50EE19026F2DC356A /* ShareImportContainer.swift */ = {isa = PBXBuildFile; fileRef = 77751DF97729886AF394E479 /* ShareImportContainer.swift */; };
@@ -205,6 +207,7 @@
 		C4A49E6481471C7C872569D9 /* StyledTextNormalizer.swift */ = {isa = PBXBuildFile; fileRef = 019AB75FD2BE7966DE0494B9 /* StyledTextNormalizer.swift */; };
 		32F8CECE237EBA5605EC00C0 /* PaycheckTextParser.swift */ = {isa = PBXBuildFile; fileRef = 8EC5A3797B0A9A0F9C60778A /* PaycheckTextParser.swift */; };
 		E812A5D08CD02C98B4A55AD4 /* PremiumPolicy.swift */ = {isa = PBXBuildFile; fileRef = B623A1A76B97E0EEABA3595D /* PremiumPolicy.swift */; };
+		98A9B306953DEE428BF337E4 /* PremiumUpsell.swift */ = {isa = PBXBuildFile; fileRef = 9928164FB8849ABE44301FF5 /* PremiumUpsell.swift */; };
 		CA5961FFC39B43FC1EE890DC /* TrialReminderPolicy.swift */ = {isa = PBXBuildFile; fileRef = 2A9F8837588A03E3CD3F76A9 /* TrialReminderPolicy.swift */; };
 		9A186BE72C200226986F26A9 /* ReceiptKindClassifier.swift */ = {isa = PBXBuildFile; fileRef = 36A6A01FAC6EB6FFDDC4977B /* ReceiptKindClassifier.swift */; };
 		178C97B43782483CF548C962 /* PeriodReport.swift */ = {isa = PBXBuildFile; fileRef = C73D31A58C7FCA611A5344A3 /* PeriodReport.swift */; };
@@ -248,6 +251,7 @@
 		3AA006D26660199C7075BF0A /* JournalChrome.swift */ = {isa = PBXBuildFile; fileRef = 9E28253701629A526101F1B3 /* JournalChrome.swift */; };
 		860EC674B1B6A218C19C8873 /* JournalMotivationCards.swift */ = {isa = PBXBuildFile; fileRef = 8630D4488DA25F2677B972E7 /* JournalMotivationCards.swift */; };
 		7ABF502E1A6D75DC50E0BA55 /* JournalTools.swift */ = {isa = PBXBuildFile; fileRef = FB7F15931B6E046152076371 /* JournalTools.swift */; };
+		EA8910DF0897ECAA3D639F48 /* JournalUpsellCards.swift */ = {isa = PBXBuildFile; fileRef = D214CAB5D91F543722A35789 /* JournalUpsellCards.swift */; };
 		723E3ABDFD57587A3ABA0FE6 /* JournalView.swift */ = {isa = PBXBuildFile; fileRef = 4F73830F4A051B167E884420 /* JournalView.swift */; };
 		1072A860C7F70F223C7F30AB /* JournalViewModel.swift */ = {isa = PBXBuildFile; fileRef = C2C9765B44113E0C2716FFA5 /* JournalViewModel.swift */; };
 		0102AD36EA83617733301F90 /* LoadRowView.swift */ = {isa = PBXBuildFile; fileRef = D717AEF67461754094A98129 /* LoadRowView.swift */; };
@@ -443,6 +447,7 @@
 		1997D6AA9E37F56F1419CE64 /* StyledTextNormalizer.swift */ = {isa = PBXBuildFile; fileRef = 019AB75FD2BE7966DE0494B9 /* StyledTextNormalizer.swift */; };
 		E30A26FCD60FD94CABA82396 /* PaycheckTextParser.swift */ = {isa = PBXBuildFile; fileRef = 8EC5A3797B0A9A0F9C60778A /* PaycheckTextParser.swift */; };
 		5828558BDCE24882D893848A /* PremiumPolicy.swift */ = {isa = PBXBuildFile; fileRef = B623A1A76B97E0EEABA3595D /* PremiumPolicy.swift */; };
+		E3DFDDCF29D2B589E2A77DCA /* PremiumUpsell.swift */ = {isa = PBXBuildFile; fileRef = 9928164FB8849ABE44301FF5 /* PremiumUpsell.swift */; };
 		8354DDAE51D81084CD85BDF6 /* TrialReminderPolicy.swift */ = {isa = PBXBuildFile; fileRef = 2A9F8837588A03E3CD3F76A9 /* TrialReminderPolicy.swift */; };
 		3CB376D9D779CBFF72C3DA28 /* ReceiptKindClassifier.swift */ = {isa = PBXBuildFile; fileRef = 36A6A01FAC6EB6FFDDC4977B /* ReceiptKindClassifier.swift */; };
 		A4D6D5DA972EDCAFC4210333 /* PeriodReport.swift */ = {isa = PBXBuildFile; fileRef = C73D31A58C7FCA611A5344A3 /* PeriodReport.swift */; };
@@ -633,10 +638,12 @@
 		97345C3015F38C2FED601B83 /* WeekReindexer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "WeekReindexer.swift"; sourceTree = "<group>"; };
 		E30048804E0843EB21F639BF /* WidgetBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "WidgetBridge.swift"; sourceTree = "<group>"; };
 		71A05DAC2FCBC835324F8483 /* WidgetGoalPublish.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "WidgetGoalPublish.swift"; sourceTree = "<group>"; };
+		58101D58AB0AD5E76BADA495 /* FirstLaunchStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FirstLaunchStore.swift"; sourceTree = "<group>"; };
 		58E3D822C67F417420AB1A00 /* PremiumController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PremiumController.swift"; sourceTree = "<group>"; };
 		6E2880B814B3D0BE6D75ADAA /* PremiumLocalStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PremiumLocalStore.swift"; sourceTree = "<group>"; };
 		1B04FD251467F771AED17E12 /* StoreKitPremiumGateway.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "StoreKitPremiumGateway.swift"; sourceTree = "<group>"; };
 		9404946154788D50EA73D843 /* TrialNotificationCenter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TrialNotificationCenter.swift"; sourceTree = "<group>"; };
+		461B353A7C1002F6C4899E6E /* UpsellStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UpsellStore.swift"; sourceTree = "<group>"; };
 		12AFB2387EE88E9C4997CEA7 /* PayloadSealer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PayloadSealer.swift"; sourceTree = "<group>"; };
 		DEA0A3EB70AE5336568A5D4A /* ShareFileHash.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ShareFileHash.swift"; sourceTree = "<group>"; };
 		77751DF97729886AF394E479 /* ShareImportContainer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ShareImportContainer.swift"; sourceTree = "<group>"; };
@@ -765,6 +772,7 @@
 		019AB75FD2BE7966DE0494B9 /* StyledTextNormalizer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "StyledTextNormalizer.swift"; sourceTree = "<group>"; };
 		8EC5A3797B0A9A0F9C60778A /* PaycheckTextParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PaycheckTextParser.swift"; sourceTree = "<group>"; };
 		B623A1A76B97E0EEABA3595D /* PremiumPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PremiumPolicy.swift"; sourceTree = "<group>"; };
+		9928164FB8849ABE44301FF5 /* PremiumUpsell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PremiumUpsell.swift"; sourceTree = "<group>"; };
 		2A9F8837588A03E3CD3F76A9 /* TrialReminderPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TrialReminderPolicy.swift"; sourceTree = "<group>"; };
 		36A6A01FAC6EB6FFDDC4977B /* ReceiptKindClassifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ReceiptKindClassifier.swift"; sourceTree = "<group>"; };
 		C73D31A58C7FCA611A5344A3 /* PeriodReport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PeriodReport.swift"; sourceTree = "<group>"; };
@@ -808,6 +816,7 @@
 		9E28253701629A526101F1B3 /* JournalChrome.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "JournalChrome.swift"; sourceTree = "<group>"; };
 		8630D4488DA25F2677B972E7 /* JournalMotivationCards.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "JournalMotivationCards.swift"; sourceTree = "<group>"; };
 		FB7F15931B6E046152076371 /* JournalTools.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "JournalTools.swift"; sourceTree = "<group>"; };
+		D214CAB5D91F543722A35789 /* JournalUpsellCards.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "JournalUpsellCards.swift"; sourceTree = "<group>"; };
 		4F73830F4A051B167E884420 /* JournalView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "JournalView.swift"; sourceTree = "<group>"; };
 		C2C9765B44113E0C2716FFA5 /* JournalViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "JournalViewModel.swift"; sourceTree = "<group>"; };
 		D717AEF67461754094A98129 /* LoadRowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "LoadRowView.swift"; sourceTree = "<group>"; };
@@ -1174,10 +1183,12 @@
 		0455CEDCF317049FA1260C21 /* Premium */ = {
 			isa = PBXGroup;
 			children = (
+				58101D58AB0AD5E76BADA495 /* FirstLaunchStore.swift */,
 				58E3D822C67F417420AB1A00 /* PremiumController.swift */,
 				6E2880B814B3D0BE6D75ADAA /* PremiumLocalStore.swift */,
 				1B04FD251467F771AED17E12 /* StoreKitPremiumGateway.swift */,
 				9404946154788D50EA73D843 /* TrialNotificationCenter.swift */,
+				461B353A7C1002F6C4899E6E /* UpsellStore.swift */,
 			);
 			path = "Premium";
 			sourceTree = "<group>";
@@ -1491,6 +1502,7 @@
 			isa = PBXGroup;
 			children = (
 				B623A1A76B97E0EEABA3595D /* PremiumPolicy.swift */,
+				9928164FB8849ABE44301FF5 /* PremiumUpsell.swift */,
 				2A9F8837588A03E3CD3F76A9 /* TrialReminderPolicy.swift */,
 			);
 			path = "Premium";
@@ -1676,6 +1688,7 @@
 				9E28253701629A526101F1B3 /* JournalChrome.swift */,
 				8630D4488DA25F2677B972E7 /* JournalMotivationCards.swift */,
 				FB7F15931B6E046152076371 /* JournalTools.swift */,
+				D214CAB5D91F543722A35789 /* JournalUpsellCards.swift */,
 				4F73830F4A051B167E884420 /* JournalView.swift */,
 				C2C9765B44113E0C2716FFA5 /* JournalViewModel.swift */,
 				D717AEF67461754094A98129 /* LoadRowView.swift */,
@@ -2258,10 +2271,12 @@
 				F1B2BB637FC0E34C47B8D28C /* WeekReindexer.swift */,
 				977D401F0F8FA8D7C9F8E27E /* WidgetBridge.swift */,
 				05FE1F4EE23C614F0660D86C /* WidgetGoalPublish.swift */,
+				8EB219FB1FD6343B08921545 /* FirstLaunchStore.swift */,
 				C5F261ADC67C57B65C4210FC /* PremiumController.swift */,
 				1F731BD062337EAC85294CF1 /* PremiumLocalStore.swift */,
 				8C9E0FFCDEAB74E4A0F037D0 /* StoreKitPremiumGateway.swift */,
 				64500F05D825DF95F6C389A4 /* TrialNotificationCenter.swift */,
+				E29F4B01496238A6D32D3C42 /* UpsellStore.swift */,
 				81F739C8607C6C62816F6B63 /* PayloadSealer.swift */,
 				878FDB09292869616D901C55 /* ShareFileHash.swift */,
 				8368DBE50EE19026F2DC356A /* ShareImportContainer.swift */,
@@ -2390,6 +2405,7 @@
 				C4A49E6481471C7C872569D9 /* StyledTextNormalizer.swift */,
 				32F8CECE237EBA5605EC00C0 /* PaycheckTextParser.swift */,
 				E812A5D08CD02C98B4A55AD4 /* PremiumPolicy.swift */,
+				98A9B306953DEE428BF337E4 /* PremiumUpsell.swift */,
 				CA5961FFC39B43FC1EE890DC /* TrialReminderPolicy.swift */,
 				9A186BE72C200226986F26A9 /* ReceiptKindClassifier.swift */,
 				178C97B43782483CF548C962 /* PeriodReport.swift */,
@@ -2433,6 +2449,7 @@
 				3AA006D26660199C7075BF0A /* JournalChrome.swift */,
 				860EC674B1B6A218C19C8873 /* JournalMotivationCards.swift */,
 				7ABF502E1A6D75DC50E0BA55 /* JournalTools.swift */,
+				EA8910DF0897ECAA3D639F48 /* JournalUpsellCards.swift */,
 				723E3ABDFD57587A3ABA0FE6 /* JournalView.swift */,
 				1072A860C7F70F223C7F30AB /* JournalViewModel.swift */,
 				0102AD36EA83617733301F90 /* LoadRowView.swift */,
@@ -2617,6 +2634,7 @@
 				1997D6AA9E37F56F1419CE64 /* StyledTextNormalizer.swift */,
 				E30A26FCD60FD94CABA82396 /* PaycheckTextParser.swift */,
 				5828558BDCE24882D893848A /* PremiumPolicy.swift */,
+				E3DFDDCF29D2B589E2A77DCA /* PremiumUpsell.swift */,
 				8354DDAE51D81084CD85BDF6 /* TrialReminderPolicy.swift */,
 				3CB376D9D779CBFF72C3DA28 /* ReceiptKindClassifier.swift */,
 				A4D6D5DA972EDCAFC4210333 /* PeriodReport.swift */,

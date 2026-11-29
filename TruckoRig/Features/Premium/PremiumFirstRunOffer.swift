@@ -71,7 +71,7 @@ struct PremiumFirstRunOffer: View {
             actions: { Button("action.ok") { premium.clearPurchaseError() } },
             message: { Text(premium.purchaseError ?? "") }
         )
-        .onChange(of: premium.isActive) { _, active in
+        .onChange(of: premium.subscriptionActive) { _, active in
             if active { premium.declineFirstRun() }
         }
     }

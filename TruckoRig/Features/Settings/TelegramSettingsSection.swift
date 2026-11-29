@@ -76,7 +76,7 @@ struct TelegramSettingsSection: View {
                 .environment(appState)
         }
         .sheet(isPresented: $showPaywall) {
-            PremiumPaywallSheet(onClose: { showPaywall = false })
+            PremiumPaywallSheet(entry: .telegram, onClose: { showPaywall = false })
                 .environment(appState)
         }
     }

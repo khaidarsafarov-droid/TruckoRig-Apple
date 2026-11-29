@@ -126,6 +126,7 @@ final class AppState {
         }
         ICloudBackupRuntime.controller = icloud
         telegram.isPremium = { [weak controller] in controller?.isActive ?? false }
+        controller.loadCountProvider = { [weak self] in self?.catalog.loads.count ?? 0 }
         telegram.onJournalChanged = { [weak self] tables in
             self?.reloadJournal(tables)
         }

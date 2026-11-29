@@ -23,22 +23,16 @@ struct MapScreen: View {
 
 private struct MapPremiumLock: View {
     @Environment(AppState.self) private var appState
-    @State private var showPaywall = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.standard) {
-            Text("premium.locked.map")
-                .font(.appBody)
-                .foregroundStyle(Color.forestText)
-            Button("premium.subscribe") { showPaywall = true }
-                .buttonStyle(.softPrimary)
-        }
-        .padding(Spacing.standard)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .sheet(isPresented: $showPaywall) {
-            PremiumPaywallSheet(onClose: { showPaywall = false })
-                .environment(appState)
-        }
+        PremiumLockedPane(message: "premium.locked.map", entry: .map, teaser: teaser)
+    }
+
+    /// Soft teaser on the driver's own journal: how many loads the map would already colour.
+    private var teaser: String? {
+        let count = appState.catalog.loads.filter { !$0.isCancelled }.count
+        guard count > 0 else { return nil }
+        return String(localized: "premium.teaser.map \(count)")
     }
 }
 

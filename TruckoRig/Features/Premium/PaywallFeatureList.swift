@@ -8,20 +8,13 @@ struct PaywallRowIDKey: PreferenceKey {
     }
 }
 
-/// Paid tools on the paywall, one row each, in the order the product lists them.
-///
-/// The last row is a file the driver can restore on Android or iPhone. iOS does not offer
-/// Google Drive backup.
+/// Four grouped Premium outcomes (Gemini paywall review): fewer rows, each one a result the
+/// driver pays for. The entry point's outcome moves to the top in a gold-edged card.
 enum PaywallFeature: String, CaseIterable, Identifiable {
-    case telegram
-    case analytics
-    case goal
-    case map
+    case automation
+    case insights
     case tax
-    case scanner
-    case camera
-    case export
-    case fileBackup
+    case exports
 
     var id: String { rawValue }
 
@@ -29,58 +22,84 @@ enum PaywallFeature: String, CaseIterable, Identifiable {
 
     var symbol: String {
         switch self {
-        case .telegram: return "paperplane.fill"
-        case .analytics: return "chart.line.uptrend.xyaxis"
-        case .goal: return "flag.fill"
-        // Joined so the symbol is not read as a localization key (`map.` is a string namespace).
-        case .map: return ["map", "fill"].joined(separator: ".")
+        case .automation: return "paperplane.fill"
+        case .insights: return "chart.line.uptrend.xyaxis"
         case .tax: return "receipt"
-        case .scanner: return "doc.viewfinder"
-        // Joined so the symbol is not read as a localization key (`camera.` is a string namespace).
-        case .camera: return ["camera", "fill"].joined(separator: ".")
-        case .export: return "square.and.arrow.down"
-        case .fileBackup: return "doc.on.doc.fill"
+        case .exports: return "square.and.arrow.down"
         }
     }
 
+    // Literal keys: Tools/check_strings.py matches the catalog against literals in code.
     var titleKeyName: String {
         switch self {
-        case .telegram: return "premium.feature.telegram.title"
-        case .analytics: return "premium.feature.analytics.title"
-        case .goal: return "premium.feature.goal.title"
-        case .map: return "premium.feature.map.title"
-        case .tax: return "premium.feature.tax.title"
-        case .scanner: return "premium.feature.scanner.title"
-        case .camera: return "premium.feature.camera.title"
-        case .export: return "premium.feature.export.title"
-        case .fileBackup: return "premium.feature.backup.title"
+        case .automation: return "premium.benefit.automation.title"
+        case .insights: return "premium.benefit.insights.title"
+        case .tax: return "premium.benefit.tax.title"
+        case .exports: return "premium.benefit.exports.title"
         }
     }
 
     var benefitKeyName: String {
         switch self {
-        case .telegram: return "premium.feature.telegram.benefit"
-        case .analytics: return "premium.feature.analytics.benefit"
-        case .goal: return "premium.feature.goal.benefit"
-        case .map: return "premium.feature.map.benefit"
-        case .tax: return "premium.feature.tax.benefit"
-        case .scanner: return "premium.feature.scanner.benefit"
-        case .camera: return "premium.feature.camera.benefit"
-        case .export: return "premium.feature.export.benefit"
-        case .fileBackup: return "premium.feature.backup.benefit"
+        case .automation: return "premium.benefit.automation.body"
+        case .insights: return "premium.benefit.insights.body"
+        case .tax: return "premium.benefit.tax.body"
+        case .exports: return "premium.benefit.exports.body"
         }
     }
 
     var titleKey: LocalizedStringKey { LocalizedStringKey(titleKeyName) }
     var benefitKey: LocalizedStringKey { LocalizedStringKey(benefitKeyName) }
+
+    /// The outcome that answers why the driver tapped a locked tool.
+    static func focus(for entry: PaywallEntry) -> PaywallFeature? {
+        switch entry {
+        case .general, .openWeekEnd: return nil
+        case .telegram, .scanner, .camera: return .automation
+        case .map, .analytics: return .insights
+        case .tax: return .tax
+        case .export, .goal: return .exports
+        }
+    }
+
+    /// Display order: the focused outcome first, then the rest in their usual order.
+    static func ordered(for entry: PaywallEntry) -> [PaywallFeature] {
+        guard let focus = focus(for: entry) else { return allCases }
+        return [focus] + allCases.filter { $0 != focus }
+    }
 }
 
-/// Journal tools that stay free. Shown as chips under the paid rows.
+/// Headline under the gold pill. The general one is the review's «Окупается за один звонок брокеру».
+enum PaywallHeadline {
+    static func keyName(for entry: PaywallEntry) -> String {
+        switch entry {
+        case .general: return "premium.headline.general"
+        case .telegram: return "premium.headline.telegram"
+        case .map: return "premium.headline.map"
+        case .analytics: return "premium.headline.analytics"
+        case .tax: return "premium.headline.tax"
+        case .scanner: return "premium.headline.scanner"
+        case .camera: return "premium.headline.camera"
+        case .export: return "premium.headline.export"
+        case .goal: return "premium.headline.goal"
+        case .openWeekEnd: return "premium.headline.openWeekEnd"
+        }
+    }
+
+    static func key(for entry: PaywallEntry) -> LocalizedStringKey {
+        LocalizedStringKey(keyName(for: entry))
+    }
+}
+
+/// Journal tools that stay free forever. Shown as chips under the paid outcomes.
 enum PaywallFreeTool: String, CaseIterable, Identifiable {
     case loads
     case diesel
     case pay
-    case deadhead
+    case photos
+    case goal
+    case weekSummary
+    case backup
 
     var id: String { rawValue }
 
@@ -91,16 +110,23 @@ enum PaywallFreeTool: String, CaseIterable, Identifiable {
         case .loads: return "premium.free.loads"
         case .diesel: return "premium.free.diesel"
         case .pay: return "premium.free.pay"
-        case .deadhead: return "premium.free.deadhead"
+        case .photos: return "premium.free.photos"
+        case .goal: return "premium.free.goal"
+        case .weekSummary: return "premium.free.weekSummary"
+        case .backup: return "premium.free.backup"
         }
     }
 
     var titleKey: LocalizedStringKey { LocalizedStringKey(titleKeyName) }
 }
 
-/// "What's included" list and the free-forever chips. Sits under the trial-and-price sentence.
+/// "What's included" list and the free-forever chips.
 struct PaywallIncludedSection: View {
+    var entry: PaywallEntry = .general
+
     var body: some View {
+        let ordered = PaywallFeature.ordered(for: entry)
+        let focus = PaywallFeature.focus(for: entry)
         VStack(alignment: .leading, spacing: 12) {
             Text("premium.included.title")
                 .font(AppFont.font(.bold, size: 18, relativeTo: .title3))
@@ -110,14 +136,29 @@ struct PaywallIncludedSection: View {
                 .accessibilityIdentifier("paywall.included")
                 .preference(key: PaywallRowIDKey.self, value: ["paywall.included"])
             VStack(alignment: .leading, spacing: 0) {
-                ForEach(Array(PaywallFeature.allCases.enumerated()), id: \.element.id) { index, feature in
-                    if index > 0 {
-                        Rectangle()
-                            .fill(Color.forestSeparator)
-                            .frame(height: 1)
-                            .accessibilityHidden(true)
+                ForEach(Array(ordered.enumerated()), id: \.element.id) { index, feature in
+                    if feature == focus {
+                        PaywallFeatureRow(feature: feature)
+                            .padding(.horizontal, 12)
+                            .background(
+                                Color.brandGold.opacity(0.08),
+                                in: RoundedRectangle(cornerRadius: Spacing.cardRadius, style: .continuous)
+                            )
+                            .overlay(
+                                RoundedRectangle(cornerRadius: Spacing.cardRadius, style: .continuous)
+                                    .stroke(Color.brandGold, lineWidth: 1.5)
+                            )
+                            .padding(.bottom, 8)
+                            .accessibilityAddTraits(.isSelected)
+                    } else {
+                        if index > 0 && ordered[index - 1] != focus {
+                            Rectangle()
+                                .fill(Color.forestSeparator)
+                                .frame(height: 1)
+                                .accessibilityHidden(true)
+                        }
+                        PaywallFeatureRow(feature: feature)
                     }
-                    PaywallFeatureRow(feature: feature)
                 }
             }
             VStack(alignment: .leading, spacing: 8) {

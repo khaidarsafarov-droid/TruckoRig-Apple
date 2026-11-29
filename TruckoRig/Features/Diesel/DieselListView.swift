@@ -12,6 +12,8 @@ struct DieselListView: View {
     @State private var isAdding = false
     @State private var errorMessage: String?
     @State private var scope: DieselScope = .all
+    @State private var showsTaxHint = false
+    @State private var paywallEntry: PaywallEntry?
 
     private enum DieselScope: String, CaseIterable, Identifiable {
         case all
@@ -73,6 +75,29 @@ struct DieselListView: View {
                 .listRowBackground(Color.forestCard)
             }
 
+            if showsTaxHint {
+                Section {
+                    UpsellCardChrome(onClose: { closeTaxHint() }) {
+                        Text("premium.upsell.diesel.title \(Formatters.money(fills.reduce(0) { $0 + $1.totalCost }))")
+                            .font(.appHeadline)
+                            .foregroundStyle(Color.forestText)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Text("premium.upsell.diesel.body")
+                            .font(.appCaption)
+                            .foregroundStyle(Color.forestTextSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Button("premium.upsell.diesel.action") {
+                            closeTaxHint()
+                            paywallEntry = .tax
+                        }
+                        .buttonStyle(.softPrimary)
+                    }
+                    .accessibilityIdentifier("truckorig.premium.upsell.diesel")
+                }
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets())
+            }
+
             ForEach(visibleFills) { fill in
                 Button { editing = fill } label: {
                     row(fill)
@@ -117,6 +142,34 @@ struct DieselListView: View {
             actions: { Button("action.ok") {} },
             message: { Text(errorMessage ?? "") }
         )
+        .sheet(item: $paywallEntry) { entry in
+            PremiumPaywallSheet(entry: entry, onClose: { paywallEntry = nil })
+                .environment(appState)
+        }
+        .task(id: fills.count) { evaluateTaxHint() }
+    }
+
+    /// Third receipt, free version: the tax estimate could already use this fuel. Once, rate-limited.
+    private func evaluateTaxHint() {
+        guard !showsTaxHint, appState.premium.didRefresh else { return }
+        let store = UpsellStore(scope: appState.persistence.scope)
+        let record = store.load()
+        let now = Date()
+        guard UpsellPolicy.dieselHintDue(
+            dieselCount: fills.count,
+            premiumActive: appState.premium.isActive,
+            record: record,
+            now: now
+        ) else { return }
+        var shown = record
+        shown.lastShownAt = now
+        store.save(shown)
+        showsTaxHint = true
+    }
+
+    private func closeTaxHint() {
+        UpsellStore(scope: appState.persistence.scope).markShown(UpsellPolicy.key(.dieselReceipts))
+        showsTaxHint = false
     }
 
     private func row(_ fill: Diesel) -> some View {

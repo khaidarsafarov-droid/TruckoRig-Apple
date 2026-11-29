@@ -13,7 +13,7 @@ struct SettingsJournalExport: View {
             ShareSheet(items: [file.url])
         }
         .sheet(isPresented: $showPaywall) {
-            PremiumPaywallSheet(onClose: { showPaywall = false })
+            PremiumPaywallSheet(entry: .export, onClose: { showPaywall = false })
                 .environment(appState)
         }
         .alert(
