@@ -427,13 +427,23 @@ struct JournalView: View {
         EmptyStateView(
             systemImage: "magnifyingglass",
             title: "journal.noResults.title",
-            message: "journal.noResults.message"
+            message: "journal.noResults.message",
+            actionTitle: "journal.noResults.reset",
+            action: resetSearchAndFilter,
+            actionIdentifier: "journal.noResults.reset"
         )
         .listRowBackground(Color.clear)
         .listRowSeparator(.hidden)
     }
 
-    private func revealSharedLoad(using proxy: ScrollViewProxy) {
+    /// Android C9 parity: an empty filtered list offers one tap back to every load.
+    private func resetSearchAndFilter() {
+        viewModel.searchText = ""
+        viewModel.filter = .all
+        isSearching = false
+    }
+
+        private func revealSharedLoad(using proxy: ScrollViewProxy) {
         guard let id = appState.highlightedLoadIDs.first else { return }
         isSearching = false
         viewModel.searchText = ""
