@@ -23583,30 +23583,10 @@
     "load.deadhead": {
       "extractionState": "manual",
       "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Deadhead miles"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Порожний пробег"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Millas en vacío"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kilomètres à vide"
-          }
-        }
+        "en": { "stringUnit": { "state": "translated", "value": "Deadhead" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Порожний пробег" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Recorrido en vacío" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Distance à vide" } }
       }
     },
     "load.dispute.apply": {
@@ -25410,30 +25390,19 @@
     "load.deadhead.hint": {
       "extractionState": "manual",
       "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Miles you drove empty to pick up this load. Example: the load is 1,000 mi and you drove 100 mi to it — enter 100. Those miles are added to this load."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Millas que condujiste vacío hasta recoger esta carga. Ejemplo: la carga es de 1,000 mi y condujiste 100 mi hasta ella — escribe 100. Esas millas se suman a este viaje."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Мили порожняком до этого заказа. Например, груз 1000 миль, а вы проехали 100 миль до него — введите 100. Эти мили прибавятся к пробегу груза."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Miles parcourus à vide pour cueillir ce chargement. Exemple : le chargement fait 1 000 mi et vous avez roulé 100 mi pour l'atteindre — entrez 100. Ces miles s'ajoutent à ce chargement."
-          }
-        }
+        "en": { "stringUnit": { "state": "translated", "value": "Miles you drove empty to pick up this load. Example: the load is 1,000 mi and you drove 100 mi to it — enter 100. Those miles are added to this load." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Millas que condujiste vacío hasta recoger esta carga. Ejemplo: la carga es de 1,000 mi y condujiste 100 mi hasta ella — escribe 100. Esas millas se suman a este viaje." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Сколько миль вы проехали пустым до погрузки. Например, груз — 1000 миль, а до него вы ехали 100 миль: введите 100. Эти мили прибавятся к пробегу груза." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Miles parcourus à vide pour cueillir ce chargement. Exemple : le chargement fait 1 000 mi et vous avez roulé 100 mi pour l'atteindre — entrez 100. Ces miles s'ajoutent à ce chargement." } }
+      }
+    },
+    "load.deadhead.hint.km": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Kilometers you drove empty to pick up this load. Example: the load is 1,600 km and you drove 160 km to it — enter 160. That distance is added to this load." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Kilómetros que condujiste vacío hasta recoger esta carga. Ejemplo: la carga es de 1,600 km y condujiste 160 km hasta ella — escribe 160. Esa distancia se suma a este viaje." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Сколько километров вы проехали пустым до погрузки. Например, груз — 1600 км, а до него вы ехали 160 км: введите 160. Эти километры прибавятся к пробегу груза." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Kilomètres parcourus à vide pour cueillir ce chargement. Exemple : le chargement fait 1 600 km et vous avez roulé 160 km pour l'atteindre — entrez 160. Cette distance s'ajoute à ce chargement." } }
       }
     },
     "load.chip.finish.add": {

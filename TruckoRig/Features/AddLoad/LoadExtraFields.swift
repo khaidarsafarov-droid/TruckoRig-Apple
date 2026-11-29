@@ -3,6 +3,8 @@ import SwiftUI
 /// Equipment and deadhead miles. Driven miles are loaded miles plus deadhead, as on Android.
 struct LoadExtraFields: View {
     @Binding var draft: LoadDraft
+    /// Deadhead is stored in miles; the field shows and accepts the user's unit (Android C18 parity).
+    var system: MeasurementSystem = .miles
 
     var body: some View {
         Section("load.equipment") {
@@ -12,9 +14,12 @@ struct LoadExtraFields: View {
                     Text(title(type)).tag(type.rawValue)
                 }
             }
-            SoftNumberField(title: "load.deadhead", value: $draft.deadheadMiles)
-            LabeledContent("stat.miles") {
-                Text(Formatters.miles(draft.drivenMiles))
+            SoftNumberField(
+                title: "load.deadhead",
+                value: UnitEntry.distance(stored: $draft.deadheadMiles, system: system)
+            )
+            LabeledContent(UnitCopy.distanceStat(system)) {
+                Text(Formatters.miles(draft.drivenMiles, system: system))
             }
         }
     }
