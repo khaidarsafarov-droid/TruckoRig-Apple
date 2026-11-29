@@ -103,6 +103,7 @@ final class SystemTrialNotificationCenter: TrialNotificationCenter {
 final class TrialNotificationDelegate: NSObject, UNUserNotificationCenterDelegate {
     var onOpen: () -> Void = {}
     var onMaintenance: (String, String) -> Void = { _, _ in }
+    var onGoal: () -> Void = {}
 
     func userNotificationCenter(
         _ center: UNUserNotificationCenter,
@@ -123,6 +124,10 @@ final class TrialNotificationDelegate: NSObject, UNUserNotificationCenterDelegat
         let id = response.notification.request.identifier
         if id.hasPrefix("truckorig.trial.") {
             onOpen()
+            return
+        }
+        if id.hasPrefix("truckorig.goalNudge.") {
+            onGoal()
             return
         }
         guard id.hasPrefix("maint.") else { return }

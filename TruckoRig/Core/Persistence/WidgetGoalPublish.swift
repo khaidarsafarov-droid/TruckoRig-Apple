@@ -27,6 +27,13 @@ extension WidgetBridge {
             now: now
         )
         publish(snapshot)
+        GoalNudgeCenter.sync(
+            target: progress.targetAmount,
+            gross: progress.currentGross,
+            weekStart: start,
+            settings: settings,
+            now: now
+        )
     }
 
     private static func snapshotLocale(_ settings: AppSettings) -> Locale {

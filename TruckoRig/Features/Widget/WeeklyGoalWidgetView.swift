@@ -177,13 +177,26 @@ struct WeeklyGoalWidgetView: View {
                 .reportFrame("wg.percent", probe)
             Spacer(minLength: 4)
             if data.hasGoal {
-                Text(String(localized: "widget.goal.remaining \(USMoneyFormat.currency(data.remaining))"))
+                Text(remainingLine)
                     .font(widgetFont(.medium, 12))
                     .foregroundStyle(Color.forestTextSecondary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.45)
                     .reportFrame("wg.remaining", probe)
             }
+        }
+    }
+
+    /// "$1,394 left", plus the pace word when the week is clearly ahead of or behind schedule.
+    private var remainingLine: String {
+        let money = USMoneyFormat.currency(data.remaining)
+        switch PaceStatus(rawValue: data.paceStatus) {
+        case .ahead where data.remaining > 0:
+            return String(localized: "widget.goal.remaining.ahead \(money)")
+        case .behind where data.remaining > 0:
+            return String(localized: "widget.goal.remaining.behind \(money)")
+        default:
+            return String(localized: "widget.goal.remaining \(money)")
         }
     }
 

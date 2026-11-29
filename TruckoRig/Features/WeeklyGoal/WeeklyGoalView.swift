@@ -1,4 +1,5 @@
 import SwiftUI
+import UserNotifications
 
 /// Goal tab: how the week is going and what it takes to close the gap.
 struct WeeklyGoalView: View {
@@ -12,6 +13,7 @@ struct WeeklyGoalView: View {
     @State private var fixedCostsDraft = ""
     @AppStorage(GoalPlanKeys.offDays) private var offDaysRaw = ""
     @State private var expandedDay: Date?
+    @Environment(\.horizontalSizeClass) private var sizeClass
 
     private var calendar: TruckingWeek { appState.settings.truckingWeek }
 
@@ -35,44 +37,30 @@ struct WeeklyGoalView: View {
         let progress = progress
 
         ScrollView {
-            LazyVStack(spacing: Spacing.section) {
-                weekSwitcher
-                if progress.targetAmount > 0 {
-                    let header = headerProgress(progress)
-                    GoalHeroCard(
-                        progress: header,
-                        measurement: appState.settings.measurementSystem,
-                        onEdit: startEditing,
-                        basis: heroBasis(progress),
-                        streakWeeks: GoalPlanTools.streak(metNewestFirst: pastWeeksMet(progress))
-                    )
-                    paceCard(header)
-                    // Loads are gross, so the helper works on the gross remainder.
-                    if showsLoadNeed(progress) {
-                        GoalLoadNeedCard(
-                            remaining: progress.remainingAmount,
-                            workDaysLeft: progress.daysRemainingInWeek,
-                            weekRate: GoalHeadline.ratePerMile(
-                                gross: progress.currentGross,
-                                miles: progress.totalMiles
-                            ),
-                            measurement: appState.settings.measurementSystem
-                        )
+            if sizeClass == .regular {
+                // iPad: goal and helpers on the left, the day plan and week numbers on the right.
+                VStack(spacing: Spacing.section) {
+                    weekSwitcher
+                    HStack(alignment: .top, spacing: Spacing.section) {
+                        VStack(spacing: Spacing.section) { goalSections(progress) }
+                            .frame(maxWidth: .infinity, alignment: .top)
+                        VStack(spacing: Spacing.section) {
+                            dayPlanCard(progress)
+                            breakdownCard(progress)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .top)
                     }
-                } else {
-                    GoalEmptyCard(
-                        progress: progress,
-                        suggestions: suggestedGoals,
-                        lastWeekGross: lastWeekGross,
-                        measurement: appState.settings.measurementSystem,
-                        onPick: { appState.setWeeklyGoal($0) },
-                        onCustom: startEditing
-                    )
                 }
-                dayPlanCard(progress)
-                breakdownCard(progress)
+                .padding(Spacing.standard)
+            } else {
+                LazyVStack(spacing: Spacing.section) {
+                    weekSwitcher
+                    goalSections(progress)
+                    dayPlanCard(progress)
+                    breakdownCard(progress)
+                }
+                .padding(Spacing.standard)
             }
-            .padding(Spacing.standard)
         }
         .forestBackground()
         .premiumGated("premium.locked.goal")
@@ -91,6 +79,8 @@ struct WeeklyGoalView: View {
             ) { newGoal in
                 appState.setWeeklyGoal(newGoal)
                 fixedCosts = WeeklyGoalInput.parseGoalAmount(fixedCostsDraft) ?? 0
+                // Re-plans the Thursday / Saturday reminders with the new goal and switch.
+                WidgetBridge.publishWeek(loads: appState.catalog.loads, settings: appState.settings)
             }
         }
         // The widget reads a precomputed snapshot, not the encrypted journal. Republish the
@@ -103,6 +93,43 @@ struct WeeklyGoalView: View {
     }
 
     // MARK: - Sections
+
+    /// Hero, schedule and load helper, or the empty state when no goal is set.
+    @ViewBuilder
+    private func goalSections(_ progress: WeeklyGoalProgress) -> some View {
+        if progress.targetAmount > 0 {
+            let header = headerProgress(progress)
+            GoalHeroCard(
+                progress: header,
+                measurement: appState.settings.measurementSystem,
+                onEdit: startEditing,
+                basis: heroBasis(progress),
+                streakWeeks: GoalPlanTools.streak(metNewestFirst: pastWeeksMet(progress))
+            )
+            paceCard(header)
+            // Loads are gross, so the helper works on the gross remainder.
+            if showsLoadNeed(progress) {
+                GoalLoadNeedCard(
+                    remaining: progress.remainingAmount,
+                    workDaysLeft: progress.daysRemainingInWeek,
+                    weekRate: GoalHeadline.ratePerMile(
+                        gross: progress.currentGross,
+                        miles: progress.totalMiles
+                    ),
+                    measurement: appState.settings.measurementSystem
+                )
+            }
+        } else {
+            GoalEmptyCard(
+                progress: progress,
+                suggestions: suggestedGoals,
+                lastWeekGross: lastWeekGross,
+                measurement: appState.settings.measurementSystem,
+                onPick: { appState.setWeeklyGoal($0) },
+                onCustom: startEditing
+            )
+        }
+    }
 
     private var weekSwitcher: some View {
         HStack {
@@ -499,6 +526,7 @@ struct GoalEditorView: View {
 
     @Environment(\.dismiss) private var dismiss
     @State private var detent: PresentationDetent = .medium
+    @AppStorage(GoalPlanKeys.nudges) private var nudgesOn = true
     @FocusState private var focus: String?
 
     private var focusBinding: Binding<String?> {
@@ -532,6 +560,12 @@ struct GoalEditorView: View {
                 Text("goal.fixedCosts.hint")
                     .font(.appCaption)
                     .foregroundStyle(Color.forestTextSecondary)
+                Toggle("goal.nudges.toggle", isOn: $nudgesOn)
+                    .tint(Color.brandGold)
+                    .foregroundStyle(Color.forestText)
+                Text("goal.nudges.hint")
+                    .font(.appCaption)
+                    .foregroundStyle(Color.forestTextSecondary)
                 if errorKey != nil {
                     Text("goal.error.amount")
                         .font(.appCaption)
@@ -546,6 +580,12 @@ struct GoalEditorView: View {
                 }
                 ToolbarItem(placement: .cancellationAction) {
                     Button("action.cancel") { dismiss() }
+                }
+            }
+            .onChange(of: nudgesOn) { _, isOn in
+                if !isOn {
+                    UNUserNotificationCenter.current()
+                        .removePendingNotificationRequests(withIdentifiers: GoalNudgeCenter.identifiers)
                 }
             }
             .onChange(of: fixedCostsDraft) { _, newValue in
@@ -600,4 +640,10 @@ enum GoalPlanKeys {
     static let viewMode = "truckorig.goalPlan.viewMode"
     static let fixedCosts = "truckorig.goalPlan.fixedCosts"
     static let offDays = "truckorig.goalPlan.offDays"
+    static let nudges = "truckorig.goalPlan.nudges"
+
+    /// Thursday / Saturday reminders, on unless the driver turned them off in the goal editor.
+    static var nudgesEnabled: Bool {
+        UserDefaults.standard.object(forKey: nudges) as? Bool ?? true
+    }
 }

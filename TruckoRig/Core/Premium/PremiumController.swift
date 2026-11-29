@@ -111,6 +111,10 @@ final class PremiumController {
         return PremiumCopy.reminderBody(trialEnd: end, price: state.formattedPrice ?? catalog.displayPrice, locale: localeProvider())
     }
 
+    func observeGoalTaps(_ handler: @escaping () -> Void) {
+        notificationDelegate.onGoal = handler
+    }
+
     func observeMaintenanceActions(_ handler: @escaping (String, String) -> Void) {
         notificationDelegate.onMaintenance = handler
     }

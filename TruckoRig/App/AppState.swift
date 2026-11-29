@@ -209,6 +209,9 @@ final class AppState {
             guard let self else { return }
             MaintenanceReminderCenter.handle(action: action, taskID: taskID, in: self)
         }
+        premium.observeGoalTaps { [weak self] in
+            Task { @MainActor in self?.open(WidgetDeepLink.url(for: .weeklyGoal)) }
+        }
         premium.installNotificationDelegate()
     }
 

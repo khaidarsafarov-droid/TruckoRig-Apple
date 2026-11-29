@@ -26282,6 +26282,96 @@
         "es": { "stringUnit": { "state": "translated", "value": "Semanas seguidas: %lld" } },
         "fr": { "stringUnit": { "state": "translated", "value": "Semaines d'affilée : %lld" } }
       }
+    },
+    "goal.nudges.toggle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Thursday & Saturday reminders" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Напоминания в чт и сб" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Recordatorios jueves y sábado" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Rappels jeudi et samedi" } }
+      }
+    },
+    "goal.nudges.hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Thursday: what is left while there is time to book. Saturday: the week's result. Quiet hours apply." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Четверг: сколько осталось, пока есть время взять груз. Суббота: итог недели. Тихие часы учитываются." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Jueves: lo que falta mientras aún hay tiempo. Sábado: el resultado de la semana. Respeta las horas de silencio." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Jeudi : ce qui reste tant qu'il est temps de réserver. Samedi : le bilan de la semaine. Heures calmes respectées." } }
+      }
+    },
+    "goal.nudge.pace.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Weekly goal check" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Проверка недельной цели" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Revisión de la meta semanal" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Point sur l'objectif" } }
+      }
+    },
+    "goal.nudge.pace.body %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%@ to go — still time to book a load this week." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Осталось %@ — ещё есть время взять груз на этой неделе." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Faltan %@: aún hay tiempo para una carga esta semana." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Il reste %@ — encore le temps de prendre un chargement." } }
+      }
+    },
+    "goal.nudge.met.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Goal met" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Цель выполнена" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Meta cumplida" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Objectif atteint" } }
+      }
+    },
+    "goal.nudge.met.body %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Week closed, %@ over the goal." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Неделя закрыта, сверх цели %@." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Semana cerrada, %@ por encima de la meta." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Semaine bouclée, %@ au-dessus de l'objectif." } }
+      }
+    },
+    "goal.nudge.short.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Week result" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Итог недели" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Resultado de la semana" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Bilan de la semaine" } }
+      }
+    },
+    "goal.nudge.short.body %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%@ short of the weekly goal. Plan next week in TruckoRig." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "До цели не хватило %@. Спланируйте следующую неделю в TruckoRig." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Faltaron %@ para la meta. Planifica la próxima semana en TruckoRig." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Il manque %@ pour l'objectif. Planifiez la semaine prochaine dans TruckoRig." } }
+      }
+    },
+    "widget.goal.remaining.ahead %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%@ left · ahead" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Осталось %@ · с опережением" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Faltan %@ · adelantado" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Reste %@ · en avance" } }
+      }
+    },
+    "widget.goal.remaining.behind %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%@ left · behind" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Осталось %@ · отставание" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Faltan %@ · atrasado" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Reste %@ · en retard" } }
+      }
     }
   },
   "version": "1.0"
