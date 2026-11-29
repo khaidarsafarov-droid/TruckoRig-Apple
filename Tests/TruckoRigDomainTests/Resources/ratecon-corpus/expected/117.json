@@ -1,0 +1,20 @@
+{
+ "id": "117",
+ "broker": "synthetic (Gemini parser universality)",
+ "loadId": null,
+ "tripId": null,
+ "pickup": {
+  "type": "pickup",
+  "city": "Toronto"
+ },
+ "delivery": {
+  "type": "delivery",
+  "city": "Montréal"
+ },
+ "rate": {
+  "total": 1500,
+  "currency": "USD"
+ },
+ "miles": 335.5,
+ "note": "hand-checked synthetic sample; no real company or personal data"
+}

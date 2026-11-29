@@ -679,7 +679,8 @@ final class TelegramEngine {
             let body = ingestReply(recognition.text, date: fetch.date, fileName: fetch.fileName, chatId: fetch.chatId)
             return await deliverIngest(token, fetch.chatId, body)
         }
-        if let text = String(data: data, encoding: .utf8), !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+        if let text = TextDecoding.decode(data, latin1Fallback: false),
+           !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
             let body = ingestReply(text, date: fetch.date, fileName: fetch.fileName, chatId: fetch.chatId)
             return await deliverIngest(token, fetch.chatId, body)
         }

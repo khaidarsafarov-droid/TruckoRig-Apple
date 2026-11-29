@@ -10,7 +10,7 @@ enum LastDeliveryFinder {
     private static let pickupHeader = Rx(stopNumber + "(?:pick\\s*-?\\s*up|shipper|origin|load\\b)")
     private static let anyStop = Rx("^\\s*stop\\s*#?\\s*\\d{1,2}\\b")
     private static let cityState = Rx(
-        "\\b([A-Z][A-Za-z.'\\-]+(?: [A-Z][A-Za-z.'\\-]+){0,2}),\\s*([A-Z]{2})\\b", options: []
+        "\\b(\(CityLetters.capWord)(?: \(CityLetters.capWord)){0,2}),\\s*([A-Z]{2})\\b", options: []
     )
 
     static func find(_ text: String) -> String? {

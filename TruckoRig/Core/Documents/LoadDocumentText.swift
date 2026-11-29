@@ -21,7 +21,7 @@ enum LoadDocumentText {
         case "docx", "xlsx":
             text = try officeText(data)
         default:
-            text = String(data: data, encoding: .utf8) ?? String(data: data, encoding: .utf16) ?? ""
+            text = TextDecoding.decode(data) ?? ""
         }
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { throw LoadDocumentError.empty }

@@ -17,10 +17,12 @@ enum StopBlockExtractor {
     private static let sectionEnd = Rx(
         "^\\s*(?:Rate Details|Payment|Total\\b|Notes\\b|Driving Directions|Instructions|Detention)"
     )
-    private static let city = "([A-Za-z][A-Za-z.']*(?: [A-Za-z][A-Za-z.']*){0,2})"
+    private static let word = "[\(CityLetters.lo)][\(CityLetters.lo).']*"
+    private static let city = "(\(word)(?: \(word)){0,2})"
     private static let lead = "(?:^|\\s{2,}|[|:]\\s*|\\d\\s)"
     private static let withComma = Rx(
-        "\(lead)\(city)\\s*,\\s*([A-Za-z]{2}|[A-Za-z]+(?: [A-Za-z]+)?)\\s+\\d{5}(?:-\\d{4})?\\b", options: []
+        "\(lead)\(city)\\s*,\\s*([A-Za-z]{2}|[\(CityLetters.lo)]+(?: [\(CityLetters.lo)]+)?)\\s+" +
+            "\\d{5}(?:-\\d{4})?\\b", options: []
     )
     private static let noComma = Rx("\(lead)\(city)\\s+([A-Z]{2})\\s+\\d{5}(?:-\\d{4})?\\b", options: [])
     /// Overlapping PDF columns can glue the state onto the city: `SOUTH PLAINFIELNJ 07080`.

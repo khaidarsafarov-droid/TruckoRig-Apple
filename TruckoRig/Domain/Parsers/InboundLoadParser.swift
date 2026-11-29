@@ -3,6 +3,7 @@ import Foundation
 /// Every inbound parser Android `MessageParseService` runs, ranked the same way.
 public enum InboundLoadParser {
     public static func parseAll(_ text: String, fileName: String? = nil, reference: Date = Date()) -> [ParsedLoad] {
+        let text = ParserInput.prepare(text)
         let groups = [
             LoadParseGroup(source: .json, loads: JsonLoadText.parseAll(text, reference: reference)),
             LoadParseGroup(source: .relay, loads: LoadMessageParser.parseAll(text, reference: reference)),

@@ -1,0 +1,20 @@
+{
+ "id": "118",
+ "broker": "synthetic (Gemini parser universality)",
+ "loadId": "448120",
+ "tripId": null,
+ "pickup": {
+  "type": "pickup",
+  "city": "Saint-Jérôme"
+ },
+ "delivery": {
+  "type": "delivery",
+  "city": "San José"
+ },
+ "rate": {
+  "total": 6800,
+  "currency": "USD"
+ },
+ "miles": 3050,
+ "note": "hand-checked synthetic sample; no real company or personal data"
+}

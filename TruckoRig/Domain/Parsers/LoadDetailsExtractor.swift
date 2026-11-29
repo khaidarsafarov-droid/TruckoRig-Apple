@@ -105,7 +105,7 @@ public enum LoadDetailsExtractor {
     )
     private static let facility = Rx("(?<![A-Z0-9])([A-Z]{3}\\d{1,2})(?![A-Z0-9])", options: [])
     private static let place = Rx(
-        "\\b([A-Z][A-Za-z.'\\-]*(?: [A-Z][A-Za-z.'\\-]*){0,2}),?\\s+([A-Z]{2})\\b" +
+        "\\b(\(CityLetters.capWordOpt)(?: \(CityLetters.capWordOpt)){0,2}),?\\s+([A-Z]{2})\\b" +
             "(?:\\s*,?\\s*\\(?(\\d{5})(?:-\\d{4})?\\)?)?",
         options: []
     )

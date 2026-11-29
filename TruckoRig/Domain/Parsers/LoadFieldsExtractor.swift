@@ -79,9 +79,9 @@ public struct LoadFields: Equatable, Sendable {
     private static let generatedId = Rx("^(?:M-\\d{8}-[A-F0-9]{6}|T-1\\d{9})$")
     private static let timeLike = Rx("\\d{1,2}:\\d{2}|^\\d+\\s|\\s{3,}|\\*|@", options: [])
     private static let cityState = Rx(
-        "[A-Za-z][A-Za-z.'\\- ]*,?\\s+[A-Z]{2}\\b(?:\\s+\\d{5}(?:-\\d{4})?)?\\s*$", options: []
+        "[\(CityLetters.lo)][\(CityLetters.lo).'\\- ]*,?\\s+[A-Z]{2}\\b(?:\\s+\\d{5}(?:-\\d{4})?)?\\s*$", options: []
     )
-    private static let plainPlace = Rx("^[A-Z][A-Za-z.'\\-]+(?: [A-Z][A-Za-z.'\\-]+){0,2}$", options: [])
+    private static let plainPlace = Rx("^\(CityLetters.capWord)(?: \(CityLetters.capWord)){0,2}$", options: [])
     private static let facilityWord = Rx(
         "billing|facility|plant|distribution|warehouse|reduced|center|\\binc\\b|llc|logistics|broker|sees"
     )
@@ -100,6 +100,7 @@ public struct LoadFields: Equatable, Sendable {
 /// complete valid value per field wins, and a real "City, ST" beats a facility/billing name.
 public enum LoadFieldsExtractor {
     public static func extract(_ text: String, reference: Date = Date(), timeZone: TimeZone = .current) -> LoadFields {
+        let text = ParserInput.prepare(text)
         let normalized = StyledTextNormalizer.normalize(text)
         let ranked = InboundLoadParser.parseAll(text, reference: reference).first.map(LoadFields.init)
         // A Relay "draft" with neither a trip id nor a stop is only a stray number, not a Relay text.

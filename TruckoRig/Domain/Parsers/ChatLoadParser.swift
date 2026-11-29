@@ -144,7 +144,8 @@ enum ChatLoadParser {
     }
 
     private static let place = Rx(
-        "(?<![A-Za-z0-9])((?:[A-Z][A-Za-z.'\\-]+ +){0,3}?[A-Z][A-Za-z.'\\-]+)(?:, ?| +)([A-Z]{2})(?![A-Za-z])",
+        "(?<![\(CityLetters.lo)0-9])((?:\(CityLetters.capWord) +){0,3}?\(CityLetters.capWord))(?:, ?| +)([A-Z]{2})" +
+            "(?![\(CityLetters.lo)])",
         options: []
     )
     private static let arrow = Rx("\\s*(?:->|→|—>|=>|➡️?)\\s*")
