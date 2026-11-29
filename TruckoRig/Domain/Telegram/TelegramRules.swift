@@ -310,6 +310,14 @@ public enum TelegramFiles {
         return file.hasSuffix(".txt") || type == "text/plain" || file.contains("trucklog_export") || file.contains("truckerload_export")
     }
 
+    /// Spreadsheet CSV (Android B21 parity). Telegram often sends CSV as octet-stream or Excel MIME.
+    public static func isCSV(name: String?, mime: String?) -> Bool {
+        let file = baseName(name)
+        let type = (mime ?? "").lowercased()
+        if ["text/csv", "text/comma-separated-values", "application/csv", "text/x-csv"].contains(type) { return true }
+        return file.hasSuffix(".csv")
+    }
+
     public static func isChatExport(name: String?) -> Bool {
         isTelegramExportName(name) || isResultJSONName(name)
     }

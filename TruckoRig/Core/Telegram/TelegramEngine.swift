@@ -434,6 +434,9 @@ final class TelegramEngine {
         let started = Date()
         // Splitting and parsing a chat export is the slow part; keep it off the main actor.
         let loads = await Task.detached(priority: .userInitiated) {
+            if TelegramFiles.isCSV(name: fileName, mime: nil) || TelegramExportText.looksLikeCSV(text) {
+                return TelegramExportText.csvLoads(text)
+            }
             let messages: [TelegramExportMessage]
             if let fileName, TelegramFiles.isHTML(fileName, mime: nil) || TelegramExportText.isHTMLExport(text) {
                 messages = TelegramExportText.htmlMessages(text)
