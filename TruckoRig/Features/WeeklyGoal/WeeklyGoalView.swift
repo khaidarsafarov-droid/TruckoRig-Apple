@@ -267,7 +267,7 @@ struct WeeklyGoalView: View {
     }
 
     private func dayPlanCard(_ progress: WeeklyGoalProgress) -> some View {
-        let plan = viewModel.dayPlan(loads: loads, progress: progress, calendar: calendar)
+        let plan = viewModel.dayPlan(loads: loads, progress: progress, calendar: calendar, off: offDays)
         return SoftCard {
             HStack {
                 Text("goal.day.plan")
@@ -281,6 +281,11 @@ struct WeeklyGoalView: View {
                 }
             }
             let mode = DayPlanMode(progress)
+            if mode == .plan {
+                Text(normLine(plan))
+                    .font(.appCaption)
+                    .foregroundStyle(Color.forestTextSecondary)
+            }
             ForEach(plan.rows, id: \.date) { row in
                 let isOff = offDays.contains(row.date)
                 Button {
@@ -289,7 +294,7 @@ struct WeeklyGoalView: View {
                     if isOff && row.gross.cents == 0 {
                         offDayRow(row)
                     } else {
-                        dayPlanRow(row, needed: plan.dailyNeeded, mode: mode)
+                        dayPlanRow(row, mode: mode)
                     }
                 }
                 .buttonStyle(.plain)
@@ -299,19 +304,35 @@ struct WeeklyGoalView: View {
                     }
                 }
             }
+            if plan.needsReconcile {
+                let days = USMoneyFormat.currency(plan.daysGross)
+                let week = USMoneyFormat.currency(plan.reportedGross)
+                Text(String(localized: "goal.day.plan.reconcile \(days) \(week)"))
+                    .font(.appCaption)
+                    .foregroundStyle(Color.forestTextSecondary)
+            }
         }
     }
 
-    private func dayPlanRow(_ row: DayPlanRow, needed: Double, mode: DayPlanMode) -> some View {
+    /// "Daily norm (goal ÷ 7)", or ÷ work days once days off are marked.
+    private func normLine(_ plan: DayPlan) -> String {
+        let norm = USMoneyFormat.currency(plan.dailyNorm)
+        guard plan.workDays < 7 else { return String(localized: "goal.day.plan.norm \(norm)") }
+        return String(localized: "goal.day.plan.normWork \(plan.workDays) \(norm)")
+    }
+
+    private func dayPlanRow(_ row: DayPlanRow, mode: DayPlanMode) -> some View {
         let future = row.status == .future
-        let booked = future && row.gross.cents > 0
+        let booked = row.status == .futureBooked
         let today = row.status == .today
-        // With the goal met or not set there is nothing left to plan: future days show "—".
-        let openFuture = future && !booked && mode != .plan
-        let amount = openFuture ? "—" : USMoneyFormat.currency(booked || !future ? row.gross.dollars : needed)
+        // With the goal met or not set there is nothing left to plan: open future days show "—".
+        let openFuture = future && mode != .plan
+        let amount = openFuture ? "—" : USMoneyFormat.currency(future ? row.needed.dollars : row.gross.dollars)
         let caption: String
-        if booked {
-            caption = String(localized: "goal.day.planned")
+        if booked && mode == .noGoal {
+            caption = String(localized: "goal.day.factOnly")
+        } else if booked {
+            caption = String(localized: "goal.day.byLoad \(row.planPercent)")
         } else if openFuture {
             caption = mode == .goalMet ? String(localized: "goal.day.closed") : ""
         } else if future {
@@ -335,7 +356,7 @@ struct WeeklyGoalView: View {
             VStack(alignment: .trailing, spacing: 2) {
                 Text(amount)
                     .font(.appHeadline)
-                    .foregroundStyle(Color.forestText)
+                    .foregroundStyle(booked || future ? Color.forestTextSecondary : Color.forestText)
                 Text(caption)
                     .font(.appCaption)
                     .foregroundStyle(Color.forestTextSecondary)
@@ -412,6 +433,7 @@ struct WeeklyGoalView: View {
         case .pastMet: label = String(localized: "goal.day.met.cd")
         case .pastMissed: label = String(localized: "goal.day.missed.cd")
         case .future: label = String(localized: "goal.day.future.cd")
+        case .futureBooked: label = String(localized: "goal.day.booked.cd")
         }
         return Image(systemName: markSymbol(row.status))
             // A short day is not an error: neutral mark, gold for days that hit the plan.
@@ -426,6 +448,7 @@ struct WeeklyGoalView: View {
         case .pastMissed: return "minus.circle"
         case .today: return "circle.circle"
         case .future: return "circle"
+        case .futureBooked: return "circle.dashed.inset.filled"
         }
     }
 
