@@ -1,6 +1,69 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "journal.calendar.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Load calendar" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Calendario de cargas" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Календарь грузов" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Calendrier des chargements" } }
+      }
+    },
+    "journal.calendar.selectWeek": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Select week" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Elegir semana" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Выбрать неделю" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Choisir la semaine" } }
+      }
+    },
+    "journal.calendar.close": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Close" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Cerrar" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Закрыть" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Fermer" } }
+      }
+    },
+    "journal.calendar.prevMonth": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Previous month" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Mes anterior" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Предыдущий месяц" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Mois précédent" } }
+      }
+    },
+    "journal.calendar.nextMonth": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Next month" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Mes siguiente" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Следующий месяц" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Mois suivant" } }
+      }
+    },
+    "journal.calendar.weekSpills %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Also includes days from %@" } },
+        "es": { "stringUnit": { "state": "translated", "value": "También incluye días de %@" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Также захватывает дни %@" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Inclut aussi des jours de %@" } }
+      }
+    },
+    "journal.calendar.open": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Load calendar" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Calendario de cargas" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Календарь грузов" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Calendrier des chargements" } }
+      }
+    },
     "premium.touch.loads %lld": {
       "extractionState": "manual",
       "localizations": {
