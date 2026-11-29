@@ -6,6 +6,7 @@ struct RootView: View {
     @Environment(AppState.self) private var appState
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.scenePhase) private var scenePhase
+    @State private var lockWindow = AppLockWindow()
 
     var body: some View {
         screens
@@ -16,6 +17,20 @@ struct RootView: View {
                 )
             }
             .id(appState.settings.language)
+            .onChange(of: lockCoverShown, initial: true) { _, shown in
+                lockWindow.update(shown: shown) {
+                    AnyView(
+                        AppLockCover()
+                            .environment(appState)
+                            .environment(\.locale, AppLocale.locale)
+                            .modifier(AppCabinTheme(
+                                mode: appState.settings.themeMode,
+                                oledDark: appState.settings.oledDark,
+                                reduceMotion: appState.settings.reduceMotion
+                            ))
+                    )
+                }
+            }
             .onOpenURL { url in
                 appState.open(url)
             }
@@ -37,11 +52,18 @@ struct RootView: View {
                     ICloudBackgroundRegistrar.submit()
                     appState.icloud.start()
                 } else if phase == .background {
+                    appState.lock.lockIfEnabled(appState.settings.appLockEnabled)
                     TelegramBackgroundRegistrar.submit()
                     ICloudBackgroundRegistrar.submit()
                     appState.icloud.syncOnBackground()
                 }
             }
+    }
+
+    /// Locked, or the lock is on and the app is leaving the screen (hides data in the app switcher).
+    private var lockCoverShown: Bool {
+        guard appState.settings.appLockEnabled else { return appState.lock.isLocked }
+        return appState.lock.isLocked || (scenePhase != .active && !appState.lock.isAuthenticating)
     }
 
     /// Tabs, onboarding and covers. A new language replaces this whole tree once.

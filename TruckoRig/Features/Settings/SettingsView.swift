@@ -210,6 +210,8 @@ struct SettingsView: View {
                     .foregroundStyle(Color.forestTextSecondary)
             }
 
+            AppLockSection()
+
             #if !SIDELOAD
             ICloudBackupSection()
             #endif

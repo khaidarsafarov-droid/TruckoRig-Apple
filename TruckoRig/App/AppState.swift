@@ -40,6 +40,7 @@ final class AppState {
     let premium: PremiumController
     let telegram: TelegramCoordinator
     let icloud: ICloudBackupController
+    let lock: AppLock
     let link = DeviceLink()
 
     var selectedTab: MainTab = .journal
@@ -94,6 +95,7 @@ final class AppState {
     ) {
         let resolved = settings ?? AppSettings(scope: persistence.scope)
         self.settings = resolved
+        self.lock = AppLock(enabled: resolved.appLockEnabled && resolved.onboardingComplete)
         self.persistence = persistence
         let catalog = RecordCatalog()
         if loadsCatalog {
