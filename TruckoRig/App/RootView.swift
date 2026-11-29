@@ -58,7 +58,8 @@ struct RootView: View {
         }
         .padOrPhoneCover(
             isPresented: Binding(
-                get: { appState.premium.shouldShowFirstRun },
+                // Not on an empty journal: the offer waits for the first saved load.
+                get: { appState.premium.shouldShowFirstRun && !appState.catalog.loads.isEmpty },
                 set: { presented in
                     if !presented { appState.premium.declineFirstRun() }
                 }

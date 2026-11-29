@@ -107,6 +107,17 @@ final class PremiumController {
         catalog.includesFreeMonth(for: plan)
     }
 
+    /// Free-month end StoreKit reported for the active trial, and its purchase id.
+    var trialEnd: Date? {
+        _ = revision
+        return store.read().trialEnd
+    }
+
+    var trialPurchaseID: String {
+        _ = revision
+        return store.read().purchaseID
+    }
+
     var includesFreeMonth: Bool {
         catalog.includesFreeMonth
     }

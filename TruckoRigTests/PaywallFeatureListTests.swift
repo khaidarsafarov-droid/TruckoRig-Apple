@@ -15,27 +15,30 @@ final class PaywallFeatureListTests: XCTestCase {
     func testFeatureOrderSymbolsAndCopy() {
         XCTAssertEqual(
             PaywallFeature.allCases.map(\.rawValue),
-            ["telegram", "analytics", "goal", "map", "tax", "scanner", "camera", "export", "fileBackup"]
+            ["automation", "insights", "tax", "exports"]
         )
         XCTAssertEqual(
             PaywallFeature.allCases.map(\.symbol),
-            [
-                "paperplane.fill",
-                "chart.line.uptrend.xyaxis",
-                "flag.fill",
-                "map.fill",
-                "receipt",
-                "doc.viewfinder",
-                "camera.fill",
-                "square.and.arrow.down",
-                "doc.on.doc.fill",
-            ]
+            ["paperplane.fill", "chart.line.uptrend.xyaxis", "receipt", "square.and.arrow.down"]
         )
-        XCTAssertFalse(PaywallFeature.fileBackup.symbol.localizedCaseInsensitiveContains("cloud"))
         XCTAssertEqual(
             PaywallFreeTool.allCases.map(\.rawValue),
-            ["loads", "diesel", "pay", "deadhead"]
+            ["loads", "diesel", "pay", "photos", "goal", "weekSummary", "backup"]
         )
+        // The entry point's outcome comes first; general keeps the usual order.
+        XCTAssertEqual(PaywallFeature.ordered(for: .general), PaywallFeature.allCases)
+        XCTAssertEqual(PaywallFeature.ordered(for: .map).first, .insights)
+        XCTAssertEqual(PaywallFeature.ordered(for: .tax).first, .tax)
+        XCTAssertEqual(PaywallFeature.ordered(for: .export).first, .exports)
+        XCTAssertEqual(PaywallFeature.ordered(for: .telegram).first, .automation)
+        XCTAssertEqual(PaywallFeature.ordered(for: .goal).count, 4)
+        let general = PaywallHeadline.keyName(for: .general)
+        XCTAssertEqual(Self.text(general, locale: "ru"), "Окупается за один звонок брокеру")
+        XCTAssertEqual(Self.text(general, locale: "en"), "Pays for itself on one broker call")
+        for entry in PaywallEntry.allCases {
+            let headline = Self.text(PaywallHeadline.keyName(for: entry), locale: "ru")
+            XCTAssertFalse(headline.hasPrefix("MISSING"), entry.rawValue)
+        }
 
         for (feature, copy) in zip(PaywallFeature.allCases, Self.features) {
             for (locale, title, benefit) in copy {
@@ -201,58 +204,61 @@ final class PaywallFeatureListTests: XCTestCase {
     /// locale, title, benefit. Order matches `PaywallFeature.allCases`.
     private static let features: [[(String, String, String)]] = [
         [
-            ("en", "Telegram import", "Broker messages land in the journal as loads."),
-            ("ru", "Импорт из Telegram", "Сообщения брокера попадают в журнал как грузы."),
-            ("es", "Importación de Telegram", "Los mensajes del broker entran al diario como cargas."),
-            ("fr", "Importation Telegram", "Les messages du courtier arrivent au journal comme chargements."),
+            ("en",
+             "Telegram import and Pro scanner",
+             "Forward rate cons and receipts to your bot, or scan crisp multi-page PDF BOLs one-handed in the cab."),
+            ("ru",
+             "Автозанос из Telegram и Pro-сканер",
+             "Пересылайте рейт-коны и чеки боту или делайте чёткие PDF-сканы BOL одной рукой в кабине."),
+            ("es",
+             "Importación de Telegram y escáner Pro",
+             "Reenvía rate cons y recibos a tu bot o escanea BOL en PDF de varias páginas con una mano en la cabina."),
+            ("fr",
+             "Import Telegram et numériseur Pro",
+             "Transférez les rate cons et les reçus à votre bot, ou numérisez des BOL PDF multipages "
+                + "d'une main dans la cabine."),
         ],
         [
-            ("en", "Analytics", "Gross, miles, and rate per mile for the period."),
-            ("ru", "Аналитика", "Гросс, мили и ставка за милю за период."),
-            ("es", "Analítica", "Bruto, millas y tarifa por milla del período."),
-            ("fr", "Analyses", "Brut, miles et taux au mile pour la période."),
+            ("en",
+             "State rate map and analytics",
+             "Your real rate per mile by state and by week, so you negotiate with brokers on facts."),
+            ("ru",
+             "Карта ставок и аналитика",
+             "Ваш реальный RPM по штатам и неделям, чтобы торговаться с брокером по фактам."),
+            ("es",
+             "Mapa de tarifas por estado y análisis",
+             "Tu tarifa real por milla por estado y por semana, para negociar con brókers con datos."),
+            ("fr",
+             "Carte des tarifs par État et analyses",
+             "Votre vrai tarif au mille par État et par semaine, pour négocier avec les courtiers sur des faits."),
         ],
         [
-            ("en", "Weekly goal", "Gross still needed before the week ends."),
-            ("ru", "Недельная цель", "Сколько гросса ещё нужно до конца недели."),
-            ("es", "Meta semanal", "El bruto que aún te falta antes de cerrar la semana."),
-            ("fr", "Objectif hebdomadaire", "Le brut qu'il vous reste avant la fin de la semaine."),
+            ("en",
+             "Quarterly taxes and per diem",
+             "Income, diesel and deductions gathered for the quarter — no IRS surprises."),
+            ("ru",
+             "Квартальные налоги и Per Diem",
+             "Доход, дизель и вычеты собраны к концу квартала — без сюрпризов от IRS."),
+            ("es",
+             "Impuestos trimestrales y per diem",
+             "Ingresos, diésel y deducciones reunidos para el trimestre, sin sorpresas del IRS."),
+            ("fr",
+             "Impôts trimestriels et per diem",
+             "Revenus, diesel et déductions réunis pour le trimestre — sans surprise de l'IRS."),
         ],
         [
-            ("en", "Map", "Outbound rate per mile by state before you book."),
-            ("ru", "Карта", "Ставка за милю из штата до того, как взять груз."),
-            ("es", "Mapa", "Tarifa por milla de salida por estado, antes de tomar la carga."),
-            ("fr", "Carte", "Taux au mile au départ, par État, avant de prendre le chargement."),
-        ],
-        [
-            ("en", "Taxes", "Quarterly estimate from income, diesel, and per diem."),
-            ("ru", "Налоги", "Оценка квартала по доходу, дизелю и per diem."),
-            ("es", "Impuestos", "Estimación trimestral: ingreso, diésel y per diem."),
-            ("fr", "Impôts", "Estimation trimestrielle : revenu, diesel et per diem."),
-        ],
-        [
-            ("en", "Scanner", "Rate confirmations and receipts filed from the cab."),
-            ("ru", "Сканер", "Подтверждения ставки и чеки из кабины."),
-            ("es", "Escáner", "Confirmaciones de tarifa y recibos desde la cabina."),
-            ("fr", "Numériseur", "Confirmations de taux et reçus classés depuis la cabine."),
-        ],
-        [
-            ("en", "Camera", "Pickup and delivery photos stamped with the stop location."),
-            ("ru", "Камера", "Фото погрузки и выгрузки с координатами остановки."),
-            ("es", "Cámara", "Fotos de recogida y entrega con la ubicación de la parada."),
-            ("fr", "Caméra", "Photos de cueillette et de livraison avec l'emplacement de l'arrêt."),
-        ],
-        [
-            ("en", "Export", "The journal downloaded as a CSV."),
-            ("ru", "Экспорт", "Журнал в файле CSV для отчётности."),
-            ("es", "Exportación", "El diario descargado como CSV."),
-            ("fr", "Exportation", "Le journal téléchargé en CSV."),
-        ],
-        [
-            ("en", "Backup to file", "A copy of the log you can restore on Android or iPhone."),
-            ("ru", "Бэкап в файл", "Копия журнала, которую можно восстановить на Android и iPhone."),
-            ("es", "Respaldo en archivo", "Una copia del diario que puedes restaurar en Android o iPhone."),
-            ("fr", "Sauvegarde dans un fichier", "Une copie du journal que vous pouvez restaurer sur Android ou iPhone."),
+            ("en",
+             "Accountant exports and goal pacing",
+             "CSV and PDF reports in two taps, plus how much you still need each day, after diesel."),
+            ("ru",
+             "Отчёты бухгалтеру и темп цели",
+             "CSV и PDF-отчёт за пару касаний и сколько нужно закрыть в день — уже после дизеля."),
+            ("es",
+             "Exportaciones para el contador y ritmo de la meta",
+             "Informes CSV y PDF en dos toques, y cuánto te falta cada día, después del diésel."),
+            ("fr",
+             "Exports pour le comptable et rythme de l'objectif",
+             "Rapports CSV et PDF en deux touches, et ce qu'il reste à faire chaque jour, après le diesel."),
         ],
     ]
 
@@ -260,6 +266,15 @@ final class PaywallFeatureListTests: XCTestCase {
         [("en", "Loads"), ("ru", "Грузы"), ("es", "Cargas"), ("fr", "Chargements")],
         [("en", "Diesel"), ("ru", "Дизель"), ("es", "Diésel"), ("fr", "Diesel")],
         [("en", "Paychecks"), ("ru", "Зарплаты"), ("es", "Pagos"), ("fr", "Chèques de paie")],
-        [("en", "Deadhead"), ("ru", "Deadhead"), ("es", "Deadhead"), ("fr", "Deadhead")],
+        [("en", "Load photos"), ("ru", "Фото груза"), ("es", "Fotos de carga"), ("fr", "Photos de chargement")],
+        [("en", "Weekly goal"), ("ru", "Цель недели"), ("es", "Meta semanal"), ("fr", "Objectif de la semaine")],
+        [
+            ("en", "Text week summary"), ("ru", "Текстовая сводка недели"),
+            ("es", "Resumen semanal en texto"), ("fr", "Résumé texte de la semaine"),
+        ],
+        [
+            ("en", "Backup file"), ("ru", "Резервная копия"),
+            ("es", "Copia de seguridad"), ("fr", "Fichier de sauvegarde"),
+        ],
     ]
 }

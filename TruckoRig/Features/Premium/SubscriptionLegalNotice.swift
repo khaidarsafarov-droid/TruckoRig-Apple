@@ -45,6 +45,7 @@ struct SubscriptionLegalNotice: View {
     /// StoreKit price. `nil` (not loaded) keeps the terms without a number.
     var priceText: String?
     var includesFreeMonth: Bool
+    var plan: PremiumPlan = .monthly
     var textColor: Color = .forestTextSecondary
     var linkColor: Color = .forestPrimary
 
@@ -63,9 +64,11 @@ struct SubscriptionLegalNotice: View {
         guard let priceText else {
             return includesFreeMonth ? "premium.legal.trial.noPrice" : "premium.legal.paid.noPrice"
         }
-        if includesFreeMonth {
-            return "premium.legal.trial \(priceText)"
+        switch (plan, includesFreeMonth) {
+        case (.monthly, true): return "premium.legal.trial \(priceText)"
+        case (.monthly, false): return "premium.legal.paid \(priceText)"
+        case (.annual, true): return "premium.legal.annual.trial \(priceText)"
+        case (.annual, false): return "premium.legal.annual.paid \(priceText)"
         }
-        return "premium.legal.paid \(priceText)"
     }
 }
