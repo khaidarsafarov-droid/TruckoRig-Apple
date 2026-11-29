@@ -93,6 +93,13 @@ final class TelegramTests: XCTestCase {
         XCTAssertTrue(TelegramMenu.isRestoreRequest("/restore"))
         XCTAssertTrue(TelegramMenu.isRestoreRequest("please restore"))
         XCTAssertFalse(TelegramMenu.isRestoreRequest("/help"))
+        XCTAssertTrue(TelegramMenu.isRestoreRequest("Восстанови"))
+        XCTAssertTrue(TelegramMenu.isRestoreRequest("востонавить грузы"))
+        // Whole short message only (Android B20 parity).
+        XCTAssertFalse(TelegramMenu.isRestoreRequest("restored"))
+        XCTAssertFalse(TelegramMenu.isRestoreRequest("Load 123 restored by broker"))
+        XCTAssertFalse(TelegramMenu.isRestoreRequest("please restore the load from Dallas TX to Austin TX rate 2500"))
+        XCTAssertFalse(TelegramMenu.isRestoreRequest("Rate 2500\nrestore"))
     }
 
     func testSyncPolicy() {
@@ -263,7 +270,16 @@ final class TelegramTests: XCTestCase {
         XCTAssertEqual(TelegramIngest.fieldLabel("rate", .ru), "ставка")
 
         XCTAssertEqual(TelegramMenu.commandsJSON(languageCode: "en"), TelegramMenu.commandsJSON())
-        XCTAssertEqual(TelegramMenu.commandsJSON(languageCode: "ru"), TelegramMenu.commandsJSON())
+        XCTAssertTrue(TelegramMenu.commandsJSON(languageCode: "ru").contains("Начать"))
+        XCTAssertTrue(TelegramMenu.commandsJSON(languageCode: "es").contains("Empezar"))
+        XCTAssertTrue(TelegramMenu.commandsJSON(languageCode: "pt-BR").contains("Start"))
+        XCTAssertTrue(TelegramMenu.commandsJSON().contains(#""command":"stats""#))
+        XCTAssertEqual(TelegramMenu.menuLanguageCodes, ["ru", "es", "fr"])
+        for code in ["", "ru", "es", "fr"] {
+            let data = Data(TelegramMenu.commandsJSON(languageCode: code).utf8)
+            let rows = try? JSONSerialization.jsonObject(with: data) as? [[String: String]]
+            XCTAssertEqual(rows?.count, 6, code)
+        }
         XCTAssertTrue(TelegramMenu.commandsJSON(languageCode: "fr").contains("Démarrer"))
         XCTAssertFalse(TelegramMenu.commandsJSON().contains("Démarrer"))
         let frenchMenu = TelegramBotAPI.setMyCommands("123:ABC", languageCode: "fr")
