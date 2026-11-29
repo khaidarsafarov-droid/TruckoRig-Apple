@@ -228,6 +228,8 @@ struct SettingsView: View {
                 NavigationLink { ImprovementFeedbackView() } label: { Label("improve.title", systemImage: "envelope") }
             }
 
+            DeleteAllDataSection()
+
             Section("settings.about") {
                 LabeledContent("settings.about.version", value: Self.appVersion)
                 LegalDocumentLinks()

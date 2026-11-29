@@ -271,6 +271,7 @@
 		A6BA626E0C65B68CD84F2610 /* PrivacyView.swift */ = {isa = PBXBuildFile; fileRef = 8B4F45F160AE48F03A3BF4B8 /* PrivacyView.swift */; };
 		F8DE66E3C688B334B7EBDE76 /* ProfileView.swift */ = {isa = PBXBuildFile; fileRef = 42D25AE24CEB99D7943D1DDF /* ProfileView.swift */; };
 		0E6682067DBA3801417D8711 /* ScannerView.swift */ = {isa = PBXBuildFile; fileRef = C6D31BCFC3156C00E82B3F68 /* ScannerView.swift */; };
+		37A5D8D06D7B2D78B9F64D7C /* DeleteAllDataSection.swift */ = {isa = PBXBuildFile; fileRef = 99419EB18278B5D07BF65760 /* DeleteAllDataSection.swift */; };
 		94FDF637C222F4123077FF52 /* ICloudBackupSection.swift */ = {isa = PBXBuildFile; fileRef = 1A7F6F930C5BEFF9A96CBDFD /* ICloudBackupSection.swift */; };
 		E30840EA4AB3D621DE11905C /* SettingsJournalExport.swift */ = {isa = PBXBuildFile; fileRef = 08815E58665199B63055D801 /* SettingsJournalExport.swift */; };
 		C1AFBE27692193C5FEF14A69 /* SettingsView.swift */ = {isa = PBXBuildFile; fileRef = B569DDAA030C4217F07077AF /* SettingsView.swift */; };
@@ -831,6 +832,7 @@
 		8B4F45F160AE48F03A3BF4B8 /* PrivacyView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PrivacyView.swift"; sourceTree = "<group>"; };
 		42D25AE24CEB99D7943D1DDF /* ProfileView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ProfileView.swift"; sourceTree = "<group>"; };
 		C6D31BCFC3156C00E82B3F68 /* ScannerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ScannerView.swift"; sourceTree = "<group>"; };
+		99419EB18278B5D07BF65760 /* DeleteAllDataSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DeleteAllDataSection.swift"; sourceTree = "<group>"; };
 		1A7F6F930C5BEFF9A96CBDFD /* ICloudBackupSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ICloudBackupSection.swift"; sourceTree = "<group>"; };
 		08815E58665199B63055D801 /* SettingsJournalExport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SettingsJournalExport.swift"; sourceTree = "<group>"; };
 		B569DDAA030C4217F07077AF /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SettingsView.swift"; sourceTree = "<group>"; };
@@ -1769,6 +1771,7 @@
 		6BDE0CF79E8A192A3E6B8639 /* Settings */ = {
 			isa = PBXGroup;
 			children = (
+				99419EB18278B5D07BF65760 /* DeleteAllDataSection.swift */,
 				1A7F6F930C5BEFF9A96CBDFD /* ICloudBackupSection.swift */,
 				08815E58665199B63055D801 /* SettingsJournalExport.swift */,
 				B569DDAA030C4217F07077AF /* SettingsView.swift */,
@@ -2456,6 +2459,7 @@
 				A6BA626E0C65B68CD84F2610 /* PrivacyView.swift */,
 				F8DE66E3C688B334B7EBDE76 /* ProfileView.swift */,
 				0E6682067DBA3801417D8711 /* ScannerView.swift */,
+				37A5D8D06D7B2D78B9F64D7C /* DeleteAllDataSection.swift */,
 				94FDF637C222F4123077FF52 /* ICloudBackupSection.swift */,
 				E30840EA4AB3D621DE11905C /* SettingsJournalExport.swift */,
 				C1AFBE27692193C5FEF14A69 /* SettingsView.swift */,

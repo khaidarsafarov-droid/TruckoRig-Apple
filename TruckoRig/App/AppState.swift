@@ -1,6 +1,7 @@
 import Foundation
 import Observation
 import SwiftUI
+import UserNotifications
 
 enum MainTab: String, CaseIterable, Identifiable {
     case journal
@@ -254,6 +255,28 @@ final class AppState {
             selectedTab = .journal
             pendingPresentation = .addLoad
         }
+    }
+
+    /// Settings → Delete all data (Android `AccountDeletionService`, G4-13).
+    ///
+    /// Empties the journal, removes photos, scans and receipts, the Telegram token and pairing,
+    /// pending notifications, the widget snapshot and this store's preferences, then returns to
+    /// onboarding. iCloud auto-sync is switched off first so the empty journal never replaces the
+    /// copy in iCloud; that copy and backup files saved outside the app stay. The subscription
+    /// belongs to the Apple ID and is not touched.
+    func eraseAllData() throws {
+        icloud.setAutoSync(false)
+        telegram.forgetEverything()
+        try persistence.database.eraseJournal()
+        try? FileManager.default.removeItem(at: MediaStore(scope: persistence.scope).root)
+        let center = UNUserNotificationCenter.current()
+        center.removeAllPendingNotificationRequests()
+        center.removeAllDeliveredNotifications()
+        WidgetBridge.clear()
+        highlightedLoadIDs = []
+        pendingPresentation = nil
+        settings.resetToDefaults()
+        reloadJournal()
     }
 
     /// The only way views should obtain a load repository: writes also refresh the journal.
