@@ -157,20 +157,30 @@ struct WeeklyGoalView: View {
                     .font(.appCaptionMedium)
                     .foregroundStyle(Color.forestPrimary)
             }
+            Text(String(localized: "goal.day.plan.norm \(USMoneyFormat.currency(plan.dailyNorm))"))
+                .font(.appCaption)
+                .foregroundStyle(Color.forestTextSecondary)
             ForEach(plan.rows, id: \.date) { row in
-                dayPlanRow(row, needed: plan.dailyNeeded)
+                dayPlanRow(row)
+            }
+            if plan.needsReconcile {
+                let days = USMoneyFormat.currency(plan.daysGross)
+                let week = USMoneyFormat.currency(plan.reportedGross)
+                Text(String(localized: "goal.day.plan.reconcile \(days) \(week)"))
+                    .font(.appCaption)
+                    .foregroundStyle(Color.forestTextSecondary)
             }
         }
     }
 
-    private func dayPlanRow(_ row: DayPlanRow, needed: Double) -> some View {
+    private func dayPlanRow(_ row: DayPlanRow) -> some View {
         let future = row.status == .future
-        let booked = future && row.gross.cents > 0
+        let booked = row.status == .futureBooked
         let today = row.status == .today
-        let amount = USMoneyFormat.currency(booked || !future ? row.gross.dollars : needed)
+        let amount = USMoneyFormat.currency(future ? row.needed.dollars : row.gross.dollars)
         let caption: String
         if booked {
-            caption = String(localized: "goal.day.planned")
+            caption = String(localized: "goal.day.byLoad \(row.planPercent)")
         } else if future {
             caption = String(localized: "goal.day.needed")
         } else {
@@ -190,7 +200,7 @@ struct WeeklyGoalView: View {
             VStack(alignment: .trailing, spacing: 2) {
                 Text(amount)
                     .font(.appHeadline)
-                    .foregroundStyle(Color.forestText)
+                    .foregroundStyle(booked || future ? Color.forestTextSecondary : Color.forestText)
                 Text(caption)
                     .font(.appCaption)
                     .foregroundStyle(Color.forestTextSecondary)
@@ -206,6 +216,7 @@ struct WeeklyGoalView: View {
         case .pastMet: label = String(localized: "goal.day.met.cd")
         case .pastMissed: label = String(localized: "goal.day.missed.cd")
         case .future: label = String(localized: "goal.day.future.cd")
+        case .futureBooked: label = String(localized: "goal.day.booked.cd")
         }
         return Image(systemName: markSymbol(row.status))
             .foregroundStyle(row.status == .pastMissed ? Color.forestError : Color.forestPrimary)
@@ -219,6 +230,7 @@ struct WeeklyGoalView: View {
         case .pastMissed: return "xmark.circle"
         case .today: return "circle.circle"
         case .future: return "circle"
+        case .futureBooked: return "circle.dashed.inset.filled"
         }
     }
 
