@@ -60,9 +60,20 @@ public enum UpsellPolicy {
         return now.timeIntervalSince(last) >= minimumGap
     }
 
-    /// The first-run offer waits until a load is saved: an empty journal does not get a sales pitch.
+    /// Saved loads before the first Premium offer. One constant for every first-upsell check.
+    public static let firstOfferLoadCount = 3
+
+    /// When true, every Premium feature is open until the driver saves `firstOfferLoadCount` loads.
+    /// Off for now (K S, 29 Nov 2026); flip to `true` to turn it on.
+    public static let unlockPremiumUntilFirstOffer = false
+
+    public static func premiumUnlockedByLoads(loadCount: Int, enabled: Bool = unlockPremiumUntilFirstOffer) -> Bool {
+        enabled && loadCount < firstOfferLoadCount
+    }
+
+    /// The first-run offer waits for the 3rd saved load: an almost empty journal gets no sales pitch.
     public static func firstLoadOfferDue(loadCount: Int, subscribed: Bool, offerAlreadyHandled: Bool) -> Bool {
-        loadCount >= 1 && PremiumPolicy.shouldPromptForSubscription(
+        loadCount >= firstOfferLoadCount && PremiumPolicy.shouldPromptForSubscription(
             subscribed: subscribed,
             offerAlreadyHandled: offerAlreadyHandled
         )

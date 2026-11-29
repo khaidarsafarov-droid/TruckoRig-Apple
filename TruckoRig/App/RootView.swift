@@ -58,8 +58,11 @@ struct RootView: View {
         }
         .padOrPhoneCover(
             isPresented: Binding(
-                // Not on an empty journal: the offer waits for the first saved load.
-                get: { appState.premium.shouldShowFirstRun && !appState.catalog.loads.isEmpty },
+                // The offer waits for the 3rd saved load (UpsellPolicy.firstOfferLoadCount).
+                get: {
+                    appState.premium.shouldShowFirstRun
+                        && appState.catalog.loads.count >= UpsellPolicy.firstOfferLoadCount
+                },
                 set: { presented in
                     if !presented { appState.premium.declineFirstRun() }
                 }

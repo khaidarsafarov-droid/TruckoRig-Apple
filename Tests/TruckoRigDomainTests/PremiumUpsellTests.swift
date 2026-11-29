@@ -14,9 +14,20 @@ final class PremiumUpsellTests: XCTestCase {
 
     func testFirstLoadOfferWaitsForALoad() {
         XCTAssertFalse(UpsellPolicy.firstLoadOfferDue(loadCount: 0, subscribed: false, offerAlreadyHandled: false))
-        XCTAssertTrue(UpsellPolicy.firstLoadOfferDue(loadCount: 1, subscribed: false, offerAlreadyHandled: false))
+        XCTAssertFalse(UpsellPolicy.firstLoadOfferDue(loadCount: 1, subscribed: false, offerAlreadyHandled: false))
+        XCTAssertFalse(UpsellPolicy.firstLoadOfferDue(loadCount: 2, subscribed: false, offerAlreadyHandled: false))
+        XCTAssertTrue(UpsellPolicy.firstLoadOfferDue(loadCount: 3, subscribed: false, offerAlreadyHandled: false))
+        XCTAssertEqual(UpsellPolicy.firstOfferLoadCount, 3)
         XCTAssertFalse(UpsellPolicy.firstLoadOfferDue(loadCount: 3, subscribed: true, offerAlreadyHandled: false))
         XCTAssertFalse(UpsellPolicy.firstLoadOfferDue(loadCount: 3, subscribed: false, offerAlreadyHandled: true))
+    }
+
+    func testUnlockUntilThirdLoadIsOffByDefaultAndStopsAtThree() {
+        XCTAssertFalse(UpsellPolicy.unlockPremiumUntilFirstOffer)
+        XCTAssertFalse(UpsellPolicy.premiumUnlockedByLoads(loadCount: 0))
+        XCTAssertTrue(UpsellPolicy.premiumUnlockedByLoads(loadCount: 0, enabled: true))
+        XCTAssertTrue(UpsellPolicy.premiumUnlockedByLoads(loadCount: 2, enabled: true))
+        XCTAssertFalse(UpsellPolicy.premiumUnlockedByLoads(loadCount: 3, enabled: true))
     }
 
     func testWeekCloseOnlyOnTheLastAfternoonOncePerWeek() {

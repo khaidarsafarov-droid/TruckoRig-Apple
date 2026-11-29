@@ -31,11 +31,20 @@ final class PremiumController {
     private var listen: Task<Void, Never>?
 
     #if SIDELOAD
-    private(set) var isActive = true
+    private(set) var subscriptionActive = true
     #else
-    private(set) var isActive = false
+    private(set) var subscriptionActive = false
     #endif
     private(set) var didRefresh = false
+    /// Saved loads, for the optional «everything open until the 3rd load» mode.
+    var loadCountProvider: () -> Int = { 0 }
+
+    /// What the gates check: a real subscription, or (only when `UpsellPolicy.unlockPremiumUntilFirstOffer`
+    /// is switched on) a journal with fewer than `UpsellPolicy.firstOfferLoadCount` loads.
+    /// Offers, banners and trial reminders look at `subscriptionActive` only.
+    var isActive: Bool {
+        subscriptionActive || UpsellPolicy.premiumUnlockedByLoads(loadCount: loadCountProvider())
+    }
     private(set) var catalog = PremiumCatalog(displayPrice: nil, includesFreeMonth: true)
     private(set) var purchaseError: String?
     private(set) var revision = 0
@@ -126,7 +135,7 @@ final class PremiumController {
         _ = revision
         guard didRefresh else { return false }
         return PremiumPolicy.shouldPromptForSubscription(
-            subscribed: isActive,
+            subscribed: subscriptionActive,
             offerAlreadyHandled: store.wasOfferHandled()
         )
     }
@@ -134,7 +143,7 @@ final class PremiumController {
     var shouldShowBanner: Bool {
         _ = revision
         let decision = TrialReminderPolicy.decide(
-            premiumActive: isActive,
+            premiumActive: subscriptionActive,
             state: store.read(),
             now: now()
         )
@@ -186,7 +195,7 @@ final class PremiumController {
         self.catalog = catalog
         didRefresh = true
         lastCheck = now
-        isActive = true
+        subscriptionActive = true
         revision += 1
         return
         #else
@@ -198,7 +207,7 @@ final class PremiumController {
             ?? catalog.displayPrice
             ?? entitlement?.displayPrice
         if let entitlement, entitlement.isActive {
-            isActive = true
+            subscriptionActive = true
             activePlan = entitlement.plan
             markOfferHandled()
             let trialEnd = StoreKitTrialEnd.date(from: entitlement.facts)
@@ -209,7 +218,7 @@ final class PremiumController {
                 store.clearActiveTrial()
             }
         } else {
-            isActive = false
+            subscriptionActive = false
             activePlan = nil
             await cancelPendingReminder()
             store.clearActiveTrial()
@@ -271,7 +280,7 @@ final class PremiumController {
 
     private func syncReminder(now: Date) async {
         let state = store.read()
-        let decision = TrialReminderPolicy.decide(premiumActive: isActive, state: state, now: now)
+        let decision = TrialReminderPolicy.decide(premiumActive: subscriptionActive, state: state, now: now)
         switch decision.work {
         case .cancel:
             await cancelPendingReminder()

@@ -45,7 +45,7 @@ struct SettingsPremiumSection: View {
             Text("premium.title")
                 .font(.appHeadline)
                 .foregroundStyle(Color.heroText)
-            if premium.isActive {
+            if premium.subscriptionActive {
                 Text("premium.active")
                     .font(.appBody)
                     .foregroundStyle(Color.heroText)
@@ -127,7 +127,7 @@ struct PremiumPaywallSheet: View {
             onClose: onClose,
             onSubscribePlan: { plan in Task { await premium.purchase(plan: plan) } }
         )
-        .onChange(of: premium.isActive) { _, active in
+        .onChange(of: premium.subscriptionActive) { _, active in
             if active { onClose() }
         }
         .alert(
