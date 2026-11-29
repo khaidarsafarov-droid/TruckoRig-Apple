@@ -251,7 +251,6 @@
 		3AA006D26660199C7075BF0A /* JournalChrome.swift */ = {isa = PBXBuildFile; fileRef = 9E28253701629A526101F1B3 /* JournalChrome.swift */; };
 		860EC674B1B6A218C19C8873 /* JournalMotivationCards.swift */ = {isa = PBXBuildFile; fileRef = 8630D4488DA25F2677B972E7 /* JournalMotivationCards.swift */; };
 		7ABF502E1A6D75DC50E0BA55 /* JournalTools.swift */ = {isa = PBXBuildFile; fileRef = FB7F15931B6E046152076371 /* JournalTools.swift */; };
-		EA8910DF0897ECAA3D639F48 /* JournalUpsellCards.swift */ = {isa = PBXBuildFile; fileRef = D214CAB5D91F543722A35789 /* JournalUpsellCards.swift */; };
 		723E3ABDFD57587A3ABA0FE6 /* JournalView.swift */ = {isa = PBXBuildFile; fileRef = 4F73830F4A051B167E884420 /* JournalView.swift */; };
 		1072A860C7F70F223C7F30AB /* JournalViewModel.swift */ = {isa = PBXBuildFile; fileRef = C2C9765B44113E0C2716FFA5 /* JournalViewModel.swift */; };
 		0102AD36EA83617733301F90 /* LoadRowView.swift */ = {isa = PBXBuildFile; fileRef = D717AEF67461754094A98129 /* LoadRowView.swift */; };
@@ -269,9 +268,9 @@
 		A95929A891E1CF9C4859174E /* PaycheckListView.swift */ = {isa = PBXBuildFile; fileRef = 76FD5DAD989FF972EC630913 /* PaycheckListView.swift */; };
 		4A3388731DD30DDD4BACFA2F /* PaywallFeatureList.swift */ = {isa = PBXBuildFile; fileRef = 2FDB7928D4BA566C604C6252 /* PaywallFeatureList.swift */; };
 		2D3672F813B7FB59D8DDFBDE /* PaywallView.swift */ = {isa = PBXBuildFile; fileRef = E6F6385037EBC6925ABF5B23 /* PaywallView.swift */; };
-		15247D5697CC3848FA27C74F /* PremiumFirstRunOffer.swift */ = {isa = PBXBuildFile; fileRef = 029899EC67D9FD842A110C9A /* PremiumFirstRunOffer.swift */; };
 		9FA7DCF58924CE102D93233A /* SettingsPremiumSection.swift */ = {isa = PBXBuildFile; fileRef = 33C057DFBF51F53B533AA866 /* SettingsPremiumSection.swift */; };
 		53B9404D76B5BAA5EFB4C637 /* SubscriptionLegalNotice.swift */ = {isa = PBXBuildFile; fileRef = D96C4B13AD5DDB79AD6CA0BA /* SubscriptionLegalNotice.swift */; };
+		F2771C5DA35E0E64EB3BE775 /* TrialTouchSheet.swift */ = {isa = PBXBuildFile; fileRef = 5BEC17D2C56A6924C7561444 /* TrialTouchSheet.swift */; };
 		A6BA626E0C65B68CD84F2610 /* PrivacyView.swift */ = {isa = PBXBuildFile; fileRef = 8B4F45F160AE48F03A3BF4B8 /* PrivacyView.swift */; };
 		F8DE66E3C688B334B7EBDE76 /* ProfileView.swift */ = {isa = PBXBuildFile; fileRef = 42D25AE24CEB99D7943D1DDF /* ProfileView.swift */; };
 		0E6682067DBA3801417D8711 /* ScannerView.swift */ = {isa = PBXBuildFile; fileRef = C6D31BCFC3156C00E82B3F68 /* ScannerView.swift */; };
@@ -816,7 +815,6 @@
 		9E28253701629A526101F1B3 /* JournalChrome.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "JournalChrome.swift"; sourceTree = "<group>"; };
 		8630D4488DA25F2677B972E7 /* JournalMotivationCards.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "JournalMotivationCards.swift"; sourceTree = "<group>"; };
 		FB7F15931B6E046152076371 /* JournalTools.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "JournalTools.swift"; sourceTree = "<group>"; };
-		D214CAB5D91F543722A35789 /* JournalUpsellCards.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "JournalUpsellCards.swift"; sourceTree = "<group>"; };
 		4F73830F4A051B167E884420 /* JournalView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "JournalView.swift"; sourceTree = "<group>"; };
 		C2C9765B44113E0C2716FFA5 /* JournalViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "JournalViewModel.swift"; sourceTree = "<group>"; };
 		D717AEF67461754094A98129 /* LoadRowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "LoadRowView.swift"; sourceTree = "<group>"; };
@@ -834,9 +832,9 @@
 		76FD5DAD989FF972EC630913 /* PaycheckListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PaycheckListView.swift"; sourceTree = "<group>"; };
 		2FDB7928D4BA566C604C6252 /* PaywallFeatureList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PaywallFeatureList.swift"; sourceTree = "<group>"; };
 		E6F6385037EBC6925ABF5B23 /* PaywallView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PaywallView.swift"; sourceTree = "<group>"; };
-		029899EC67D9FD842A110C9A /* PremiumFirstRunOffer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PremiumFirstRunOffer.swift"; sourceTree = "<group>"; };
 		33C057DFBF51F53B533AA866 /* SettingsPremiumSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SettingsPremiumSection.swift"; sourceTree = "<group>"; };
 		D96C4B13AD5DDB79AD6CA0BA /* SubscriptionLegalNotice.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SubscriptionLegalNotice.swift"; sourceTree = "<group>"; };
+		5BEC17D2C56A6924C7561444 /* TrialTouchSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TrialTouchSheet.swift"; sourceTree = "<group>"; };
 		8B4F45F160AE48F03A3BF4B8 /* PrivacyView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PrivacyView.swift"; sourceTree = "<group>"; };
 		42D25AE24CEB99D7943D1DDF /* ProfileView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ProfileView.swift"; sourceTree = "<group>"; };
 		C6D31BCFC3156C00E82B3F68 /* ScannerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ScannerView.swift"; sourceTree = "<group>"; };
@@ -1688,7 +1686,6 @@
 				9E28253701629A526101F1B3 /* JournalChrome.swift */,
 				8630D4488DA25F2677B972E7 /* JournalMotivationCards.swift */,
 				FB7F15931B6E046152076371 /* JournalTools.swift */,
-				D214CAB5D91F543722A35789 /* JournalUpsellCards.swift */,
 				4F73830F4A051B167E884420 /* JournalView.swift */,
 				C2C9765B44113E0C2716FFA5 /* JournalViewModel.swift */,
 				D717AEF67461754094A98129 /* LoadRowView.swift */,
@@ -1748,9 +1745,9 @@
 			children = (
 				2FDB7928D4BA566C604C6252 /* PaywallFeatureList.swift */,
 				E6F6385037EBC6925ABF5B23 /* PaywallView.swift */,
-				029899EC67D9FD842A110C9A /* PremiumFirstRunOffer.swift */,
 				33C057DFBF51F53B533AA866 /* SettingsPremiumSection.swift */,
 				D96C4B13AD5DDB79AD6CA0BA /* SubscriptionLegalNotice.swift */,
+				5BEC17D2C56A6924C7561444 /* TrialTouchSheet.swift */,
 			);
 			path = "Premium";
 			sourceTree = "<group>";
@@ -2449,7 +2446,6 @@
 				3AA006D26660199C7075BF0A /* JournalChrome.swift */,
 				860EC674B1B6A218C19C8873 /* JournalMotivationCards.swift */,
 				7ABF502E1A6D75DC50E0BA55 /* JournalTools.swift */,
-				EA8910DF0897ECAA3D639F48 /* JournalUpsellCards.swift */,
 				723E3ABDFD57587A3ABA0FE6 /* JournalView.swift */,
 				1072A860C7F70F223C7F30AB /* JournalViewModel.swift */,
 				0102AD36EA83617733301F90 /* LoadRowView.swift */,
@@ -2467,9 +2463,9 @@
 				A95929A891E1CF9C4859174E /* PaycheckListView.swift */,
 				4A3388731DD30DDD4BACFA2F /* PaywallFeatureList.swift */,
 				2D3672F813B7FB59D8DDFBDE /* PaywallView.swift */,
-				15247D5697CC3848FA27C74F /* PremiumFirstRunOffer.swift */,
 				9FA7DCF58924CE102D93233A /* SettingsPremiumSection.swift */,
 				53B9404D76B5BAA5EFB4C637 /* SubscriptionLegalNotice.swift */,
+				F2771C5DA35E0E64EB3BE775 /* TrialTouchSheet.swift */,
 				A6BA626E0C65B68CD84F2610 /* PrivacyView.swift */,
 				F8DE66E3C688B334B7EBDE76 /* ProfileView.swift */,
 				0E6682067DBA3801417D8711 /* ScannerView.swift */,

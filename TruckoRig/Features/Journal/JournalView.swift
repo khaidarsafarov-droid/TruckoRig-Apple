@@ -15,7 +15,6 @@ struct JournalView: View {
     @State private var scannerLoad: Load?
     @State private var syncNotice: String?
     @State private var paywallEntry: PaywallEntry?
-    @State private var upsell: JournalUpsell?
     @State private var showSurvey = false
     @State private var isChoosingShareFormat = false
     @State private var shareActivity: PeriodReportActivity?
@@ -125,13 +124,6 @@ struct JournalView: View {
                 .listRowBackground(Color.clear)
             }
 
-            if let days = appState.premium.openWeekDaysLeft {
-                OpenWeekHint(days: days) { paywallEntry = .general }
-                    .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 16))
-                    .listRowSeparator(.hidden)
-                    .listRowBackground(Color.clear)
-            }
-
             if showSurvey {
                 Day7SurveyBanner(
                     onSubscribe: { paywallEntry = .general },
@@ -145,13 +137,6 @@ struct JournalView: View {
                 .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
                 .listRowSeparator(.hidden)
                 .listRowBackground(Color.clear)
-            }
-
-            if let upsell {
-                upsellCard(upsell)
-                    .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
-                    .listRowSeparator(.hidden)
-                    .listRowBackground(Color.clear)
             }
 
             if isSearching {
@@ -293,89 +278,8 @@ struct JournalView: View {
                 store.save(record)
             }
             showSurvey = due
-            upsell = due ? nil : nextUpsell(now: Date())
         }
         }
-    }
-
-    @ViewBuilder
-    private func upsellCard(_ upsell: JournalUpsell) -> some View {
-        let store = UpsellStore(scope: appState.persistence.scope)
-        switch upsell {
-        case .weekClose(let gross, let weekKey):
-            let key = UpsellPolicy.key(.weekClose, period: weekKey)
-            WeekCloseUpsellCard(
-                gross: gross,
-                onOpen: {
-                    store.markShown(key)
-                    self.upsell = nil
-                    paywallEntry = .analytics
-                },
-                onClose: {
-                    store.markShown(key)
-                    self.upsell = nil
-                }
-            )
-        case .trialValue(let summary, let purchaseID):
-            let key = UpsellPolicy.key(.trialValue, period: purchaseID)
-            TrialValueCard(
-                summary: summary,
-                onManage: { Task { await appState.premium.manage() } },
-                onClose: {
-                    store.markShown(key)
-                    self.upsell = nil
-                }
-            )
-        }
-    }
-
-    /// One soft moment at most. Showing it starts the shared gap; closing it hides it for good.
-    private func nextUpsell(now: Date) -> JournalUpsell? {
-        let premium = appState.premium
-        guard premium.didRefresh else { return nil }
-        let store = UpsellStore(scope: appState.persistence.scope)
-        let record = store.load()
-        let week = appState.settings.truckingWeek
-        let ref = currentWeek
-        if premium.isActive {
-            let purchaseID = premium.trialPurchaseID
-            let key = UpsellPolicy.key(.trialValue, period: purchaseID)
-            guard !purchaseID.isEmpty,
-                  TrialValuePolicy.due(
-                      premiumActive: true,
-                      trialEnd: premium.trialEnd,
-                      now: now,
-                      dismissed: record.handled.contains(key)
-                  ),
-                  let end = premium.trialEnd else { return nil }
-            let start = end.addingTimeInterval(-30 * 24 * 60 * 60)
-            let trialLoads = loads.filter { $0.date >= start && !$0.isCancelled }
-            let summary = TrialValueSummary(
-                loads: trialLoads.count,
-                gross: trialLoads.reduce(0) { $0 + $1.totalRate },
-                dieselReceipts: appState.catalog.diesel.filter { $0.date >= start }.count
-            )
-            return summary.isEmpty ? nil : .trialValue(summary, purchaseID: purchaseID)
-        }
-        guard let weekEnd = week.endDate(of: ref) else { return nil }
-        let weekKey = "\(ref.year)-W\(ref.weekNumber)"
-        let gross = loads
-            .filter { $0.weekNumber == ref.weekNumber && $0.year == ref.year }
-            .reduce(0) { $0 + $1.totalRate }
-        guard UpsellPolicy.weekCloseDue(
-            now: now,
-            weekEnd: weekEnd,
-            calendar: week.calendar,
-            weekGross: gross,
-            weekKey: weekKey,
-            premiumActive: false,
-            record: record
-        ) else { return nil }
-        // Counts as shown once it is on screen, so the gap starts now.
-        var shown = record
-        shown.lastShownAt = now
-        store.save(shown)
-        return .weekClose(gross: gross, weekKey: weekKey)
     }
 
     private var weekHero: some View {

@@ -1,7 +1,7 @@
 import Foundation
 import Security
 
-/// First-launch date for the Premium open week.
+/// First-launch date: the start of the 14-day in-app trial (`first_launch_timestamp`).
 ///
 /// Kept in the Keychain (this device only), which iOS keeps across a delete and reinstall, so
 /// reinstalling does not start a new open week. A copy in `UserDefaults` covers a Keychain error.
@@ -23,6 +23,15 @@ struct FirstLaunchStore {
         write(start)
         defaults.set(start.timeIntervalSince1970, forKey: Self.defaultsKey)
         return start
+    }
+
+    /// Moves the stored start earlier (a restored backup started the trial before). Never later.
+    func lower(to date: Date) {
+        if let stored = read(), stored <= date { return }
+        let data = Data(String(date.timeIntervalSince1970).utf8)
+        let status = SecItemUpdate(baseQuery() as CFDictionary, [kSecValueData as String: data] as CFDictionary)
+        if status == errSecItemNotFound { write(date) }
+        defaults.set(date.timeIntervalSince1970, forKey: Self.defaultsKey)
     }
 
     private func read() -> Date? {

@@ -30,6 +30,9 @@ public enum BackupDataCodec {
         if let originDevice = nonEmpty(backup.originDevice) {
             fields.append(("originDevice", BackupJSON.escape(originDevice)))
         }
+        if let trialStartedAt = backup.trialStartedAt, trialStartedAt > 0 {
+            fields.append(("trialStartedAt", String(trialStartedAt)))
+        }
         fields.append(("loads", array(backup.loads.map(encodeLoad))))
         fields.append(("paychecks", array(backup.paychecks.map(encodePaycheck))))
         fields.append(("diesel", array(backup.diesel.map(encodeDiesel))))
@@ -88,7 +91,8 @@ public enum BackupDataCodec {
             originDevice: string(root["originDevice"]),
             originPlatform: string(root["originPlatform"]),
             miscExpenses: try optionalArray(root["miscExpenses"], encode: expense),
-            perDiemOverrides: try optionalArray(root["perDiemOverrides"], encode: perDiemOverride)
+            perDiemOverrides: try optionalArray(root["perDiemOverrides"], encode: perDiemOverride),
+            trialStartedAt: int64(root["trialStartedAt"]).flatMap { $0 > 0 ? $0 : nil }
         )
     }
 

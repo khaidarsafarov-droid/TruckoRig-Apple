@@ -1,6 +1,6 @@
 import Foundation
 
-/// Remembers which soft Premium prompts were already shown, per journal.
+/// Remembers which trial touches were already shown, per journal.
 struct UpsellStore {
     private let defaults: UserDefaults
     private let prefix: String
@@ -29,6 +29,14 @@ struct UpsellStore {
     }
 
     func markShown(_ key: String, now: Date = Date()) {
-        save(UpsellPolicy.recordShown(load(), key: key, now: now))
+        var record = load()
+        record.handled.insert(key)
+        record.lastShownAt = now
+        save(record)
+    }
+
+    var shownTouches: Set<TrialTouch> {
+        let handled = load().handled
+        return Set(TrialTouch.allCases.filter { handled.contains($0.key) })
     }
 }

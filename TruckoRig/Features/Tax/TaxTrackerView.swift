@@ -141,7 +141,7 @@ struct TaxTrackerView: View {
             .padding(Spacing.standard)
         }
         .forestBackground()
-        .premiumGated("premium.locked.tax", entry: .tax, teaser: dieselTeaser)
+        .premiumGated("premium.locked.tax", entry: .tax, teaser: dieselTeaser, blurred: true)
         .navigationTitle("screen.tax")
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
