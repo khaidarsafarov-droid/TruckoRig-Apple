@@ -30,10 +30,10 @@ public enum StoreListings {
         var lines: [String] = []
         let introLine = intro.trimmingCharacters(in: .whitespacesAndNewlines)
         if !introLine.isEmpty { lines.append(introLine) }
+        lines.append("\(androidLabel.trimmingCharacters(in: .whitespaces)) \(playURL)")
         if let appStoreURL {
             lines.append("\(iosLabel.trimmingCharacters(in: .whitespaces)) \(appStoreURL)")
         }
-        lines.append("\(androidLabel.trimmingCharacters(in: .whitespaces)) \(playURL)")
         return lines.joined(separator: "\n")
     }
 }

@@ -25,7 +25,11 @@ final class StoreListingsTests: XCTestCase {
             playURL: StoreListings.playStoreHTTPSURL(),
             appStoreURL: StoreListings.appStoreHTTPSURL()
         )
-        XCTAssertTrue(both.hasPrefix("TruckoRig\n"))
+        XCTAssertEqual(
+            both,
+            "TruckoRig\nAndroid: https://play.google.com/store/apps/details?id=com.truckorig\n"
+                + "iPhone: https://apps.apple.com/app/id6839527734"
+        )
         XCTAssertTrue(both.contains("iPhone: https://apps.apple.com/app/id6839527734"))
         XCTAssertTrue(both.contains("Android: https://play.google.com/store/apps/details?id=com.truckorig"))
 

@@ -22,7 +22,7 @@ struct SettingsView: View {
 
     private var settings: AppSettings { appState.settings }
 
-    /// Same text as Android "Share the app": intro, App Store and Google Play links.
+    /// Same text as Android "Share the app": intro, Google Play and App Store links.
     static var shareAppText: String {
         StoreListings.shareText(
             intro: String(localized: "settings.shareApp.intro"),
