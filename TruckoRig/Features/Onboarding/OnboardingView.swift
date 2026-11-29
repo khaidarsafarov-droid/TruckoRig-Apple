@@ -1,15 +1,19 @@
 import SwiftUI
 
-/// First launch: first and last name, then an optional Telegram bot.
+/// First launch: first and last name, then the optional Telegram bot wizard
+/// (Premium note → BotFather key → link the chat), as on Android.
 struct OnboardingView: View {
 
     @Environment(AppState.self) private var appState
+    @Environment(\.openURL) private var openURL
     @State private var step = 0
     @State private var givenName = ""
     @State private var familyName = ""
     @State private var token = ""
     @State private var revealed = false
     @State private var errorMessage: String?
+    @State private var tokenSaved = false
+    @State private var showPaywall = false
     @FocusState private var focus: String?
 
     private var canContinueName: Bool {
@@ -23,7 +27,14 @@ struct OnboardingView: View {
                     if step == 0 {
                         nameStep
                     } else {
-                        telegramStep
+                        Text("onboard.telegram.subtitle")
+                            .font(.appBody)
+                            .foregroundStyle(Color.forestTextSecondary)
+                        switch telegramWizardStep {
+                        case .premium: premiumStep
+                        case .token: telegramStep
+                        case .pair: pairStep
+                        }
                     }
                 }
                 .padding(Spacing.section)
@@ -72,11 +83,88 @@ struct OnboardingView: View {
         }
     }
 
+    private var telegramWizardStep: TelegramOnboardingStep {
+        TelegramOnboardingFlow.step(premiumUnlocked: appState.premium.isActive, tokenSaved: tokenSaved)
+    }
+
+    /// Telegram import is Premium: say so before asking for a BotFather key (Android PREMIUM step).
+    private var premiumStep: some View {
+        VStack(alignment: .leading, spacing: Spacing.standard) {
+            Text("onboard.telegram.premiumTitle")
+                .font(.appHeadline)
+                .foregroundStyle(Color.forestAccent)
+            Text("onboard.telegram.premiumBody")
+                .font(.appBody)
+                .foregroundStyle(Color.forestText)
+            switch TelegramOnboardingFlow.priceNote(
+                displayPrice: appState.premium.displayPrice,
+                includesFreeTrial: appState.premium.includesFreeMonth
+            ) {
+            case .trial(let price):
+                Text("onboard.telegram.premiumTrial \(price)")
+                    .font(.appCaption)
+                    .foregroundStyle(Color.forestTextSecondary)
+            case .price(let price):
+                Text("onboard.telegram.premiumPrice \(price)")
+                    .font(.appCaption)
+                    .foregroundStyle(Color.forestTextSecondary)
+            case nil:
+                EmptyView()
+            }
+            SoftButton(title: "onboard.telegram.premiumOpen") { showPaywall = true }
+            Button("onboard.telegram.later") { finish(name: enteredName) }
+                .font(.appCaptionMedium)
+                .foregroundStyle(Color.forestTextSecondary)
+            Text("onboard.telegram.skipHint")
+                .font(.appCaption)
+                .foregroundStyle(Color.forestTextSecondary)
+        }
+        .sheet(isPresented: $showPaywall) {
+            PremiumPaywallSheet(entry: .telegram, onClose: { showPaywall = false })
+        }
+    }
+
+    /// Key saved: the chat still has to be linked with Start before loads arrive (Android PAIR step).
+    @ViewBuilder private var pairStep: some View {
+        let telegram = appState.telegram
+        VStack(alignment: .leading, spacing: Spacing.standard) {
+            if telegram.paired {
+                Text("onboard.telegram.pairedDone")
+                    .font(.appHeadline)
+                    .foregroundStyle(Color.forestSuccess)
+                Text("onboard.telegram.pairedDelay")
+                    .font(.appBody)
+                    .foregroundStyle(Color.forestTextSecondary)
+                SoftButton(title: "onboard.telegram.done") { finish(name: enteredName) }
+            } else {
+                Text("onboard.telegram.pairTitle")
+                    .font(.appHeadline)
+                    .foregroundStyle(Color.forestText)
+                Text("onboard.telegram.pairBody")
+                    .font(.appBody)
+                    .foregroundStyle(Color.forestTextSecondary)
+                Text("settings.telegram.pairHint \(telegram.pairingCode)")
+                    .font(.appCaption)
+                    .foregroundStyle(Color.forestTextSecondary)
+                if let url = telegram.openBotURL() {
+                    SoftButton(title: "onboard.telegram.openBotStart") { openURL(url) }
+                }
+                Button("onboard.telegram.pairLater") { finish(name: enteredName) }
+                    .font(.appCaptionMedium)
+                    .foregroundStyle(Color.forestTextSecondary)
+            }
+        }
+        .task(id: telegram.paired) {
+            // The engine stores the chat on /start; re-read it while this step is open.
+            while !Task.isCancelled && !appState.telegram.paired {
+                try? await Task.sleep(for: .seconds(3))
+                appState.telegram.refresh()
+            }
+        }
+    }
+
     private var telegramStep: some View {
         VStack(alignment: .leading, spacing: Spacing.standard) {
-            Text("onboard.telegram.subtitle")
-                .font(.appBody)
-                .foregroundStyle(Color.forestTextSecondary)
             Text("onboard.telegram.steps")
                 .font(.appCaptionMedium)
                 .foregroundStyle(Color.forestText)
@@ -140,7 +228,8 @@ struct OnboardingView: View {
             errorMessage = error
             return
         }
-        finish(name: enteredName)
+        errorMessage = nil
+        tokenSaved = true
     }
 
     private func finish(name: String?) {
