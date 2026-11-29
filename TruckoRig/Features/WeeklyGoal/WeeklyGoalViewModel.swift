@@ -61,7 +61,8 @@ final class WeeklyGoalViewModel {
         loads: [Load],
         progress: WeeklyGoalProgress,
         calendar: TruckingWeek,
-        now: Date = Date()
+        now: Date = Date(),
+        off: Set<Date> = []
     ) -> DayPlan {
         let ref = WeekRef(weekNumber: progress.weekNumber, year: progress.year)
         guard let start = calendar.startDate(of: ref) else { return DayPlan() }
@@ -90,16 +91,27 @@ final class WeeklyGoalViewModel {
             calendar: calendar.calendar
         )
         let target = MoneyCents.fromDollars(progress.targetAmount)
-        let norm = WeeklyDayPlan.dailyNorm(target: target)
+        let cal = calendar.calendar
+        let weekDays = Set((0..<7).compactMap { cal.date(byAdding: .day, value: $0, to: start) }.map(cal.startOfDay))
+        let weekOff = off.intersection(weekDays)
+        let workDays = 7 - weekOff.count
+        let norm = WeeklyDayPlan.dailyNorm(target: target, workDays: workDays)
         let rows = WeeklyDayPlan.rows(
             weekStart: start,
             today: now,
             grossCentsByDay: byDay,
             dailyNorm: norm,
             target: target,
-            calendar: calendar.calendar
+            calendar: calendar.calendar,
+            off: weekOff
         )
-        return DayPlan(rows: rows, dailyNeeded: needed, dailyNorm: norm.dollars, reportedGross: booked)
+        return DayPlan(
+            rows: rows,
+            dailyNeeded: needed,
+            dailyNorm: norm.dollars,
+            reportedGross: booked,
+            workDays: workDays
+        )
     }
 }
 
@@ -109,6 +121,8 @@ struct DayPlan {
     var dailyNeeded: Double = 0
     var dailyNorm: Double = 0
     var reportedGross: Double = 0
+    /// 7 minus the days off / resets marked in this week (Android #575).
+    var workDays = 7
 
     var daysGross: Double {
         MoneyCents(cents: rows.reduce(Int64(0)) { $0 + $1.gross.cents }).dollars

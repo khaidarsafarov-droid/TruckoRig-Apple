@@ -71,9 +71,11 @@ public enum WeeklyDayAllocation {
 
 public extension WeeklyDayPlan {
 
-    /// Stable daily amount: goal ÷ 7, half-up. Percent, the ring and met/missed use this.
-    static func dailyNorm(target: MoneyCents) -> MoneyCents {
-        MoneyCents(cents: (target.cents * 2 + 7) / 14)
+    /// Stable daily amount: goal ÷ 7 (or ÷ work days when days off are marked), half-up.
+    /// Percent, the ring and met/missed use this.
+    static func dailyNorm(target: MoneyCents, workDays: Int = 7) -> MoneyCents {
+        let days = Int64(max(1, min(7, workDays)))
+        return MoneyCents(cents: (target.cents * 2 + days) / (2 * days))
     }
 
     /// Seven rows keyed by calendar day (each load spread over pickup…finish).
@@ -85,7 +87,8 @@ public extension WeeklyDayPlan {
         grossCentsByDay: [Date: Int64],
         dailyNorm: MoneyCents,
         target: MoneyCents,
-        calendar: Calendar
+        calendar: Calendar,
+        off: Set<Date> = []
     ) -> [DayPlanRow] {
         let start = calendar.startOfDay(for: weekStart)
         let todayDay = calendar.startOfDay(for: today)
@@ -94,12 +97,17 @@ public extension WeeklyDayPlan {
         let grosses = dates.map { MoneyCents(cents: grossCentsByDay[$0] ?? 0) }
         let weekGross = grosses.reduce(Int64(0)) { $0 + $1.cents }
         let fill = max(0, target.cents - weekGross)
-        let uncovered = zip(dates, grosses).filter { $0.0 > todayDay && $0.1.cents == 0 }.map(\.0)
+        // Days off / 34h resets get no fill-in; the rest of the goal goes to open work days.
+        let uncovered = zip(dates, grosses)
+            .filter { $0.0 > todayDay && $0.1.cents == 0 && !off.contains($0.0) }
+            .map(\.0)
         let needed = WeeklyDayAllocation.splitCents(fill, days: uncovered)
         return zip(dates, grosses).map { date, gross in
             let status: DayPlanRow.Status
             if date < todayDay {
-                status = gross.cents >= max(1, dailyNorm.cents) ? .pastMet : .pastMissed
+                // A rested day is not a miss.
+                let rested = off.contains(date) && gross.cents == 0
+                status = rested || gross.cents >= max(1, dailyNorm.cents) ? .pastMet : .pastMissed
             } else if date > todayDay {
                 status = gross.cents > 0 ? .futureBooked : .future
             } else {

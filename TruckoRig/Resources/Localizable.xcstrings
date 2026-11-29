@@ -26289,6 +26289,15 @@
         "es": { "stringUnit": { "state": "translated", "value": "Semanas seguidas: %lld" } },
         "fr": { "stringUnit": { "state": "translated", "value": "Semaines d'affilée : %lld" } }
       }
+    },
+    "goal.day.plan.normWork %lld %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Daily norm (goal ÷ work days: %lld): %@" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Дневная норма (цель ÷ рабочие дни: %lld): %@" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Norma diaria (objetivo ÷ días de trabajo: %lld): %@" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Norme quotidienne (objectif ÷ jours travaillés : %lld) : %@" } }
+      }
     }
   },
   "version": "1.0"

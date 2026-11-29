@@ -209,7 +209,7 @@ struct WeeklyGoalView: View {
     }
 
     private func dayPlanCard(_ progress: WeeklyGoalProgress) -> some View {
-        let plan = viewModel.dayPlan(loads: loads, progress: progress, calendar: calendar)
+        let plan = viewModel.dayPlan(loads: loads, progress: progress, calendar: calendar, off: offDays)
         return SoftCard {
             HStack {
                 Text("goal.day.plan")
@@ -224,7 +224,7 @@ struct WeeklyGoalView: View {
             }
             let mode = DayPlanMode(progress)
             if mode == .plan {
-                Text(String(localized: "goal.day.plan.norm \(USMoneyFormat.currency(plan.dailyNorm))"))
+                Text(normLine(plan))
                     .font(.appCaption)
                     .foregroundStyle(Color.forestTextSecondary)
             }
@@ -254,6 +254,13 @@ struct WeeklyGoalView: View {
                     .foregroundStyle(Color.forestTextSecondary)
             }
         }
+    }
+
+    /// "Daily norm (goal ÷ 7)", or ÷ work days once days off are marked.
+    private func normLine(_ plan: DayPlan) -> String {
+        let norm = USMoneyFormat.currency(plan.dailyNorm)
+        guard plan.workDays < 7 else { return String(localized: "goal.day.plan.norm \(norm)") }
+        return String(localized: "goal.day.plan.normWork \(plan.workDays) \(norm)")
     }
 
     private func dayPlanRow(_ row: DayPlanRow, mode: DayPlanMode) -> some View {
