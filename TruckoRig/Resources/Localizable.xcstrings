@@ -6430,59 +6430,19 @@
     "load.source.broker": {
       "extractionState": "manual",
       "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "BROKER"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "BROKER"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "BROKER"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "BROKER"
-          }
-        }
+        "en": { "stringUnit": { "state": "translated", "value": "BROKER" } },
+        "es": { "stringUnit": { "state": "translated", "value": "BRÓKER" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "БРОКЕР" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "COURTIER" } }
       }
     },
     "load.source.manual": {
       "extractionState": "manual",
       "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "MANUAL"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "MANUAL"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "MANUAL"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "MANUAL"
-          }
-        }
+        "en": { "stringUnit": { "state": "translated", "value": "MANUAL" } },
+        "es": { "stringUnit": { "state": "translated", "value": "MANUAL" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "ВРУЧНУЮ" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "MANUEL" } }
       }
     },
     "load.source.relay": {
@@ -12974,6 +12934,33 @@
             "value": "Cet appareil n'a pas de caméra. Choisissez une photo dans la photothèque. Le filigrane, le lieu et le nom du fichier restent les mêmes."
           }
         }
+      }
+    },
+    "camera.denied.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Camera access is off" } },
+        "es": { "stringUnit": { "state": "translated", "value": "El acceso a la cámara está desactivado" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Доступ к камере выключен" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "L'accès à la caméra est désactivé" } }
+      }
+    },
+    "camera.denied.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Turn on Camera for TruckoRig in Settings to take load photos. You can still pick a photo from the library." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Activa la Cámara para TruckoRig en Ajustes para tomar fotos de la carga. Aun así puedes elegir una foto de la fototeca." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Включите камеру для TruckoRig в Настройках, чтобы снимать фото груза. Фото из галереи можно выбрать и сейчас." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Activez la Caméra pour TruckoRig dans Réglages pour photographier vos chargements. Vous pouvez quand même choisir une photo dans la photothèque." } }
+      }
+    },
+    "camera.denied.settings": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Open Settings" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Abrir Ajustes" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Открыть Настройки" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Ouvrir Réglages" } }
       }
     },
     "gallery.fileMissing": {
@@ -26077,30 +26064,10 @@
     "load.chip.deadhead.set %@": {
       "extractionState": "manual",
       "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Deadhead %@"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Deadhead %@"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Deadhead %@"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Deadhead %@"
-          }
-        }
+        "en": { "stringUnit": { "state": "translated", "value": "Deadhead %@" } },
+        "es": { "stringUnit": { "state": "translated", "value": "En vacío %@" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Порожний %@" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "À vide %@" } }
       }
     },
     "load.cancel.action": {
