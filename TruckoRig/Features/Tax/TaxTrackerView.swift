@@ -23,14 +23,10 @@ struct TaxTrackerView: View {
     /// French captions only when the driver is actually in French. English and Russian
     /// keep the workbook text they already get.
     private var exportLanguage: AccountantWorkbookLanguage {
-        switch appState.settings.language {
-        case .french:
-            return .french
-        case .system where Locale.preferredLanguages.first?.hasPrefix("fr") == true:
-            return .french
-        default:
-            return .russian
-        }
+        AccountantWorkbookLanguage.resolve(
+            appLanguageTag: appState.settings.language.localeIdentifier,
+            preferredLanguages: Locale.preferredLanguages
+        )
     }
 
     /// Reporting week-year, matching Android `getLoadsByWeekYearOnce`.
