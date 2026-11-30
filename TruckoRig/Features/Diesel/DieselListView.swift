@@ -1,5 +1,6 @@
 import SwiftUI
 import UIKit
+import UniformTypeIdentifiers
 
 /// Fuel purchases with running cost and fuel economy.
 struct DieselListView: View {
@@ -11,6 +12,9 @@ struct DieselListView: View {
     @State private var editing: Diesel?
     @State private var isAdding = false
     @State private var errorMessage: String?
+    @State private var statusMessage: String?
+    @State private var isImportingFile = false
+    @State private var importDraft: DieselImportDraft?
     @State private var scope: DieselScope = .all
 
     private enum DieselScope: String, CaseIterable, Identifiable {
@@ -102,7 +106,11 @@ struct DieselListView: View {
         .forestBackground()
         .navigationTitle("screen.diesel")
         .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
+            ToolbarItemGroup(placement: .topBarTrailing) {
+                Button { isImportingFile = true } label: {
+                    Label("diesel.import.action", systemImage: "tablecells")
+                }
+                .accessibilityLabel("diesel.import.action")
                 Button { isAdding = true } label: {
                     Label("diesel.add", systemImage: "plus")
                 }
@@ -111,12 +119,113 @@ struct DieselListView: View {
         }
         .sheet(isPresented: $isAdding) { DieselEditorView(fill: nil) }
         .sheet(item: $editing) { fill in DieselEditorView(fill: fill) }
+        .sheet(item: $importDraft) { draft in
+            DieselImportSheet(
+                draft: draft,
+                system: appState.settings.measurementSystem,
+                onAdd: { applyImport(draft, replacing: false) },
+                onReplace: { applyImport(draft, replacing: true) },
+                onCancel: { importDraft = nil }
+            )
+        }
+        .fileImporter(
+            isPresented: $isImportingFile,
+            allowedContentTypes: Self.spreadsheetTypes,
+            allowsMultipleSelection: false
+        ) { result in
+            importSpreadsheet(result)
+        }
         .alert(
             "error.title",
             isPresented: .isPresented($errorMessage),
             actions: { Button("action.ok") {} },
             message: { Text(errorMessage ?? "") }
         )
+        .alert(
+            "diesel.import.preview",
+            isPresented: .isPresented($statusMessage),
+            actions: { Button("action.ok") {} },
+            message: { Text(statusMessage ?? "") }
+        )
+    }
+
+    private static var spreadsheetTypes: [UTType] {
+        var types: [UTType] = [.spreadsheet, .data]
+        if let xlsx = UTType(filenameExtension: "xlsx") { types.append(xlsx) }
+        return types
+    }
+
+    private func importSpreadsheet(_ result: Result<[URL], Error>) {
+        switch result {
+        case .failure(let error):
+            let ns = error as NSError
+            if ns.domain == NSCocoaErrorDomain && ns.code == NSUserCancelledError { return }
+            errorMessage = String(localized: "diesel.import.unreadable")
+        case .success(let urls):
+            guard let url = urls.first else { return }
+            let scoped = url.startAccessingSecurityScopedResource()
+            defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+            do {
+                let data = try Data(contentsOf: url)
+                let rows = try DieselWorkbook.rows(from: data)
+                let parsed = try DieselSpreadsheetParser.parse(
+                    rows: rows,
+                    fileName: url.lastPathComponent,
+                    week: appState.settings.dieselWeek,
+                    metricFallback: appState.settings.measurementSystem == .kilometers
+                )
+                let weekRows = fills.map {
+                    DieselJournalRow(id: $0.id.uuidString, recordedAt: $0.date, sourceFileName: $0.sourceFileName)
+                }
+                let kept = Set(
+                    DieselJournalFilter.forWeek(
+                        weekRows,
+                        weekNumber: parsed.weekNumber,
+                        year: parsed.year,
+                        week: appState.settings.dieselWeek
+                    ).map(\.id)
+                )
+                importDraft = DieselImportDraft(
+                    spreadsheet: parsed,
+                    existing: fills.filter { kept.contains($0.id.uuidString) }
+                )
+            } catch DieselWorkbook.ReadError.tooLarge {
+                errorMessage = String(localized: "diesel.import.tooLarge")
+            } catch {
+                errorMessage = String(localized: "diesel.import.unreadable")
+            }
+        }
+    }
+
+    private func applyImport(_ draft: DieselImportDraft, replacing: Bool) {
+        let week = appState.settings.dieselWeek
+        let weekRef = WeekRef(weekNumber: draft.spreadsheet.weekNumber, year: draft.spreadsheet.year)
+        let fallback = week.startDate(of: weekRef) ?? Date()
+        let created = draft.spreadsheet.fills.map { fill in
+            let list = fill.pricePerGallon ?? 0
+            return Diesel(
+                gallons: fill.gallons ?? 0,
+                totalCost: fill.totalAmount,
+                pricePerGallon: list,
+                location: fill.location,
+                date: DieselSpreadsheetParser.transactionDate(fill.transactionDate, week: week, fallback: fallback),
+                discountPricePerGallon: fill.discountPricePerGallon,
+                rawText: fill.rawLine,
+                sourceFileName: draft.spreadsheet.fileName
+            )
+        }
+        do {
+            try appState.financeRepository().importDiesel(
+                removing: replacing ? draft.existing : [],
+                fills: created
+            )
+            statusMessage = replacing
+                ? String(localized: "diesel.import.replaced \(created.count)")
+                : String(localized: "diesel.import.added \(created.count)")
+            importDraft = nil
+        } catch {
+            errorMessage = error.localizedDescription
+        }
     }
 
     private func row(_ fill: Diesel) -> some View {

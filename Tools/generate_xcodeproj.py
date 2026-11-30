@@ -73,6 +73,7 @@ WIDGET_SHARED_SOURCES = [
     "TruckoRig/Domain/Models/WidgetGoalSnapshot.swift",
     "TruckoRig/Domain/Units/MeasurementUnits.swift",
     "TruckoRig/Features/Widget/WeeklyGoalWidgetView.swift",
+    "TruckoRig/Features/Widget/WidgetAppearance.swift",
 ]
 
 # Files that live in the source tree but must not be copied into the bundle.
