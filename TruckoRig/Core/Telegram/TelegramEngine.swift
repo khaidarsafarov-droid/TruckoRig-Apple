@@ -119,7 +119,9 @@ final class TelegramEngine {
             }
         }
         _ = try? await session.send(TelegramBotAPI.setMyCommands(token))
-        _ = try? await session.send(TelegramBotAPI.setMyCommands(token, languageCode: "fr"))
+        for languageCode in TelegramMenu.menuLanguageCodes {
+            _ = try? await session.send(TelegramBotAPI.setMyCommands(token, languageCode: languageCode))
+        }
         _ = try? await session.send(TelegramBotAPI.setChatMenuButton(token))
         if prefs.photoStamp != TelegramBranding.photoStamp(token), let jpeg = TelegramLogoJPEG.encode() {
             if await session.setProfilePhoto(token: token, jpeg: jpeg) {
@@ -434,6 +436,9 @@ final class TelegramEngine {
         let started = Date()
         // Splitting and parsing a chat export is the slow part; keep it off the main actor.
         let loads = await Task.detached(priority: .userInitiated) {
+            if TelegramFiles.isCSV(name: fileName, mime: nil) || TelegramExportText.looksLikeCSV(text) {
+                return TelegramExportText.csvLoads(text)
+            }
             let messages: [TelegramExportMessage]
             if let fileName, TelegramFiles.isHTML(fileName, mime: nil) || TelegramExportText.isHTMLExport(text) {
                 messages = TelegramExportText.htmlMessages(text)

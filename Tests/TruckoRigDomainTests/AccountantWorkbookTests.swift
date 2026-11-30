@@ -72,6 +72,33 @@ final class AccountantWorkbookTests: XCTestCase {
         XCTAssertFalse(summaryXML.contains("t=\"inlineStr\"><is><t>50000.00"))
     }
 
+    func testEnglishAndSpanishCaptionsFollowAppLanguage() throws {
+        let english = try unzip(AccountantWorkbook.data(input: sampleInput(), sections: [.all], language: .english))
+        let spanish = try unzip(AccountantWorkbook.data(input: sampleInput(), sections: [.all], language: .spanish))
+        XCTAssertEqual(try sheetNames(in: english), ["Summary", "Loads", "Diesel", "Per diem", "Maintenance"])
+        XCTAssertEqual(try sheetNames(in: spanish), ["Resumen", "Cargas", "Diésel", "Viáticos", "Mantenimiento"])
+        for language in AccountantWorkbookLanguage.allCases {
+            let copy = AccountantWorkbookCopy.resolve(language)
+            XCTAssertEqual(copy.loadsHeader.count, AccountantWorkbookCopy.russian.loadsHeader.count)
+            XCTAssertEqual(copy.dieselHeader.count, AccountantWorkbookCopy.russian.dieselHeader.count)
+            XCTAssertEqual(copy.perDiemHeader.count, AccountantWorkbookCopy.russian.perDiemHeader.count)
+            XCTAssertEqual(copy.maintenanceHeader.count, AccountantWorkbookCopy.russian.maintenanceHeader.count)
+        }
+        XCTAssertFalse(AccountantWorkbookCopy.english.hint.contains("Каждый"))
+    }
+
+    func testWorkbookLanguageResolvesFromAppLanguageThenDevice() {
+        func lang(_ tag: String?, _ device: [String]) -> AccountantWorkbookLanguage {
+            AccountantWorkbookLanguage.resolve(appLanguageTag: tag, preferredLanguages: device)
+        }
+        XCTAssertEqual(lang("ru", ["en-US"]), .russian)
+        XCTAssertEqual(lang("en", ["ru-RU"]), .english)
+        XCTAssertEqual(lang(nil, ["es-MX"]), .spanish)
+        XCTAssertEqual(lang(nil, ["fr-CA"]), .french)
+        XCTAssertEqual(lang(nil, ["de-DE"]), .english)
+        XCTAssertEqual(lang(nil, []), .english)
+    }
+
     func testFrenchCaptionsKeepColumnsValuesAndFileName() throws {
         let russian = try unzip(AccountantWorkbook.data(input: sampleInput(), sections: [.all]))
         let french = try unzip(AccountantWorkbook.data(input: sampleInput(), sections: [.all], language: .french))

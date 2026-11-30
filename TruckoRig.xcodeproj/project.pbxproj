@@ -9,6 +9,7 @@
 
 /* Begin PBXBuildFile section */
 		41DA95A7C29163C7C1E90A2A /* AppState.swift */ = {isa = PBXBuildFile; fileRef = D54B22793ECC643C70585249 /* AppState.swift */; };
+		F1AA7B417FA12B49E3934AD9 /* QuickActions.swift */ = {isa = PBXBuildFile; fileRef = 8401F72994C964EDEBD1E7A3 /* QuickActions.swift */; };
 		EBF90D2D9284729C26F6619A /* RootView.swift */ = {isa = PBXBuildFile; fileRef = CFB51C6271E4645F7DB9D6D1 /* RootView.swift */; };
 		CAA4B3CE3C304ACBFEC5F216 /* TruckoRigApp.swift */ = {isa = PBXBuildFile; fileRef = 2E4E5C1D387990139022C762 /* TruckoRigApp.swift */; };
 		02F5A88B4493524F0C362DF1 /* UITestLaunch.swift */ = {isa = PBXBuildFile; fileRef = A9C8223763F5A332C63B60F2 /* UITestLaunch.swift */; };
@@ -22,6 +23,7 @@
 		3FA5650B7CF9CE6A23F7CBCC /* ICloudMediaSync.swift */ = {isa = PBXBuildFile; fileRef = 26501D41D9586AA99D083417 /* ICloudMediaSync.swift */; };
 		2C6378782F026A5C566BE649 /* DiagnosticReporter.swift */ = {isa = PBXBuildFile; fileRef = 70703EB55645AF1C7E61980A /* DiagnosticReporter.swift */; };
 		134A7E1A5A97B69C57CB1D06 /* LoadDocumentText.swift */ = {isa = PBXBuildFile; fileRef = E840D02AFED6185E1F0303E8 /* LoadDocumentText.swift */; };
+		F6BE746FDA24EC81EE5AA445 /* FeedbackManager.swift */ = {isa = PBXBuildFile; fileRef = 5651CEAE3541CD95B0C32376 /* FeedbackManager.swift */; };
 		0DBAAC2A642A1D5AC7EA84C6 /* AppLanguage.swift */ = {isa = PBXBuildFile; fileRef = 9D41EA27C99F31A7B3FCE7B6 /* AppLanguage.swift */; };
 		AB5896F4057BA37FEE44208D /* AppLocale.swift */ = {isa = PBXBuildFile; fileRef = 203C0259857B749C5803EE78 /* AppLocale.swift */; };
 		C17CD7CE457E9E43DD9FF074 /* UnitCopy.swift */ = {isa = PBXBuildFile; fileRef = B318C6D9E498F3D3FC041E5B /* UnitCopy.swift */; };
@@ -79,6 +81,7 @@
 		8C9E0FFCDEAB74E4A0F037D0 /* StoreKitPremiumGateway.swift */ = {isa = PBXBuildFile; fileRef = 1B04FD251467F771AED17E12 /* StoreKitPremiumGateway.swift */; };
 		64500F05D825DF95F6C389A4 /* TrialNotificationCenter.swift */ = {isa = PBXBuildFile; fileRef = 9404946154788D50EA73D843 /* TrialNotificationCenter.swift */; };
 		E29F4B01496238A6D32D3C42 /* UpsellStore.swift */ = {isa = PBXBuildFile; fileRef = 461B353A7C1002F6C4899E6E /* UpsellStore.swift */; };
+		40B8026AE855B42133BDD4D7 /* AppLock.swift */ = {isa = PBXBuildFile; fileRef = 865B077243B6E41094E11619 /* AppLock.swift */; };
 		81F739C8607C6C62816F6B63 /* PayloadSealer.swift */ = {isa = PBXBuildFile; fileRef = 12AFB2387EE88E9C4997CEA7 /* PayloadSealer.swift */; };
 		878FDB09292869616D901C55 /* ShareFileHash.swift */ = {isa = PBXBuildFile; fileRef = DEA0A3EB70AE5336568A5D4A /* ShareFileHash.swift */; };
 		8368DBE50EE19026F2DC356A /* ShareImportContainer.swift */ = {isa = PBXBuildFile; fileRef = 77751DF97729886AF394E479 /* ShareImportContainer.swift */; };
@@ -136,8 +139,11 @@
 		4186ACF2930E8683185DD1E2 /* XlsxTableReader.swift */ = {isa = PBXBuildFile; fileRef = D43530B898A47869FE846190 /* XlsxTableReader.swift */; };
 		818D56CE36AC99EC19BC0335 /* OfficeXMLText.swift */ = {isa = PBXBuildFile; fileRef = 27E5DB35DBB2A0F2871847D4 /* OfficeXMLText.swift */; };
 		68D67CA07FB9A92E02357C20 /* MiscExpenseFields.swift */ = {isa = PBXBuildFile; fileRef = 8BEF209E6DCD4B75692C8158 /* MiscExpenseFields.swift */; };
+		F943739605F5AF9D051DF949 /* FeedbackPolicy.swift */ = {isa = PBXBuildFile; fileRef = 60DDA6F669C91C0FE812D835 /* FeedbackPolicy.swift */; };
 		4B0DEE4348EC5F09CFBA602D /* ImprovementFeedbackMail.swift */ = {isa = PBXBuildFile; fileRef = 84757FB26B847439A0169DE1 /* ImprovementFeedbackMail.swift */; };
 		DAF3F7C8D3E46428A287E032 /* JournalPeriodFilter.swift */ = {isa = PBXBuildFile; fileRef = 6A994062D89D23D3FF3F7F25 /* JournalPeriodFilter.swift */; };
+		51B8D72C0A106F67561CC67C /* LoadCalendarMonth.swift */ = {isa = PBXBuildFile; fileRef = 93AD03517167474A8B96C810 /* LoadCalendarMonth.swift */; };
+		F3AD29C36EE586CD9ED6E827 /* MonthWeekPicker.swift */ = {isa = PBXBuildFile; fileRef = BFF5740728342E99D7982E89 /* MonthWeekPicker.swift */; };
 		82D6344895F51FD4C3B77CFA /* MaintenanceDrafts.swift */ = {isa = PBXBuildFile; fileRef = 39E5094B7BFEEC47FAD0FD11 /* MaintenanceDrafts.swift */; };
 		262C265EFD1DC3509C54223C /* MaintenanceMileage.swift */ = {isa = PBXBuildFile; fileRef = 800504AC56F6EABFD67BE63B /* MaintenanceMileage.swift */; };
 		B5C98623FAD9EA8EAB92E92E /* MaintenanceModels.swift */ = {isa = PBXBuildFile; fileRef = 0875DD2F7E84D2E8599FF469 /* MaintenanceModels.swift */; };
@@ -171,6 +177,7 @@
 		A8C2A8577BDC4BDA7AA7022C /* MoneyCents.swift */ = {isa = PBXBuildFile; fileRef = 52D8E9B550BD5E2EF23FDB29 /* MoneyCents.swift */; };
 		2A5BC3A4152C6ADFEB9819D5 /* HomeMotivation.swift */ = {isa = PBXBuildFile; fileRef = 2EEE84D2085B196DD9903BD1 /* HomeMotivation.swift */; };
 		C5CCF373B74947F4C092AAE4 /* MaintenanceReminderSchedule.swift */ = {isa = PBXBuildFile; fileRef = 4C8C0075CAFBD5B9B72E24B2 /* MaintenanceReminderSchedule.swift */; };
+		3F3B3D9D6EF3DF775CF9EFDC /* NotificationTapRoute.swift */ = {isa = PBXBuildFile; fileRef = 51753491744EA20CE2ABDE2C /* NotificationTapRoute.swift */; };
 		318CE7356EDF251CE6E5B537 /* SmartNotifications.swift */ = {isa = PBXBuildFile; fileRef = D294B5BDFE5F0D55521FDF82 /* SmartNotifications.swift */; };
 		750F30C12B791B73B6DC0324 /* AddressParser.swift */ = {isa = PBXBuildFile; fileRef = 182585A026C2B15E60AC4276 /* AddressParser.swift */; };
 		72169DFBA3460A7BBBA71BDF /* AmazonRelayParser.swift */ = {isa = PBXBuildFile; fileRef = 752F4F175FC643C4B14F3E5C /* AmazonRelayParser.swift */; };
@@ -210,6 +217,7 @@
 		32F8CECE237EBA5605EC00C0 /* PaycheckTextParser.swift */ = {isa = PBXBuildFile; fileRef = 8EC5A3797B0A9A0F9C60778A /* PaycheckTextParser.swift */; };
 		E812A5D08CD02C98B4A55AD4 /* PremiumPolicy.swift */ = {isa = PBXBuildFile; fileRef = B623A1A76B97E0EEABA3595D /* PremiumPolicy.swift */; };
 		98A9B306953DEE428BF337E4 /* PremiumUpsell.swift */ = {isa = PBXBuildFile; fileRef = 9928164FB8849ABE44301FF5 /* PremiumUpsell.swift */; };
+		34A7009B174C390BC92E9C13 /* StoreTrialLength.swift */ = {isa = PBXBuildFile; fileRef = 8C2CC6A4C412FA424764A373 /* StoreTrialLength.swift */; };
 		CA5961FFC39B43FC1EE890DC /* TrialReminderPolicy.swift */ = {isa = PBXBuildFile; fileRef = 2A9F8837588A03E3CD3F76A9 /* TrialReminderPolicy.swift */; };
 		9A186BE72C200226986F26A9 /* ReceiptKindClassifier.swift */ = {isa = PBXBuildFile; fileRef = 36A6A01FAC6EB6FFDDC4977B /* ReceiptKindClassifier.swift */; };
 		178C97B43782483CF548C962 /* PeriodReport.swift */ = {isa = PBXBuildFile; fileRef = C73D31A58C7FCA611A5344A3 /* PeriodReport.swift */; };
@@ -228,6 +236,7 @@
 		6D11BA4CF1D376B8AB731962 /* TelegramHTTP.swift */ = {isa = PBXBuildFile; fileRef = B249EA0DE1C7915F0F8271F7 /* TelegramHTTP.swift */; };
 		C288365A2FB5732B5CB82B21 /* TelegramIngest.swift */ = {isa = PBXBuildFile; fileRef = 265AC9773540258462A8600C /* TelegramIngest.swift */; };
 		D143CA9DEAB9A70503794A90 /* TelegramLoadReview.swift */ = {isa = PBXBuildFile; fileRef = 33B8CAD84FC2952426FBE670 /* TelegramLoadReview.swift */; };
+		6B76D8D57F42A23F697E374C /* TelegramOnboardingFlow.swift */ = {isa = PBXBuildFile; fileRef = 89AF2F284CE4CE290DC42DDE /* TelegramOnboardingFlow.swift */; };
 		E3FF8DB27EA2B6CDD30E6A49 /* TelegramPartialLoad.swift */ = {isa = PBXBuildFile; fileRef = 350760CE48C2C5A82CA6AB13 /* TelegramPartialLoad.swift */; };
 		DE71D13A285D11E6AB76E54B /* TelegramRouter.swift */ = {isa = PBXBuildFile; fileRef = AB0FAE50F5588FF5A602096D /* TelegramRouter.swift */; };
 		C1B6ED0423C2D778FE6AA316 /* TelegramRules.swift */ = {isa = PBXBuildFile; fileRef = 47227EDBF85F0CF4CBE27DA1 /* TelegramRules.swift */; };
@@ -258,7 +267,9 @@
 		7ABF502E1A6D75DC50E0BA55 /* JournalTools.swift */ = {isa = PBXBuildFile; fileRef = FB7F15931B6E046152076371 /* JournalTools.swift */; };
 		723E3ABDFD57587A3ABA0FE6 /* JournalView.swift */ = {isa = PBXBuildFile; fileRef = 4F73830F4A051B167E884420 /* JournalView.swift */; };
 		1072A860C7F70F223C7F30AB /* JournalViewModel.swift */ = {isa = PBXBuildFile; fileRef = C2C9765B44113E0C2716FFA5 /* JournalViewModel.swift */; };
+		D16543C909C5AC74EE7D70CE /* LoadCalendarSheet.swift */ = {isa = PBXBuildFile; fileRef = 8CA19FEEA7630CE24C2AF246 /* LoadCalendarSheet.swift */; };
 		0102AD36EA83617733301F90 /* LoadRowView.swift */ = {isa = PBXBuildFile; fileRef = D717AEF67461754094A98129 /* LoadRowView.swift */; };
+		9BA137AC0065F2C6A0C23F1A /* MonthWeekPickerSheet.swift */ = {isa = PBXBuildFile; fileRef = 674BEF73B97CFD475BBE93CC /* MonthWeekPickerSheet.swift */; };
 		201936C227AE65F8D8957CA1 /* PeriodReportPDF.swift */ = {isa = PBXBuildFile; fileRef = 3E7DF9FC38D5EFF5AF3140B0 /* PeriodReportPDF.swift */; };
 		8CD6F39751EE35030387AD32 /* PeriodReportShare.swift */ = {isa = PBXBuildFile; fileRef = 31E590FB17A8D7D22618E780 /* PeriodReportShare.swift */; };
 		1ACFCEDAC512DBBC75C7B49D /* LoadCancelViews.swift */ = {isa = PBXBuildFile; fileRef = F40332AEF91CE94847BDCD5F /* LoadCancelViews.swift */; };
@@ -279,6 +290,8 @@
 		A6BA626E0C65B68CD84F2610 /* PrivacyView.swift */ = {isa = PBXBuildFile; fileRef = 8B4F45F160AE48F03A3BF4B8 /* PrivacyView.swift */; };
 		F8DE66E3C688B334B7EBDE76 /* ProfileView.swift */ = {isa = PBXBuildFile; fileRef = 42D25AE24CEB99D7943D1DDF /* ProfileView.swift */; };
 		0E6682067DBA3801417D8711 /* ScannerView.swift */ = {isa = PBXBuildFile; fileRef = C6D31BCFC3156C00E82B3F68 /* ScannerView.swift */; };
+		68CF9D1E3F558F07B811643D /* AppLockSection.swift */ = {isa = PBXBuildFile; fileRef = 53070F886C5E6BF82464FFD9 /* AppLockSection.swift */; };
+		37A5D8D06D7B2D78B9F64D7C /* DeleteAllDataSection.swift */ = {isa = PBXBuildFile; fileRef = 99419EB18278B5D07BF65760 /* DeleteAllDataSection.swift */; };
 		94FDF637C222F4123077FF52 /* ICloudBackupSection.swift */ = {isa = PBXBuildFile; fileRef = 1A7F6F930C5BEFF9A96CBDFD /* ICloudBackupSection.swift */; };
 		E30840EA4AB3D621DE11905C /* SettingsJournalExport.swift */ = {isa = PBXBuildFile; fileRef = 08815E58665199B63055D801 /* SettingsJournalExport.swift */; };
 		C1AFBE27692193C5FEF14A69 /* SettingsView.swift */ = {isa = PBXBuildFile; fileRef = B569DDAA030C4217F07077AF /* SettingsView.swift */; };
@@ -383,8 +396,11 @@
 		914EF882A535F3E9EE2CD43C /* XlsxTableReader.swift */ = {isa = PBXBuildFile; fileRef = D43530B898A47869FE846190 /* XlsxTableReader.swift */; };
 		6FE30C72BA92E86AEC1C4BB8 /* OfficeXMLText.swift */ = {isa = PBXBuildFile; fileRef = 27E5DB35DBB2A0F2871847D4 /* OfficeXMLText.swift */; };
 		949385342224F4B22CC91367 /* MiscExpenseFields.swift */ = {isa = PBXBuildFile; fileRef = 8BEF209E6DCD4B75692C8158 /* MiscExpenseFields.swift */; };
+		7E547EA871AC9EABF9D5B100 /* FeedbackPolicy.swift */ = {isa = PBXBuildFile; fileRef = 60DDA6F669C91C0FE812D835 /* FeedbackPolicy.swift */; };
 		86FE39933A6B058B1C919878 /* ImprovementFeedbackMail.swift */ = {isa = PBXBuildFile; fileRef = 84757FB26B847439A0169DE1 /* ImprovementFeedbackMail.swift */; };
 		E17EB00E591CFF9B653379D4 /* JournalPeriodFilter.swift */ = {isa = PBXBuildFile; fileRef = 6A994062D89D23D3FF3F7F25 /* JournalPeriodFilter.swift */; };
+		C79764D9F40004F956FFEAFF /* LoadCalendarMonth.swift */ = {isa = PBXBuildFile; fileRef = 93AD03517167474A8B96C810 /* LoadCalendarMonth.swift */; };
+		6CCF78A850997577DA730C01 /* MonthWeekPicker.swift */ = {isa = PBXBuildFile; fileRef = BFF5740728342E99D7982E89 /* MonthWeekPicker.swift */; };
 		5C94F81AB821570322D75A00 /* MaintenanceDrafts.swift */ = {isa = PBXBuildFile; fileRef = 39E5094B7BFEEC47FAD0FD11 /* MaintenanceDrafts.swift */; };
 		CDC74122105781460EF2BB15 /* MaintenanceMileage.swift */ = {isa = PBXBuildFile; fileRef = 800504AC56F6EABFD67BE63B /* MaintenanceMileage.swift */; };
 		48FF384C6B0A5B6F8E535D2C /* MaintenanceModels.swift */ = {isa = PBXBuildFile; fileRef = 0875DD2F7E84D2E8599FF469 /* MaintenanceModels.swift */; };
@@ -418,6 +434,7 @@
 		D90776AC54B989617062B664 /* MoneyCents.swift */ = {isa = PBXBuildFile; fileRef = 52D8E9B550BD5E2EF23FDB29 /* MoneyCents.swift */; };
 		1E17F8209CA47E42FE355A00 /* HomeMotivation.swift */ = {isa = PBXBuildFile; fileRef = 2EEE84D2085B196DD9903BD1 /* HomeMotivation.swift */; };
 		B51754DED1FF3FDBCD844C84 /* MaintenanceReminderSchedule.swift */ = {isa = PBXBuildFile; fileRef = 4C8C0075CAFBD5B9B72E24B2 /* MaintenanceReminderSchedule.swift */; };
+		E8D31BCFE76157016BB09562 /* NotificationTapRoute.swift */ = {isa = PBXBuildFile; fileRef = 51753491744EA20CE2ABDE2C /* NotificationTapRoute.swift */; };
 		B61B80AFBAFDB30EDA14DBEE /* SmartNotifications.swift */ = {isa = PBXBuildFile; fileRef = D294B5BDFE5F0D55521FDF82 /* SmartNotifications.swift */; };
 		751A7406ED5A667FE06A1C9E /* AddressParser.swift */ = {isa = PBXBuildFile; fileRef = 182585A026C2B15E60AC4276 /* AddressParser.swift */; };
 		E3D140902B5FFDC639A297C5 /* AmazonRelayParser.swift */ = {isa = PBXBuildFile; fileRef = 752F4F175FC643C4B14F3E5C /* AmazonRelayParser.swift */; };
@@ -457,6 +474,7 @@
 		E30A26FCD60FD94CABA82396 /* PaycheckTextParser.swift */ = {isa = PBXBuildFile; fileRef = 8EC5A3797B0A9A0F9C60778A /* PaycheckTextParser.swift */; };
 		5828558BDCE24882D893848A /* PremiumPolicy.swift */ = {isa = PBXBuildFile; fileRef = B623A1A76B97E0EEABA3595D /* PremiumPolicy.swift */; };
 		E3DFDDCF29D2B589E2A77DCA /* PremiumUpsell.swift */ = {isa = PBXBuildFile; fileRef = 9928164FB8849ABE44301FF5 /* PremiumUpsell.swift */; };
+		A6D74DBCE6E308212771F70F /* StoreTrialLength.swift */ = {isa = PBXBuildFile; fileRef = 8C2CC6A4C412FA424764A373 /* StoreTrialLength.swift */; };
 		8354DDAE51D81084CD85BDF6 /* TrialReminderPolicy.swift */ = {isa = PBXBuildFile; fileRef = 2A9F8837588A03E3CD3F76A9 /* TrialReminderPolicy.swift */; };
 		3CB376D9D779CBFF72C3DA28 /* ReceiptKindClassifier.swift */ = {isa = PBXBuildFile; fileRef = 36A6A01FAC6EB6FFDDC4977B /* ReceiptKindClassifier.swift */; };
 		A4D6D5DA972EDCAFC4210333 /* PeriodReport.swift */ = {isa = PBXBuildFile; fileRef = C73D31A58C7FCA611A5344A3 /* PeriodReport.swift */; };
@@ -475,6 +493,7 @@
 		1F772CFE69F635A57D6FBD4E /* TelegramHTTP.swift */ = {isa = PBXBuildFile; fileRef = B249EA0DE1C7915F0F8271F7 /* TelegramHTTP.swift */; };
 		2A5C20236B6C54F71794704D /* TelegramIngest.swift */ = {isa = PBXBuildFile; fileRef = 265AC9773540258462A8600C /* TelegramIngest.swift */; };
 		F390AD87A1A2810CB9911D0F /* TelegramLoadReview.swift */ = {isa = PBXBuildFile; fileRef = 33B8CAD84FC2952426FBE670 /* TelegramLoadReview.swift */; };
+		5A4521701AACB39366E9B8F2 /* TelegramOnboardingFlow.swift */ = {isa = PBXBuildFile; fileRef = 89AF2F284CE4CE290DC42DDE /* TelegramOnboardingFlow.swift */; };
 		42F74D61AB8477081FED36F9 /* TelegramPartialLoad.swift */ = {isa = PBXBuildFile; fileRef = 350760CE48C2C5A82CA6AB13 /* TelegramPartialLoad.swift */; };
 		F788B0B8BA95E5C472405573 /* TelegramRouter.swift */ = {isa = PBXBuildFile; fileRef = AB0FAE50F5588FF5A602096D /* TelegramRouter.swift */; };
 		BAAEFB398A55F64E95C15231 /* TelegramRules.swift */ = {isa = PBXBuildFile; fileRef = 47227EDBF85F0CF4CBE27DA1 /* TelegramRules.swift */; };
@@ -584,6 +603,7 @@
 		FDFED0FC9AF95BD43DAD3337 /* Signing.local.xcconfig.example */ = {isa = PBXFileReference; lastKnownFileType = text; path = "Signing.local.xcconfig.example"; sourceTree = "<group>"; };
 		6C5A99597CD4C624170452B0 /* Signing.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = "Signing.xcconfig"; sourceTree = "<group>"; };
 		D54B22793ECC643C70585249 /* AppState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppState.swift"; sourceTree = "<group>"; };
+		8401F72994C964EDEBD1E7A3 /* QuickActions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "QuickActions.swift"; sourceTree = "<group>"; };
 		CFB51C6271E4645F7DB9D6D1 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "RootView.swift"; sourceTree = "<group>"; };
 		2E4E5C1D387990139022C762 /* TruckoRigApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TruckoRigApp.swift"; sourceTree = "<group>"; };
 		A9C8223763F5A332C63B60F2 /* UITestLaunch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UITestLaunch.swift"; sourceTree = "<group>"; };
@@ -597,6 +617,7 @@
 		26501D41D9586AA99D083417 /* ICloudMediaSync.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ICloudMediaSync.swift"; sourceTree = "<group>"; };
 		70703EB55645AF1C7E61980A /* DiagnosticReporter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DiagnosticReporter.swift"; sourceTree = "<group>"; };
 		E840D02AFED6185E1F0303E8 /* LoadDocumentText.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "LoadDocumentText.swift"; sourceTree = "<group>"; };
+		5651CEAE3541CD95B0C32376 /* FeedbackManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FeedbackManager.swift"; sourceTree = "<group>"; };
 		9D41EA27C99F31A7B3FCE7B6 /* AppLanguage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppLanguage.swift"; sourceTree = "<group>"; };
 		203C0259857B749C5803EE78 /* AppLocale.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppLocale.swift"; sourceTree = "<group>"; };
 		B318C6D9E498F3D3FC041E5B /* UnitCopy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UnitCopy.swift"; sourceTree = "<group>"; };
@@ -654,6 +675,7 @@
 		1B04FD251467F771AED17E12 /* StoreKitPremiumGateway.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "StoreKitPremiumGateway.swift"; sourceTree = "<group>"; };
 		9404946154788D50EA73D843 /* TrialNotificationCenter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TrialNotificationCenter.swift"; sourceTree = "<group>"; };
 		461B353A7C1002F6C4899E6E /* UpsellStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UpsellStore.swift"; sourceTree = "<group>"; };
+		865B077243B6E41094E11619 /* AppLock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppLock.swift"; sourceTree = "<group>"; };
 		12AFB2387EE88E9C4997CEA7 /* PayloadSealer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PayloadSealer.swift"; sourceTree = "<group>"; };
 		DEA0A3EB70AE5336568A5D4A /* ShareFileHash.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ShareFileHash.swift"; sourceTree = "<group>"; };
 		77751DF97729886AF394E479 /* ShareImportContainer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ShareImportContainer.swift"; sourceTree = "<group>"; };
@@ -711,8 +733,11 @@
 		D43530B898A47869FE846190 /* XlsxTableReader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "XlsxTableReader.swift"; sourceTree = "<group>"; };
 		27E5DB35DBB2A0F2871847D4 /* OfficeXMLText.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "OfficeXMLText.swift"; sourceTree = "<group>"; };
 		8BEF209E6DCD4B75692C8158 /* MiscExpenseFields.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MiscExpenseFields.swift"; sourceTree = "<group>"; };
+		60DDA6F669C91C0FE812D835 /* FeedbackPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FeedbackPolicy.swift"; sourceTree = "<group>"; };
 		84757FB26B847439A0169DE1 /* ImprovementFeedbackMail.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ImprovementFeedbackMail.swift"; sourceTree = "<group>"; };
 		6A994062D89D23D3FF3F7F25 /* JournalPeriodFilter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "JournalPeriodFilter.swift"; sourceTree = "<group>"; };
+		93AD03517167474A8B96C810 /* LoadCalendarMonth.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "LoadCalendarMonth.swift"; sourceTree = "<group>"; };
+		BFF5740728342E99D7982E89 /* MonthWeekPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MonthWeekPicker.swift"; sourceTree = "<group>"; };
 		39E5094B7BFEEC47FAD0FD11 /* MaintenanceDrafts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MaintenanceDrafts.swift"; sourceTree = "<group>"; };
 		800504AC56F6EABFD67BE63B /* MaintenanceMileage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MaintenanceMileage.swift"; sourceTree = "<group>"; };
 		0875DD2F7E84D2E8599FF469 /* MaintenanceModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MaintenanceModels.swift"; sourceTree = "<group>"; };
@@ -746,6 +771,7 @@
 		52D8E9B550BD5E2EF23FDB29 /* MoneyCents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MoneyCents.swift"; sourceTree = "<group>"; };
 		2EEE84D2085B196DD9903BD1 /* HomeMotivation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "HomeMotivation.swift"; sourceTree = "<group>"; };
 		4C8C0075CAFBD5B9B72E24B2 /* MaintenanceReminderSchedule.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MaintenanceReminderSchedule.swift"; sourceTree = "<group>"; };
+		51753491744EA20CE2ABDE2C /* NotificationTapRoute.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "NotificationTapRoute.swift"; sourceTree = "<group>"; };
 		D294B5BDFE5F0D55521FDF82 /* SmartNotifications.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SmartNotifications.swift"; sourceTree = "<group>"; };
 		182585A026C2B15E60AC4276 /* AddressParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AddressParser.swift"; sourceTree = "<group>"; };
 		752F4F175FC643C4B14F3E5C /* AmazonRelayParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AmazonRelayParser.swift"; sourceTree = "<group>"; };
@@ -785,6 +811,7 @@
 		8EC5A3797B0A9A0F9C60778A /* PaycheckTextParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PaycheckTextParser.swift"; sourceTree = "<group>"; };
 		B623A1A76B97E0EEABA3595D /* PremiumPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PremiumPolicy.swift"; sourceTree = "<group>"; };
 		9928164FB8849ABE44301FF5 /* PremiumUpsell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PremiumUpsell.swift"; sourceTree = "<group>"; };
+		8C2CC6A4C412FA424764A373 /* StoreTrialLength.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "StoreTrialLength.swift"; sourceTree = "<group>"; };
 		2A9F8837588A03E3CD3F76A9 /* TrialReminderPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TrialReminderPolicy.swift"; sourceTree = "<group>"; };
 		36A6A01FAC6EB6FFDDC4977B /* ReceiptKindClassifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ReceiptKindClassifier.swift"; sourceTree = "<group>"; };
 		C73D31A58C7FCA611A5344A3 /* PeriodReport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PeriodReport.swift"; sourceTree = "<group>"; };
@@ -803,6 +830,7 @@
 		B249EA0DE1C7915F0F8271F7 /* TelegramHTTP.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TelegramHTTP.swift"; sourceTree = "<group>"; };
 		265AC9773540258462A8600C /* TelegramIngest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TelegramIngest.swift"; sourceTree = "<group>"; };
 		33B8CAD84FC2952426FBE670 /* TelegramLoadReview.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TelegramLoadReview.swift"; sourceTree = "<group>"; };
+		89AF2F284CE4CE290DC42DDE /* TelegramOnboardingFlow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TelegramOnboardingFlow.swift"; sourceTree = "<group>"; };
 		350760CE48C2C5A82CA6AB13 /* TelegramPartialLoad.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TelegramPartialLoad.swift"; sourceTree = "<group>"; };
 		AB0FAE50F5588FF5A602096D /* TelegramRouter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TelegramRouter.swift"; sourceTree = "<group>"; };
 		47227EDBF85F0CF4CBE27DA1 /* TelegramRules.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TelegramRules.swift"; sourceTree = "<group>"; };
@@ -833,7 +861,9 @@
 		FB7F15931B6E046152076371 /* JournalTools.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "JournalTools.swift"; sourceTree = "<group>"; };
 		4F73830F4A051B167E884420 /* JournalView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "JournalView.swift"; sourceTree = "<group>"; };
 		C2C9765B44113E0C2716FFA5 /* JournalViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "JournalViewModel.swift"; sourceTree = "<group>"; };
+		8CA19FEEA7630CE24C2AF246 /* LoadCalendarSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "LoadCalendarSheet.swift"; sourceTree = "<group>"; };
 		D717AEF67461754094A98129 /* LoadRowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "LoadRowView.swift"; sourceTree = "<group>"; };
+		674BEF73B97CFD475BBE93CC /* MonthWeekPickerSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MonthWeekPickerSheet.swift"; sourceTree = "<group>"; };
 		3E7DF9FC38D5EFF5AF3140B0 /* PeriodReportPDF.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PeriodReportPDF.swift"; sourceTree = "<group>"; };
 		31E590FB17A8D7D22618E780 /* PeriodReportShare.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PeriodReportShare.swift"; sourceTree = "<group>"; };
 		F40332AEF91CE94847BDCD5F /* LoadCancelViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "LoadCancelViews.swift"; sourceTree = "<group>"; };
@@ -854,6 +884,8 @@
 		8B4F45F160AE48F03A3BF4B8 /* PrivacyView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PrivacyView.swift"; sourceTree = "<group>"; };
 		42D25AE24CEB99D7943D1DDF /* ProfileView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ProfileView.swift"; sourceTree = "<group>"; };
 		C6D31BCFC3156C00E82B3F68 /* ScannerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ScannerView.swift"; sourceTree = "<group>"; };
+		53070F886C5E6BF82464FFD9 /* AppLockSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppLockSection.swift"; sourceTree = "<group>"; };
+		99419EB18278B5D07BF65760 /* DeleteAllDataSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DeleteAllDataSection.swift"; sourceTree = "<group>"; };
 		1A7F6F930C5BEFF9A96CBDFD /* ICloudBackupSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ICloudBackupSection.swift"; sourceTree = "<group>"; };
 		08815E58665199B63055D801 /* SettingsJournalExport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SettingsJournalExport.swift"; sourceTree = "<group>"; };
 		B569DDAA030C4217F07077AF /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SettingsView.swift"; sourceTree = "<group>"; };
@@ -1044,6 +1076,7 @@
 			isa = PBXGroup;
 			children = (
 				D54B22793ECC643C70585249 /* AppState.swift */,
+				8401F72994C964EDEBD1E7A3 /* QuickActions.swift */,
 				CFB51C6271E4645F7DB9D6D1 /* RootView.swift */,
 				2E4E5C1D387990139022C762 /* TruckoRigApp.swift */,
 				A9C8223763F5A332C63B60F2 /* UITestLaunch.swift */,
@@ -1057,6 +1090,7 @@
 				711DCD7B1C389CA57D3C1A1F /* Backup */,
 				595061DB693AEB1FA8410602 /* Diagnostics */,
 				06A2C546F804DD14AA685E72 /* Documents */,
+				EF589C33BCD7DEEBFC078FA0 /* Feedback */,
 				CE8BEEE2EF490FF44D3F4018 /* Localization */,
 				7B46438A6EE8560A29A047FC /* Media */,
 				FEFCE8C6556E50EF09698C6E /* Models */,
@@ -1064,6 +1098,7 @@
 				7286F81711A383D0B6A2BF46 /* Notifications */,
 				BA28C1F0921BD05A06E4B466 /* Persistence */,
 				0455CEDCF317049FA1260C21 /* Premium */,
+				EF099D296E113EEC57E4BE1C /* Security */,
 				D37E669B63FD251F7FB32862 /* Share */,
 				A1ACC9CA2E1C3ED700BB152B /* Telegram */,
 				164F4DC553BA843520C790A9 /* Theme */,
@@ -1101,6 +1136,14 @@
 				E840D02AFED6185E1F0303E8 /* LoadDocumentText.swift */,
 			);
 			path = "Documents";
+			sourceTree = "<group>";
+		};
+		EF589C33BCD7DEEBFC078FA0 /* Feedback */ = {
+			isa = PBXGroup;
+			children = (
+				5651CEAE3541CD95B0C32376 /* FeedbackManager.swift */,
+			);
+			path = "Feedback";
 			sourceTree = "<group>";
 		};
 		CE8BEEE2EF490FF44D3F4018 /* Localization */ = {
@@ -1207,6 +1250,14 @@
 				461B353A7C1002F6C4899E6E /* UpsellStore.swift */,
 			);
 			path = "Premium";
+			sourceTree = "<group>";
+		};
+		EF099D296E113EEC57E4BE1C /* Security */ = {
+			isa = PBXGroup;
+			children = (
+				865B077243B6E41094E11619 /* AppLock.swift */,
+			);
+			path = "Security";
 			sourceTree = "<group>";
 		};
 		D37E669B63FD251F7FB32862 /* Share */ = {
@@ -1370,6 +1421,7 @@
 		96E2746B684190E31FCE6574 /* Feedback */ = {
 			isa = PBXGroup;
 			children = (
+				60DDA6F669C91C0FE812D835 /* FeedbackPolicy.swift */,
 				84757FB26B847439A0169DE1 /* ImprovementFeedbackMail.swift */,
 			);
 			path = "Feedback";
@@ -1379,6 +1431,8 @@
 			isa = PBXGroup;
 			children = (
 				6A994062D89D23D3FF3F7F25 /* JournalPeriodFilter.swift */,
+				93AD03517167474A8B96C810 /* LoadCalendarMonth.swift */,
+				BFF5740728342E99D7982E89 /* MonthWeekPicker.swift */,
 			);
 			path = "Journal";
 			sourceTree = "<group>";
@@ -1461,6 +1515,7 @@
 			isa = PBXGroup;
 			children = (
 				4C8C0075CAFBD5B9B72E24B2 /* MaintenanceReminderSchedule.swift */,
+				51753491744EA20CE2ABDE2C /* NotificationTapRoute.swift */,
 				D294B5BDFE5F0D55521FDF82 /* SmartNotifications.swift */,
 			);
 			path = "Notifications";
@@ -1521,6 +1576,7 @@
 			children = (
 				B623A1A76B97E0EEABA3595D /* PremiumPolicy.swift */,
 				9928164FB8849ABE44301FF5 /* PremiumUpsell.swift */,
+				8C2CC6A4C412FA424764A373 /* StoreTrialLength.swift */,
 				2A9F8837588A03E3CD3F76A9 /* TrialReminderPolicy.swift */,
 			);
 			path = "Premium";
@@ -1574,6 +1630,7 @@
 				B249EA0DE1C7915F0F8271F7 /* TelegramHTTP.swift */,
 				265AC9773540258462A8600C /* TelegramIngest.swift */,
 				33B8CAD84FC2952426FBE670 /* TelegramLoadReview.swift */,
+				89AF2F284CE4CE290DC42DDE /* TelegramOnboardingFlow.swift */,
 				350760CE48C2C5A82CA6AB13 /* TelegramPartialLoad.swift */,
 				AB0FAE50F5588FF5A602096D /* TelegramRouter.swift */,
 				47227EDBF85F0CF4CBE27DA1 /* TelegramRules.swift */,
@@ -1711,7 +1768,9 @@
 				FB7F15931B6E046152076371 /* JournalTools.swift */,
 				4F73830F4A051B167E884420 /* JournalView.swift */,
 				C2C9765B44113E0C2716FFA5 /* JournalViewModel.swift */,
+				8CA19FEEA7630CE24C2AF246 /* LoadCalendarSheet.swift */,
 				D717AEF67461754094A98129 /* LoadRowView.swift */,
+				674BEF73B97CFD475BBE93CC /* MonthWeekPickerSheet.swift */,
 				3E7DF9FC38D5EFF5AF3140B0 /* PeriodReportPDF.swift */,
 				31E590FB17A8D7D22618E780 /* PeriodReportShare.swift */,
 			);
@@ -1802,6 +1861,8 @@
 		6BDE0CF79E8A192A3E6B8639 /* Settings */ = {
 			isa = PBXGroup;
 			children = (
+				53070F886C5E6BF82464FFD9 /* AppLockSection.swift */,
+				99419EB18278B5D07BF65760 /* DeleteAllDataSection.swift */,
 				1A7F6F930C5BEFF9A96CBDFD /* ICloudBackupSection.swift */,
 				08815E58665199B63055D801 /* SettingsJournalExport.swift */,
 				B569DDAA030C4217F07077AF /* SettingsView.swift */,
@@ -2229,6 +2290,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				41DA95A7C29163C7C1E90A2A /* AppState.swift */,
+				F1AA7B417FA12B49E3934AD9 /* QuickActions.swift */,
 				EBF90D2D9284729C26F6619A /* RootView.swift */,
 				CAA4B3CE3C304ACBFEC5F216 /* TruckoRigApp.swift */,
 				02F5A88B4493524F0C362DF1 /* UITestLaunch.swift */,
@@ -2242,6 +2304,7 @@
 				3FA5650B7CF9CE6A23F7CBCC /* ICloudMediaSync.swift */,
 				2C6378782F026A5C566BE649 /* DiagnosticReporter.swift */,
 				134A7E1A5A97B69C57CB1D06 /* LoadDocumentText.swift */,
+				F6BE746FDA24EC81EE5AA445 /* FeedbackManager.swift */,
 				0DBAAC2A642A1D5AC7EA84C6 /* AppLanguage.swift */,
 				AB5896F4057BA37FEE44208D /* AppLocale.swift */,
 				C17CD7CE457E9E43DD9FF074 /* UnitCopy.swift */,
@@ -2299,6 +2362,7 @@
 				8C9E0FFCDEAB74E4A0F037D0 /* StoreKitPremiumGateway.swift */,
 				64500F05D825DF95F6C389A4 /* TrialNotificationCenter.swift */,
 				E29F4B01496238A6D32D3C42 /* UpsellStore.swift */,
+				40B8026AE855B42133BDD4D7 /* AppLock.swift */,
 				81F739C8607C6C62816F6B63 /* PayloadSealer.swift */,
 				878FDB09292869616D901C55 /* ShareFileHash.swift */,
 				8368DBE50EE19026F2DC356A /* ShareImportContainer.swift */,
@@ -2356,8 +2420,11 @@
 				4186ACF2930E8683185DD1E2 /* XlsxTableReader.swift */,
 				818D56CE36AC99EC19BC0335 /* OfficeXMLText.swift */,
 				68D67CA07FB9A92E02357C20 /* MiscExpenseFields.swift */,
+				F943739605F5AF9D051DF949 /* FeedbackPolicy.swift */,
 				4B0DEE4348EC5F09CFBA602D /* ImprovementFeedbackMail.swift */,
 				DAF3F7C8D3E46428A287E032 /* JournalPeriodFilter.swift */,
+				51B8D72C0A106F67561CC67C /* LoadCalendarMonth.swift */,
+				F3AD29C36EE586CD9ED6E827 /* MonthWeekPicker.swift */,
 				82D6344895F51FD4C3B77CFA /* MaintenanceDrafts.swift */,
 				262C265EFD1DC3509C54223C /* MaintenanceMileage.swift */,
 				B5C98623FAD9EA8EAB92E92E /* MaintenanceModels.swift */,
@@ -2391,6 +2458,7 @@
 				A8C2A8577BDC4BDA7AA7022C /* MoneyCents.swift */,
 				2A5BC3A4152C6ADFEB9819D5 /* HomeMotivation.swift */,
 				C5CCF373B74947F4C092AAE4 /* MaintenanceReminderSchedule.swift */,
+				3F3B3D9D6EF3DF775CF9EFDC /* NotificationTapRoute.swift */,
 				318CE7356EDF251CE6E5B537 /* SmartNotifications.swift */,
 				750F30C12B791B73B6DC0324 /* AddressParser.swift */,
 				72169DFBA3460A7BBBA71BDF /* AmazonRelayParser.swift */,
@@ -2430,6 +2498,7 @@
 				32F8CECE237EBA5605EC00C0 /* PaycheckTextParser.swift */,
 				E812A5D08CD02C98B4A55AD4 /* PremiumPolicy.swift */,
 				98A9B306953DEE428BF337E4 /* PremiumUpsell.swift */,
+				34A7009B174C390BC92E9C13 /* StoreTrialLength.swift */,
 				CA5961FFC39B43FC1EE890DC /* TrialReminderPolicy.swift */,
 				9A186BE72C200226986F26A9 /* ReceiptKindClassifier.swift */,
 				178C97B43782483CF548C962 /* PeriodReport.swift */,
@@ -2448,6 +2517,7 @@
 				6D11BA4CF1D376B8AB731962 /* TelegramHTTP.swift */,
 				C288365A2FB5732B5CB82B21 /* TelegramIngest.swift */,
 				D143CA9DEAB9A70503794A90 /* TelegramLoadReview.swift */,
+				6B76D8D57F42A23F697E374C /* TelegramOnboardingFlow.swift */,
 				E3FF8DB27EA2B6CDD30E6A49 /* TelegramPartialLoad.swift */,
 				DE71D13A285D11E6AB76E54B /* TelegramRouter.swift */,
 				C1B6ED0423C2D778FE6AA316 /* TelegramRules.swift */,
@@ -2478,7 +2548,9 @@
 				7ABF502E1A6D75DC50E0BA55 /* JournalTools.swift */,
 				723E3ABDFD57587A3ABA0FE6 /* JournalView.swift */,
 				1072A860C7F70F223C7F30AB /* JournalViewModel.swift */,
+				D16543C909C5AC74EE7D70CE /* LoadCalendarSheet.swift */,
 				0102AD36EA83617733301F90 /* LoadRowView.swift */,
+				9BA137AC0065F2C6A0C23F1A /* MonthWeekPickerSheet.swift */,
 				201936C227AE65F8D8957CA1 /* PeriodReportPDF.swift */,
 				8CD6F39751EE35030387AD32 /* PeriodReportShare.swift */,
 				1ACFCEDAC512DBBC75C7B49D /* LoadCancelViews.swift */,
@@ -2499,6 +2571,8 @@
 				A6BA626E0C65B68CD84F2610 /* PrivacyView.swift */,
 				F8DE66E3C688B334B7EBDE76 /* ProfileView.swift */,
 				0E6682067DBA3801417D8711 /* ScannerView.swift */,
+				68CF9D1E3F558F07B811643D /* AppLockSection.swift */,
+				37A5D8D06D7B2D78B9F64D7C /* DeleteAllDataSection.swift */,
 				94FDF637C222F4123077FF52 /* ICloudBackupSection.swift */,
 				E30840EA4AB3D621DE11905C /* SettingsJournalExport.swift */,
 				C1AFBE27692193C5FEF14A69 /* SettingsView.swift */,
@@ -2592,8 +2666,11 @@
 				914EF882A535F3E9EE2CD43C /* XlsxTableReader.swift */,
 				6FE30C72BA92E86AEC1C4BB8 /* OfficeXMLText.swift */,
 				949385342224F4B22CC91367 /* MiscExpenseFields.swift */,
+				7E547EA871AC9EABF9D5B100 /* FeedbackPolicy.swift */,
 				86FE39933A6B058B1C919878 /* ImprovementFeedbackMail.swift */,
 				E17EB00E591CFF9B653379D4 /* JournalPeriodFilter.swift */,
+				C79764D9F40004F956FFEAFF /* LoadCalendarMonth.swift */,
+				6CCF78A850997577DA730C01 /* MonthWeekPicker.swift */,
 				5C94F81AB821570322D75A00 /* MaintenanceDrafts.swift */,
 				CDC74122105781460EF2BB15 /* MaintenanceMileage.swift */,
 				48FF384C6B0A5B6F8E535D2C /* MaintenanceModels.swift */,
@@ -2627,6 +2704,7 @@
 				D90776AC54B989617062B664 /* MoneyCents.swift */,
 				1E17F8209CA47E42FE355A00 /* HomeMotivation.swift */,
 				B51754DED1FF3FDBCD844C84 /* MaintenanceReminderSchedule.swift */,
+				E8D31BCFE76157016BB09562 /* NotificationTapRoute.swift */,
 				B61B80AFBAFDB30EDA14DBEE /* SmartNotifications.swift */,
 				751A7406ED5A667FE06A1C9E /* AddressParser.swift */,
 				E3D140902B5FFDC639A297C5 /* AmazonRelayParser.swift */,
@@ -2666,6 +2744,7 @@
 				E30A26FCD60FD94CABA82396 /* PaycheckTextParser.swift */,
 				5828558BDCE24882D893848A /* PremiumPolicy.swift */,
 				E3DFDDCF29D2B589E2A77DCA /* PremiumUpsell.swift */,
+				A6D74DBCE6E308212771F70F /* StoreTrialLength.swift */,
 				8354DDAE51D81084CD85BDF6 /* TrialReminderPolicy.swift */,
 				3CB376D9D779CBFF72C3DA28 /* ReceiptKindClassifier.swift */,
 				A4D6D5DA972EDCAFC4210333 /* PeriodReport.swift */,
@@ -2684,6 +2763,7 @@
 				1F772CFE69F635A57D6FBD4E /* TelegramHTTP.swift */,
 				2A5C20236B6C54F71794704D /* TelegramIngest.swift */,
 				F390AD87A1A2810CB9911D0F /* TelegramLoadReview.swift */,
+				5A4521701AACB39366E9B8F2 /* TelegramOnboardingFlow.swift */,
 				42F74D61AB8477081FED36F9 /* TelegramPartialLoad.swift */,
 				F788B0B8BA95E5C472405573 /* TelegramRouter.swift */,
 				BAAEFB398A55F64E95C15231 /* TelegramRules.swift */,

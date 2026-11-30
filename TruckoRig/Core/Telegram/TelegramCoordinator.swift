@@ -146,6 +146,14 @@ final class TelegramCoordinator {
         }
     }
 
+    /// Delete all data: stop polling, forget the pairing and remove the bot token from the Keychain.
+    func forgetEverything() {
+        pause()
+        prefs.clearPairing()
+        try? tokens.delete()
+        refreshLocal()
+    }
+
     func unpair() {
         prefs.clearPairing()
         refreshLocal()

@@ -17,7 +17,11 @@ struct JournalView: View {
     @State private var paywallEntry: PaywallEntry?
     @State private var showSurvey = false
     @State private var isChoosingShareFormat = false
+    @State private var isShowingCalendar = false
+    @State private var isShowingMonthPicker = false
     @State private var shareActivity: PeriodReportActivity?
+    /// Shown while the period report is built, so a slow PDF doesn't look like a dead tap (Android C8).
+    @State private var isPreparingReport = false
     /// iPad split view. The phone list uses `NavigationLink` instead.
     @State private var selectedLoadID: UUID?
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
@@ -162,6 +166,7 @@ struct JournalView: View {
                         .listRowBackground(Color.clear)
                         .swipeActions(edge: .trailing) {
                             Button(role: .destructive) {
+                                FeedbackManager.play(.swipeAction)
                                 viewModel.loadPendingDeletion = load
                             } label: {
                                 Label("action.delete", systemImage: "trash")
@@ -184,6 +189,16 @@ struct JournalView: View {
         .listStyle(.plain)
         .scrollDismissesKeyboard(.interactively)
         .scrollContentBackground(.hidden)
+        .overlay {
+            if isPreparingReport {
+                ProgressView("journal.share.preparing")
+                    .tint(Color.forestAccent)
+                    .foregroundStyle(Color.forestText)
+                    .padding(Spacing.standard)
+                    .background(Color.forestCard, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    .accessibilityIdentifier("journal.share.preparing")
+            }
+        }
         // iPad sidebar shows the journal as one column; stop cards stretching across 13 inches.
         .padReadable()
         .forestBackground()
@@ -220,6 +235,38 @@ struct JournalView: View {
         .navigationDestination(item: $tool) { tool in
             JournalToolScreen(tool: tool)
         }
+        .sheet(isPresented: $isShowingCalendar) {
+            LoadCalendarSheet(
+                loads: loads,
+                week: appState.settings.truckingWeek,
+                selectedDay: [.onDate, .calendarWeek].contains(viewModel.filter) ? viewModel.selectedDay : nil,
+                onSelectDay: { day in
+                    viewModel.selectedDay = day
+                    viewModel.filter = .onDate
+                },
+                onSelectWeek: { day in
+                    viewModel.selectedDay = day
+                    viewModel.filter = .calendarWeek
+                }
+            )
+        }
+        .sheet(isPresented: $isShowingMonthPicker) {
+            let week = appState.settings.truckingWeek
+            MonthWeekPickerSheet(
+                week: week,
+                availableYears: journalYears,
+                initialMonth: viewModel.selectedMonth ?? Date(),
+                selectedWeek: viewModel.filter == .calendarWeek ? week.week(for: viewModel.selectedDay) : nil,
+                onSelectMonth: { month in
+                    viewModel.selectedMonth = month
+                    viewModel.filter = .thisMonth
+                },
+                onSelectWeek: { ref in
+                    viewModel.selectedDay = week.startDate(of: ref) ?? viewModel.selectedDay
+                    viewModel.filter = .calendarWeek
+                }
+            )
+        }
         .sheet(isPresented: $isAddingLoad) {
             AddLoadView()
                 .presentationDetents([.large])
@@ -239,7 +286,10 @@ struct JournalView: View {
             isPresented: .isPresented($model.loadPendingDeletion),
             titleVisibility: .visible
         ) {
-            Button("action.delete", role: .destructive) { deletePending() }
+            Button("action.delete", role: .destructive) {
+                FeedbackManager.play(.deleteGesture)
+                deletePending()
+            }
             Button("action.cancel", role: .cancel) {}
         } message: {
             Text(viewModel.loadPendingDeletion?.tripId ?? "")
@@ -336,6 +386,17 @@ struct JournalView: View {
                 .font(.appCaptionMedium)
                 Spacer(minLength: 8)
                 Button {
+                    isShowingCalendar = true
+                } label: {
+                    Image(systemName: "calendar")
+                        .font(.system(size: 18, weight: .medium))
+                        .foregroundStyle(Color.forestText)
+                        .minimumHitTarget()
+                }
+                .buttonStyle(.borderless)
+                .accessibilityLabel("journal.calendar.open")
+                .accessibilityIdentifier("journalCalendar")
+                Button {
                     isChoosingShareFormat = true
                 } label: {
                     Image(systemName: "square.and.arrow.up")
@@ -354,6 +415,7 @@ struct JournalView: View {
                     dateChip("journal.filter.thisWeek", .thisWeek)
                     dateChip("journal.filter.onDate", .onDate)
                     dateChip("journal.filter.range", .dateRange)
+                    monthChip
                 }
             }
             if model.filter == .onDate || model.filter == .calendarWeek {
@@ -364,6 +426,38 @@ struct JournalView: View {
                 DatePicker("journal.filter.to", selection: $model.rangeEnd, in: model.rangeStart..., displayedComponents: .date)
             }
         }
+    }
+
+    /// Opens the month / week-of-month picker; shows the chosen month while it is active.
+    private var monthChip: some View {
+        let active = viewModel.filter == .thisMonth && viewModel.selectedMonth != nil
+        let title: String = {
+            guard active, let month = viewModel.selectedMonth else {
+                return String(localized: "journal.monthPicker.chip")
+            }
+            let calendar = appState.settings.truckingWeek.calendar
+            return DateUtils.string(month, format: "LLLL yyyy", locale: AppLocale.locale, calendar: calendar)
+                .capitalized(with: AppLocale.locale)
+        }()
+        return Button {
+            isShowingMonthPicker = true
+        } label: {
+            Text(verbatim: title)
+                .font(.appCaptionMedium)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 8)
+                .foregroundStyle(active ? Color.forestOnPrimary : Color.forestText)
+                .background(
+                    active ? AnyShapeStyle(Color.forestPrimary) : AnyShapeStyle(Color.forestSurfaceMuted),
+                    in: Capsule()
+                )
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("journalMonthPicker")
+    }
+
+    private var journalYears: [Int] {
+        Array(Set(loads.map(\.year))).sorted()
     }
 
     private func dateChip(_ key: LocalizedStringKey, _ filter: JournalViewModel.Filter) -> some View {
@@ -427,13 +521,23 @@ struct JournalView: View {
         EmptyStateView(
             systemImage: "magnifyingglass",
             title: "journal.noResults.title",
-            message: "journal.noResults.message"
+            message: "journal.noResults.message",
+            actionTitle: "journal.noResults.reset",
+            action: resetSearchAndFilter,
+            actionIdentifier: "journal.noResults.reset"
         )
         .listRowBackground(Color.clear)
         .listRowSeparator(.hidden)
     }
 
-    private func revealSharedLoad(using proxy: ScrollViewProxy) {
+    /// Android C9 parity: an empty filtered list offers one tap back to every load.
+    private func resetSearchAndFilter() {
+        viewModel.searchText = ""
+        viewModel.filter = .all
+        isSearching = false
+    }
+
+        private func revealSharedLoad(using proxy: ScrollViewProxy) {
         guard let id = appState.highlightedLoadIDs.first else { return }
         isSearching = false
         viewModel.searchText = ""
@@ -469,13 +573,17 @@ struct JournalView: View {
     }
 
     private func presentShare(_ format: PeriodReportShare.Format) async {
+        guard !isPreparingReport else { return }
+        isPreparingReport = true
+        defer { isPreparingReport = false }
         let settings = appState.settings
         let week = settings.truckingWeek
         let now = Date()
         let scope = PeriodReportBuilder.scope(
             home: PeriodReportShare.homePeriod(for: viewModel.filter),
             selectedDay: viewModel.selectedDay,
-            now: now,
+            // A month picked in the month picker shares that month, not the current one.
+            now: viewModel.filter == .thisMonth ? (viewModel.selectedMonth ?? now) : now,
             week: week
         )
         let request = PeriodReportShare.request(

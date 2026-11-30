@@ -357,6 +357,25 @@ public enum TelegramRouter {
                 )))
                 return steps
             }
+            if TelegramFiles.isCSV(name: update.documentFileName, mime: update.documentMimeType) {
+                // A CSV is a bulk import only inside an /import session; a stray CSV gets the hint.
+                guard context.importActive else {
+                    return [.send(chatId: update.chatId, text: TelegramCopy.text("sync_doc_not_supported", language))]
+                }
+                if let size = update.documentFileSize, size > TelegramBotAPI.importMaxBytes {
+                    let tooLarge = TelegramCopy.text("sync_import_file_too_large", language, "10")
+                    return [.send(chatId: update.chatId, text: tooLarge)]
+                }
+                return [.fetch(TelegramFetch(
+                    chatId: update.chatId,
+                    fileId: fileId,
+                    fileName: update.documentFileName,
+                    mime: update.documentMimeType,
+                    size: update.documentFileSize,
+                    date: update.messageDateSeconds,
+                    bulk: true
+                ))]
+            }
             if TelegramFiles.isExportText(name: update.documentFileName, mime: update.documentMimeType) {
                 return [.fetch(TelegramFetch(
                     chatId: update.chatId,

@@ -44,8 +44,11 @@ struct LegalDocumentLinks: View {
 struct SubscriptionLegalNotice: View {
     /// StoreKit price. `nil` (not loaded) keeps the terms without a number.
     var priceText: String?
+    /// The plan has a free introductory offer (StoreKit). Name kept from the free-month era.
     var includesFreeMonth: Bool
     var plan: PremiumPlan = .monthly
+    /// StoreKit's trial length; `nil` uses the plan's fallback (7 days month, 14 days year).
+    var trialLength: StoreTrialLength? = nil
     var textColor: Color = .forestTextSecondary
     var linkColor: Color = .forestPrimary
 
@@ -61,14 +64,25 @@ struct SubscriptionLegalNotice: View {
     }
 
     private var disclosure: LocalizedStringKey {
+        let trial = StoreTrialText.phrase(StoreTrialLength.resolved(trialLength, plan: plan))
         guard let priceText else {
-            return includesFreeMonth ? "premium.legal.trial.noPrice" : "premium.legal.paid.noPrice"
+            return includesFreeMonth ? "premium.legal.trial.noPrice \(trial)" : "premium.legal.paid.noPrice"
         }
         switch (plan, includesFreeMonth) {
-        case (.monthly, true): return "premium.legal.trial \(priceText)"
+        case (.monthly, true): return "premium.legal.trial \(trial) \(priceText)"
         case (.monthly, false): return "premium.legal.paid \(priceText)"
-        case (.annual, true): return "premium.legal.annual.trial \(priceText)"
+        case (.annual, true): return "premium.legal.annual.trial \(trial) \(priceText)"
         case (.annual, false): return "premium.legal.annual.paid \(priceText)"
         }
+    }
+}
+
+/// «7 дней», «14 дней», «1 месяц» — the free-trial length as words, for the paywall copy.
+enum StoreTrialText {
+    static func phrase(_ length: StoreTrialLength) -> String {
+        if let months = length.months {
+            return String(localized: "premium.trial.months \(months)")
+        }
+        return String(localized: "premium.touch.days \(length.days)")
     }
 }

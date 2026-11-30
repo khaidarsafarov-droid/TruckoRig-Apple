@@ -148,8 +148,9 @@ final class PaywallFeatureListTests: XCTestCase {
         for (locale, title) in terms {
             XCTAssertEqual(Self.text("premium.legal.terms", locale: locale), title, locale)
         }
-        let trial = Self.text("premium.legal.trial %@", locale: "en")
-        XCTAssertTrue(trial.contains("%@"))
+        let trial = Self.text("premium.legal.trial %@ %@", locale: "en")
+        // Trial length and price both come from StoreKit: two placeholders.
+        XCTAssertEqual(trial.components(separatedBy: "%@").count - 1, 2)
         XCTAssertTrue(trial.localizedCaseInsensitiveContains("month"))
         XCTAssertTrue(trial.localizedCaseInsensitiveContains("free"))
         XCTAssertTrue(trial.localizedCaseInsensitiveContains("Settings"))
@@ -158,8 +159,12 @@ final class PaywallFeatureListTests: XCTestCase {
         XCTAssertTrue(paid.localizedCaseInsensitiveContains("month"))
         XCTAssertTrue(paid.localizedCaseInsensitiveContains("Settings"))
         for locale in ["ru", "es", "fr"] {
-            XCTAssertNotEqual(Self.text("premium.legal.trial %@", locale: locale), trial, locale)
-            XCTAssertTrue(Self.text("premium.legal.trial %@", locale: locale).contains("%@"), locale)
+            XCTAssertNotEqual(Self.text("premium.legal.trial %@ %@", locale: locale), trial, locale)
+            XCTAssertEqual(
+                Self.text("premium.legal.trial %@ %@", locale: locale).components(separatedBy: "%@").count - 1,
+                2,
+                locale
+            )
             XCTAssertTrue(Self.text("premium.legal.paid %@", locale: locale).contains("%@"), locale)
         }
     }
@@ -193,12 +198,10 @@ final class PaywallFeatureListTests: XCTestCase {
     ]
 
     private static let body: [(String, String)] = [
-        ("en", "The first month is free. After that, the App Store charges the price shown on the button "
-            + "for your country."),
-        ("ru", "Первый месяц бесплатно. Дальше App Store списывает цену с кнопки — она зависит от вашей страны."),
-        ("es", "El primer mes es gratis. Después, el App Store cobra el precio del botón para tu país."),
-        ("fr", "Le premier mois est gratuit. Ensuite, l'App Store facture le prix indiqué sur le bouton "
-            + "pour votre pays."),
+        ("en", "The App Store charges the price shown on the button for your country."),
+        ("ru", "App Store списывает цену с кнопки — она зависит от вашей страны."),
+        ("es", "El App Store cobra el precio del botón para tu país."),
+        ("fr", "L'App Store facture le prix indiqué sur le bouton pour votre pays."),
     ]
 
     /// locale, title, benefit. Order matches `PaywallFeature.allCases`.

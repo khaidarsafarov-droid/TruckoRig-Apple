@@ -23,14 +23,10 @@ struct TaxTrackerView: View {
     /// French captions only when the driver is actually in French. English and Russian
     /// keep the workbook text they already get.
     private var exportLanguage: AccountantWorkbookLanguage {
-        switch appState.settings.language {
-        case .french:
-            return .french
-        case .system where Locale.preferredLanguages.first?.hasPrefix("fr") == true:
-            return .french
-        default:
-            return .russian
-        }
+        AccountantWorkbookLanguage.resolve(
+            appLanguageTag: appState.settings.language.localeIdentifier,
+            preferredLanguages: Locale.preferredLanguages
+        )
     }
 
     /// Reporting week-year, matching Android `getLoadsByWeekYearOnce`.
@@ -62,6 +58,11 @@ struct TaxTrackerView: View {
             excluded: Set(overrides.filter { !$0.included }.map(\.isoDate))
         )
         return PerDiemDayOverrides.apply(autoDates: autoDates, snapshot: snapshot)
+    }
+
+    /// True when at least one paycheck this year has no gross, so the estimate counts its net amount.
+    private var usesNetPay: Bool {
+        paychecksThisYear.contains { ($0.grossAmount ?? 0) <= 0 }
     }
 
     private var estimate: TaxEstimate {
@@ -98,7 +99,13 @@ struct TaxTrackerView: View {
                     SoftCard {
                         Text("tax.nextQuarter \(estimate.nextQuarterLabel)")
                             .font(.appHeadline)
-                        Text("tax.inDays \(estimate.daysUntilNextQuarter)")
+                        Group {
+                            if estimate.daysUntilNextQuarter == 0 {
+                                Text("tax.dueToday")
+                            } else {
+                                Text("tax.inDays \(estimate.daysUntilNextQuarter)")
+                            }
+                        }
                             .font(.appCaption)
                             .foregroundStyle(Color.forestTextSecondary)
                     }
@@ -108,6 +115,12 @@ struct TaxTrackerView: View {
                     Text(Formatters.moneyPrecise(estimate.grossIncome))
                         .font(.appTitle)
                         .foregroundStyle(Color.forestPrimary)
+                    if usesNetPay {
+                        // Android D55: no Gross field; say honestly that take-home pay stands in for it.
+                        Text("tax.income.netNote")
+                            .font(.appCaption)
+                            .foregroundStyle(Color.forestTextSecondary)
+                    }
                 }
                 SoftCard {
                     Text("tax.deductions").font(.appHeadline)
@@ -169,6 +182,7 @@ struct TaxTrackerView: View {
             Text(String(year)).font(.appHeadline)
             Spacer()
             Button { shiftYear(1) } label: { Image(systemName: "chevron.right") }
+                .disabled(year >= calendar.component(.year, from: Date()))
         }
         .foregroundStyle(Color.forestText)
     }
@@ -207,6 +221,7 @@ struct TaxTrackerView: View {
             Button { shiftMonth(1) } label: {
                 Image(systemName: "chevron.right").minimumHitTarget()
             }
+            .disabled(isCurrentOrLaterMonth)
         }
     }
 
@@ -222,6 +237,7 @@ struct TaxTrackerView: View {
     private func dayButton(_ day: Int) -> some View {
         let iso = String(format: "%04d-%02d-%02d", year, month, day)
         let on = effectiveDates.contains(iso)
+        let future = isFuture(day)
         return Button {
             toggle(iso)
         } label: {
@@ -233,11 +249,13 @@ struct TaxTrackerView: View {
                     on ? AnyShapeStyle(Color.forestPrimary) : AnyShapeStyle(Color.forestSurfaceMuted),
                     in: Circle()
                 )
-                .foregroundStyle(on ? Color.forestOnPrimary : Color.forestText)
+                .foregroundStyle(on ? Color.forestOnPrimary : (future ? Color.forestTextSecondary : Color.forestText))
+                .opacity(future ? 0.45 : 1)
                 .frame(maxWidth: .infinity, minHeight: 44)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .disabled(future)
         .accessibilityLabel(iso)
     }
 
@@ -263,6 +281,18 @@ struct TaxTrackerView: View {
         }
     }
 
+    /// Per diem is for days already on the road: no marking or paging into the future (Android D57).
+    private func isFuture(_ day: Int) -> Bool {
+        let today = calendar.dateComponents([.year, .month, .day], from: Date())
+        let current = (today.year ?? 0, today.month ?? 0, today.day ?? 0)
+        return (year, month, day) > current
+    }
+
+    private var isCurrentOrLaterMonth: Bool {
+        let today = calendar.dateComponents([.year, .month], from: Date())
+        return (year, month) >= (today.year ?? 0, today.month ?? 0)
+    }
+
     private func shiftMonth(_ delta: Int) {
         month += delta
         if month < 1 {
@@ -275,7 +305,7 @@ struct TaxTrackerView: View {
     }
 
     private func toggle(_ iso: String) {
-        guard iso.count == 10 else { return }
+        guard iso.count == 10, let day = Int(iso.suffix(2)), !isFuture(day) else { return }
         do {
             try appState.financeRepository().togglePerDiem(
                 isoDate: iso,
@@ -298,29 +328,34 @@ struct TaxTrackerView: View {
                         .font(.appHeadline)
                         .padding(.top, Spacing.tight)
                     sendCheck("tax.send.all", checked: sendAll, enabled: !isExporting) {
-                        sendAll.toggle()
-                        if sendAll {
-                            sendLoads = true
-                            sendDiesel = true
-                            sendPerDiem = true
-                            sendMaintenance = true
-                        }
+                        // "Everything" is derived from the sections and never locks them (Android D56).
+                        let turnOn = !sendAll
+                        sendLoads = turnOn
+                        sendDiesel = turnOn
+                        sendPerDiem = turnOn
+                        sendMaintenance = turnOn
+                        syncAllFromParts()
                     }
-                    sendCheck("tax.send.loads", checked: sendLoads, enabled: !isExporting && !sendAll) {
+                    sendCheck("tax.send.loads", checked: sendLoads, enabled: !isExporting) {
                         sendLoads.toggle()
                         syncAllFromParts()
                     }
-                    sendCheck("tax.send.diesel", checked: sendDiesel, enabled: !isExporting && !sendAll) {
+                    sendCheck("tax.send.diesel", checked: sendDiesel, enabled: !isExporting) {
                         sendDiesel.toggle()
                         syncAllFromParts()
                     }
-                    sendCheck("tax.send.perDiem", checked: sendPerDiem, enabled: !isExporting && !sendAll) {
+                    sendCheck("tax.send.perDiem", checked: sendPerDiem, enabled: !isExporting) {
                         sendPerDiem.toggle()
                         syncAllFromParts()
                     }
-                    sendCheck("tax.send.maintenance", checked: sendMaintenance, enabled: !isExporting && !sendAll) {
+                    sendCheck("tax.send.maintenance", checked: sendMaintenance, enabled: !isExporting) {
                         sendMaintenance.toggle()
                         syncAllFromParts()
+                    }
+                    if !canSend {
+                        Text("tax.send.noneSelected")
+                            .font(.appCaption)
+                            .foregroundStyle(Color.forestError)
                     }
                     Text("tax.send.apps")
                         .font(.appCaption)

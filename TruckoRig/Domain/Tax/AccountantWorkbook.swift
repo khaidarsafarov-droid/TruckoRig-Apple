@@ -105,11 +105,22 @@ public struct AccountantWorkbookInput: Equatable, Sendable {
 
 /// Excel workbook with the same sheets, columns, headers, totals and file-name label as
 /// Android `AccountantWorkbookBuilder`. The container is OOXML `.xlsx` rather than SpreadsheetML `.xls`.
-/// Captions inside the accountant workbook. `.russian` is the text every existing
-/// language already receives. `.french` translates those captions only.
-public enum AccountantWorkbookLanguage: Sendable {
+/// Captions inside the accountant workbook, in the app language (Android B13 parity).
+public enum AccountantWorkbookLanguage: Sendable, CaseIterable {
     case russian
+    case english
     case french
+    case spanish
+
+    /// Workbook captions follow the app language: the forced app language first, then the device list.
+    /// Languages the app doesn't ship fall back to English.
+    public static func resolve(appLanguageTag: String?, preferredLanguages: [String]) -> AccountantWorkbookLanguage {
+        let tag = (appLanguageTag ?? preferredLanguages.first ?? "en").lowercased()
+        if tag.hasPrefix("ru") { return .russian }
+        if tag.hasPrefix("fr") { return .french }
+        if tag.hasPrefix("es") { return .spanish }
+        return .english
+    }
 }
 
 public struct AccountantWorkbookCopy: Equatable, Sendable {
@@ -246,10 +257,88 @@ public struct AccountantWorkbookCopy: Equatable, Sendable {
         metricDiscountPrice: "Prix avec rabais / L"
     )
 
+    public static let english = AccountantWorkbookCopy(
+        summaryTitle: "TruckoRig — report for the accountant",
+        year: "Year",
+        grossIncome: "Gross income (paychecks), USD",
+        loadCount: "Loads",
+        loadSum: "Load rates total, USD",
+        dieselCount: "Diesel fills",
+        dieselSum: "Diesel total, USD",
+        perDiemDays: "Days on the road (per diem)",
+        perDiemRate: "Per diem rate, USD/day",
+        perDiemSum: "Per diem total, USD",
+        maintenanceCount: "Maintenance records",
+        maintenanceSum: "Maintenance total, USD",
+        hintLabel: "Note",
+        hint: "Each sheet is a separate table. Open it in Excel or Google Sheets. "
+            + "Send it by Telegram, WhatsApp or email.",
+        summarySheet: "Summary",
+        loadsSheet: "Loads",
+        loadsHeader: ["Date", "Trip ID", "Route", "Rate, USD", "Miles", "RPM", "Days on trip"],
+        dieselSheet: "Diesel",
+        dieselHeader: [
+            "Week", "Year", "Week start", "Week end", "Amount, USD",
+            "Gallons", "Price / gal", "Discounted price / gal", "Savings, USD", "Location",
+        ],
+        perDiemSheet: "Per diem",
+        perDiemHeader: ["Day on the road", "Rate, USD", "Amount, USD"],
+        maintenanceSheet: "Maintenance",
+        maintenanceHeader: ["Service date", "Service", "Description", "Amount, USD"],
+        total: "TOTAL",
+        perDiemDayOne: "day",
+        perDiemDayOther: "days",
+        metricDistance: "Kilometers",
+        metricRate: "$/km",
+        metricVolume: "Liters",
+        metricPrice: "Price / L",
+        metricDiscountPrice: "Discounted price / L"
+    )
+
+    public static let spanish = AccountantWorkbookCopy(
+        summaryTitle: "TruckoRig — informe para el contador",
+        year: "Año",
+        grossIncome: "Ingreso bruto (pagos), USD",
+        loadCount: "Cargas",
+        loadSum: "Suma de tarifas, USD",
+        dieselCount: "Cargas de diésel",
+        dieselSum: "Diésel total, USD",
+        perDiemDays: "Días en ruta (viáticos)",
+        perDiemRate: "Tarifa de viáticos, USD/día",
+        perDiemSum: "Viáticos totales, USD",
+        maintenanceCount: "Registros de mantenimiento",
+        maintenanceSum: "Mantenimiento total, USD",
+        hintLabel: "Nota",
+        hint: "Cada hoja es una tabla aparte. Ábrala en Excel o Google Sheets. "
+            + "Envíela por Telegram, WhatsApp o correo.",
+        summarySheet: "Resumen",
+        loadsSheet: "Cargas",
+        loadsHeader: ["Fecha", "Trip ID", "Ruta", "Tarifa, USD", "Millas", "RPM", "Días en ruta"],
+        dieselSheet: "Diésel",
+        dieselHeader: [
+            "Semana", "Año", "Inicio de semana", "Fin de semana", "Monto, USD",
+            "Galones", "Precio / gal", "Precio con descuento / gal", "Ahorro, USD", "Lugar",
+        ],
+        perDiemSheet: "Viáticos",
+        perDiemHeader: ["Día en ruta", "Tarifa, USD", "Monto, USD"],
+        maintenanceSheet: "Mantenimiento",
+        maintenanceHeader: ["Fecha de servicio", "Servicio", "Descripción", "Monto, USD"],
+        total: "TOTAL",
+        perDiemDayOne: "día",
+        perDiemDayOther: "días",
+        metricDistance: "Kilómetros",
+        metricRate: "$/km",
+        metricVolume: "Litros",
+        metricPrice: "Precio / L",
+        metricDiscountPrice: "Precio con descuento / L"
+    )
+
     public static func resolve(_ language: AccountantWorkbookLanguage) -> AccountantWorkbookCopy {
         switch language {
         case .russian: return .russian
+        case .english: return .english
         case .french: return .french
+        case .spanish: return .spanish
         }
     }
 }

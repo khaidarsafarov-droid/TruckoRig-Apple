@@ -72,8 +72,14 @@ final class JournalViewModel {
     }
 
     var searchText = ""
-    var filter: Filter = .all
+    var filter: Filter = .all {
+        didSet {
+            if oldValue == .thisMonth, filter != .thisMonth { selectedMonth = nil }
+        }
+    }
     var selectedDay = Date()
+    /// Month chosen in the month picker for the "This month" slice; nil = the current month.
+    var selectedMonth: Date?
     var rangeStart = Date()
     var rangeEnd = Date()
     var loadPendingDeletion: Load?
@@ -108,7 +114,7 @@ final class JournalViewModel {
             week: week,
             rangeStart: rangeStart,
             rangeEnd: rangeEnd,
-            now: now,
+            now: filter == .thisMonth ? (selectedMonth ?? now) : now,
             end: finish,
             reportingWeek: WeekRef(weekNumber: load.weekNumber, year: load.year)
         ) else { return false }

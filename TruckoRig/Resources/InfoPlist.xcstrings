@@ -1,6 +1,35 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "NSFaceIDUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TruckoRig uses Face ID to unlock your journal when you turn on the app lock."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TruckoRig usa Face ID para desbloquear tu diario cuando activas el bloqueo de la app."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TruckoRig utilise Face ID pour déverrouiller votre journal lorsque le verrouillage de l’app est activé."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TruckoRig использует Face ID, чтобы открыть журнал, когда включена блокировка приложения."
+          }
+        }
+      }
+    },
     "NSCameraUsageDescription": {
       "extractionState": "manual",
       "localizations": {

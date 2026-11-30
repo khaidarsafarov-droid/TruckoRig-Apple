@@ -15,34 +15,45 @@ public enum TelegramMenu {
     public static let legacyImport = "📥 Импорт"
     public static let legacyRestore = "🔄 Восстановить"
 
+    /// Menu rows: command, then en / ru / es / fr descriptions (Android D70 parity, includes /stats).
+    private static let menuCommands: [(String, String, String, String, String)] = [
+        ("start", "Start", "Начать", "Empezar", "Démarrer"),
+        ("help", "How to use the bot", "Как пользоваться ботом", "Cómo usar el bot",
+         "Mode d'emploi du bot"),
+        ("status", "Data count in the app", "Сколько данных в приложении", "Datos en la app",
+         "Nombre de dossiers dans l'app"),
+        ("stats", "Week totals", "Итоги за неделю", "Totales de la semana", "Totaux de la semaine"),
+        ("import", "Bulk import loads", "Массовый импорт грузов", "Importar cargas",
+         "Importation groupée de voyages"),
+        ("cancel", "Cancel import or a pending question", "Отменить импорт или вопрос",
+         "Cancelar importación o pregunta", "Annuler l'importation ou une question en cours"),
+    ]
+
+    /// Telegram language codes that get their own command menu on top of the English default.
+    public static let menuLanguageCodes = ["ru", "es", "fr"]
+
     public static func commandsJSON() -> String {
-        let commands: [(String, String)] = [
-            ("start", "Start"),
-            ("help", "How to use the bot"),
-            ("status", "Data count in the app"),
-            ("import", "Bulk import loads"),
-            ("cancel", "Cancel import or a pending question"),
-        ]
-        let rows = commands.map { #"{"command":"\#($0.0)","description":"\#($0.1)"}"# }
+        commandsJSON(languageCode: "")
+    }
+
+    /// Command menu in the chat's language. Unknown codes fall back to English.
+    public static func commandsJSON(languageCode: String) -> String {
+        let lang = languageCode.lowercased().split(separator: "-").first.map(String.init) ?? ""
+        let rows = menuCommands.map { row -> String in
+            let description: String
+            switch lang {
+            case "ru": description = row.2
+            case "es": description = row.3
+            case "fr": description = row.4
+            default: description = row.1
+            }
+            return #"{"command":"\#(row.0)","description":"\#(jsonEscaped(description))"}"#
+        }
         return "[" + rows.joined(separator: ",") + "]"
     }
 
-    /// French command menu. `commandsJSON()` stays the English menu the bot already registers.
-    public static func commandsJSON(languageCode: String) -> String {
-        let commands: [(String, String)]
-        if languageCode == "fr" {
-            commands = [
-                ("start", "Démarrer"),
-                ("help", "Mode d'emploi du bot"),
-                ("status", "Nombre de dossiers dans l'app"),
-                ("import", "Importation groupée de voyages"),
-                ("cancel", "Annuler l'importation ou une question en cours"),
-            ]
-        } else {
-            return commandsJSON()
-        }
-        let rows = commands.map { #"{"command":"\#($0.0)","description":"\#($0.1)"}"# }
-        return "[" + rows.joined(separator: ",") + "]"
+    private static func jsonEscaped(_ text: String) -> String {
+        text.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "\"", with: "\\\"")
     }
 
     public static let removeKeyboardJSON = #"{"remove_keyboard":true}"#
@@ -76,12 +87,19 @@ public enum TelegramMenu {
         return trimmed
     }
 
+    static let maxRestoreWords = 5
+
     public static func isRestoreRequest(_ text: String) -> Bool {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         if isSlash(trimmed, "/restore") || isSlash(trimmed, "/восстановить") { return true }
+        // Whole short message only: one line, a few words, whole word (so "restored" or a long
+        // load text that mentions restoring does not switch the chat into restore mode).
+        if trimmed.contains("\n") { return false }
         let normalized = normalize(trimmed)
         if normalized.isEmpty { return false }
-        return ["востонави", "восстанови", "восстановить", "восстановление", "restore"].contains { normalized.contains($0) }
+        let words = normalized.split(separator: " ").map(String.init)
+        if words.isEmpty || words.count > maxRestoreWords { return false }
+        return words.contains { $0 == "restore" || $0.hasPrefix("восстанов") || $0.hasPrefix("востонав") }
     }
 
     public static func isSlash(_ text: String, _ command: String) -> Bool {
@@ -308,6 +326,14 @@ public enum TelegramFiles {
         let file = (name ?? "").lowercased()
         let type = (mime ?? "").lowercased()
         return file.hasSuffix(".txt") || type == "text/plain" || file.contains("trucklog_export") || file.contains("truckerload_export")
+    }
+
+    /// Spreadsheet CSV (Android B21 parity). Telegram often sends CSV as octet-stream or Excel MIME.
+    public static func isCSV(name: String?, mime: String?) -> Bool {
+        let file = baseName(name)
+        let type = (mime ?? "").lowercased()
+        if ["text/csv", "text/comma-separated-values", "application/csv", "text/x-csv"].contains(type) { return true }
+        return file.hasSuffix(".csv")
     }
 
     public static func isChatExport(name: String?) -> Bool {

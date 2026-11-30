@@ -1,3 +1,4 @@
+import AVFoundation
 import SwiftUI
 import UIKit
 
@@ -25,6 +26,8 @@ struct CameraView: View {
     @State private var flash = CameraFlashMode.off
     @State private var captureID = 0
     @State private var showLibrary = false
+    /// Camera access turned off in Settings: explain it instead of a black preview (Android C24).
+    @State private var cameraDenied = CameraPermission.isDenied
     @State private var shareItems: [Any] = []
     @State private var isSharing = false
 
@@ -45,6 +48,8 @@ struct CameraView: View {
                     .padding(Spacing.standard)
                 }
                 .forestBackground()
+            } else if cameraAvailable && cameraDenied {
+                deniedView
             } else if cameraAvailable {
                 liveCamera
             } else {
@@ -69,7 +74,11 @@ struct CameraView: View {
                 }
             }
         }
-        .task { prepare() }
+        .task {
+            // Only devices with a camera ask; the simulator and camera-less iPads go straight to the library.
+            if cameraAvailable { cameraDenied = await CameraPermission.resolveDenied() }
+            prepare()
+        }
         .sheet(isPresented: $showLibrary) {
             ImagePicker(sourceType: .photoLibrary) { image in
                 Task { await process(image) }
@@ -158,6 +167,27 @@ struct CameraView: View {
                 .accessibilityLabel("camera.shutter")
             }
         }
+    }
+
+    private var deniedView: some View {
+        VStack(spacing: Spacing.standard) {
+            EmptyStateView(
+                systemImage: "camera",
+                title: "camera.denied.title",
+                message: "camera.denied.message",
+                actionTitle: "camera.denied.settings",
+                action: {
+                    guard let url = URL(string: UIApplication.openSettingsURLString) else { return }
+                    UIApplication.shared.open(url)
+                },
+                actionIdentifier: "camera.denied.settings"
+            )
+            Button("camera.openLibrary") { showLibrary = true }
+                .buttonStyle(.softSecondary)
+        }
+        .padding(Spacing.standard)
+        .frame(maxHeight: .infinity, alignment: .center)
+        .forestBackground()
     }
 
     private var unavailable: some View {
@@ -400,4 +430,26 @@ struct ActivityShare: UIViewControllerRepresentable {
     }
 
     func updateUIViewController(_ controller: UIActivityViewController, context: Context) {}
+}
+
+/// Camera permission as the camera screen needs it: denied or restricted means no live preview.
+enum CameraPermission {
+    static var isDenied: Bool {
+        switch AVCaptureDevice.authorizationStatus(for: .video) {
+        case .denied, .restricted: return true
+        default: return false
+        }
+    }
+
+    /// Asks once when the choice is still open; returns true when the camera can't be used.
+    static func resolveDenied() async -> Bool {
+        switch AVCaptureDevice.authorizationStatus(for: .video) {
+        case .notDetermined:
+            return !(await AVCaptureDevice.requestAccess(for: .video))
+        case .denied, .restricted:
+            return true
+        default:
+            return false
+        }
+    }
 }

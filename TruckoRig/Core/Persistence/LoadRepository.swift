@@ -95,6 +95,7 @@ struct LoadRepository {
 
         try persist(load)
         PickupAlarmCenter.schedule(for: load)
+        FeedbackManager.post(.loadAdded)
         return load
     }
 

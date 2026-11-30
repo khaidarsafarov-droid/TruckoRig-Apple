@@ -93,6 +93,53 @@ final class TelegramTests: XCTestCase {
         XCTAssertTrue(TelegramMenu.isRestoreRequest("/restore"))
         XCTAssertTrue(TelegramMenu.isRestoreRequest("please restore"))
         XCTAssertFalse(TelegramMenu.isRestoreRequest("/help"))
+        XCTAssertTrue(TelegramMenu.isRestoreRequest("Восстанови"))
+        XCTAssertTrue(TelegramMenu.isRestoreRequest("востонавить грузы"))
+        // Whole short message only (Android B20 parity).
+        XCTAssertFalse(TelegramMenu.isRestoreRequest("restored"))
+        XCTAssertFalse(TelegramMenu.isRestoreRequest("Load 123 restored by broker"))
+        XCTAssertFalse(TelegramMenu.isRestoreRequest("please restore the load from Dallas TX to Austin TX rate 2500"))
+        XCTAssertFalse(TelegramMenu.isRestoreRequest("Rate 2500\nrestore"))
+    }
+
+    func testCSVImportOnlyInsideImportSession() {
+        XCTAssertTrue(TelegramFiles.isCSV(name: "loads.CSV", mime: "application/octet-stream"))
+        XCTAssertTrue(TelegramFiles.isCSV(name: "export", mime: "text/csv"))
+        XCTAssertFalse(TelegramFiles.isCSV(name: "messages.html", mime: "text/html"))
+        let update = TelegramUpdate(
+            updateId: 5, chatId: "7", chatType: "private", text: "",
+            documentFileId: "f1", documentFileName: "journal.csv", documentMimeType: "text/comma-separated-values",
+            documentFileSize: 2_000
+        )
+        let idle = TelegramRouter.steps(for: update, context: TelegramRouterContext(boundChatId: 7, language: .en))
+        XCTAssertFalse(idle.contains { if case .fetch = $0 { return true } else { return false } })
+        XCTAssertTrue(idle.contains(.send(chatId: "7", text: TelegramCopy.text("sync_doc_not_supported", .en))))
+        let importing = TelegramRouter.steps(
+            for: update,
+            context: TelegramRouterContext(boundChatId: 7, importActive: true, language: .en)
+        )
+        let fetches = importing.compactMap { step -> TelegramFetch? in
+            if case .fetch(let fetch) = step { return fetch } else { return nil }
+        }
+        XCTAssertEqual(fetches.count, 1)
+        XCTAssertEqual(fetches.first?.bulk, true)
+    }
+
+    func testCSVLoadsFromJournalExport() {
+        let csv = """
+        trip_id,date,point_a,point_b,total_rate,total_miles,rpm,stops,week,year
+        T-100,2026-11-02,"Dallas, TX","Austin, TX",1500.50,195.5,7.67,2,45,2026
+        T-200,2026-11-03,"Reno, NV","Boise, ID",0,400,0,2,45,2026
+        T-100,2026-11-02,"Dallas, TX","Austin, TX",1600,195.5,8.18,2,45,2026
+        """
+        XCTAssertTrue(TelegramExportText.looksLikeCSV(csv))
+        XCTAssertFalse(TelegramExportText.looksLikeCSV("Load 123\nRate $2500"))
+        let loads = TelegramExportText.csvLoads(csv)
+        XCTAssertEqual(loads.count, 1)
+        XCTAssertEqual(loads.first?.totalRate, 1600)
+        XCTAssertEqual(loads.first?.totalMiles ?? 0, 195.5, accuracy: 0.001)
+        XCTAssertEqual(loads.first?.pointA, "Dallas, TX")
+        XCTAssertNotNil(loads.first?.date)
     }
 
     func testSyncPolicy() {
@@ -263,7 +310,16 @@ final class TelegramTests: XCTestCase {
         XCTAssertEqual(TelegramIngest.fieldLabel("rate", .ru), "ставка")
 
         XCTAssertEqual(TelegramMenu.commandsJSON(languageCode: "en"), TelegramMenu.commandsJSON())
-        XCTAssertEqual(TelegramMenu.commandsJSON(languageCode: "ru"), TelegramMenu.commandsJSON())
+        XCTAssertTrue(TelegramMenu.commandsJSON(languageCode: "ru").contains("Начать"))
+        XCTAssertTrue(TelegramMenu.commandsJSON(languageCode: "es").contains("Empezar"))
+        XCTAssertTrue(TelegramMenu.commandsJSON(languageCode: "pt-BR").contains("Start"))
+        XCTAssertTrue(TelegramMenu.commandsJSON().contains(#""command":"stats""#))
+        XCTAssertEqual(TelegramMenu.menuLanguageCodes, ["ru", "es", "fr"])
+        for code in ["", "ru", "es", "fr"] {
+            let data = Data(TelegramMenu.commandsJSON(languageCode: code).utf8)
+            let rows = try? JSONSerialization.jsonObject(with: data) as? [[String: String]]
+            XCTAssertEqual(rows?.count, 6, code)
+        }
         XCTAssertTrue(TelegramMenu.commandsJSON(languageCode: "fr").contains("Démarrer"))
         XCTAssertFalse(TelegramMenu.commandsJSON().contains("Démarrer"))
         let frenchMenu = TelegramBotAPI.setMyCommands("123:ABC", languageCode: "fr")

@@ -142,6 +142,8 @@ struct HomeWeekHeroCard: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(HeroGradient())
         .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
+        // VoiceOver reads the week, earned, goal and percent as one card (Android C11).
+        .accessibilityElement(children: .combine)
     }
 
     private var goalRing: some View {
@@ -153,7 +155,7 @@ struct HomeWeekHeroCard: View {
                 .stroke(Color.heroText, style: StrokeStyle(lineWidth: 8, lineCap: .round))
                 .rotationEffect(.degrees(-90))
             VStack(spacing: 0) {
-                Text("\(Int(shownPercent.rounded()))%")
+                Text(percentText)
                     .font(widgetNumber)
                     .foregroundStyle(Color.heroText)
                     .lineLimit(1)
@@ -167,6 +169,11 @@ struct HomeWeekHeroCard: View {
             }
         }
         .frame(width: 92, height: 92)
+    }
+
+    /// Locale percent (French «0 %»), rounded to whole percent (Android C11 parity).
+    private var percentText: String {
+        (shownPercent / 100).formatted(.percent.precision(.fractionLength(0)).locale(AppLocale.locale))
     }
 
     /// The ring stays full past the goal. The digits keep going: 130%, 1000%.

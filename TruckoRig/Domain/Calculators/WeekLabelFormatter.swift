@@ -19,6 +19,14 @@ public struct WeekLabelFormatter: Sendable {
         return "\(monthDay(start)) – \(monthDay(end)), \(startYear)"
     }
 
+    /// `"Aug 3 – Aug 9"` — the week without the year (month picker rows).
+    public func shortLabel(for ref: WeekRef) -> String {
+        guard let start = week.startDate(of: ref), let end = week.endDate(of: ref) else {
+            return "W\(ref.weekNumber)"
+        }
+        return "\(monthDay(start)) – \(monthDay(end))"
+    }
+
     /// `"August 2025"` — the month a week mostly falls in.
     ///
     /// Measured from midweek, not the first day, so a week running Aug 31 – Sep 6 is filed under

@@ -165,6 +165,32 @@ struct SettingsView: View {
                 Text("settings.reduceMotion.hint")
                     .font(.appCaption)
                     .foregroundStyle(Color.forestTextSecondary)
+                Toggle(isOn: $settings.soundEnabled) {
+                    Label {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("settings.sound.title")
+                            Text("settings.sound.subtitle")
+                                .font(.appCaption)
+                                .foregroundStyle(Color.forestTextSecondary)
+                        }
+                    } icon: { Image(systemName: "speaker.wave.2") }
+                }
+                .onChange(of: settings.soundEnabled) { _, isOn in
+                    if isOn { FeedbackManager.previewSound() }
+                }
+                Toggle(isOn: $settings.vibrationEnabled) {
+                    Label {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("settings.vibration.title")
+                            Text("settings.vibration.subtitle")
+                                .font(.appCaption)
+                                .foregroundStyle(Color.forestTextSecondary)
+                        }
+                    } icon: { Image(systemName: "iphone.radiowaves.left.and.right") }
+                }
+                .onChange(of: settings.vibrationEnabled) { _, isOn in
+                    if isOn { FeedbackManager.previewVibration() }
+                }
             }
 
             Section {
@@ -226,6 +252,8 @@ struct SettingsView: View {
                     .foregroundStyle(Color.forestTextSecondary)
             }
 
+            AppLockSection()
+
             #if !SIDELOAD
             ICloudBackupSection()
             #endif
@@ -256,6 +284,8 @@ struct SettingsView: View {
                 }
                 .accessibilityIdentifier("settingsShareApp")
             }
+
+            DeleteAllDataSection()
 
             Section("settings.about") {
                 LabeledContent("settings.about.version", value: Self.appVersion)

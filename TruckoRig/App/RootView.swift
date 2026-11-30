@@ -6,6 +6,7 @@ struct RootView: View {
     @Environment(AppState.self) private var appState
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.scenePhase) private var scenePhase
+    @State private var lockWindow = AppLockWindow()
 
     var body: some View {
         screens
@@ -16,8 +17,30 @@ struct RootView: View {
                 )
             }
             .id(appState.settings.language)
+            .onChange(of: lockCoverShown, initial: true) { _, shown in
+                lockWindow.update(shown: shown) {
+                    AnyView(
+                        AppLockCover()
+                            .environment(appState)
+                            .environment(\.locale, AppLocale.locale)
+                            .modifier(AppCabinTheme(
+                                mode: appState.settings.themeMode,
+                                oledDark: appState.settings.oledDark,
+                                reduceMotion: appState.settings.reduceMotion
+                            ))
+                    )
+                }
+            }
             .onOpenURL { url in
                 appState.open(url)
+            }
+            .onChange(of: QuickActionInbox.shared.pending, initial: true) { _, route in
+                guard let route, appState.settings.onboardingComplete else { return }
+                QuickActionInbox.shared.pending = nil
+                appState.open(WidgetDeepLink.url(for: route))
+            }
+            .onChange(of: appState.settings.language, initial: true) { _, _ in
+                QuickActions.install()
             }
             .onChange(of: appState.settings.language) { _, _ in
                 WidgetBridge.publishWeek(loads: appState.catalog.loads, settings: appState.settings)
@@ -39,11 +62,18 @@ struct RootView: View {
                     appState.icloud.start()
                     Task { await appState.premium.refreshIfStale() }
                 } else if phase == .background {
+                    appState.lock.lockIfEnabled(appState.settings.appLockEnabled)
                     TelegramBackgroundRegistrar.submit()
                     ICloudBackgroundRegistrar.submit()
                     appState.icloud.syncOnBackground()
                 }
             }
+    }
+
+    /// Locked, or the lock is on and the app is leaving the screen (hides data in the app switcher).
+    private var lockCoverShown: Bool {
+        guard appState.settings.appLockEnabled else { return appState.lock.isLocked }
+        return appState.lock.isLocked || (scenePhase != .active && !appState.lock.isAuthenticating)
     }
 
     /// Tabs, onboarding and covers. A new language replaces this whole tree once.
@@ -119,6 +149,7 @@ enum WidgetPresentation: String, Identifiable {
     case scanner
     case addDiesel
     case addLoad
+    case addPaycheck
     case analytics
 
     var id: String { rawValue }
@@ -163,6 +194,8 @@ private struct WidgetPresentationCover: View {
             DieselEditorView(fill: nil)
         case .addLoad:
             AddLoadView()
+        case .addPaycheck:
+            PaycheckEditorView(paycheck: nil)
         case .analytics:
             AnalyticsView()
         }
@@ -187,6 +220,9 @@ struct MainTabView: View {
                 }
                 .tag(tab)
             }
+        }
+        .onChange(of: appState.selectedTab) { _, _ in
+            FeedbackManager.play(.navSelect)
         }
     }
 
@@ -263,6 +299,9 @@ struct SidebarView: View {
             .listStyle(.sidebar)
             .onChange(of: appState.highlightedLoadIDs) { _, ids in
                 if !ids.isEmpty { selection = .journal }
+            }
+            .onChange(of: selection) { _, _ in
+                FeedbackManager.play(.navSelect)
             }
         } detail: {
             NavigationStack {
