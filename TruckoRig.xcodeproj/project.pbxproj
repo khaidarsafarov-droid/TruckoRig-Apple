@@ -9,6 +9,7 @@
 
 /* Begin PBXBuildFile section */
 		41DA95A7C29163C7C1E90A2A /* AppState.swift */ = {isa = PBXBuildFile; fileRef = D54B22793ECC643C70585249 /* AppState.swift */; };
+		F1AA7B417FA12B49E3934AD9 /* QuickActions.swift */ = {isa = PBXBuildFile; fileRef = 8401F72994C964EDEBD1E7A3 /* QuickActions.swift */; };
 		EBF90D2D9284729C26F6619A /* RootView.swift */ = {isa = PBXBuildFile; fileRef = CFB51C6271E4645F7DB9D6D1 /* RootView.swift */; };
 		CAA4B3CE3C304ACBFEC5F216 /* TruckoRigApp.swift */ = {isa = PBXBuildFile; fileRef = 2E4E5C1D387990139022C762 /* TruckoRigApp.swift */; };
 		02F5A88B4493524F0C362DF1 /* UITestLaunch.swift */ = {isa = PBXBuildFile; fileRef = A9C8223763F5A332C63B60F2 /* UITestLaunch.swift */; };
@@ -573,6 +574,7 @@
 		FDFED0FC9AF95BD43DAD3337 /* Signing.local.xcconfig.example */ = {isa = PBXFileReference; lastKnownFileType = text; path = "Signing.local.xcconfig.example"; sourceTree = "<group>"; };
 		6C5A99597CD4C624170452B0 /* Signing.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = "Signing.xcconfig"; sourceTree = "<group>"; };
 		D54B22793ECC643C70585249 /* AppState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppState.swift"; sourceTree = "<group>"; };
+		8401F72994C964EDEBD1E7A3 /* QuickActions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "QuickActions.swift"; sourceTree = "<group>"; };
 		CFB51C6271E4645F7DB9D6D1 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "RootView.swift"; sourceTree = "<group>"; };
 		2E4E5C1D387990139022C762 /* TruckoRigApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TruckoRigApp.swift"; sourceTree = "<group>"; };
 		A9C8223763F5A332C63B60F2 /* UITestLaunch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UITestLaunch.swift"; sourceTree = "<group>"; };
@@ -1026,6 +1028,7 @@
 			isa = PBXGroup;
 			children = (
 				D54B22793ECC643C70585249 /* AppState.swift */,
+				8401F72994C964EDEBD1E7A3 /* QuickActions.swift */,
 				CFB51C6271E4645F7DB9D6D1 /* RootView.swift */,
 				2E4E5C1D387990139022C762 /* TruckoRigApp.swift */,
 				A9C8223763F5A332C63B60F2 /* UITestLaunch.swift */,
@@ -2204,6 +2207,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				41DA95A7C29163C7C1E90A2A /* AppState.swift */,
+				F1AA7B417FA12B49E3934AD9 /* QuickActions.swift */,
 				EBF90D2D9284729C26F6619A /* RootView.swift */,
 				CAA4B3CE3C304ACBFEC5F216 /* TruckoRigApp.swift */,
 				02F5A88B4493524F0C362DF1 /* UITestLaunch.swift */,

@@ -3,6 +3,7 @@ import SwiftUI
 @main
 struct TruckoRigApp: App {
 
+    @UIApplicationDelegateAdaptor(TruckoRigAppDelegate.self) private var appDelegate
     @State private var appState: AppState?
 
     init() {

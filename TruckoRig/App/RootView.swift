@@ -19,6 +19,14 @@ struct RootView: View {
             .onOpenURL { url in
                 appState.open(url)
             }
+            .onChange(of: QuickActionInbox.shared.pending, initial: true) { _, route in
+                guard let route, appState.settings.onboardingComplete else { return }
+                QuickActionInbox.shared.pending = nil
+                appState.open(WidgetDeepLink.url(for: route))
+            }
+            .onChange(of: appState.settings.language, initial: true) { _, _ in
+                QuickActions.install()
+            }
             .onChange(of: appState.settings.language) { _, _ in
                 WidgetBridge.publishWeek(loads: appState.catalog.loads, settings: appState.settings)
             }
