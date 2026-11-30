@@ -5,12 +5,13 @@ import WidgetKit
 struct WeeklyGoalWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: WidgetBridge.kind, provider: WeeklyGoalProvider()) { entry in
-            WeeklyGoalWidgetView(snapshot: entry.snapshot)
+            let appearance = WidgetAppearance.load()
+            WeeklyGoalWidgetView(snapshot: entry.snapshot, appearance: appearance)
                 .containerBackground(for: .widget) {
                     Color.forestCard
                 }
                 .environment(\.locale, WidgetLocale.current)
-                .preferredColorScheme(AppThemeMode.widgetColorScheme())
+                .preferredColorScheme(WidgetTheme.colorScheme(appearance))
         }
         .configurationDisplayName(Text("app.name"))
         .description(Text("widget.goal.description"))
@@ -45,6 +46,17 @@ struct WeeklyGoalProvider: TimelineProvider {
         let entry = WeeklyGoalEntry(date: Date(), snapshot: WidgetBridge.load())
         let nextRefresh = Date().addingTimeInterval(3600)
         completion(Timeline(entries: [entry], policy: .after(nextRefresh)))
+    }
+}
+
+/// Widget theme wins when the driver pinned light or dark. Otherwise the app theme is used.
+enum WidgetTheme {
+    static func colorScheme(_ appearance: WidgetAppearance) -> ColorScheme? {
+        switch appearance.pinnedColorScheme {
+        case .light: return .light
+        case .dark: return .dark
+        case nil: return AppThemeMode.widgetColorScheme()
+        }
     }
 }
 

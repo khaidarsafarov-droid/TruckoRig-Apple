@@ -134,7 +134,9 @@
 		5C00C12D4EEFA9CEA3E14638 /* DieselJournalFilter.swift */ = {isa = PBXBuildFile; fileRef = A420A2579DC6A708B11D0247 /* DieselJournalFilter.swift */; };
 		B393EDEC5905B2E08B2F28BC /* DieselPurchaseMath.swift */ = {isa = PBXBuildFile; fileRef = E13FD3B31D49AC499F3B47EB /* DieselPurchaseMath.swift */; };
 		81D255887DCC08E836DD3A70 /* DieselReceiptExtractor.swift */ = {isa = PBXBuildFile; fileRef = 2ABBDBA24009D3651D78A5A3 /* DieselReceiptExtractor.swift */; };
+		6EE1F9E812DFDEAC75631811 /* DieselSpreadsheetParser.swift */ = {isa = PBXBuildFile; fileRef = 0123B17475F7A20911E8CEF4 /* DieselSpreadsheetParser.swift */; };
 		9F956CC21B448984C4D9A8A5 /* DieselTextParser.swift */ = {isa = PBXBuildFile; fileRef = 44394B990D387738A91B47BE /* DieselTextParser.swift */; };
+		4186ACF2930E8683185DD1E2 /* XlsxTableReader.swift */ = {isa = PBXBuildFile; fileRef = D43530B898A47869FE846190 /* XlsxTableReader.swift */; };
 		818D56CE36AC99EC19BC0335 /* OfficeXMLText.swift */ = {isa = PBXBuildFile; fileRef = 27E5DB35DBB2A0F2871847D4 /* OfficeXMLText.swift */; };
 		68D67CA07FB9A92E02357C20 /* MiscExpenseFields.swift */ = {isa = PBXBuildFile; fileRef = 8BEF209E6DCD4B75692C8158 /* MiscExpenseFields.swift */; };
 		F943739605F5AF9D051DF949 /* FeedbackPolicy.swift */ = {isa = PBXBuildFile; fileRef = 60DDA6F669C91C0FE812D835 /* FeedbackPolicy.swift */; };
@@ -248,7 +250,9 @@
 		27647AA16ADDB3DD3BB2CA3F /* CameraCaptureController.swift */ = {isa = PBXBuildFile; fileRef = 407E5E82D10634AE388AC897 /* CameraCaptureController.swift */; };
 		52C9F08523232DB78029A37B /* CameraView.swift */ = {isa = PBXBuildFile; fileRef = F08D5723B5C077F5995808F8 /* CameraView.swift */; };
 		DDEC5D57E977095109C40D7A /* PhotoBatchReviewView.swift */ = {isa = PBXBuildFile; fileRef = 882C7447184D25E9C06C69F2 /* PhotoBatchReviewView.swift */; };
+		7DBD6B2ADDDA8836EF666D60 /* DieselImportSheet.swift */ = {isa = PBXBuildFile; fileRef = 3CF289DCFB326ACD416631F1 /* DieselImportSheet.swift */; };
 		56DB352F717E2E09929CA791 /* DieselListView.swift */ = {isa = PBXBuildFile; fileRef = 625D1A69ED784DF7D793921A /* DieselListView.swift */; };
+		57F952A67BC3838FEDFA6943 /* DieselWorkbook.swift */ = {isa = PBXBuildFile; fileRef = E081C73AFD1E187E6FBC6775 /* DieselWorkbook.swift */; };
 		8E86BFD10D7C81E7301E8A95 /* EditLoadView.swift */ = {isa = PBXBuildFile; fileRef = 8A5377D6FCE1123C3B6A120C /* EditLoadView.swift */; };
 		687E1F897584F3078383CEF5 /* MiscExpenseListView.swift */ = {isa = PBXBuildFile; fileRef = 0FB162CF6330D87A2E5FA8AA /* MiscExpenseListView.swift */; };
 		B10835F385006D3AF4537303 /* ImprovementFeedbackView.swift */ = {isa = PBXBuildFile; fileRef = 71CBD752D56E1D5396BFB3DF /* ImprovementFeedbackView.swift */; };
@@ -292,6 +296,8 @@
 		A6928436493C45AAF99A2C86 /* WeeklyGoalView.swift */ = {isa = PBXBuildFile; fileRef = 46C8B2AA6DFB2A4E36FB5CC5 /* WeeklyGoalView.swift */; };
 		0CF3069F3E4D30BC255B0EDC /* WeeklyGoalViewModel.swift */ = {isa = PBXBuildFile; fileRef = 97B5DAA946E65BA5AF521C8C /* WeeklyGoalViewModel.swift */; };
 		50837DBC0CE305ED0C2549CE /* WeeklyGoalWidgetView.swift */ = {isa = PBXBuildFile; fileRef = 524C870A8264FB24502BC989 /* WeeklyGoalWidgetView.swift */; };
+		5875EC26D41FB4F067EB73B1 /* WidgetAppearance.swift */ = {isa = PBXBuildFile; fileRef = ADA13A62988FFB0ADA9AA8AE /* WidgetAppearance.swift */; };
+		84781A6DEE27FABC33BB3CE8 /* WidgetSettingsView.swift */ = {isa = PBXBuildFile; fileRef = A1F22BA2C69AC48805EE2B72 /* WidgetSettingsView.swift */; };
 		A5E8BA31A303BF2C083338F2 /* Bindings.swift */ = {isa = PBXBuildFile; fileRef = 810ABF68C96DF0850D97653E /* Bindings.swift */; };
 		A7684195C62FF2176A91D321 /* DomainMessages.swift */ = {isa = PBXBuildFile; fileRef = D8A30855ADF5A39F6C2B4E1E /* DomainMessages.swift */; };
 		00CAA61478EF719C9C0917DF /* HitTarget.swift */ = {isa = PBXBuildFile; fileRef = DAC51ACF13B620F581A1D034 /* HitTarget.swift */; };
@@ -338,6 +344,7 @@
 		5D875C6DBAA11918AC1FFA99 /* WidgetGoalSnapshot.swift */ = {isa = PBXBuildFile; fileRef = EF4F8A4BB5CD07D0CE6C5B11 /* WidgetGoalSnapshot.swift */; };
 		1DA7064EEABB37888088B409 /* MeasurementUnits.swift */ = {isa = PBXBuildFile; fileRef = 95D3018275DEA547F3A5389A /* MeasurementUnits.swift */; };
 		6AE33D0C5FDC3718A2913E73 /* WeeklyGoalWidgetView.swift */ = {isa = PBXBuildFile; fileRef = 524C870A8264FB24502BC989 /* WeeklyGoalWidgetView.swift */; };
+		D7255BFACE52451B6C5752E8 /* WidgetAppearance.swift */ = {isa = PBXBuildFile; fileRef = ADA13A62988FFB0ADA9AA8AE /* WidgetAppearance.swift */; };
 		08F3B966B9A7D312E3E46E77 /* PrivacyInfo.xcprivacy */ = {isa = PBXBuildFile; fileRef = 36EEC8C9B9960C1F23E20838 /* PrivacyInfo.xcprivacy */; };
 		20CED632B344F7FD0AC29D72 /* Localizable.xcstrings */ = {isa = PBXBuildFile; fileRef = 1E65A644EB70BB6C3B22229A /* Localizable.xcstrings */; };
 		35C174882C15655AD79B9FF7 /* DMSans-Bold.ttf */ = {isa = PBXBuildFile; fileRef = 18B296FD6E5CBD2A9AECE31B /* DMSans-Bold.ttf */; };
@@ -380,7 +387,9 @@
 		FE2F2932863A375BBEE91B15 /* DieselJournalFilter.swift */ = {isa = PBXBuildFile; fileRef = A420A2579DC6A708B11D0247 /* DieselJournalFilter.swift */; };
 		C69D6E3417C67DE3F560CE55 /* DieselPurchaseMath.swift */ = {isa = PBXBuildFile; fileRef = E13FD3B31D49AC499F3B47EB /* DieselPurchaseMath.swift */; };
 		36A7C4D013321B387F557DF7 /* DieselReceiptExtractor.swift */ = {isa = PBXBuildFile; fileRef = 2ABBDBA24009D3651D78A5A3 /* DieselReceiptExtractor.swift */; };
+		E45383B7367495BF4A56F4AE /* DieselSpreadsheetParser.swift */ = {isa = PBXBuildFile; fileRef = 0123B17475F7A20911E8CEF4 /* DieselSpreadsheetParser.swift */; };
 		528108D0A6A5A61AB5957DC2 /* DieselTextParser.swift */ = {isa = PBXBuildFile; fileRef = 44394B990D387738A91B47BE /* DieselTextParser.swift */; };
+		914EF882A535F3E9EE2CD43C /* XlsxTableReader.swift */ = {isa = PBXBuildFile; fileRef = D43530B898A47869FE846190 /* XlsxTableReader.swift */; };
 		6FE30C72BA92E86AEC1C4BB8 /* OfficeXMLText.swift */ = {isa = PBXBuildFile; fileRef = 27E5DB35DBB2A0F2871847D4 /* OfficeXMLText.swift */; };
 		949385342224F4B22CC91367 /* MiscExpenseFields.swift */ = {isa = PBXBuildFile; fileRef = 8BEF209E6DCD4B75692C8158 /* MiscExpenseFields.swift */; };
 		7E547EA871AC9EABF9D5B100 /* FeedbackPolicy.swift */ = {isa = PBXBuildFile; fileRef = 60DDA6F669C91C0FE812D835 /* FeedbackPolicy.swift */; };
@@ -712,7 +721,9 @@
 		A420A2579DC6A708B11D0247 /* DieselJournalFilter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DieselJournalFilter.swift"; sourceTree = "<group>"; };
 		E13FD3B31D49AC499F3B47EB /* DieselPurchaseMath.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DieselPurchaseMath.swift"; sourceTree = "<group>"; };
 		2ABBDBA24009D3651D78A5A3 /* DieselReceiptExtractor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DieselReceiptExtractor.swift"; sourceTree = "<group>"; };
+		0123B17475F7A20911E8CEF4 /* DieselSpreadsheetParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DieselSpreadsheetParser.swift"; sourceTree = "<group>"; };
 		44394B990D387738A91B47BE /* DieselTextParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DieselTextParser.swift"; sourceTree = "<group>"; };
+		D43530B898A47869FE846190 /* XlsxTableReader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "XlsxTableReader.swift"; sourceTree = "<group>"; };
 		27E5DB35DBB2A0F2871847D4 /* OfficeXMLText.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "OfficeXMLText.swift"; sourceTree = "<group>"; };
 		8BEF209E6DCD4B75692C8158 /* MiscExpenseFields.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MiscExpenseFields.swift"; sourceTree = "<group>"; };
 		60DDA6F669C91C0FE812D835 /* FeedbackPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FeedbackPolicy.swift"; sourceTree = "<group>"; };
@@ -826,7 +837,9 @@
 		407E5E82D10634AE388AC897 /* CameraCaptureController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CameraCaptureController.swift"; sourceTree = "<group>"; };
 		F08D5723B5C077F5995808F8 /* CameraView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CameraView.swift"; sourceTree = "<group>"; };
 		882C7447184D25E9C06C69F2 /* PhotoBatchReviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PhotoBatchReviewView.swift"; sourceTree = "<group>"; };
+		3CF289DCFB326ACD416631F1 /* DieselImportSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DieselImportSheet.swift"; sourceTree = "<group>"; };
 		625D1A69ED784DF7D793921A /* DieselListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DieselListView.swift"; sourceTree = "<group>"; };
+		E081C73AFD1E187E6FBC6775 /* DieselWorkbook.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DieselWorkbook.swift"; sourceTree = "<group>"; };
 		8A5377D6FCE1123C3B6A120C /* EditLoadView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "EditLoadView.swift"; sourceTree = "<group>"; };
 		0FB162CF6330D87A2E5FA8AA /* MiscExpenseListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MiscExpenseListView.swift"; sourceTree = "<group>"; };
 		71CBD752D56E1D5396BFB3DF /* ImprovementFeedbackView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ImprovementFeedbackView.swift"; sourceTree = "<group>"; };
@@ -870,6 +883,8 @@
 		46C8B2AA6DFB2A4E36FB5CC5 /* WeeklyGoalView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "WeeklyGoalView.swift"; sourceTree = "<group>"; };
 		97B5DAA946E65BA5AF521C8C /* WeeklyGoalViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "WeeklyGoalViewModel.swift"; sourceTree = "<group>"; };
 		524C870A8264FB24502BC989 /* WeeklyGoalWidgetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "WeeklyGoalWidgetView.swift"; sourceTree = "<group>"; };
+		ADA13A62988FFB0ADA9AA8AE /* WidgetAppearance.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "WidgetAppearance.swift"; sourceTree = "<group>"; };
+		A1F22BA2C69AC48805EE2B72 /* WidgetSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "WidgetSettingsView.swift"; sourceTree = "<group>"; };
 		25F3017AC1E5A8997BE4CC9E /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Assets.xcassets"; sourceTree = "<group>"; };
 		749CAFB3AEC0260BCB4DD702 /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "README.md"; sourceTree = "<group>"; };
 		18B296FD6E5CBD2A9AECE31B /* DMSans-Bold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "DMSans-Bold.ttf"; sourceTree = "<group>"; };
@@ -1369,7 +1384,9 @@
 				A420A2579DC6A708B11D0247 /* DieselJournalFilter.swift */,
 				E13FD3B31D49AC499F3B47EB /* DieselPurchaseMath.swift */,
 				2ABBDBA24009D3651D78A5A3 /* DieselReceiptExtractor.swift */,
+				0123B17475F7A20911E8CEF4 /* DieselSpreadsheetParser.swift */,
 				44394B990D387738A91B47BE /* DieselTextParser.swift */,
+				D43530B898A47869FE846190 /* XlsxTableReader.swift */,
 			);
 			path = "Diesel";
 			sourceTree = "<group>";
@@ -1688,7 +1705,9 @@
 		4310CFE09E0415B84FFAE79F /* Diesel */ = {
 			isa = PBXGroup;
 			children = (
+				3CF289DCFB326ACD416631F1 /* DieselImportSheet.swift */,
 				625D1A69ED784DF7D793921A /* DieselListView.swift */,
+				E081C73AFD1E187E6FBC6775 /* DieselWorkbook.swift */,
 			);
 			path = "Diesel";
 			sourceTree = "<group>";
@@ -1858,6 +1877,8 @@
 			isa = PBXGroup;
 			children = (
 				524C870A8264FB24502BC989 /* WeeklyGoalWidgetView.swift */,
+				ADA13A62988FFB0ADA9AA8AE /* WidgetAppearance.swift */,
+				A1F22BA2C69AC48805EE2B72 /* WidgetSettingsView.swift */,
 			);
 			path = "Widget";
 			sourceTree = "<group>";
@@ -2379,7 +2400,9 @@
 				5C00C12D4EEFA9CEA3E14638 /* DieselJournalFilter.swift */,
 				B393EDEC5905B2E08B2F28BC /* DieselPurchaseMath.swift */,
 				81D255887DCC08E836DD3A70 /* DieselReceiptExtractor.swift */,
+				6EE1F9E812DFDEAC75631811 /* DieselSpreadsheetParser.swift */,
 				9F956CC21B448984C4D9A8A5 /* DieselTextParser.swift */,
+				4186ACF2930E8683185DD1E2 /* XlsxTableReader.swift */,
 				818D56CE36AC99EC19BC0335 /* OfficeXMLText.swift */,
 				68D67CA07FB9A92E02357C20 /* MiscExpenseFields.swift */,
 				F943739605F5AF9D051DF949 /* FeedbackPolicy.swift */,
@@ -2493,7 +2516,9 @@
 				27647AA16ADDB3DD3BB2CA3F /* CameraCaptureController.swift */,
 				52C9F08523232DB78029A37B /* CameraView.swift */,
 				DDEC5D57E977095109C40D7A /* PhotoBatchReviewView.swift */,
+				7DBD6B2ADDDA8836EF666D60 /* DieselImportSheet.swift */,
 				56DB352F717E2E09929CA791 /* DieselListView.swift */,
+				57F952A67BC3838FEDFA6943 /* DieselWorkbook.swift */,
 				8E86BFD10D7C81E7301E8A95 /* EditLoadView.swift */,
 				687E1F897584F3078383CEF5 /* MiscExpenseListView.swift */,
 				B10835F385006D3AF4537303 /* ImprovementFeedbackView.swift */,
@@ -2537,6 +2562,8 @@
 				A6928436493C45AAF99A2C86 /* WeeklyGoalView.swift */,
 				0CF3069F3E4D30BC255B0EDC /* WeeklyGoalViewModel.swift */,
 				50837DBC0CE305ED0C2549CE /* WeeklyGoalWidgetView.swift */,
+				5875EC26D41FB4F067EB73B1 /* WidgetAppearance.swift */,
+				84781A6DEE27FABC33BB3CE8 /* WidgetSettingsView.swift */,
 				A5E8BA31A303BF2C083338F2 /* Bindings.swift */,
 				A7684195C62FF2176A91D321 /* DomainMessages.swift */,
 				00CAA61478EF719C9C0917DF /* HitTarget.swift */,
@@ -2574,6 +2601,7 @@
 				5D875C6DBAA11918AC1FFA99 /* WidgetGoalSnapshot.swift */,
 				1DA7064EEABB37888088B409 /* MeasurementUnits.swift */,
 				6AE33D0C5FDC3718A2913E73 /* WeeklyGoalWidgetView.swift */,
+				D7255BFACE52451B6C5752E8 /* WidgetAppearance.swift */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -2614,7 +2642,9 @@
 				FE2F2932863A375BBEE91B15 /* DieselJournalFilter.swift */,
 				C69D6E3417C67DE3F560CE55 /* DieselPurchaseMath.swift */,
 				36A7C4D013321B387F557DF7 /* DieselReceiptExtractor.swift */,
+				E45383B7367495BF4A56F4AE /* DieselSpreadsheetParser.swift */,
 				528108D0A6A5A61AB5957DC2 /* DieselTextParser.swift */,
+				914EF882A535F3E9EE2CD43C /* XlsxTableReader.swift */,
 				6FE30C72BA92E86AEC1C4BB8 /* OfficeXMLText.swift */,
 				949385342224F4B22CC91367 /* MiscExpenseFields.swift */,
 				7E547EA871AC9EABF9D5B100 /* FeedbackPolicy.swift */,

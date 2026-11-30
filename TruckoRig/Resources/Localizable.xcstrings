@@ -27066,6 +27066,411 @@
           }
         }
       }
+    },
+    "diesel.import.action": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Import Excel" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Importar Excel" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Importer Excel" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Импорт из Excel" } }
+      }
+    },
+    "diesel.import.unreadable": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Could not read the file. Use Excel (.xlsx) with date, amount, and gallons columns." } },
+        "es": { "stringUnit": { "state": "translated", "value": "No se pudo leer el archivo. Usa Excel (.xlsx) con columnas de fecha, monto y galones." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Impossible de lire le fichier. Utilisez Excel (.xlsx) avec des colonnes de date, de montant et de gallons." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Не удалось прочитать файл. Нужен Excel (.xlsx) с колонками дата, сумма, галлоны." } }
+      }
+    },
+    "diesel.import.tooLarge": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "This file is too large to import (16 MB limit)." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Este archivo es demasiado grande para importar (límite de 16 MB)." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Ce fichier est trop volumineux pour être importé (limite de 16 Mo)." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Файл слишком большой для импорта (лимит 16 МБ)." } }
+      }
+    },
+    "diesel.import.preview": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Import diesel from file" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Importar diésel desde archivo" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Importer le diesel depuis un fichier" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Импорт дизеля из файла" } }
+      }
+    },
+    "diesel.import.conflict": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "This week already has fills" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Esta semana ya tiene cargas de combustible" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Cette semaine a déjà des pleins" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "За эту неделю уже есть заправки" } }
+      }
+    },
+    "diesel.import.week %@ %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Week %@ · %lld fills in file" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Semana %@ · %lld cargas en el archivo" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Semaine %@ · %lld pleins dans le fichier" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Неделя %@ · %lld заправок в файле" } }
+      }
+    },
+    "diesel.import.driver %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Driver: %@" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Conductor: %@" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Chauffeur : %@" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Водитель: %@" } }
+      }
+    },
+    "diesel.import.compare": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Comparison" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Comparación" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Comparaison" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Сравнение" } }
+      }
+    },
+    "diesel.import.compare.inApp": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "In app" } },
+        "es": { "stringUnit": { "state": "translated", "value": "En la app" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Dans l'application" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "В приложении" } }
+      }
+    },
+    "diesel.import.compare.file": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "In file" } },
+        "es": { "stringUnit": { "state": "translated", "value": "En el archivo" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Dans le fichier" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "В файле" } }
+      }
+    },
+    "diesel.import.compare.line %@ %lld %@ %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%@: %lld fills · %@ · %@" } },
+        "es": { "stringUnit": { "state": "translated", "value": "%@: %lld cargas · %@ · %@" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "%@ : %lld pleins · %@ · %@" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "%@: %lld заправок · %@ · %@" } }
+      }
+    },
+    "diesel.import.compare.delta %@ %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Difference: %@ · %@" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Diferencia: %@ · %@" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Écart : %@ · %@" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Разница: %@ · %@" } }
+      }
+    },
+    "diesel.import.existing": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Already in app" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Ya en la app" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Déjà dans l'application" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Уже в приложении" } }
+      }
+    },
+    "diesel.import.fromFile": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "From file" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Del archivo" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Depuis le fichier" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Из файла" } }
+      }
+    },
+    "diesel.import.tapEdit": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Tap to edit" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Toca para editar" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Appuyez pour modifier" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Нажмите, чтобы изменить" } }
+      }
+    },
+    "diesel.import.addKeep": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Add from file (keep existing)" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Agregar del archivo (conservar lo existente)" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Ajouter depuis le fichier (conserver l'existant)" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Добавить из файла (оставить свои)" } }
+      }
+    },
+    "diesel.import.replace": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Replace week with file" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Reemplazar la semana con el archivo" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Remplacer la semaine par le fichier" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Заменить неделю файлом" } }
+      }
+    },
+    "diesel.import.confirm": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Import" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Importar" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Importer" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Импортировать" } }
+      }
+    },
+    "diesel.import.added %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Added %lld fills from file" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Se agregaron %lld cargas de combustible del archivo" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "%lld pleins ajoutés depuis le fichier" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Добавлено %lld заправок из файла" } }
+      }
+    },
+    "diesel.import.replaced %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Week replaced with %lld fills from file" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Semana reemplazada con %lld cargas de combustible del archivo" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Semaine remplacée par %lld pleins du fichier" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Неделя заменена: %lld заправок из файла" } }
+      }
+    },
+    "diesel.import.replace.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Replace this week's fills?" } },
+        "es": { "stringUnit": { "state": "translated", "value": "¿Reemplazar los llenados de esta semana?" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Remplacer les pleins de cette semaine ?" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Заменить заправки за неделю?" } }
+      }
+    },
+    "diesel.import.replace.body %lld %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Fills to delete: %lld. Fills to add from the file: %lld. This cannot be undone." } },
+        "es": { "stringUnit": { "state": "translated", "value": "A eliminar: %lld. A añadir del archivo: %lld. Esto no se puede deshacer." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "À supprimer : %lld. À ajouter depuis le fichier : %lld. Cette action est irréversible." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Удалить: %lld. Добавить из файла: %lld. Это нельзя отменить." } }
+      }
+    },
+    "diesel.import.replace.confirm": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Replace" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Reemplazar" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Remplacer" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Заменить" } }
+      }
+    },
+    "widget.configure.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Widget settings" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Ajustes del widget" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Réglages du widget" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Настройка виджета" } }
+      }
+    },
+    "widget.configure.subtitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Pick a look — the preview updates instantly" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Elige un look: la vista previa se actualiza al instante" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Choisissez un affichage — l'aperçu se met à jour tout de suite" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Выберите вид — превью обновляется сразу" } }
+      }
+    },
+    "widget.configure.preview": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Preview" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Vista previa" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Aperçu" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Превью" } }
+      }
+    },
+    "widget.configure.size": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Size" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Tamaño" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Taille" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Размер" } }
+      }
+    },
+    "widget.configure.size.auto": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Auto" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Auto" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Auto" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Авто" } }
+      }
+    },
+    "widget.configure.size.auto.hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Fits home-screen cells" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Se ajusta a las celdas de la pantalla de inicio" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "S'ajuste aux cases de l'écran d'accueil" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Подстроится под ячейки" } }
+      }
+    },
+    "widget.configure.size.compact": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Compact" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Compacto" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Compact" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Компактный" } }
+      }
+    },
+    "widget.configure.size.compact.hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Essentials only" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Solo lo esencial" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "L'essentiel seulement" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Только главное" } }
+      }
+    },
+    "widget.configure.size.standard": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Standard" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Estándar" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Standard" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Стандартный" } }
+      }
+    },
+    "widget.configure.size.standard.hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Gross and pace" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Bruto y ritmo" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Brut et rythme" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Гросс и темп" } }
+      }
+    },
+    "widget.configure.size.expanded": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Expanded" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Ampliado" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Étendu" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Расширенный" } }
+      }
+    },
+    "widget.configure.size.expanded.hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Week and goal" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Semana y meta" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Semaine et objectif" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Неделя и цель" } }
+      }
+    },
+    "widget.configure.metrics": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Metrics" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Métricas" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Indicateurs" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Метрики" } }
+      }
+    },
+    "widget.configure.gross": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Gross" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Bruto" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Brut" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Гросс" } }
+      }
+    },
+    "widget.configure.pace": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Pace" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Ritmo" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Rythme" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Темп" } }
+      }
+    },
+    "widget.configure.goal": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Weekly goal" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Meta semanal" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Objectif hebdomadaire" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Цель недели" } }
+      }
+    },
+    "widget.configure.theme": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Theme" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Tema" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Thème" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Тема" } }
+      }
+    },
+    "widget.configure.theme.system": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "System" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Sistema" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Système" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Система" } }
+      }
+    },
+    "widget.configure.theme.light": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Light" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Claro" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Clair" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Светлая" } }
+      }
+    },
+    "widget.configure.theme.dark": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Dark" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Oscuro" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Sombre" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Тёмная" } }
+      }
+    },
+    "widget.configure.save": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Save" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Guardar" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Enregistrer" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Сохранить" } }
+      }
+    },
+    "widget.configure.empty": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Turn on at least one metric" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Activa al menos una métrica" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Activez au moins un indicateur" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Включите хотя бы одну метрику" } }
+      }
     }
   },
   "version": "1.0"
