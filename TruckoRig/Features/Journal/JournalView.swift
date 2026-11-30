@@ -17,6 +17,7 @@ struct JournalView: View {
     @State private var paywallEntry: PaywallEntry?
     @State private var showSurvey = false
     @State private var isChoosingShareFormat = false
+    @State private var isShowingCalendar = false
     @State private var shareActivity: PeriodReportActivity?
     /// iPad split view. The phone list uses `NavigationLink` instead.
     @State private var selectedLoadID: UUID?
@@ -220,6 +221,21 @@ struct JournalView: View {
         .navigationDestination(item: $tool) { tool in
             JournalToolScreen(tool: tool)
         }
+        .sheet(isPresented: $isShowingCalendar) {
+            LoadCalendarSheet(
+                loads: loads,
+                week: appState.settings.truckingWeek,
+                selectedDay: [.onDate, .calendarWeek].contains(viewModel.filter) ? viewModel.selectedDay : nil,
+                onSelectDay: { day in
+                    viewModel.selectedDay = day
+                    viewModel.filter = .onDate
+                },
+                onSelectWeek: { day in
+                    viewModel.selectedDay = day
+                    viewModel.filter = .calendarWeek
+                }
+            )
+        }
         .sheet(isPresented: $isAddingLoad) {
             AddLoadView()
                 .presentationDetents([.large])
@@ -335,6 +351,17 @@ struct JournalView: View {
                 .pickerStyle(.menu)
                 .font(.appCaptionMedium)
                 Spacer(minLength: 8)
+                Button {
+                    isShowingCalendar = true
+                } label: {
+                    Image(systemName: "calendar")
+                        .font(.system(size: 18, weight: .medium))
+                        .foregroundStyle(Color.forestText)
+                        .minimumHitTarget()
+                }
+                .buttonStyle(.borderless)
+                .accessibilityLabel("journal.calendar.open")
+                .accessibilityIdentifier("journalCalendar")
                 Button {
                     isChoosingShareFormat = true
                 } label: {
