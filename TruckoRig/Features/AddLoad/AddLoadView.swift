@@ -116,12 +116,18 @@ struct AddLoadView: View {
 
     private func importDocument(_ result: Result<[URL], Error>) {
         switch result {
-        case .failure(let error):
-            documentMessage = error.localizedDescription
+        case .failure:
+            // The driver closed the picker. The form stays as it was.
+            break
         case .success(let urls):
             guard let url = urls.first else { return }
+            viewModel.replaceWithDocument()
             do {
                 let text = try LoadDocumentText.read(url: url)
+                guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+                    documentMessage = String(localized: "load.document.empty")
+                    return
+                }
                 viewModel.relayText = text
                 viewModel.parseRelayText()
                 documentMessage = String(localized: "load.document.imported")

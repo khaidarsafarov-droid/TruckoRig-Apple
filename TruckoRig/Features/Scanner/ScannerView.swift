@@ -50,7 +50,11 @@ struct ScannerView: View {
                         Task { await persist(finishAfter: false) }
                     },
                     onAddAnother: { isPresentingScanner = true },
-                    onLibrary: { showLibrary = true }
+                    onLibrary: { showLibrary = true },
+                    onClose: {
+                        discardUnsaved()
+                        dismiss()
+                    }
                 )
             } else if VNDocumentCameraViewController.isSupported {
                 EmptyStateView(
@@ -77,12 +81,17 @@ struct ScannerView: View {
         .premiumGated("premium.locked.scanner", entry: .scanner)
         .navigationTitle(pending == nil ? "scanner.title" : "scanner.results")
         .navigationBarTitleDisplayMode(.inline)
+        // A recognized scan stays put. Leaving is the button on the result, not Back (Android C29).
+        .navigationBarBackButtonHidden(pending != nil)
+        .background(ScanBackSwipe(locked: pending != nil))
         .toolbar(.hidden, for: .tabBar)
         .toolbar {
-            ToolbarItem(placement: .cancellationAction) {
-                Button("action.cancel") {
-                    discardUnsaved()
-                    dismiss()
+            if pending == nil {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("action.cancel") {
+                        discardUnsaved()
+                        dismiss()
+                    }
                 }
             }
         }
@@ -283,6 +292,7 @@ struct ScanResultView: View {
     var onSaveToFiles: () -> Void
     var onAddAnother: () -> Void
     var onLibrary: () -> Void
+    var onClose: () -> Void
 
     @State private var showText = false
 
@@ -364,15 +374,35 @@ struct ScanResultView: View {
                     }
                 }
 
-                SoftButton(title: "scanner.saveApp", action: onSave)
-                HStack(spacing: Spacing.standard) {
-                    SoftButton(title: "scanner.share", role: .secondary, action: onShare)
-                    SoftButton(title: "scanner.savePhone", role: .secondary, action: onSaveToFiles)
-                }
-                HStack(spacing: Spacing.standard) {
+                if isAttachedToLoad {
+                    SoftButton(title: "scanner.share", action: onShare)
+                        .disabled(pending.savedToDatabase)
+                    SoftButton(
+                        title: pending.savedToDatabase ? "scanner.saved" : "scanner.saveApp",
+                        role: .secondary,
+                        action: onSave
+                    )
+                    .disabled(pending.savedToDatabase)
                     SoftButton(title: "scanner.addAnother", role: .secondary, action: onAddAnother)
-                    SoftButton(title: "camera.openLibrary", role: .secondary, action: onLibrary)
+                        .disabled(pending.savedToDatabase)
+                } else {
+                    SoftButton(
+                        title: pending.savedToDatabase ? "scanner.saved" : "scanner.saveApp",
+                        action: onSave
+                    )
+                    .disabled(pending.savedToDatabase)
+                    SoftButton(title: "scanner.addAnother", role: .secondary, action: onAddAnother)
+                    SoftButton(title: "scanner.savePhone", role: .secondary, action: onSaveToFiles)
+                    HStack(spacing: Spacing.standard) {
+                        SoftButton(title: "scanner.share", role: .secondary, action: onShare)
+                        SoftButton(title: "camera.openLibrary", role: .secondary, action: onLibrary)
+                    }
                 }
+                SoftButton(
+                    title: pending.savedToDatabase ? "action.done" : "action.cancel",
+                    role: .secondary,
+                    action: onClose
+                )
             }
             .padding(Spacing.standard)
         }
@@ -518,6 +548,38 @@ struct LibraryPagePicker: UIViewControllerRepresentable {
                 self.onImages(images)
                 self.onFinish()
             }
+        }
+    }
+}
+
+/// Keeps the edge swipe from popping a recognized scan away. Leaving is the button on the result.
+private struct ScanBackSwipe: UIViewControllerRepresentable {
+    var locked: Bool
+
+    func makeUIViewController(context: Context) -> Controller {
+        Controller()
+    }
+
+    func updateUIViewController(_ controller: Controller, context: Context) {
+        controller.locked = locked
+        controller.apply()
+    }
+
+    final class Controller: UIViewController {
+        var locked = false
+
+        override func viewDidAppear(_ animated: Bool) {
+            super.viewDidAppear(animated)
+            apply()
+        }
+
+        override func viewWillDisappear(_ animated: Bool) {
+            super.viewWillDisappear(animated)
+            navigationController?.interactivePopGestureRecognizer?.isEnabled = true
+        }
+
+        func apply() {
+            navigationController?.interactivePopGestureRecognizer?.isEnabled = !locked
         }
     }
 }

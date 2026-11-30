@@ -10989,31 +10989,31 @@
         }
       }
     },
-    "camera.batchCount %lld": {
+    "camera.shutter": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld"
+            "value": "Take photo"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld"
+            "value": "Tomar foto"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld"
+            "value": "Снять фото"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld"
+            "value": "Prendre la photo"
           }
         }
       }

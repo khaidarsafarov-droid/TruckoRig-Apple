@@ -2,7 +2,7 @@ import SwiftUI
 import UIKit
 
 /// Geotagged camera. A load (journal card, load screen, or the widget picker) is saved on each
-/// shot. A free session only watermarks the latest Trip ID and writes the rows when the driver
+/// shot. A free session does not stamp another load's Trip ID and writes the rows when the driver
 /// saves the batch — the same split as Android `CameraViewModel`.
 ///
 /// Basic photos are free (Gemini Free/Premium review). The GPS proof stamp — coordinates and
@@ -16,7 +16,7 @@ struct CameraView: View {
     @Environment(\.locale) private var locale
 
     @State private var locationProvider = LocationProvider()
-    @State private var attach = CameraAttachContext.fromLatestLoad(loadId: nil, tripId: nil, loadDate: nil)
+    @State private var attach = CameraAttachContext.freeSession()
     @State private var photos: [SessionPhoto] = []
     @State private var isProcessing = false
     @State private var reviewing = false
@@ -126,15 +126,6 @@ struct CameraView: View {
                     }
                     .accessibilityLabel(flashLabel)
                     Spacer()
-                    if !photos.isEmpty {
-                        Button { reviewing = true } label: {
-                            Text("camera.batchCount \(photos.count)")
-                                .font(.appCaptionMedium)
-                                .padding(.horizontal, 12)
-                                .padding(.vertical, 8)
-                        }
-                        .buttonStyle(.softPrimary)
-                    }
                 }
                 .padding(Spacing.standard)
                 if !gpsStampEnabled {
@@ -164,7 +155,7 @@ struct CameraView: View {
                 }
                 .disabled(isProcessing)
                 .padding(.bottom, 28)
-                .accessibilityLabel("camera.title")
+                .accessibilityLabel("camera.shutter")
             }
         }
     }
@@ -212,12 +203,8 @@ struct CameraView: View {
             attach = explicit
             return
         }
-        let latest = appState.catalog.loads.max { $0.parsedAt < $1.parsedAt }
-        attach = CameraAttachContext.fromLatestLoad(
-            loadId: nil,
-            tripId: latest?.tripId,
-            loadDate: latest?.attachmentDateISO()
-        )
+        // Free camera: do not stamp another load's Trip ID and do not auto-attach.
+        attach = CameraAttachContext.freeSession()
     }
 
     private func process(_ image: UIImage) async {
