@@ -20,6 +20,8 @@ struct JournalView: View {
     @State private var isShowingCalendar = false
     @State private var isShowingMonthPicker = false
     @State private var shareActivity: PeriodReportActivity?
+    /// Shown while the period report is built, so a slow PDF doesn't look like a dead tap (Android C8).
+    @State private var isPreparingReport = false
     /// iPad split view. The phone list uses `NavigationLink` instead.
     @State private var selectedLoadID: UUID?
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
@@ -187,6 +189,16 @@ struct JournalView: View {
         .listStyle(.plain)
         .scrollDismissesKeyboard(.interactively)
         .scrollContentBackground(.hidden)
+        .overlay {
+            if isPreparingReport {
+                ProgressView("journal.share.preparing")
+                    .tint(Color.forestAccent)
+                    .foregroundStyle(Color.forestText)
+                    .padding(Spacing.standard)
+                    .background(Color.forestCard, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    .accessibilityIdentifier("journal.share.preparing")
+            }
+        }
         // iPad sidebar shows the journal as one column; stop cards stretching across 13 inches.
         .padReadable()
         .forestBackground()
@@ -561,6 +573,9 @@ struct JournalView: View {
     }
 
     private func presentShare(_ format: PeriodReportShare.Format) async {
+        guard !isPreparingReport else { return }
+        isPreparingReport = true
+        defer { isPreparingReport = false }
         let settings = appState.settings
         let week = settings.truckingWeek
         let now = Date()
