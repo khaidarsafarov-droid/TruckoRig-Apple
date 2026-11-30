@@ -1,6 +1,123 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "onboard.telegram.premiumTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The bot is part of Premium" } },
+        "es": { "stringUnit": { "state": "translated", "value": "El bot está incluido en Premium" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Бот входит в Premium" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Le bot est inclus dans Premium" } }
+      }
+    },
+    "onboard.telegram.premiumBody": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The load journal is free. Telegram import needs TruckoRig Premium — subscribe now or later." } },
+        "es": { "stringUnit": { "state": "translated", "value": "El diario de cargas es gratis. La importación desde Telegram requiere TruckoRig Premium: suscríbete ahora o más tarde." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Журнал грузов бесплатный. Импорт из Telegram работает с подпиской TruckoRig Premium — оформить её можно сейчас или позже." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Le journal des chargements est gratuit. L’import depuis Telegram nécessite TruckoRig Premium : abonnez-vous maintenant ou plus tard." } }
+      }
+    },
+    "onboard.telegram.premiumTrial %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The App Store starts you with a free trial, then %@/month. Cancel anytime." } },
+        "es": { "stringUnit": { "state": "translated", "value": "El App Store te da una prueba gratis y luego %@/mes. Cancela cuando quieras." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "App Store даёт бесплатный пробный период, затем %@/мес. Отменить можно в любой момент." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "L’App Store vous offre un essai gratuit, puis %@/mois. Résiliable à tout moment." } }
+      }
+    },
+    "onboard.telegram.premiumPrice %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Subscription: %@/month through the App Store. Cancel anytime." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Suscripción: %@/mes a través del App Store. Cancela cuando quieras." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Подписка — %@/мес через App Store. Отменить можно в любой момент." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Abonnement : %@/mois via l’App Store. Résiliable à tout moment." } }
+      }
+    },
+    "onboard.telegram.premiumOpen": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Get Premium" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Obtener Premium" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Оформить Premium" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Obtenir Premium" } }
+      }
+    },
+    "onboard.telegram.later": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Later" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Más tarde" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Позже" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Plus tard" } }
+      }
+    },
+    "onboard.telegram.pairTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Key saved. One last step" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Clave guardada. Falta un paso" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Ключ сохранён. Остался один шаг" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Clé enregistrée. Plus qu’une étape" } }
+      }
+    },
+    "onboard.telegram.pairBody": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Open your bot and tap Start. This links your chat so the bot can add loads to your journal." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Abre tu bot y pulsa Iniciar. Así se vincula tu chat y el bot podrá añadir cargas a tu diario." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Откройте своего бота и нажмите «Запустить». Так бот узнает ваш чат и начнёт добавлять грузы в журнал." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Ouvrez votre bot et appuyez sur Démarrer. Votre discussion sera associée et le bot pourra ajouter des chargements au journal." } }
+      }
+    },
+    "onboard.telegram.openBotStart": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Open bot and start" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Abrir bot e iniciar" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Открыть бота и запустить" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Ouvrir le bot et démarrer" } }
+      }
+    },
+    "onboard.telegram.pairLater": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "I’ll link it later" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Lo vincularé después" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Привяжу позже" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Je l’associerai plus tard" } }
+      }
+    },
+    "onboard.telegram.pairedDone": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Done! Your chat is linked — you can now send loads to the bot." } },
+        "es": { "stringUnit": { "state": "translated", "value": "¡Listo! Tu chat está vinculado: ya puedes enviar cargas al bot." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Готово! Чат привязан — теперь можно присылать грузы боту." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "C’est fait ! Votre discussion est associée : vous pouvez envoyer des chargements au bot." } }
+      }
+    },
+    "onboard.telegram.pairedDelay": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Replies take seconds while TruckoRig is open. In the background iPhone checks less often, so it can take longer." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Responde en segundos con TruckoRig abierto. En segundo plano el iPhone revisa con menos frecuencia y puede tardar más." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "В открытом TruckoRig бот отвечает за секунды. В фоне iPhone проверяет реже, поэтому ответ может прийти позже." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Réponse en quelques secondes TruckoRig ouvert. En arrière-plan, l’iPhone vérifie moins souvent : cela peut prendre plus de temps." } }
+      }
+    },
+    "onboard.telegram.done": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Done" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Listo" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Готово" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Terminé" } }
+      }
+    },
     "premium.touch.loads %lld": {
       "extractionState": "manual",
       "localizations": {
