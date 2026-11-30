@@ -40,7 +40,7 @@ struct AddLoadView: View {
                     }
 
                     LoadFormFields(draft: $model.draft, missing: viewModel.missingFields)
-                    LoadExtraFields(draft: $model.draft, system: system)
+                    LoadExtraFields(draft: $model.draft, system: appState.settings.measurementSystem)
 
                     StopsSection(
                         stops: $model.draft.stops,

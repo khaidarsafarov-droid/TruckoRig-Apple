@@ -28,7 +28,7 @@ enum FeedbackManager {
     }
 
     static func previewSound() {
-        play(.loadAdded)
+        play(FeedbackEvent.loadAdded)
     }
 
     static func previewVibration() {
@@ -40,7 +40,7 @@ enum FeedbackManager {
         let key = FeedbackPolicy.celebrationKey(weekNumber: weekNumber, year: year, goalAmount: goalAmount)
         guard !defaults.bool(forKey: key) else { return }
         defaults.set(true, forKey: key)
-        play(.goalReached)
+        play(FeedbackEvent.goalReached)
     }
 
     private static func play(_ sound: FeedbackSound) {
