@@ -5362,6 +5362,15 @@
         }
       }
     },
+    "journal.noResults.reset": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Reset search and filter" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Restablecer búsqueda y filtro" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Сбросить поиск и фильтр" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Réinitialiser la recherche et le filtre" } }
+      }
+    },
     "journal.noResults.title": {
       "extractionState": "manual",
       "localizations": {
