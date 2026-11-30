@@ -51,8 +51,10 @@ final class AppSettings {
         self.smartNotificationLastRun = lastRun > 0 ? Date(timeIntervalSince1970: lastRun) : nil
         self.missingNotifiedWeek = Self.read(defaults, scope, .missingNotifiedWeek, default: "")
         self.onboardingComplete = Self.read(defaults, scope, .onboardingComplete, default: false)
+        self.appLockEnabled = Self.read(defaults, scope, .appLockEnabled, default: false)
         if UITestLaunch.isEnabled {
             self.onboardingComplete = true
+            self.appLockEnabled = false
         }
         self.explicitMeasurementSystem = UnitPreferenceStore(
             defaults: widgetDefaults ?? defaults,
@@ -96,6 +98,8 @@ final class AppSettings {
     var rpmMinProfit: Double { didSet { write(.rpmMinProfit, rpmMinProfit) } }
     var rpmTargetProfit: Double { didSet { write(.rpmTargetProfit, rpmTargetProfit) } }
     var onboardingComplete: Bool { didSet { write(.onboardingComplete, onboardingComplete) } }
+    /// Face ID / Touch ID / passcode lock. Off by default; only turned on after a successful check.
+    var appLockEnabled: Bool { didSet { write(.appLockEnabled, appLockEnabled) } }
 
     /// Android `notifyMissingWeek`, default on.
     var notifyMissingWeek: Bool { didSet { write(.notifyMissingWeek, notifyMissingWeek) } }
@@ -195,6 +199,7 @@ final class AppSettings {
         case smartNotificationLastRun
         case missingNotifiedWeek
         case onboardingComplete
+        case appLockEnabled = "app_lock_enabled"
     }
 
     private static func storageKey(_ scope: AccountScope, _ key: Key) -> String {

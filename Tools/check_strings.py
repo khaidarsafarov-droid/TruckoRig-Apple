@@ -152,12 +152,12 @@ def check_info_plist(problems: list[str]) -> None:
     import re
 
     plist = open(INFO_PLIST, encoding="utf-8").read()
-    shipped = dict(re.findall(r"<key>(NS(?:Camera|PhotoLibrary|LocationWhenInUse)UsageDescription)</key>\s*<string>(.*?)</string>", plist, re.S))
+    shipped = dict(re.findall(r"<key>(NS(?:Camera|PhotoLibrary|LocationWhenInUse|FaceID)UsageDescription)</key>\s*<string>(.*?)</string>", plist, re.S))
     catalog = json.load(open(INFO_CATALOG, encoding="utf-8"))["strings"]
     if set(catalog) != set(shipped):
         problems.append(f"InfoPlist.xcstrings keys {sorted(catalog)} != Info.plist {sorted(shipped)}")
     sideload = open(SIDELOAD_PLIST, encoding="utf-8").read()
-    sideload_shipped = dict(re.findall(r"<key>(NS(?:Camera|PhotoLibrary|LocationWhenInUse)UsageDescription)</key>\s*<string>(.*?)</string>", sideload, re.S))
+    sideload_shipped = dict(re.findall(r"<key>(NS(?:Camera|PhotoLibrary|LocationWhenInUse|FaceID)UsageDescription)</key>\s*<string>(.*?)</string>", sideload, re.S))
     if sideload_shipped != shipped:
         problems.append("InfoSideload.plist permission strings differ from Info.plist")
     for key, entry in catalog.items():
