@@ -48,7 +48,7 @@ swift test
 
 Доменные тесты: парсинг реальных сообщений Relay, определение года по истории чата, недельные
 границы на стыке лет, статусы темпа, дедуп Trip ID, CSV round-trip, напоминание за три дня до конца
-бесплатного месяца, снапшот виджета, deep link `truckorig://`, файл бэкапа в формате Android v2
+бесплатного периода App Store, снапшот виджета, deep link `truckorig://`, файл бэкапа в формате Android v2
 (Gson, BOM, отказ от более новой схемы), Telegram Bot API (токен, long poll,
 привязка чата, команды, импорт экспорта, чеки) и карта (штаты отправления, рейтинг RPM,
 периоды, полигоны GeoJSON).
@@ -271,8 +271,9 @@ Maps SDK for iOS 11.4.0 прикладывает свой манифест: ко
 `Shared/Components/DomainMessages.swift`.
 
 Локальная подписка для отладки — `TruckoRig/Resources/Premium.storekit` (группа `Premium`:
-`premium_monthly_subscription` за $2.99 и `premium_yearly_subscription` за $24.99, у обоих вводный
-месяц бесплатно). Цену на экранах берём только из StoreKit (`Product.displayPrice`); годовой план
+`premium_monthly_subscription` за $2.99 и `premium_yearly_subscription` за $24.99, вводный бесплатный
+период 7 и 14 дней; длину приложение берёт из StoreKit `introductoryOffer`, при отсутствии — эти
+значения). Цену на экранах берём только из StoreKit (`Product.displayPrice`); годовой план
 скрыт, если App Store его не вернул. Как завести продукты в App Store Connect —
 [docs/APP_STORE_SUBSCRIPTIONS_RU.md](docs/APP_STORE_SUBSCRIPTIONS_RU.md). Схема `TruckoRig`
 подхватывает этот файл. Кадры 06 и 07 для App Store лежат в `store/app-store/` и

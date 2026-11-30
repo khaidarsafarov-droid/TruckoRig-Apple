@@ -11,12 +11,16 @@ enum PremiumCopy {
     }
 
     /// No StoreKit price means no number in the text, never a hardcoded US price.
-    static func reminderBody(trialEnd: Date, price: String?, locale: Locale) -> String {
+    /// The period follows the plan, so a yearly trial never reads «в месяц».
+    static func reminderBody(trialEnd: Date, price: String?, plan: PremiumPlan? = nil, locale: Locale) -> String {
         let date = DateUtils.mediumDate(trialEnd, locale: locale)
         guard let shown = PremiumPolicy.displayPrice(price) else {
             return String(localized: "premium.reminder.body.noPrice \(date)", locale: locale)
         }
-        return String(localized: "premium.reminder.body \(date) \(shown)", locale: locale)
+        let perPeriod = plan == .annual
+            ? String(localized: "premium.plan.perYear \(shown)", locale: locale)
+            : String(localized: "premium.plan.perMonth \(shown)", locale: locale)
+        return String(localized: "premium.reminder.body \(date) \(perPeriod)", locale: locale)
     }
 }
 
@@ -152,6 +156,10 @@ final class PremiumController {
         catalog.includesFreeMonth(for: plan)
     }
 
+    func trialLength(for plan: PremiumPlan) -> StoreTrialLength {
+        catalog.trialLength(for: plan)
+    }
+
     var includesFreeMonth: Bool {
         catalog.includesFreeMonth
     }
@@ -178,7 +186,12 @@ final class PremiumController {
     var reminderText: String {
         let state = store.read()
         guard let end = state.trialEnd else { return "" }
-        return PremiumCopy.reminderBody(trialEnd: end, price: state.formattedPrice ?? catalog.displayPrice, locale: localeProvider())
+        return PremiumCopy.reminderBody(
+            trialEnd: end,
+            price: state.formattedPrice ?? activePlan.flatMap { catalog.displayPrice(for: $0) } ?? catalog.displayPrice,
+            plan: activePlan,
+            locale: localeProvider()
+        )
     }
 
     func observeMaintenanceActions(_ handler: @escaping (String, String) -> Void) {
@@ -327,7 +340,12 @@ final class PremiumController {
                 try await notifications.add(
                     id: PremiumReminder.notificationID(purchaseID: state.purchaseID),
                     title: String(localized: "premium.reminder.title", locale: locale),
-                    body: PremiumCopy.reminderBody(trialEnd: end, price: state.formattedPrice, locale: locale),
+                    body: PremiumCopy.reminderBody(
+                        trialEnd: end,
+                        price: state.formattedPrice,
+                        plan: activePlan,
+                        locale: locale
+                    ),
                     actionTitle: String(localized: "settings.premium.manage", locale: locale),
                     components: components
                 )

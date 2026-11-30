@@ -43,6 +43,9 @@ struct PaywallView: View {
     var annualPriceText: String? = nil
     var annualIncludesFreeMonth: Bool = false
     var annualSavingsPercent: Int? = nil
+    /// StoreKit trial lengths; `nil` uses the fallback (7 days month, 14 days year).
+    var trialLength: StoreTrialLength? = nil
+    var annualTrialLength: StoreTrialLength? = nil
     /// Home-indicator (or test) inset. `nil` reads the safe area.
     var safeAreaBottom: CGFloat?
     var keyboardHeight: CGFloat = 0
@@ -70,6 +73,11 @@ struct PaywallView: View {
 
     private var planPrice: String? { plan == .annual ? annualPriceText : priceText }
     private var planFreeMonth: Bool { plan == .annual ? annualIncludesFreeMonth : includesFreeMonth }
+    private var planTrialLength: StoreTrialLength? { plan == .annual ? annualTrialLength : trialLength }
+    /// «7 дней» / «14 дней», from StoreKit or the fallback.
+    private var trialPhrase: String {
+        StoreTrialText.phrase(StoreTrialLength.resolved(planTrialLength, plan: plan))
+    }
 
     var body: some View {
         GeometryReader { proxy in
@@ -79,7 +87,7 @@ struct PaywallView: View {
                 VStack(alignment: .leading, spacing: 12) {
                     hero
                     VStack(alignment: .leading, spacing: 12) {
-                        Text("premium.body")
+                        Text(planFreeMonth ? "premium.body.trial \(trialPhrase)" : "premium.body")
                             .font(.appBody)
                             .foregroundStyle(Color.forestText)
                             .fixedSize(horizontal: false, vertical: true)
@@ -91,7 +99,8 @@ struct PaywallView: View {
                         SubscriptionLegalNotice(
                             priceText: planPrice,
                             includesFreeMonth: planFreeMonth,
-                            plan: plan
+                            plan: plan,
+                            trialLength: planTrialLength
                         )
                         Button(action: onClose) {
                             Text("premium.back")
@@ -137,7 +146,7 @@ struct PaywallView: View {
     private var hero: some View {
         VStack(alignment: .leading, spacing: 8) {
             if planFreeMonth {
-                Text("premium.pill.trial")
+                Text("premium.pill.trial \(trialPhrase)")
                     .font(.appCaptionMedium)
                     .foregroundStyle(Color.goldOnGold)
                     .padding(.horizontal, 10)
@@ -238,12 +247,12 @@ struct PaywallView: View {
     private var subscribeLabel: LocalizedStringKey {
         if isLoading { return "premium.price.loading" }
         guard let price = planPrice else {
-            return planFreeMonth ? "premium.subscribe" : "premium.subscribe.plain"
+            return planFreeMonth ? "premium.subscribe.trial \(trialPhrase)" : "premium.subscribe.plain"
         }
         switch (plan, planFreeMonth) {
-        case (.monthly, true): return "premium.subscribe.price \(price)"
+        case (.monthly, true): return "premium.subscribe.price \(trialPhrase) \(price)"
         case (.monthly, false): return "premium.subscribe.paid \(price)"
-        case (.annual, true): return "premium.subscribe.annual.price \(price)"
+        case (.annual, true): return "premium.subscribe.annual.price \(trialPhrase) \(price)"
         case (.annual, false): return "premium.subscribe.annual.paid \(price)"
         }
     }
