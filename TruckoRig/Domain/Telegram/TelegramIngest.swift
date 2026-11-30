@@ -235,6 +235,58 @@ public enum TelegramExportText {
         return messages
     }
 
+    /// Loads from a journal CSV (`trip_id,date,point_a,point_b,total_rate,total_miles,…`).
+    /// Rows without a Trip ID or without a rate are skipped; a repeated Trip ID keeps the last row.
+    public static func csvLoads(_ text: String) -> [ParsedLoad] {
+        var order: [String] = []
+        var byTrip: [String: ParsedLoad] = [:]
+        for record in CSVExportParser.parse(text) where record.totalRate > 0 {
+            let load = ParsedLoad(
+                tripId: record.tripId,
+                totalRate: record.totalRate,
+                totalMiles: record.totalMiles,
+                date: csvDate(record.date),
+                stops: [
+                    csvStop(record.pointA, type: .pickup, number: 1),
+                    csvStop(record.pointB, type: .delivery, number: 2),
+                ].compactMap { $0 },
+                rawMessage: [record.tripId, record.date, record.pointA, record.pointB].joined(separator: " · ")
+            )
+            let key = TripID.normalize(record.tripId)
+            if byTrip[key] == nil { order.append(key) }
+            byTrip[key] = load
+        }
+        return order.compactMap { byTrip[$0] }
+    }
+
+    /// True when the text starts with a CSV header that names a Trip ID column.
+    public static func looksLikeCSV(_ text: String) -> Bool {
+        guard let first = text.split(whereSeparator: \.isNewline).first else { return false }
+        let header = first.lowercased().replacingOccurrences(of: "\u{FEFF}", with: "")
+        guard header.contains(",") else { return false }
+        return header.contains("trip_id") || header.contains("trip id") || header.contains("tripid")
+    }
+
+    private static func csvDate(_ raw: String) -> Date? {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.timeZone = TimeZone.current
+        for format in ["yyyy-MM-dd", "MM/dd/yyyy", "M/d/yyyy"] {
+            formatter.dateFormat = format
+            if let date = formatter.date(from: raw.trimmingCharacters(in: .whitespaces)) { return date }
+        }
+        return nil
+    }
+
+    private static func csvStop(_ cityState: String, type: StopType, number: Int) -> StopDraft? {
+        let trimmed = cityState.trimmingCharacters(in: .whitespaces)
+        guard !trimmed.isEmpty else { return nil }
+        let parts = trimmed.split(separator: ",", maxSplits: 1).map { $0.trimmingCharacters(in: .whitespaces) }
+        let city = parts.first ?? trimmed
+        let state = parts.count > 1 ? String(parts[1].prefix(2)).uppercased() : ""
+        return StopDraft(type: type, stopNumber: number, fullAddress: trimmed, city: city, state: state)
+    }
+
     /// Latest copy of each Trip ID wins, matching Android `ImportTripDedup.keepLatestByTripId`.
     public static func loads(in messages: [TelegramExportMessage], fallback: Date = Date()) -> [ParsedLoad] {
         var order: [String] = []
