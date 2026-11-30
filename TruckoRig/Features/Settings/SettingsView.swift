@@ -82,6 +82,11 @@ struct SettingsView: View {
                         }
                     }
                 }
+                NavigationLink {
+                    WidgetSettingsView()
+                } label: {
+                    Label("widget.configure.title", systemImage: "rectangle.3.group")
+                }
                 if settings.themeMode.showsOledToggle {
                     Toggle("settings.oled.title", isOn: $settings.oledDark)
                     Text("settings.oled.subtitle")

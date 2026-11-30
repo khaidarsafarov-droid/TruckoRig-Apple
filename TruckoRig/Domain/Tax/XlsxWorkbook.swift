@@ -392,6 +392,62 @@ enum ZipStore {
         return local
     }
 
+    /// Uncompressed members of a workbook we wrote ourselves.
+    ///
+    /// A deflated entry (Excel's normal method) makes this return nil. The app then inflates
+    /// with `ZipArchive`, which can use the system decoder. Domain tests stay on Foundation.
+    static func storedFiles(in data: Data) -> [(name: String, data: Data)]? {
+        let bytes = [UInt8](data)
+        guard bytes.count >= 22, let central = endOfCentralDirectory(bytes) else { return nil }
+        var offset = central
+        var files: [(String, Data)] = []
+        while offset + 46 <= bytes.count, readU32(bytes, offset) == 0x02014b50 {
+            let method = Int(readU16(bytes, offset + 10))
+            let compressed = Int(readU32(bytes, offset + 20))
+            let nameLength = Int(readU16(bytes, offset + 28))
+            let extra = Int(readU16(bytes, offset + 30))
+            let comment = Int(readU16(bytes, offset + 32))
+            let local = Int(readU32(bytes, offset + 42))
+            let nameStart = offset + 46
+            guard nameStart + nameLength <= bytes.count else { return nil }
+            if method != 0 { return nil }
+            guard let payload = storedLocal(bytes, localHeader: local, size: compressed) else { return nil }
+            let name = String(bytes: bytes[nameStart..<(nameStart + nameLength)], encoding: .utf8) ?? ""
+            files.append((name, payload))
+            offset = nameStart + nameLength + extra + comment
+        }
+        return files
+    }
+
+    private static func storedLocal(_ bytes: [UInt8], localHeader: Int, size: Int) -> Data? {
+        guard localHeader + 30 <= bytes.count, readU32(bytes, localHeader) == 0x04034b50 else { return nil }
+        guard size <= 16 * 1024 * 1024 else { return nil }
+        let nameLength = Int(readU16(bytes, localHeader + 26))
+        let extra = Int(readU16(bytes, localHeader + 28))
+        let start = localHeader + 30 + nameLength + extra
+        guard start >= 0, start + size <= bytes.count else { return nil }
+        return Data(bytes[start..<(start + size)])
+    }
+
+    private static func endOfCentralDirectory(_ bytes: [UInt8]) -> Int? {
+        let start = max(0, bytes.count - 65_557)
+        var index = bytes.count - 22
+        while index >= start {
+            if readU32(bytes, index) == 0x06054b50 { return Int(readU32(bytes, index + 16)) }
+            if index == 0 { break }
+            index -= 1
+        }
+        return nil
+    }
+
+    private static func readU16(_ bytes: [UInt8], _ index: Int) -> UInt16 {
+        UInt16(bytes[index]) | (UInt16(bytes[index + 1]) << 8)
+    }
+
+    private static func readU32(_ bytes: [UInt8], _ index: Int) -> UInt32 {
+        UInt32(readU16(bytes, index)) | (UInt32(readU16(bytes, index + 2)) << 16)
+    }
+
     /// 2026-01-01 00:00 in DOS date/time. A zero date is rejected by some unzip implementations.
     private static let dosTime: UInt16 = 0
     private static let dosDate: UInt16 = {

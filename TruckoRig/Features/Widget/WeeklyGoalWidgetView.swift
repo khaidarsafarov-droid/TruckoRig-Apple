@@ -16,6 +16,7 @@ final class WidgetLayoutProbe {
 struct WeeklyGoalWidgetView: View {
 
     let snapshot: WidgetGoalSnapshot?
+    var appearance: WidgetAppearance = .standard
     var probe: WidgetLayoutProbe?
     /// Tests pass the size directly. WidgetKit's `widgetFamily` key path is read-only.
     var familyOverride: WidgetFamily? = nil
@@ -23,6 +24,23 @@ struct WeeklyGoalWidgetView: View {
     @Environment(\.widgetFamily) private var environmentFamily
 
     private var family: WidgetFamily { familyOverride ?? environmentFamily }
+
+    /// Auto follows the size the driver picked on the Home Screen. The other modes match
+    /// Android's compact / standard / expanded choices.
+    private var rendered: WidgetFamily {
+        switch appearance.size {
+        case .auto:
+            return family
+        case .compact:
+            return .systemSmall
+        case .standard, .expanded:
+            return family == .accessoryCircular ? .accessoryCircular : .systemMedium
+        }
+    }
+
+    private var showsAnything: Bool {
+        appearance.showGross || appearance.showPace || appearance.showGoal
+    }
 
     private var data: WidgetGoalSnapshot { snapshot ?? .placeholder }
 
@@ -33,7 +51,7 @@ struct WeeklyGoalWidgetView: View {
 
     var body: some View {
         Group {
-            switch family {
+            switch rendered {
             case .accessoryCircular:
                 circular
             case .systemMedium:
@@ -60,9 +78,18 @@ struct WeeklyGoalWidgetView: View {
         VStack(spacing: 0) {
             mediumHeader
             VStack(spacing: 4) {
-                goalLine
-                goalBar(fill: Color.forestPrimary, height: 6)
-                    .reportFrame("wg.bar", probe)
+                if appearance.showPace || appearance.showGoal {
+                    goalLine
+                }
+                if appearance.showGoal {
+                    goalBar(fill: Color.forestPrimary, height: 6)
+                        .reportFrame("wg.bar", probe)
+                } else if !showsAnything {
+                    Text("widget.configure.empty")
+                        .font(widgetFont(.medium, 12))
+                        .foregroundStyle(Color.forestTextSecondary)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
                 actionRow(style: .labeled)
             }
             .padding(.horizontal, 12)
@@ -84,16 +111,18 @@ struct WeeklyGoalWidgetView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
             HStack(alignment: .center, spacing: 8) {
-                Link(destination: WidgetDeepLink.url(for: .home)) {
-                    Text(USMoneyFormat.currency(data.gross))
-                        .font(widgetFont(.bold, 24))
-                        .foregroundStyle(Color.heroText)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.6)
-                        .reportFrame("wg.gross", probe)
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                if appearance.showGross {
+                    Link(destination: WidgetDeepLink.url(for: .home)) {
+                        Text(USMoneyFormat.currency(data.gross))
+                            .font(widgetFont(.bold, 24))
+                            .foregroundStyle(Color.heroText)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.6)
+                            .reportFrame("wg.gross", probe)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
                 }
-                if data.rpm > 0 {
+                if appearance.showPace, data.rpm > 0 {
                     rpmPill
                 }
             }
@@ -134,23 +163,35 @@ struct WeeklyGoalWidgetView: View {
             VStack(alignment: .leading, spacing: 3) {
                 Link(destination: WidgetDeepLink.url(for: .home)) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(USMoneyFormat.currency(data.gross))
-                            .font(widgetFont(.bold, 22))
-                            .foregroundStyle(Color.heroText)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.6)
-                            .reportFrame("wg.gross", probe)
-                        Text(smallMetric)
-                            .font(widgetFont(.medium, 11))
-                            .foregroundStyle(Color.heroText)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.45)
-                            .reportFrame("wg.percent", probe)
+                        if appearance.showGross {
+                            Text(USMoneyFormat.currency(data.gross))
+                                .font(widgetFont(.bold, 22))
+                                .foregroundStyle(Color.heroText)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.6)
+                                .reportFrame("wg.gross", probe)
+                        }
+                        if appearance.showPace || appearance.showGoal {
+                            Text(smallMetric)
+                                .font(widgetFont(.medium, 11))
+                                .foregroundStyle(Color.heroText)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.45)
+                                .reportFrame("wg.percent", probe)
+                        } else if !appearance.showGross {
+                            Text("widget.configure.empty")
+                                .font(widgetFont(.medium, 11))
+                                .foregroundStyle(Color.heroText)
+                                .lineLimit(2)
+                                .minimumScaleFactor(0.6)
+                        }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                goalBar(fill: Color.brandGold, track: AnyShapeStyle(Color.heroText.opacity(0.22)), height: 4)
-                    .reportFrame("wg.bar", probe)
+                if appearance.showGoal {
+                    goalBar(fill: Color.brandGold, track: AnyShapeStyle(Color.heroText.opacity(0.22)), height: 4)
+                        .reportFrame("wg.bar", probe)
+                }
             }
             .padding(.horizontal, 12)
             .padding(.top, 10)
@@ -168,15 +209,17 @@ struct WeeklyGoalWidgetView: View {
 
     private var goalLine: some View {
         HStack(alignment: .firstTextBaseline, spacing: 6) {
-            Text(percentLine)
-                .font(widgetFont(.medium, 12))
-                .foregroundStyle(Color.forestText)
-                .lineLimit(1)
-                .minimumScaleFactor(0.45)
-                .layoutPriority(1)
-                .reportFrame("wg.percent", probe)
+            if appearance.showPace {
+                Text(percentLine)
+                    .font(widgetFont(.medium, 12))
+                    .foregroundStyle(Color.forestText)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.45)
+                    .layoutPriority(1)
+                    .reportFrame("wg.percent", probe)
+            }
             Spacer(minLength: 4)
-            if data.hasGoal {
+            if appearance.showGoal, data.hasGoal {
                 Text(String(localized: "widget.goal.remaining \(USMoneyFormat.currency(data.remaining))"))
                     .font(widgetFont(.medium, 12))
                     .foregroundStyle(Color.forestTextSecondary)
@@ -193,10 +236,17 @@ struct WeeklyGoalWidgetView: View {
     }
 
     private var smallMetric: String {
-        guard data.hasGoal else { return String(localized: "widget.goal.noGoal") }
-        return String(
-            localized: "widget.goal.micro \(USMoneyFormat.ringPercent(data.progressPercent)) \(USMoneyFormat.currency(data.target))"
-        )
+        if appearance.showPace, appearance.showGoal {
+            guard data.hasGoal else { return String(localized: "widget.goal.noGoal") }
+            return String(
+                localized: "widget.goal.micro \(USMoneyFormat.ringPercent(data.progressPercent)) \(USMoneyFormat.currency(data.target))"
+            )
+        }
+        if appearance.showPace { return percentLine }
+        if appearance.showGoal, data.hasGoal {
+            return String(localized: "widget.goal.remaining \(USMoneyFormat.currency(data.remaining))")
+        }
+        return String(localized: "widget.goal.noGoal")
     }
 
     private func goalBar(

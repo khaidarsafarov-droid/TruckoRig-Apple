@@ -83,15 +83,23 @@ enum ZipArchive {
     private static func inflate(_ data: Data) -> Data? {
         var wrapped = Data([0x78, 0x9C])
         wrapped.append(data)
-        let destinationSize = max(data.count * 8, 65_536)
-        let destination = UnsafeMutablePointer<UInt8>.allocate(capacity: destinationSize)
-        defer { destination.deallocate() }
-        let written = wrapped.withUnsafeBytes { raw -> Int in
-            guard let source = raw.bindMemory(to: UInt8.self).baseAddress else { return 0 }
-            return compression_decode_buffer(destination, destinationSize, source, wrapped.count, nil, COMPRESSION_ZLIB)
+        var destinationSize = max(data.count * 8, 65_536)
+        let limit = 16 * 1024 * 1024
+        while destinationSize <= limit {
+            let destination = UnsafeMutablePointer<UInt8>.allocate(capacity: destinationSize)
+            let written = wrapped.withUnsafeBytes { raw -> Int in
+                guard let source = raw.bindMemory(to: UInt8.self).baseAddress else { return 0 }
+                return compression_decode_buffer(destination, destinationSize, source, wrapped.count, nil, COMPRESSION_ZLIB)
+            }
+            if written > 0, written < destinationSize {
+                let result = Data(bytes: destination, count: written)
+                destination.deallocate()
+                return result
+            }
+            destination.deallocate()
+            destinationSize *= 2
         }
-        guard written > 0 else { return nil }
-        return Data(bytes: destination, count: written)
+        return nil
     }
 
     private static func endOfCentralDirectory(_ bytes: [UInt8]) -> Int? {
