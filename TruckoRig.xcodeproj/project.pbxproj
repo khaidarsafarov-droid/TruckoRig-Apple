@@ -177,6 +177,7 @@
 		A8C2A8577BDC4BDA7AA7022C /* MoneyCents.swift */ = {isa = PBXBuildFile; fileRef = 52D8E9B550BD5E2EF23FDB29 /* MoneyCents.swift */; };
 		2A5BC3A4152C6ADFEB9819D5 /* HomeMotivation.swift */ = {isa = PBXBuildFile; fileRef = 2EEE84D2085B196DD9903BD1 /* HomeMotivation.swift */; };
 		C5CCF373B74947F4C092AAE4 /* MaintenanceReminderSchedule.swift */ = {isa = PBXBuildFile; fileRef = 4C8C0075CAFBD5B9B72E24B2 /* MaintenanceReminderSchedule.swift */; };
+		3F3B3D9D6EF3DF775CF9EFDC /* NotificationTapRoute.swift */ = {isa = PBXBuildFile; fileRef = 51753491744EA20CE2ABDE2C /* NotificationTapRoute.swift */; };
 		318CE7356EDF251CE6E5B537 /* SmartNotifications.swift */ = {isa = PBXBuildFile; fileRef = D294B5BDFE5F0D55521FDF82 /* SmartNotifications.swift */; };
 		750F30C12B791B73B6DC0324 /* AddressParser.swift */ = {isa = PBXBuildFile; fileRef = 182585A026C2B15E60AC4276 /* AddressParser.swift */; };
 		72169DFBA3460A7BBBA71BDF /* AmazonRelayParser.swift */ = {isa = PBXBuildFile; fileRef = 752F4F175FC643C4B14F3E5C /* AmazonRelayParser.swift */; };
@@ -432,6 +433,7 @@
 		D90776AC54B989617062B664 /* MoneyCents.swift */ = {isa = PBXBuildFile; fileRef = 52D8E9B550BD5E2EF23FDB29 /* MoneyCents.swift */; };
 		1E17F8209CA47E42FE355A00 /* HomeMotivation.swift */ = {isa = PBXBuildFile; fileRef = 2EEE84D2085B196DD9903BD1 /* HomeMotivation.swift */; };
 		B51754DED1FF3FDBCD844C84 /* MaintenanceReminderSchedule.swift */ = {isa = PBXBuildFile; fileRef = 4C8C0075CAFBD5B9B72E24B2 /* MaintenanceReminderSchedule.swift */; };
+		E8D31BCFE76157016BB09562 /* NotificationTapRoute.swift */ = {isa = PBXBuildFile; fileRef = 51753491744EA20CE2ABDE2C /* NotificationTapRoute.swift */; };
 		B61B80AFBAFDB30EDA14DBEE /* SmartNotifications.swift */ = {isa = PBXBuildFile; fileRef = D294B5BDFE5F0D55521FDF82 /* SmartNotifications.swift */; };
 		751A7406ED5A667FE06A1C9E /* AddressParser.swift */ = {isa = PBXBuildFile; fileRef = 182585A026C2B15E60AC4276 /* AddressParser.swift */; };
 		E3D140902B5FFDC639A297C5 /* AmazonRelayParser.swift */ = {isa = PBXBuildFile; fileRef = 752F4F175FC643C4B14F3E5C /* AmazonRelayParser.swift */; };
@@ -767,6 +769,7 @@
 		52D8E9B550BD5E2EF23FDB29 /* MoneyCents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MoneyCents.swift"; sourceTree = "<group>"; };
 		2EEE84D2085B196DD9903BD1 /* HomeMotivation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "HomeMotivation.swift"; sourceTree = "<group>"; };
 		4C8C0075CAFBD5B9B72E24B2 /* MaintenanceReminderSchedule.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MaintenanceReminderSchedule.swift"; sourceTree = "<group>"; };
+		51753491744EA20CE2ABDE2C /* NotificationTapRoute.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "NotificationTapRoute.swift"; sourceTree = "<group>"; };
 		D294B5BDFE5F0D55521FDF82 /* SmartNotifications.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SmartNotifications.swift"; sourceTree = "<group>"; };
 		182585A026C2B15E60AC4276 /* AddressParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AddressParser.swift"; sourceTree = "<group>"; };
 		752F4F175FC643C4B14F3E5C /* AmazonRelayParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AmazonRelayParser.swift"; sourceTree = "<group>"; };
@@ -1509,6 +1512,7 @@
 			isa = PBXGroup;
 			children = (
 				4C8C0075CAFBD5B9B72E24B2 /* MaintenanceReminderSchedule.swift */,
+				51753491744EA20CE2ABDE2C /* NotificationTapRoute.swift */,
 				D294B5BDFE5F0D55521FDF82 /* SmartNotifications.swift */,
 			);
 			path = "Notifications";
@@ -2450,6 +2454,7 @@
 				A8C2A8577BDC4BDA7AA7022C /* MoneyCents.swift */,
 				2A5BC3A4152C6ADFEB9819D5 /* HomeMotivation.swift */,
 				C5CCF373B74947F4C092AAE4 /* MaintenanceReminderSchedule.swift */,
+				3F3B3D9D6EF3DF775CF9EFDC /* NotificationTapRoute.swift */,
 				318CE7356EDF251CE6E5B537 /* SmartNotifications.swift */,
 				750F30C12B791B73B6DC0324 /* AddressParser.swift */,
 				72169DFBA3460A7BBBA71BDF /* AmazonRelayParser.swift */,
@@ -2694,6 +2699,7 @@
 				D90776AC54B989617062B664 /* MoneyCents.swift */,
 				1E17F8209CA47E42FE355A00 /* HomeMotivation.swift */,
 				B51754DED1FF3FDBCD844C84 /* MaintenanceReminderSchedule.swift */,
+				E8D31BCFE76157016BB09562 /* NotificationTapRoute.swift */,
 				B61B80AFBAFDB30EDA14DBEE /* SmartNotifications.swift */,
 				751A7406ED5A667FE06A1C9E /* AddressParser.swift */,
 				E3D140902B5FFDC639A297C5 /* AmazonRelayParser.swift */,

@@ -161,6 +161,7 @@ struct GalleryPageViewer: View {
 
     @State private var zoomed = false
     @State private var shareURLs: [URL] = []
+    @State private var confirmingDelete: Int?
 
     var body: some View {
         ZStack {
@@ -181,7 +182,7 @@ struct GalleryPageViewer: View {
                             shareCurrent()
                         }
                     }
-                    viewerButton("trash", label: "action.delete") { onDelete(index) }
+                    viewerButton("trash", label: "action.delete") { confirmingDelete = index }
                 }
                 .padding(.horizontal, 12)
                 .padding(.top, 8)
@@ -194,6 +195,20 @@ struct GalleryPageViewer: View {
         }
         .simultaneousGesture(closeDrag)
         .onChange(of: index) { _, _ in zoomed = false }
+        // Nothing is deleted until the driver confirms (Android audit A5).
+        .alert(
+            "gallery.delete.title",
+            isPresented: Binding(get: { confirmingDelete != nil }, set: { if !$0 { confirmingDelete = nil } }),
+            presenting: confirmingDelete
+        ) { position in
+            Button("action.delete", role: .destructive) {
+                confirmingDelete = nil
+                onDelete(position)
+            }
+            Button("action.cancel", role: .cancel) { confirmingDelete = nil }
+        } message: { _ in
+            Text("gallery.delete.message")
+        }
     }
 
     private var sharePresented: Binding<Bool> {

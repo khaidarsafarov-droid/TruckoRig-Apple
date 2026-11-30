@@ -99,10 +99,13 @@ final class SystemTrialNotificationCenter: TrialNotificationCenter {
     }
 }
 
-/// Opens subscription management when the driver taps the reminder.
+/// Routes taps on our local notifications: the trial reminder opens subscription management,
+/// maintenance alerts run their action, and paycheck / diesel reminders and pickup alarms open
+/// the matching screen.
 final class TrialNotificationDelegate: NSObject, UNUserNotificationCenterDelegate {
     var onOpen: () -> Void = {}
     var onMaintenance: (String, String) -> Void = { _, _ in }
+    var onRoute: (NotificationTapRoute) -> Void = { _ in }
 
     func userNotificationCenter(
         _ center: UNUserNotificationCenter,
@@ -121,12 +124,16 @@ final class TrialNotificationDelegate: NSObject, UNUserNotificationCenterDelegat
         didReceive response: UNNotificationResponse
     ) async {
         let id = response.notification.request.identifier
-        if id.hasPrefix("truckorig.trial.") {
+        guard let route = NotificationTapRoute.route(for: id) else { return }
+        switch route {
+        case .trial:
             onOpen()
-            return
+        case .maintenance(let taskID):
+            onMaintenance(response.actionIdentifier, taskID)
+        case .addPaycheck, .addDiesel, .load:
+            // Dismissing the notification is not a tap: only the default action opens a screen.
+            guard response.actionIdentifier == UNNotificationDefaultActionIdentifier else { return }
+            onRoute(route)
         }
-        guard id.hasPrefix("maint.") else { return }
-        let taskID = String(id.dropFirst("maint.".count))
-        onMaintenance(response.actionIdentifier, taskID)
     }
 }

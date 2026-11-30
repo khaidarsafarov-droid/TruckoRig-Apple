@@ -149,6 +149,7 @@ enum WidgetPresentation: String, Identifiable {
     case scanner
     case addDiesel
     case addLoad
+    case addPaycheck
     case analytics
 
     var id: String { rawValue }
@@ -193,6 +194,8 @@ private struct WidgetPresentationCover: View {
             DieselEditorView(fill: nil)
         case .addLoad:
             AddLoadView()
+        case .addPaycheck:
+            PaycheckEditorView(paycheck: nil)
         case .analytics:
             AnalyticsView()
         }
