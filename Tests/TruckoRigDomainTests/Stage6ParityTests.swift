@@ -191,6 +191,21 @@ final class Stage6ParityTests: XCTestCase {
         let quarter = TaxEstimate.nextQuarter(today: makeDate(2026, 3, 1, 10, 0), calendar: calendar)
         XCTAssertEqual(quarter.label, "Q1 4/15")
         XCTAssertGreaterThan(quarter.days, 0)
+        // Android B12: Jan 1–15 still points at this year's Jan 15, and the deadline day shows 0 days.
+        let earlyJanuary = TaxEstimate.nextQuarter(today: makeDate(2027, 1, 3, 9, 0), calendar: calendar)
+        XCTAssertEqual(earlyJanuary.label, "Q4 1/15")
+        XCTAssertEqual(earlyJanuary.days, 12)
+        let deadlineDay = TaxEstimate.nextQuarter(today: makeDate(2027, 1, 15, 22, 0), calendar: calendar)
+        XCTAssertEqual(deadlineDay.label, "Q4 1/15")
+        XCTAssertEqual(deadlineDay.days, 0)
+        let afterDeadline = TaxEstimate.nextQuarter(today: makeDate(2027, 1, 16, 8, 0), calendar: calendar)
+        XCTAssertEqual(afterDeadline.label, "Q1 4/15")
+        let lateDecember = TaxEstimate.nextQuarter(today: makeDate(2026, 12, 20, 8, 0), calendar: calendar)
+        XCTAssertEqual(lateDecember.label, "Q4 1/15")
+        XCTAssertEqual(lateDecember.days, 26)
+        // Across the March DST change the count stays in whole calendar days.
+        let beforeDST = TaxEstimate.nextQuarter(today: makeDate(2026, 3, 7, 23, 30), calendar: calendar)
+        XCTAssertEqual(beforeDST.days, 39)
         let estimate = TaxEstimate.make(
             grossIncome: 10_000,
             dieselDeductions: 1_000,

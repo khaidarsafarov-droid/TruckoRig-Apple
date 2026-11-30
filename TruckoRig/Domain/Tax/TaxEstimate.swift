@@ -154,22 +154,21 @@ public struct TaxEstimate: Equatable, Sendable {
         return tax
     }
 
-    /// Next estimated-tax date: Apr 15, Jun 15, Sep 15, then Jan 15 of the following year.
+    /// Next estimated-tax date: Jan 15 (Q4 of last year), Apr 15, Jun 15, Sep 15, then Jan 15 of next year.
+    /// Counted in calendar days (no clock math, so DST can't shift it), and the deadline day itself
+    /// still shows with 0 days left (Android B12 parity).
     public static func nextQuarter(today: Date, calendar: Calendar) -> (days: Int, label: String) {
         let year = calendar.component(.year, from: today)
-        let dates: [(Int, Int, String)] = [(4, 15, "Q1"), (6, 15, "Q2"), (9, 15, "Q3"), (1, 15, "Q4")]
-        for (month, day, label) in dates {
-            var components = DateComponents()
-            components.year = month == 1 ? year + 1 : year
-            components.month = month
-            components.day = day
-            components.hour = 0
-            components.minute = 0
-            components.second = 0
-            guard let due = calendar.date(from: components) else { continue }
-            let millis = due.timeIntervalSince(today) * 1000
-            let days = Int((millis + 23 * 60 * 60 * 1000) / (24 * 60 * 60 * 1000))
-            if days > 0 {
+        let start = calendar.startOfDay(for: today)
+        let dates: [(Int, Int, Int, String)] = [
+            (year, 1, 15, "Q4"), (year, 4, 15, "Q1"), (year, 6, 15, "Q2"), (year, 9, 15, "Q3"), (year + 1, 1, 15, "Q4"),
+        ]
+        for (dueYear, month, day, label) in dates {
+            guard let due = calendar.date(from: DateComponents(year: dueYear, month: month, day: day)) else { continue }
+            guard let days = calendar.dateComponents([.day], from: start, to: calendar.startOfDay(for: due)).day else {
+                continue
+            }
+            if days >= 0 {
                 return (days, "\(label) \(month)/\(day)")
             }
         }
