@@ -42,7 +42,8 @@ public struct CameraAttachContext: Equatable, Sendable {
         )
     }
 
-    /// Free camera (drawer): watermark with the latest Trip ID, do not auto-attach.
+    /// Blank-stripping helper. A free camera session passes nil so another load's
+    /// Trip ID is not stamped on the photo (Android `resolveAttachContext`).
     public static func fromLatestLoad(
         loadId: String?,
         tripId: String?,
@@ -53,6 +54,11 @@ public struct CameraAttachContext: Equatable, Sendable {
             tripId: blankToNil(tripId),
             loadDate: blankToNil(loadDate)
         )
+    }
+
+    /// Drawer camera: no load and no Trip ID watermark.
+    public static func freeSession() -> CameraAttachContext {
+        fromLatestLoad(loadId: nil, tripId: nil, loadDate: nil)
     }
 
     public var isAttachedToLoad: Bool { loadId != nil }

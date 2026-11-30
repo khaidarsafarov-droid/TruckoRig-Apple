@@ -84,6 +84,13 @@ final class AddLoadViewModel {
         highlightMissing = false
     }
 
+    /// A newly chosen file replaces the form. If it cannot be read, the previous trip is gone
+    /// instead of sitting under the new file name (Android C25).
+    func replaceWithDocument() {
+        clearRelayText()
+        draft = LoadDraft()
+    }
+
     // MARK: - Stops
 
     func addStop(_ type: StopType) {

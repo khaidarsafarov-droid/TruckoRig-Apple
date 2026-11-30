@@ -153,6 +153,11 @@ final class MediaCaptureTests: XCTestCase {
         XCTAssertNil(latest.loadId)
         XCTAssertEqual(latest.tripId, "TRIP")
         XCTAssertNil(latest.loadDate)
+        let free = CameraAttachContext.freeSession()
+        XCTAssertNil(free.loadId)
+        XCTAssertNil(free.tripId)
+        XCTAssertNil(free.loadDate)
+        XCTAssertFalse(free.isAttachedToLoad)
         XCTAssertTrue(PhotoCapture.needsDiscardConfirmation(anySavedToDatabase: true, attachedToLoad: true))
         XCTAssertFalse(PhotoCapture.needsDiscardConfirmation(anySavedToDatabase: true, attachedToLoad: false))
     }
