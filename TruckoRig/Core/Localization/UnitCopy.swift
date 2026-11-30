@@ -24,6 +24,13 @@ enum UnitCopy {
         }
     }
 
+    static func deadheadHint(_ system: MeasurementSystem) -> LocalizedStringKey {
+        switch system {
+        case .miles: return "load.deadhead.hint"
+        case .kilometers: return "load.deadhead.hint.km"
+        }
+    }
+
     static func totalDistance(_ system: MeasurementSystem) -> LocalizedStringKey {
         switch system {
         case .miles: return "load.totalMiles"

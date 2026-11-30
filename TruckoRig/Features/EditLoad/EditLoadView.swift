@@ -54,7 +54,7 @@ struct EditLoadView: View {
                     disputeSection
                 case nil:
                     LoadFormFields(draft: $draft)
-                    LoadExtraFields(draft: $draft)
+                    LoadExtraFields(draft: $draft, system: appState.settings.measurementSystem)
                     finishSection
                     StopsSection(
                         stops: $draft.stops,
@@ -141,7 +141,7 @@ struct EditLoadView: View {
                 title: "load.deadhead",
                 value: UnitEntry.distance(stored: $draft.deadheadMiles, system: appState.settings.measurementSystem)
             )
-            Text("load.deadhead.hint")
+            Text(UnitCopy.deadheadHint(appState.settings.measurementSystem))
                 .font(.appCaption)
                 .foregroundStyle(Color.forestTextSecondary)
         }
