@@ -177,6 +177,31 @@ final class AppSettings {
         defaults.object(forKey: Self.storageKey(scope, .oledDark)) != nil
     }
 
+    /// Delete all data: every preference of this store back to its first-launch value, and the
+    /// app returns to onboarding.
+    func resetToDefaults() {
+        let prefix = "truckorig.\(scope.storeKey)."
+        for key in defaults.dictionaryRepresentation().keys where key.hasPrefix(prefix) {
+            defaults.removeObject(forKey: key)
+        }
+        weeklyGoal = 0
+        language = .system
+        weekStart = .sunday
+        dieselWeekStart = .sunday
+        reduceMotion = false
+        oledDark = false
+        rpmMinProfit = RPMThresholds.default.minProfit
+        rpmTargetProfit = RPMThresholds.default.targetProfit
+        notifyMissingWeek = true
+        notifyMaintenance = true
+        quietHoursEnabled = false
+        quietStartHour = 22
+        quietEndHour = 7
+        smartNotificationLastRun = nil
+        missingNotifiedWeek = ""
+        onboardingComplete = false
+    }
+
     // MARK: - Storage
 
     private enum Key: String {

@@ -1,6 +1,180 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "settings.deleteAll.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete all data"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminar todos los datos"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Удалить все данные"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer toutes les données"
+          }
+        }
+      }
+    },
+    "settings.deleteAll.subtitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Journal, photos and settings on this device"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diario, fotos y ajustes en este dispositivo"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Журнал, фото и настройки на устройстве"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Journal, photos et réglages sur cet appareil"
+          }
+        }
+      }
+    },
+    "settings.deleteAll.confirm.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete all data for good?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Eliminar todos los datos para siempre?"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Удалить все данные навсегда?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer définitivement toutes les données ?"
+          }
+        }
+      }
+    },
+    "settings.deleteAll.confirm.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every journal entry, file and setting on this device is deleted and the app starts over. The iCloud copy and backup files saved outside the app stay; iCloud auto-sync is turned off. Your subscription is not affected."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se eliminan todas las entradas, archivos y ajustes de este dispositivo y la app empieza de cero. La copia en iCloud y los archivos de respaldo guardados fuera de la app se conservan; la sincronización automática con iCloud se desactiva. Tu suscripción no cambia."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Все записи журнала, файлы и настройки на этом устройстве будут удалены, приложение начнётся заново. Копия в iCloud и файлы бэкапа, сохранённые вне приложения, останутся; автосинхронизация iCloud выключится. Подписка не изменится."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toutes les entrées, fichiers et réglages de cet appareil sont supprimés et l’app repart de zéro. La copie iCloud et les sauvegardes enregistrées hors de l’app sont conservées ; la synchro auto iCloud est désactivée. Votre abonnement n’est pas modifié."
+          }
+        }
+      }
+    },
+    "settings.deleteAll.confirm.button": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete everything"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminar todo"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Удалить всё"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tout supprimer"
+          }
+        }
+      }
+    },
+    "settings.deleteAll.error": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't delete the journal. Please try again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo eliminar el diario. Inténtalo de nuevo."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось удалить журнал. Попробуйте ещё раз."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de supprimer le journal. Réessayez."
+          }
+        }
+      }
+    },
     "settings.security": {
       "extractionState": "manual",
       "localizations": {

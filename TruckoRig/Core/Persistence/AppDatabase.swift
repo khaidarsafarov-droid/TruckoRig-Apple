@@ -558,6 +558,29 @@ final class AppDatabase {
         }
     }
 
+    /// Settings → Delete all data. Empties every journal table in one transaction.
+    ///
+    /// `meta` stays so the one-time SwiftData import does not run again and bring old rows back.
+    func eraseJournal() throws {
+        try queue.write { db in
+            let tables = try String.fetchAll(
+                db,
+                sql: """
+                SELECT name FROM sqlite_master
+                WHERE type = 'table' AND name NOT LIKE 'sqlite_%' AND name NOT IN ('grdb_migrations', 'meta')
+                """
+            )
+            // Children first, so foreign keys never point at a removed row mid-transaction.
+            let children = ["stop", "penalty", "photo", "scan", "maintenance_archive"]
+            for table in children where tables.contains(table) {
+                try db.execute(sql: "DELETE FROM \"\(table)\"")
+            }
+            for table in tables where !children.contains(table) {
+                try db.execute(sql: "DELETE FROM \"\(table)\"")
+            }
+        }
+    }
+
     func markLegacyImportDone() throws {
         try queue.write { db in
             try Self.markLegacyImportDone(db)

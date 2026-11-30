@@ -280,6 +280,8 @@ struct SettingsView: View {
                 .accessibilityIdentifier("settingsShareApp")
             }
 
+            DeleteAllDataSection()
+
             Section("settings.about") {
                 LabeledContent("settings.about.version", value: Self.appVersion)
                 LegalDocumentLinks()
