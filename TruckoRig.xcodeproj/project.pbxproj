@@ -23,6 +23,7 @@
 		3FA5650B7CF9CE6A23F7CBCC /* ICloudMediaSync.swift */ = {isa = PBXBuildFile; fileRef = 26501D41D9586AA99D083417 /* ICloudMediaSync.swift */; };
 		2C6378782F026A5C566BE649 /* DiagnosticReporter.swift */ = {isa = PBXBuildFile; fileRef = 70703EB55645AF1C7E61980A /* DiagnosticReporter.swift */; };
 		134A7E1A5A97B69C57CB1D06 /* LoadDocumentText.swift */ = {isa = PBXBuildFile; fileRef = E840D02AFED6185E1F0303E8 /* LoadDocumentText.swift */; };
+		F6BE746FDA24EC81EE5AA445 /* FeedbackManager.swift */ = {isa = PBXBuildFile; fileRef = 5651CEAE3541CD95B0C32376 /* FeedbackManager.swift */; };
 		0DBAAC2A642A1D5AC7EA84C6 /* AppLanguage.swift */ = {isa = PBXBuildFile; fileRef = 9D41EA27C99F31A7B3FCE7B6 /* AppLanguage.swift */; };
 		AB5896F4057BA37FEE44208D /* AppLocale.swift */ = {isa = PBXBuildFile; fileRef = 203C0259857B749C5803EE78 /* AppLocale.swift */; };
 		C17CD7CE457E9E43DD9FF074 /* UnitCopy.swift */ = {isa = PBXBuildFile; fileRef = B318C6D9E498F3D3FC041E5B /* UnitCopy.swift */; };
@@ -135,6 +136,7 @@
 		9F956CC21B448984C4D9A8A5 /* DieselTextParser.swift */ = {isa = PBXBuildFile; fileRef = 44394B990D387738A91B47BE /* DieselTextParser.swift */; };
 		818D56CE36AC99EC19BC0335 /* OfficeXMLText.swift */ = {isa = PBXBuildFile; fileRef = 27E5DB35DBB2A0F2871847D4 /* OfficeXMLText.swift */; };
 		68D67CA07FB9A92E02357C20 /* MiscExpenseFields.swift */ = {isa = PBXBuildFile; fileRef = 8BEF209E6DCD4B75692C8158 /* MiscExpenseFields.swift */; };
+		F943739605F5AF9D051DF949 /* FeedbackPolicy.swift */ = {isa = PBXBuildFile; fileRef = 60DDA6F669C91C0FE812D835 /* FeedbackPolicy.swift */; };
 		4B0DEE4348EC5F09CFBA602D /* ImprovementFeedbackMail.swift */ = {isa = PBXBuildFile; fileRef = 84757FB26B847439A0169DE1 /* ImprovementFeedbackMail.swift */; };
 		DAF3F7C8D3E46428A287E032 /* JournalPeriodFilter.swift */ = {isa = PBXBuildFile; fileRef = 6A994062D89D23D3FF3F7F25 /* JournalPeriodFilter.swift */; };
 		51B8D72C0A106F67561CC67C /* LoadCalendarMonth.swift */ = {isa = PBXBuildFile; fileRef = 93AD03517167474A8B96C810 /* LoadCalendarMonth.swift */; };
@@ -378,6 +380,7 @@
 		528108D0A6A5A61AB5957DC2 /* DieselTextParser.swift */ = {isa = PBXBuildFile; fileRef = 44394B990D387738A91B47BE /* DieselTextParser.swift */; };
 		6FE30C72BA92E86AEC1C4BB8 /* OfficeXMLText.swift */ = {isa = PBXBuildFile; fileRef = 27E5DB35DBB2A0F2871847D4 /* OfficeXMLText.swift */; };
 		949385342224F4B22CC91367 /* MiscExpenseFields.swift */ = {isa = PBXBuildFile; fileRef = 8BEF209E6DCD4B75692C8158 /* MiscExpenseFields.swift */; };
+		7E547EA871AC9EABF9D5B100 /* FeedbackPolicy.swift */ = {isa = PBXBuildFile; fileRef = 60DDA6F669C91C0FE812D835 /* FeedbackPolicy.swift */; };
 		86FE39933A6B058B1C919878 /* ImprovementFeedbackMail.swift */ = {isa = PBXBuildFile; fileRef = 84757FB26B847439A0169DE1 /* ImprovementFeedbackMail.swift */; };
 		E17EB00E591CFF9B653379D4 /* JournalPeriodFilter.swift */ = {isa = PBXBuildFile; fileRef = 6A994062D89D23D3FF3F7F25 /* JournalPeriodFilter.swift */; };
 		C79764D9F40004F956FFEAFF /* LoadCalendarMonth.swift */ = {isa = PBXBuildFile; fileRef = 93AD03517167474A8B96C810 /* LoadCalendarMonth.swift */; };
@@ -595,6 +598,7 @@
 		26501D41D9586AA99D083417 /* ICloudMediaSync.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ICloudMediaSync.swift"; sourceTree = "<group>"; };
 		70703EB55645AF1C7E61980A /* DiagnosticReporter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DiagnosticReporter.swift"; sourceTree = "<group>"; };
 		E840D02AFED6185E1F0303E8 /* LoadDocumentText.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "LoadDocumentText.swift"; sourceTree = "<group>"; };
+		5651CEAE3541CD95B0C32376 /* FeedbackManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FeedbackManager.swift"; sourceTree = "<group>"; };
 		9D41EA27C99F31A7B3FCE7B6 /* AppLanguage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppLanguage.swift"; sourceTree = "<group>"; };
 		203C0259857B749C5803EE78 /* AppLocale.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppLocale.swift"; sourceTree = "<group>"; };
 		B318C6D9E498F3D3FC041E5B /* UnitCopy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UnitCopy.swift"; sourceTree = "<group>"; };
@@ -707,6 +711,7 @@
 		44394B990D387738A91B47BE /* DieselTextParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DieselTextParser.swift"; sourceTree = "<group>"; };
 		27E5DB35DBB2A0F2871847D4 /* OfficeXMLText.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "OfficeXMLText.swift"; sourceTree = "<group>"; };
 		8BEF209E6DCD4B75692C8158 /* MiscExpenseFields.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MiscExpenseFields.swift"; sourceTree = "<group>"; };
+		60DDA6F669C91C0FE812D835 /* FeedbackPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FeedbackPolicy.swift"; sourceTree = "<group>"; };
 		84757FB26B847439A0169DE1 /* ImprovementFeedbackMail.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ImprovementFeedbackMail.swift"; sourceTree = "<group>"; };
 		6A994062D89D23D3FF3F7F25 /* JournalPeriodFilter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "JournalPeriodFilter.swift"; sourceTree = "<group>"; };
 		93AD03517167474A8B96C810 /* LoadCalendarMonth.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "LoadCalendarMonth.swift"; sourceTree = "<group>"; };
@@ -1053,6 +1058,7 @@
 				711DCD7B1C389CA57D3C1A1F /* Backup */,
 				595061DB693AEB1FA8410602 /* Diagnostics */,
 				06A2C546F804DD14AA685E72 /* Documents */,
+				EF589C33BCD7DEEBFC078FA0 /* Feedback */,
 				CE8BEEE2EF490FF44D3F4018 /* Localization */,
 				7B46438A6EE8560A29A047FC /* Media */,
 				FEFCE8C6556E50EF09698C6E /* Models */,
@@ -1097,6 +1103,14 @@
 				E840D02AFED6185E1F0303E8 /* LoadDocumentText.swift */,
 			);
 			path = "Documents";
+			sourceTree = "<group>";
+		};
+		EF589C33BCD7DEEBFC078FA0 /* Feedback */ = {
+			isa = PBXGroup;
+			children = (
+				5651CEAE3541CD95B0C32376 /* FeedbackManager.swift */,
+			);
+			path = "Feedback";
 			sourceTree = "<group>";
 		};
 		CE8BEEE2EF490FF44D3F4018 /* Localization */ = {
@@ -1364,6 +1378,7 @@
 		96E2746B684190E31FCE6574 /* Feedback */ = {
 			isa = PBXGroup;
 			children = (
+				60DDA6F669C91C0FE812D835 /* FeedbackPolicy.swift */,
 				84757FB26B847439A0169DE1 /* ImprovementFeedbackMail.swift */,
 			);
 			path = "Feedback";
@@ -2236,6 +2251,7 @@
 				3FA5650B7CF9CE6A23F7CBCC /* ICloudMediaSync.swift */,
 				2C6378782F026A5C566BE649 /* DiagnosticReporter.swift */,
 				134A7E1A5A97B69C57CB1D06 /* LoadDocumentText.swift */,
+				F6BE746FDA24EC81EE5AA445 /* FeedbackManager.swift */,
 				0DBAAC2A642A1D5AC7EA84C6 /* AppLanguage.swift */,
 				AB5896F4057BA37FEE44208D /* AppLocale.swift */,
 				C17CD7CE457E9E43DD9FF074 /* UnitCopy.swift */,
@@ -2348,6 +2364,7 @@
 				9F956CC21B448984C4D9A8A5 /* DieselTextParser.swift */,
 				818D56CE36AC99EC19BC0335 /* OfficeXMLText.swift */,
 				68D67CA07FB9A92E02357C20 /* MiscExpenseFields.swift */,
+				F943739605F5AF9D051DF949 /* FeedbackPolicy.swift */,
 				4B0DEE4348EC5F09CFBA602D /* ImprovementFeedbackMail.swift */,
 				DAF3F7C8D3E46428A287E032 /* JournalPeriodFilter.swift */,
 				51B8D72C0A106F67561CC67C /* LoadCalendarMonth.swift */,
@@ -2580,6 +2597,7 @@
 				528108D0A6A5A61AB5957DC2 /* DieselTextParser.swift */,
 				6FE30C72BA92E86AEC1C4BB8 /* OfficeXMLText.swift */,
 				949385342224F4B22CC91367 /* MiscExpenseFields.swift */,
+				7E547EA871AC9EABF9D5B100 /* FeedbackPolicy.swift */,
 				86FE39933A6B058B1C919878 /* ImprovementFeedbackMail.swift */,
 				E17EB00E591CFF9B653379D4 /* JournalPeriodFilter.swift */,
 				C79764D9F40004F956FFEAFF /* LoadCalendarMonth.swift */,

@@ -62,6 +62,13 @@ struct WeeklyGoalView: View {
         // current week when this screen recomputes it.
         .task(id: progress) {
             if viewModel.isCurrentWeek(in: calendar) {
+                if progress.paceStatus == .goalMet {
+                    FeedbackManager.goalReachedIfNew(
+                        weekNumber: progress.weekNumber,
+                        year: progress.year,
+                        goalAmount: progress.targetAmount
+                    )
+                }
                 WidgetBridge.publishWeek(loads: appState.catalog.loads, settings: appState.settings)
             }
         }

@@ -96,6 +96,7 @@ final class AppState {
     ) {
         let resolved = settings ?? AppSettings(scope: persistence.scope)
         self.settings = resolved
+        FeedbackManager.settings = resolved
         self.persistence = persistence
         let catalog = RecordCatalog()
         if loadsCatalog {
