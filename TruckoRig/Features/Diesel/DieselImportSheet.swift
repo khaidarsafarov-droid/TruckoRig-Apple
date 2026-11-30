@@ -45,8 +45,18 @@ struct DieselImportSheet: View {
                 .listRowBackground(Color.forestCard)
 
                 Section("diesel.import.compare") {
-                    compareRow("diesel.import.compare.inApp", count: comparison.existingCount, total: comparison.existingTotal, gallons: comparison.existingGallons)
-                    compareRow("diesel.import.compare.file", count: comparison.importedCount, total: comparison.importedTotal, gallons: comparison.importedGallons)
+                    compareRow(
+                        "diesel.import.compare.inApp",
+                        count: comparison.existingCount,
+                        total: comparison.existingTotal,
+                        gallons: comparison.existingGallons
+                    )
+                    compareRow(
+                        "diesel.import.compare.file",
+                        count: comparison.importedCount,
+                        total: comparison.importedTotal,
+                        gallons: comparison.importedGallons
+                    )
                     Text(deltaLine)
                         .font(.appCaption)
                         .foregroundStyle(Color.forestTextSecondary)
@@ -132,7 +142,12 @@ struct DieselImportSheet: View {
         return String(localized: "diesel.import.compare.delta \(money) \(gallons)")
     }
 
-    private func compareRow(_ title: String.LocalizationValue, count: Int, total: Double, gallons: Double) -> some View {
+    private func compareRow(
+        _ title: String.LocalizationValue,
+        count: Int,
+        total: Double,
+        gallons: Double
+    ) -> some View {
         let money = Formatters.moneyPrecise(total)
         let volume = Formatters.gallons(gallons, system: system)
         let label = String(localized: title)

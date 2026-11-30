@@ -199,7 +199,8 @@ struct DieselListView: View {
 
     private func applyImport(_ draft: DieselImportDraft, replacing: Bool) {
         let week = appState.settings.dieselWeek
-        let fallback = week.startDate(of: WeekRef(weekNumber: draft.spreadsheet.weekNumber, year: draft.spreadsheet.year)) ?? Date()
+        let weekRef = WeekRef(weekNumber: draft.spreadsheet.weekNumber, year: draft.spreadsheet.year)
+        let fallback = week.startDate(of: weekRef) ?? Date()
         let created = draft.spreadsheet.fills.map { fill in
             let list = fill.pricePerGallon ?? 0
             return Diesel(

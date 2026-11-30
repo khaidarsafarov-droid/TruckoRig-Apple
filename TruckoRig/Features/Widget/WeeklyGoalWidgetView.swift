@@ -238,9 +238,9 @@ struct WeeklyGoalWidgetView: View {
     private var smallMetric: String {
         if appearance.showPace, appearance.showGoal {
             guard data.hasGoal else { return String(localized: "widget.goal.noGoal") }
-            return String(
-                localized: "widget.goal.micro \(USMoneyFormat.ringPercent(data.progressPercent)) \(USMoneyFormat.currency(data.target))"
-            )
+            let percent = USMoneyFormat.ringPercent(data.progressPercent)
+            let target = USMoneyFormat.currency(data.target)
+            return String(localized: "widget.goal.micro \(percent) \(target)")
         }
         if appearance.showPace { return percentLine }
         if appearance.showGoal, data.hasGoal {

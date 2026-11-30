@@ -299,7 +299,10 @@ public enum DieselSpreadsheetParser {
         let normalized = header.map(normalizeHeader)
         let gallons = pickGallons(normalized)
         let listPrice = pickListPrice(normalized)
-        let volumeMetric = volumeLooksMetric(gallons.flatMap { normalized.indices.contains($0) ? normalized[$0] : nil }, fallback: metricFallback)
+        let volumeHeader = gallons.flatMap { index in
+            normalized.indices.contains(index) ? normalized[index] : nil
+        }
+        let volumeMetric = volumeLooksMetric(volumeHeader, fallback: metricFallback)
         return ColumnMap(
             date: pick(normalized, dateHeaders),
             gallons: gallons,
@@ -360,13 +363,17 @@ public enum DieselSpreadsheetParser {
     }
 
     private static func parseDataRow(_ row: [String], columns: ColumnMap) -> ParsedDieselFill? {
-        let rawLine = row.filter { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }.joined(separator: " | ")
+        let rawLine = row
+            .filter { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+            .joined(separator: " | ")
         if rawLine.isEmpty { return nil }
         let lower = rawLine.lowercased(with: posix)
         if lower.contains("total") && !lower.contains("total qty") { return nil }
         if lower == "итого" || lower.hasPrefix("total,") { return nil }
 
-        let product = columns.product.flatMap { row.indices.contains($0) ? row[$0].trimmingCharacters(in: .whitespaces) : nil }
+        let product = columns.product.flatMap { index in
+            row.indices.contains(index) ? row[index].trimmingCharacters(in: .whitespaces) : nil
+        }
         let productLabel = product?.isEmpty == false ? product : nil
         if let productLabel, !isDieselProduct(productLabel) { return nil }
 
@@ -481,13 +488,15 @@ public enum DieselSpreadsheetParser {
                 var value = 0
                 var digits = 0
                 while cursor < scalars.count, scalars[cursor].isNumber, digits < 4 {
-                    value = value * 10 + Int(String(scalars[cursor]))!
+                    guard let digit = scalars[cursor].wholeNumberValue else { break }
+                    value = value * 10 + digit
                     digits += 1
                     cursor += 1
                 }
                 groups.append(value)
                 if groups.count == 3 { break }
-                guard cursor < scalars.count, scalars[cursor] == "." || scalars[cursor] == "/" || scalars[cursor] == "-" else { break }
+                let separator = cursor < scalars.count ? scalars[cursor] : nil
+                guard separator == "." || separator == "/" || separator == "-" else { break }
                 cursor += 1
                 guard cursor < scalars.count, scalars[cursor].isNumber else { break }
             }
@@ -534,7 +543,11 @@ public enum DieselSpreadsheetParser {
 }
 
 public enum DieselImportMath {
-    public static func comparison(existingTotals: [Double], existingGallons: [Double], imported: [ParsedDieselFill]) -> DieselImportComparison {
+    public static func comparison(
+        existingTotals: [Double],
+        existingGallons: [Double],
+        imported: [ParsedDieselFill]
+    ) -> DieselImportComparison {
         DieselImportComparison(
             existingCount: existingTotals.count,
             importedCount: imported.count,

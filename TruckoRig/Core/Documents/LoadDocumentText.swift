@@ -89,7 +89,14 @@ enum ZipArchive {
             let destination = UnsafeMutablePointer<UInt8>.allocate(capacity: destinationSize)
             let written = wrapped.withUnsafeBytes { raw -> Int in
                 guard let source = raw.bindMemory(to: UInt8.self).baseAddress else { return 0 }
-                return compression_decode_buffer(destination, destinationSize, source, wrapped.count, nil, COMPRESSION_ZLIB)
+                return compression_decode_buffer(
+                    destination,
+                    destinationSize,
+                    source,
+                    wrapped.count,
+                    nil,
+                    COMPRESSION_ZLIB
+                )
             }
             if written > 0, written < destinationSize {
                 let result = Data(bytes: destination, count: written)

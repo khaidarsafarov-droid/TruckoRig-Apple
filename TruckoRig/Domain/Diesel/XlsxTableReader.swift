@@ -48,10 +48,16 @@ public enum XlsxTableReader {
     private static func parseSheetRows(_ xml: String, sharedStrings: [String]) -> [[String]] {
         var rows: [(Int, [Int: String])] = []
         let ns = xml as NSString
-        guard let rowRegex = try? NSRegularExpression(pattern: #"<row\b([^>]*)>(.*?)</row>"#, options: [.dotMatchesLineSeparators]) else {
+        guard let rowRegex = try? NSRegularExpression(
+            pattern: #"<row\b([^>]*)>(.*?)</row>"#,
+            options: [.dotMatchesLineSeparators]
+        ) else {
             return []
         }
-        let cellRegex = try? NSRegularExpression(pattern: #"<c\b([^>]*)>(.*?)</c>"#, options: [.dotMatchesLineSeparators])
+        let cellRegex = try? NSRegularExpression(
+            pattern: #"<c\b([^>]*)>(.*?)</c>"#,
+            options: [.dotMatchesLineSeparators]
+        )
         let matches = rowRegex.matches(in: xml, range: NSRange(location: 0, length: ns.length))
         for match in matches {
             guard match.numberOfRanges >= 3 else { continue }
@@ -115,10 +121,14 @@ public enum XlsxTableReader {
     }
 
     private static func firstMatches(_ text: String, _ pattern: String, group: Int, extraGroups: Int = 1) -> [String] {
-        guard let regex = try? NSRegularExpression(pattern: pattern, options: [.dotMatchesLineSeparators]) else { return [] }
+        guard let regex = try? NSRegularExpression(
+            pattern: pattern,
+            options: [.dotMatchesLineSeparators]
+        ) else { return [] }
         let ns = text as NSString
         if extraGroups > 1 {
-            guard let match = regex.firstMatch(in: text, range: NSRange(location: 0, length: ns.length)) else { return [] }
+            let fullRange = NSRange(location: 0, length: ns.length)
+            guard let match = regex.firstMatch(in: text, range: fullRange) else { return [] }
             return (1...extraGroups).map { index in
                 guard match.numberOfRanges > index, match.range(at: index).location != NSNotFound else { return "" }
                 return ns.substring(with: match.range(at: index))

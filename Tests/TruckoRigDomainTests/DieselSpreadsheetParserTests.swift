@@ -3,7 +3,10 @@ import XCTest
 
 final class DieselSpreadsheetParserTests: XCTestCase {
 
-    private let week = TruckingWeek(weekStart: .sunday, timeZone: TimeZone(secondsFromGMT: 0)!)
+    private let week = TruckingWeek(
+        weekStart: .sunday,
+        timeZone: TimeZone(secondsFromGMT: 0) ?? .gmt
+    )
 
     func testParseFileNameExtractsDriverAndDates() {
         let meta = DieselSpreadsheetParser.parseFileName("Khaidar-Safarov_2026-08-17-2026-08-23.xlsx.xlsx")
@@ -69,12 +72,30 @@ final class DieselSpreadsheetParserTests: XCTestCase {
             "Total Payables after Non-cash Adjustment:",
         ]
         let fills = [
-            primex("46293.795138888891", "PILOT NEWBURGH 394", "NEWBURGH", "NY", "63.9", "6.799", "5.907", "56.9988", "377.4573"),
-            primex("46294.409722222219", "TA SOUTHINGTON", "MILLDALE", "CT", "142.74", "6.739", "5.848", "127.18134", "834.74352"),
-            primex("46295.61319444445", "LOVES #682 TRAVEL STOP", "HAGERSTOWN", "MD", "55.99", "6.849", "5.787", "59.46138", "324.01413"),
-            primex("46296.871527777781", "LOVES #682 TRAVEL STOP", "HAGERSTOWN", "MD", "72.3", "6.849", "5.838", "73.0953", "422.0874"),
-            primex("46298.714583333334", "LOVES #646 TRAVEL STOP", "WILLINGTON", "CT", "121.63", "6.719", "5.974", "90.61435", "726.61762"),
-            primex("46299.75", "LOVES #330 TRAVEL STOP", "BAXTER", "TN", "147.58", "5.949", "5.616", "49.14414", "828.80928"),
+            primex(
+                "46293.795138888891", "PILOT NEWBURGH 394", "NEWBURGH", "NY",
+                "63.9", "6.799", "5.907", "56.9988", "377.4573"
+            ),
+            primex(
+                "46294.409722222219", "TA SOUTHINGTON", "MILLDALE", "CT",
+                "142.74", "6.739", "5.848", "127.18134", "834.74352"
+            ),
+            primex(
+                "46295.61319444445", "LOVES #682 TRAVEL STOP", "HAGERSTOWN", "MD",
+                "55.99", "6.849", "5.787", "59.46138", "324.01413"
+            ),
+            primex(
+                "46296.871527777781", "LOVES #682 TRAVEL STOP", "HAGERSTOWN", "MD",
+                "72.3", "6.849", "5.838", "73.0953", "422.0874"
+            ),
+            primex(
+                "46298.714583333334", "LOVES #646 TRAVEL STOP", "WILLINGTON", "CT",
+                "121.63", "6.719", "5.974", "90.61435", "726.61762"
+            ),
+            primex(
+                "46299.75", "LOVES #330 TRAVEL STOP", "BAXTER", "TN",
+                "147.58", "5.949", "5.616", "49.14414", "828.80928"
+            ),
         ]
         let rows = [
             ["Driver's Name", "ULSD Qty", "ULSD Amt", "Total Discount", "Fees", "Total"],
@@ -107,7 +128,11 @@ final class DieselSpreadsheetParserTests: XCTestCase {
         XCTAssertEqual(first.totalAmount, 377.4573, accuracy: 0.001)
         XCTAssertEqual(result.fills.last?.transactionDate, "2026-10-04")
         XCTAssertEqual(result.fills.last?.location, "LOVES #330 TRAVEL STOP, BAXTER, TN")
-        let comparison = DieselImportMath.comparison(existingTotals: [100], existingGallons: [10], imported: result.fills)
+        let comparison = DieselImportMath.comparison(
+            existingTotals: [100],
+            existingGallons: [10],
+            imported: result.fills
+        )
         XCTAssertEqual(comparison.existingCount, 1)
         XCTAssertEqual(comparison.importedCount, 6)
         XCTAssertEqual(comparison.deltaTotal, amount - 100, accuracy: 0.02)
@@ -133,9 +158,13 @@ final class DieselSpreadsheetParserTests: XCTestCase {
     }
 
     func testTransactionDateStaysOnTheSheetDay() {
-        let date = DieselSpreadsheetParser.transactionDate("2026-10-04", week: week, fallback: Date(timeIntervalSince1970: 0))
+        let date = DieselSpreadsheetParser.transactionDate(
+            "2026-10-04",
+            week: week,
+            fallback: Date(timeIntervalSince1970: 0)
+        )
         var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = TimeZone(secondsFromGMT: 0)!
+        calendar.timeZone = TimeZone(secondsFromGMT: 0) ?? .gmt
         XCTAssertEqual(calendar.component(.day, from: date), 4)
         XCTAssertEqual(calendar.component(.month, from: date), 10)
         XCTAssertEqual(calendar.component(.hour, from: date), 12)
