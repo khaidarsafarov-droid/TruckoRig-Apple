@@ -43,6 +43,7 @@
 		1654D96F28037987D0458F80 /* Scan.swift */ = {isa = PBXBuildFile; fileRef = B904A08B51E6EA1DE2D02909 /* Scan.swift */; };
 		F58E092E92A6BF4E747EBA6E /* Stop.swift */ = {isa = PBXBuildFile; fileRef = 37D55A7EEAEF2EDB8431BA56 /* Stop.swift */; };
 		3FE8E5CD0716B06823E46388 /* Day7SurveyStore.swift */ = {isa = PBXBuildFile; fileRef = 586D369752FB8BE5D228DECE /* Day7SurveyStore.swift */; };
+		E566BC65850F8207F427AF69 /* GoalNudgeCenter.swift */ = {isa = PBXBuildFile; fileRef = 1800E50EE8AE22363FE3BC82 /* GoalNudgeCenter.swift */; };
 		DA2162316E2389A1ECB42C5E /* MaintenanceAlertPoster.swift */ = {isa = PBXBuildFile; fileRef = A5D2073737BEC105B66CD0D5 /* MaintenanceAlertPoster.swift */; };
 		876D32D16C300C963E91750E /* MaintenanceReminderCenter.swift */ = {isa = PBXBuildFile; fileRef = 849BAB73D902DDB025E8E1EC /* MaintenanceReminderCenter.swift */; };
 		241F2516253F5004BB467025 /* PickupAlarmCenter.swift */ = {isa = PBXBuildFile; fileRef = 80FFABA1248383F8138ABA6C /* PickupAlarmCenter.swift */; };
@@ -120,7 +121,10 @@
 		C593829C85260A5B0B9554D6 /* ICloudMediaPolicy.swift */ = {isa = PBXBuildFile; fileRef = 441C9F73ED83409F5854B29A /* ICloudMediaPolicy.swift */; };
 		CAA15F3749734C7DF1F06C21 /* AnalyticsCalculator.swift */ = {isa = PBXBuildFile; fileRef = 2875D2376898F097057DD656 /* AnalyticsCalculator.swift */; };
 		83CD9B859D55E2203BE15087 /* DateFormatCache.swift */ = {isa = PBXBuildFile; fileRef = 5F2C3151E13094EEB1620E61 /* DateFormatCache.swift */; };
+		0A5466476D266FA9021B8563 /* GoalHeadline.swift */ = {isa = PBXBuildFile; fileRef = 8843A0F6E9846D511436076E /* GoalHeadline.swift */; };
 		A2B2C1D2AECD92AEDCC57D80 /* GoalMoneyMath.swift */ = {isa = PBXBuildFile; fileRef = 9EAEBE3183224DD8538AFFEC /* GoalMoneyMath.swift */; };
+		D17CA4EDC75FEEE47384ECE3 /* GoalNetMath.swift */ = {isa = PBXBuildFile; fileRef = 78A54791C9E0A958385FFB08 /* GoalNetMath.swift */; };
+		DC9AE4F5F30721B62872B22A /* GoalWorkDays.swift */ = {isa = PBXBuildFile; fileRef = 1003DABE856DD72C158C4DC6 /* GoalWorkDays.swift */; };
 		B9201D8E99B6550737AC9D20 /* LoadYieldCalculator.swift */ = {isa = PBXBuildFile; fileRef = 6276B810B4D94930DEACA223 /* LoadYieldCalculator.swift */; };
 		FBB26F7A7CEBA02D76DCC57B /* OnRoadCalendar.swift */ = {isa = PBXBuildFile; fileRef = C9586AD73DA70791A70A65EE /* OnRoadCalendar.swift */; };
 		E35E372B80EE11DC8A2B3F50 /* PeriodFinance.swift */ = {isa = PBXBuildFile; fileRef = AB6A692E324ABCB3AEA2BE7E /* PeriodFinance.swift */; };
@@ -128,6 +132,7 @@
 		F92A9B93B1F2569FB6D14527 /* TruckingWeek.swift */ = {isa = PBXBuildFile; fileRef = 67FBFB71566EC9ECE9113221 /* TruckingWeek.swift */; };
 		7899EAE34C5EEF4E105CFE5A /* WeekDayGross.swift */ = {isa = PBXBuildFile; fileRef = 2823B4250C4884EF9292E2D8 /* WeekDayGross.swift */; };
 		FC7DF8FB308D1DD6AFF99907 /* WeekLabelFormatter.swift */ = {isa = PBXBuildFile; fileRef = AD71B64F0572FDFDB929BF4A /* WeekLabelFormatter.swift */; };
+		B60B6F7FAC1EF72396330415 /* WeeklyDayAllocation.swift */ = {isa = PBXBuildFile; fileRef = 0EC821D648000AA40A431F17 /* WeeklyDayAllocation.swift */; };
 		9779399E22BD6F05A0D727DE /* WeeklyDayPlan.swift */ = {isa = PBXBuildFile; fileRef = E1E69E99FCEF206BFD997286 /* WeeklyDayPlan.swift */; };
 		ED81EE88286EEE65242D4AB8 /* WeeklyGoalCalculator.swift */ = {isa = PBXBuildFile; fileRef = F70CA2C94A250A7D12B376A4 /* WeeklyGoalCalculator.swift */; };
 		77FA4A07E4FA5335C741E657 /* WidgetDeepLink.swift */ = {isa = PBXBuildFile; fileRef = 3C8B47E15EBBEEDE09204E25 /* WidgetDeepLink.swift */; };
@@ -176,6 +181,7 @@
 		2B622C76080980852957735F /* WidgetGoalSnapshot.swift */ = {isa = PBXBuildFile; fileRef = EF4F8A4BB5CD07D0CE6C5B11 /* WidgetGoalSnapshot.swift */; };
 		A8C2A8577BDC4BDA7AA7022C /* MoneyCents.swift */ = {isa = PBXBuildFile; fileRef = 52D8E9B550BD5E2EF23FDB29 /* MoneyCents.swift */; };
 		2A5BC3A4152C6ADFEB9819D5 /* HomeMotivation.swift */ = {isa = PBXBuildFile; fileRef = 2EEE84D2085B196DD9903BD1 /* HomeMotivation.swift */; };
+		7609DA16BAF5A2C04274DCA6 /* GoalNudgePlan.swift */ = {isa = PBXBuildFile; fileRef = CEAD9387DDF70EBF06679CAF /* GoalNudgePlan.swift */; };
 		C5CCF373B74947F4C092AAE4 /* MaintenanceReminderSchedule.swift */ = {isa = PBXBuildFile; fileRef = 4C8C0075CAFBD5B9B72E24B2 /* MaintenanceReminderSchedule.swift */; };
 		3F3B3D9D6EF3DF775CF9EFDC /* NotificationTapRoute.swift */ = {isa = PBXBuildFile; fileRef = 51753491744EA20CE2ABDE2C /* NotificationTapRoute.swift */; };
 		318CE7356EDF251CE6E5B537 /* SmartNotifications.swift */ = {isa = PBXBuildFile; fileRef = D294B5BDFE5F0D55521FDF82 /* SmartNotifications.swift */; };
@@ -297,6 +303,9 @@
 		C1AFBE27692193C5FEF14A69 /* SettingsView.swift */ = {isa = PBXBuildFile; fileRef = B569DDAA030C4217F07077AF /* SettingsView.swift */; };
 		4CDF01DE94B9F44F70777678 /* TelegramSettingsSection.swift */ = {isa = PBXBuildFile; fileRef = 82764F490E37BC1688993580 /* TelegramSettingsSection.swift */; };
 		8B4ED60A785176648990FAB6 /* TaxTrackerView.swift */ = {isa = PBXBuildFile; fileRef = EEC971AF7240CF20B136736B /* TaxTrackerView.swift */; };
+		18F7085EB4CA9E22DBF979DA /* GoalHeroViews.swift */ = {isa = PBXBuildFile; fileRef = F57A85CFD04DDB4A7CF32108 /* GoalHeroViews.swift */; };
+		46527ED5A9313C2DC59FCBD1 /* GoalPlanToolsViews.swift */ = {isa = PBXBuildFile; fileRef = 0F57259814535596016367B0 /* GoalPlanToolsViews.swift */; };
+		4FFA8728B6391558F73B752B /* GoalPremiumTeaser.swift */ = {isa = PBXBuildFile; fileRef = E822C650FE21E68B8D638179 /* GoalPremiumTeaser.swift */; };
 		A6928436493C45AAF99A2C86 /* WeeklyGoalView.swift */ = {isa = PBXBuildFile; fileRef = 46C8B2AA6DFB2A4E36FB5CC5 /* WeeklyGoalView.swift */; };
 		0CF3069F3E4D30BC255B0EDC /* WeeklyGoalViewModel.swift */ = {isa = PBXBuildFile; fileRef = 97B5DAA946E65BA5AF521C8C /* WeeklyGoalViewModel.swift */; };
 		50837DBC0CE305ED0C2549CE /* WeeklyGoalWidgetView.swift */ = {isa = PBXBuildFile; fileRef = 524C870A8264FB24502BC989 /* WeeklyGoalWidgetView.swift */; };
@@ -377,7 +386,10 @@
 		F77F5B35AC59CBC4AB45C491 /* ICloudMediaPolicy.swift */ = {isa = PBXBuildFile; fileRef = 441C9F73ED83409F5854B29A /* ICloudMediaPolicy.swift */; };
 		7355D436AF250ADEB5A35316 /* AnalyticsCalculator.swift */ = {isa = PBXBuildFile; fileRef = 2875D2376898F097057DD656 /* AnalyticsCalculator.swift */; };
 		B8F39BCE2F5F853C1462161A /* DateFormatCache.swift */ = {isa = PBXBuildFile; fileRef = 5F2C3151E13094EEB1620E61 /* DateFormatCache.swift */; };
+		E55058AC1E4DCC08C9B5200A /* GoalHeadline.swift */ = {isa = PBXBuildFile; fileRef = 8843A0F6E9846D511436076E /* GoalHeadline.swift */; };
 		9C2431F7BCA060C8598B645B /* GoalMoneyMath.swift */ = {isa = PBXBuildFile; fileRef = 9EAEBE3183224DD8538AFFEC /* GoalMoneyMath.swift */; };
+		EAE70C645A428C1166E8C6C6 /* GoalNetMath.swift */ = {isa = PBXBuildFile; fileRef = 78A54791C9E0A958385FFB08 /* GoalNetMath.swift */; };
+		A423D96A2C80C381B663862D /* GoalWorkDays.swift */ = {isa = PBXBuildFile; fileRef = 1003DABE856DD72C158C4DC6 /* GoalWorkDays.swift */; };
 		F86AED66F39751207C742F2C /* LoadYieldCalculator.swift */ = {isa = PBXBuildFile; fileRef = 6276B810B4D94930DEACA223 /* LoadYieldCalculator.swift */; };
 		8D4F186D0BE353553EF9A512 /* OnRoadCalendar.swift */ = {isa = PBXBuildFile; fileRef = C9586AD73DA70791A70A65EE /* OnRoadCalendar.swift */; };
 		0341A7087BF8161A12E13F7A /* PeriodFinance.swift */ = {isa = PBXBuildFile; fileRef = AB6A692E324ABCB3AEA2BE7E /* PeriodFinance.swift */; };
@@ -385,6 +397,7 @@
 		788D568E1BF211080C00AF84 /* TruckingWeek.swift */ = {isa = PBXBuildFile; fileRef = 67FBFB71566EC9ECE9113221 /* TruckingWeek.swift */; };
 		8BB5CD5F8F830990943FC155 /* WeekDayGross.swift */ = {isa = PBXBuildFile; fileRef = 2823B4250C4884EF9292E2D8 /* WeekDayGross.swift */; };
 		9CF2A626729421D67CF4B89B /* WeekLabelFormatter.swift */ = {isa = PBXBuildFile; fileRef = AD71B64F0572FDFDB929BF4A /* WeekLabelFormatter.swift */; };
+		EC2822A94225CF2B7A9D672B /* WeeklyDayAllocation.swift */ = {isa = PBXBuildFile; fileRef = 0EC821D648000AA40A431F17 /* WeeklyDayAllocation.swift */; };
 		C3956E6792A1201A10E28CCB /* WeeklyDayPlan.swift */ = {isa = PBXBuildFile; fileRef = E1E69E99FCEF206BFD997286 /* WeeklyDayPlan.swift */; };
 		BB9AC5A92C5689A50007F4FF /* WeeklyGoalCalculator.swift */ = {isa = PBXBuildFile; fileRef = F70CA2C94A250A7D12B376A4 /* WeeklyGoalCalculator.swift */; };
 		004FAA7F22BA1A53E19019DA /* WidgetDeepLink.swift */ = {isa = PBXBuildFile; fileRef = 3C8B47E15EBBEEDE09204E25 /* WidgetDeepLink.swift */; };
@@ -433,6 +446,7 @@
 		94D3ECCA65828BA090F31137 /* WidgetGoalSnapshot.swift */ = {isa = PBXBuildFile; fileRef = EF4F8A4BB5CD07D0CE6C5B11 /* WidgetGoalSnapshot.swift */; };
 		D90776AC54B989617062B664 /* MoneyCents.swift */ = {isa = PBXBuildFile; fileRef = 52D8E9B550BD5E2EF23FDB29 /* MoneyCents.swift */; };
 		1E17F8209CA47E42FE355A00 /* HomeMotivation.swift */ = {isa = PBXBuildFile; fileRef = 2EEE84D2085B196DD9903BD1 /* HomeMotivation.swift */; };
+		F772E938D3F30829051EF416 /* GoalNudgePlan.swift */ = {isa = PBXBuildFile; fileRef = CEAD9387DDF70EBF06679CAF /* GoalNudgePlan.swift */; };
 		B51754DED1FF3FDBCD844C84 /* MaintenanceReminderSchedule.swift */ = {isa = PBXBuildFile; fileRef = 4C8C0075CAFBD5B9B72E24B2 /* MaintenanceReminderSchedule.swift */; };
 		E8D31BCFE76157016BB09562 /* NotificationTapRoute.swift */ = {isa = PBXBuildFile; fileRef = 51753491744EA20CE2ABDE2C /* NotificationTapRoute.swift */; };
 		B61B80AFBAFDB30EDA14DBEE /* SmartNotifications.swift */ = {isa = PBXBuildFile; fileRef = D294B5BDFE5F0D55521FDF82 /* SmartNotifications.swift */; };
@@ -637,6 +651,7 @@
 		B904A08B51E6EA1DE2D02909 /* Scan.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Scan.swift"; sourceTree = "<group>"; };
 		37D55A7EEAEF2EDB8431BA56 /* Stop.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Stop.swift"; sourceTree = "<group>"; };
 		586D369752FB8BE5D228DECE /* Day7SurveyStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Day7SurveyStore.swift"; sourceTree = "<group>"; };
+		1800E50EE8AE22363FE3BC82 /* GoalNudgeCenter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GoalNudgeCenter.swift"; sourceTree = "<group>"; };
 		A5D2073737BEC105B66CD0D5 /* MaintenanceAlertPoster.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MaintenanceAlertPoster.swift"; sourceTree = "<group>"; };
 		849BAB73D902DDB025E8E1EC /* MaintenanceReminderCenter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MaintenanceReminderCenter.swift"; sourceTree = "<group>"; };
 		80FFABA1248383F8138ABA6C /* PickupAlarmCenter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PickupAlarmCenter.swift"; sourceTree = "<group>"; };
@@ -714,7 +729,10 @@
 		441C9F73ED83409F5854B29A /* ICloudMediaPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ICloudMediaPolicy.swift"; sourceTree = "<group>"; };
 		2875D2376898F097057DD656 /* AnalyticsCalculator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AnalyticsCalculator.swift"; sourceTree = "<group>"; };
 		5F2C3151E13094EEB1620E61 /* DateFormatCache.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DateFormatCache.swift"; sourceTree = "<group>"; };
+		8843A0F6E9846D511436076E /* GoalHeadline.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GoalHeadline.swift"; sourceTree = "<group>"; };
 		9EAEBE3183224DD8538AFFEC /* GoalMoneyMath.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GoalMoneyMath.swift"; sourceTree = "<group>"; };
+		78A54791C9E0A958385FFB08 /* GoalNetMath.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GoalNetMath.swift"; sourceTree = "<group>"; };
+		1003DABE856DD72C158C4DC6 /* GoalWorkDays.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GoalWorkDays.swift"; sourceTree = "<group>"; };
 		6276B810B4D94930DEACA223 /* LoadYieldCalculator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "LoadYieldCalculator.swift"; sourceTree = "<group>"; };
 		C9586AD73DA70791A70A65EE /* OnRoadCalendar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "OnRoadCalendar.swift"; sourceTree = "<group>"; };
 		AB6A692E324ABCB3AEA2BE7E /* PeriodFinance.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PeriodFinance.swift"; sourceTree = "<group>"; };
@@ -722,6 +740,7 @@
 		67FBFB71566EC9ECE9113221 /* TruckingWeek.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TruckingWeek.swift"; sourceTree = "<group>"; };
 		2823B4250C4884EF9292E2D8 /* WeekDayGross.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "WeekDayGross.swift"; sourceTree = "<group>"; };
 		AD71B64F0572FDFDB929BF4A /* WeekLabelFormatter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "WeekLabelFormatter.swift"; sourceTree = "<group>"; };
+		0EC821D648000AA40A431F17 /* WeeklyDayAllocation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "WeeklyDayAllocation.swift"; sourceTree = "<group>"; };
 		E1E69E99FCEF206BFD997286 /* WeeklyDayPlan.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "WeeklyDayPlan.swift"; sourceTree = "<group>"; };
 		F70CA2C94A250A7D12B376A4 /* WeeklyGoalCalculator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "WeeklyGoalCalculator.swift"; sourceTree = "<group>"; };
 		3C8B47E15EBBEEDE09204E25 /* WidgetDeepLink.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "WidgetDeepLink.swift"; sourceTree = "<group>"; };
@@ -770,6 +789,7 @@
 		EF4F8A4BB5CD07D0CE6C5B11 /* WidgetGoalSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "WidgetGoalSnapshot.swift"; sourceTree = "<group>"; };
 		52D8E9B550BD5E2EF23FDB29 /* MoneyCents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MoneyCents.swift"; sourceTree = "<group>"; };
 		2EEE84D2085B196DD9903BD1 /* HomeMotivation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "HomeMotivation.swift"; sourceTree = "<group>"; };
+		CEAD9387DDF70EBF06679CAF /* GoalNudgePlan.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GoalNudgePlan.swift"; sourceTree = "<group>"; };
 		4C8C0075CAFBD5B9B72E24B2 /* MaintenanceReminderSchedule.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MaintenanceReminderSchedule.swift"; sourceTree = "<group>"; };
 		51753491744EA20CE2ABDE2C /* NotificationTapRoute.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "NotificationTapRoute.swift"; sourceTree = "<group>"; };
 		D294B5BDFE5F0D55521FDF82 /* SmartNotifications.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SmartNotifications.swift"; sourceTree = "<group>"; };
@@ -891,6 +911,9 @@
 		B569DDAA030C4217F07077AF /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SettingsView.swift"; sourceTree = "<group>"; };
 		82764F490E37BC1688993580 /* TelegramSettingsSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TelegramSettingsSection.swift"; sourceTree = "<group>"; };
 		EEC971AF7240CF20B136736B /* TaxTrackerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TaxTrackerView.swift"; sourceTree = "<group>"; };
+		F57A85CFD04DDB4A7CF32108 /* GoalHeroViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GoalHeroViews.swift"; sourceTree = "<group>"; };
+		0F57259814535596016367B0 /* GoalPlanToolsViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GoalPlanToolsViews.swift"; sourceTree = "<group>"; };
+		E822C650FE21E68B8D638179 /* GoalPremiumTeaser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GoalPremiumTeaser.swift"; sourceTree = "<group>"; };
 		46C8B2AA6DFB2A4E36FB5CC5 /* WeeklyGoalView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "WeeklyGoalView.swift"; sourceTree = "<group>"; };
 		97B5DAA946E65BA5AF521C8C /* WeeklyGoalViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "WeeklyGoalViewModel.swift"; sourceTree = "<group>"; };
 		524C870A8264FB24502BC989 /* WeeklyGoalWidgetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "WeeklyGoalWidgetView.swift"; sourceTree = "<group>"; };
@@ -1196,6 +1219,7 @@
 		7286F81711A383D0B6A2BF46 /* Notifications */ = {
 			isa = PBXGroup;
 			children = (
+				1800E50EE8AE22363FE3BC82 /* GoalNudgeCenter.swift */,
 				A5D2073737BEC105B66CD0D5 /* MaintenanceAlertPoster.swift */,
 				849BAB73D902DDB025E8E1EC /* MaintenanceReminderCenter.swift */,
 				80FFABA1248383F8138ABA6C /* PickupAlarmCenter.swift */,
@@ -1367,7 +1391,10 @@
 			children = (
 				2875D2376898F097057DD656 /* AnalyticsCalculator.swift */,
 				5F2C3151E13094EEB1620E61 /* DateFormatCache.swift */,
+				8843A0F6E9846D511436076E /* GoalHeadline.swift */,
 				9EAEBE3183224DD8538AFFEC /* GoalMoneyMath.swift */,
+				78A54791C9E0A958385FFB08 /* GoalNetMath.swift */,
+				1003DABE856DD72C158C4DC6 /* GoalWorkDays.swift */,
 				6276B810B4D94930DEACA223 /* LoadYieldCalculator.swift */,
 				C9586AD73DA70791A70A65EE /* OnRoadCalendar.swift */,
 				AB6A692E324ABCB3AEA2BE7E /* PeriodFinance.swift */,
@@ -1375,6 +1402,7 @@
 				67FBFB71566EC9ECE9113221 /* TruckingWeek.swift */,
 				2823B4250C4884EF9292E2D8 /* WeekDayGross.swift */,
 				AD71B64F0572FDFDB929BF4A /* WeekLabelFormatter.swift */,
+				0EC821D648000AA40A431F17 /* WeeklyDayAllocation.swift */,
 				E1E69E99FCEF206BFD997286 /* WeeklyDayPlan.swift */,
 				F70CA2C94A250A7D12B376A4 /* WeeklyGoalCalculator.swift */,
 			);
@@ -1514,6 +1542,7 @@
 		9CC53B5E694E7834C93D7E32 /* Notifications */ = {
 			isa = PBXGroup;
 			children = (
+				CEAD9387DDF70EBF06679CAF /* GoalNudgePlan.swift */,
 				4C8C0075CAFBD5B9B72E24B2 /* MaintenanceReminderSchedule.swift */,
 				51753491744EA20CE2ABDE2C /* NotificationTapRoute.swift */,
 				D294B5BDFE5F0D55521FDF82 /* SmartNotifications.swift */,
@@ -1882,6 +1911,9 @@
 		7334E852395B18F68E9CF412 /* WeeklyGoal */ = {
 			isa = PBXGroup;
 			children = (
+				F57A85CFD04DDB4A7CF32108 /* GoalHeroViews.swift */,
+				0F57259814535596016367B0 /* GoalPlanToolsViews.swift */,
+				E822C650FE21E68B8D638179 /* GoalPremiumTeaser.swift */,
 				46C8B2AA6DFB2A4E36FB5CC5 /* WeeklyGoalView.swift */,
 				97B5DAA946E65BA5AF521C8C /* WeeklyGoalViewModel.swift */,
 			);
@@ -2324,6 +2356,7 @@
 				1654D96F28037987D0458F80 /* Scan.swift */,
 				F58E092E92A6BF4E747EBA6E /* Stop.swift */,
 				3FE8E5CD0716B06823E46388 /* Day7SurveyStore.swift */,
+				E566BC65850F8207F427AF69 /* GoalNudgeCenter.swift */,
 				DA2162316E2389A1ECB42C5E /* MaintenanceAlertPoster.swift */,
 				876D32D16C300C963E91750E /* MaintenanceReminderCenter.swift */,
 				241F2516253F5004BB467025 /* PickupAlarmCenter.swift */,
@@ -2401,7 +2434,10 @@
 				C593829C85260A5B0B9554D6 /* ICloudMediaPolicy.swift */,
 				CAA15F3749734C7DF1F06C21 /* AnalyticsCalculator.swift */,
 				83CD9B859D55E2203BE15087 /* DateFormatCache.swift */,
+				0A5466476D266FA9021B8563 /* GoalHeadline.swift */,
 				A2B2C1D2AECD92AEDCC57D80 /* GoalMoneyMath.swift */,
+				D17CA4EDC75FEEE47384ECE3 /* GoalNetMath.swift */,
+				DC9AE4F5F30721B62872B22A /* GoalWorkDays.swift */,
 				B9201D8E99B6550737AC9D20 /* LoadYieldCalculator.swift */,
 				FBB26F7A7CEBA02D76DCC57B /* OnRoadCalendar.swift */,
 				E35E372B80EE11DC8A2B3F50 /* PeriodFinance.swift */,
@@ -2409,6 +2445,7 @@
 				F92A9B93B1F2569FB6D14527 /* TruckingWeek.swift */,
 				7899EAE34C5EEF4E105CFE5A /* WeekDayGross.swift */,
 				FC7DF8FB308D1DD6AFF99907 /* WeekLabelFormatter.swift */,
+				B60B6F7FAC1EF72396330415 /* WeeklyDayAllocation.swift */,
 				9779399E22BD6F05A0D727DE /* WeeklyDayPlan.swift */,
 				ED81EE88286EEE65242D4AB8 /* WeeklyGoalCalculator.swift */,
 				77FA4A07E4FA5335C741E657 /* WidgetDeepLink.swift */,
@@ -2457,6 +2494,7 @@
 				2B622C76080980852957735F /* WidgetGoalSnapshot.swift */,
 				A8C2A8577BDC4BDA7AA7022C /* MoneyCents.swift */,
 				2A5BC3A4152C6ADFEB9819D5 /* HomeMotivation.swift */,
+				7609DA16BAF5A2C04274DCA6 /* GoalNudgePlan.swift */,
 				C5CCF373B74947F4C092AAE4 /* MaintenanceReminderSchedule.swift */,
 				3F3B3D9D6EF3DF775CF9EFDC /* NotificationTapRoute.swift */,
 				318CE7356EDF251CE6E5B537 /* SmartNotifications.swift */,
@@ -2578,6 +2616,9 @@
 				C1AFBE27692193C5FEF14A69 /* SettingsView.swift */,
 				4CDF01DE94B9F44F70777678 /* TelegramSettingsSection.swift */,
 				8B4ED60A785176648990FAB6 /* TaxTrackerView.swift */,
+				18F7085EB4CA9E22DBF979DA /* GoalHeroViews.swift */,
+				46527ED5A9313C2DC59FCBD1 /* GoalPlanToolsViews.swift */,
+				4FFA8728B6391558F73B752B /* GoalPremiumTeaser.swift */,
 				A6928436493C45AAF99A2C86 /* WeeklyGoalView.swift */,
 				0CF3069F3E4D30BC255B0EDC /* WeeklyGoalViewModel.swift */,
 				50837DBC0CE305ED0C2549CE /* WeeklyGoalWidgetView.swift */,
@@ -2647,7 +2688,10 @@
 				F77F5B35AC59CBC4AB45C491 /* ICloudMediaPolicy.swift */,
 				7355D436AF250ADEB5A35316 /* AnalyticsCalculator.swift */,
 				B8F39BCE2F5F853C1462161A /* DateFormatCache.swift */,
+				E55058AC1E4DCC08C9B5200A /* GoalHeadline.swift */,
 				9C2431F7BCA060C8598B645B /* GoalMoneyMath.swift */,
+				EAE70C645A428C1166E8C6C6 /* GoalNetMath.swift */,
+				A423D96A2C80C381B663862D /* GoalWorkDays.swift */,
 				F86AED66F39751207C742F2C /* LoadYieldCalculator.swift */,
 				8D4F186D0BE353553EF9A512 /* OnRoadCalendar.swift */,
 				0341A7087BF8161A12E13F7A /* PeriodFinance.swift */,
@@ -2655,6 +2699,7 @@
 				788D568E1BF211080C00AF84 /* TruckingWeek.swift */,
 				8BB5CD5F8F830990943FC155 /* WeekDayGross.swift */,
 				9CF2A626729421D67CF4B89B /* WeekLabelFormatter.swift */,
+				EC2822A94225CF2B7A9D672B /* WeeklyDayAllocation.swift */,
 				C3956E6792A1201A10E28CCB /* WeeklyDayPlan.swift */,
 				BB9AC5A92C5689A50007F4FF /* WeeklyGoalCalculator.swift */,
 				004FAA7F22BA1A53E19019DA /* WidgetDeepLink.swift */,
@@ -2703,6 +2748,7 @@
 				94D3ECCA65828BA090F31137 /* WidgetGoalSnapshot.swift */,
 				D90776AC54B989617062B664 /* MoneyCents.swift */,
 				1E17F8209CA47E42FE355A00 /* HomeMotivation.swift */,
+				F772E938D3F30829051EF416 /* GoalNudgePlan.swift */,
 				B51754DED1FF3FDBCD844C84 /* MaintenanceReminderSchedule.swift */,
 				E8D31BCFE76157016BB09562 /* NotificationTapRoute.swift */,
 				B61B80AFBAFDB30EDA14DBEE /* SmartNotifications.swift */,

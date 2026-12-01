@@ -106,6 +106,7 @@ final class TrialNotificationDelegate: NSObject, UNUserNotificationCenterDelegat
     var onOpen: () -> Void = {}
     var onMaintenance: (String, String) -> Void = { _, _ in }
     var onRoute: (NotificationTapRoute) -> Void = { _ in }
+    var onGoal: () -> Void = {}
 
     func userNotificationCenter(
         _ center: UNUserNotificationCenter,
@@ -124,6 +125,11 @@ final class TrialNotificationDelegate: NSObject, UNUserNotificationCenterDelegat
         didReceive response: UNNotificationResponse
     ) async {
         let id = response.notification.request.identifier
+        if id.hasPrefix("truckorig.goalNudge.") {
+            guard response.actionIdentifier == UNNotificationDefaultActionIdentifier else { return }
+            onGoal()
+            return
+        }
         guard let route = NotificationTapRoute.route(for: id) else { return }
         switch route {
         case .trial:

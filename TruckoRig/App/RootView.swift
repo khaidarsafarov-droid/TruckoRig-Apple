@@ -43,10 +43,18 @@ struct RootView: View {
                 QuickActions.install()
             }
             .onChange(of: appState.settings.language) { _, _ in
-                WidgetBridge.publishWeek(loads: appState.catalog.loads, settings: appState.settings)
+                WidgetBridge.publishWeek(
+                    loads: appState.catalog.loads,
+                    settings: appState.settings,
+                    premium: appState.premium.isActive
+                )
             }
             .onChange(of: appState.settings.weekStart) { _, _ in
-                WidgetBridge.publishWeek(loads: appState.catalog.loads, settings: appState.settings)
+                WidgetBridge.publishWeek(
+                    loads: appState.catalog.loads,
+                    settings: appState.settings,
+                    premium: appState.premium.isActive
+                )
             }
             .onAppear {
                 appState.telegram.noteDriverPresence(scenePhase == .active)

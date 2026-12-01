@@ -194,6 +194,10 @@ final class PremiumController {
         )
     }
 
+    func observeGoalTaps(_ handler: @escaping () -> Void) {
+        notificationDelegate.onGoal = handler
+    }
+
     func observeMaintenanceActions(_ handler: @escaping (String, String) -> Void) {
         notificationDelegate.onMaintenance = handler
     }
