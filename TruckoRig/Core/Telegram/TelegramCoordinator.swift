@@ -31,6 +31,7 @@ final class TelegramCoordinator {
         self.settings = settings
         self.prefs = TelegramPrefs(scope: scope)
         self.tokens = TelegramTokenStore(account: scope.storeKey)
+        UserBrokerTemplates.current = prefs.brokerTemplates
         refreshLocal()
     }
 

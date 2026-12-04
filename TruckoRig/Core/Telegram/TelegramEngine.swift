@@ -318,6 +318,7 @@ final class TelegramEngine {
     }
 
     private func ingestReply(_ text: String, date: Int64?, fileName: String?, chatId: String? = nil) -> String {
+        UserBrokerTemplates.current = prefs.brokerTemplates
         pendingDraft = nil
         pendingReviewMarkup = nil
         let reference = date.map { Date(timeIntervalSince1970: TimeInterval($0)) } ?? Date()
@@ -345,6 +346,17 @@ final class TelegramEngine {
         case .confirm(let kind, let amount, let gallons, let price, let location, let driver, let weekHint):
             prefsRememberConfirm(kind: kind, amount: amount, text: text, date: date, gallons: gallons, price: price, location: location, driver: driver, weekHint: weekHint, fileName: fileName)
             return confirmAsk(kind: kind, amount: amount)
+        case .confirmRateParts(let labeled, let parts):
+            prefsRememberConfirm(
+                kind: "rate-parts", amount: labeled, text: text, date: date,
+                gallons: nil, price: nil, location: nil, driver: nil, weekHint: nil, fileName: fileName
+            )
+            return TelegramCopy.text(
+                "sync_rate_parts_ask",
+                language,
+                TelegramFigures.money(labeled),
+                TelegramFigures.money(parts)
+            )
         case .paycheckAmountMissing:
             return TelegramCopy.text("sync_paycheck_amount_missing", language)
         case .unrecognized:
@@ -605,6 +617,10 @@ final class TelegramEngine {
         let move = TelegramTeach.advance(phase: draft.phase, body: draft.body, tripLabel: draft.tripLabel, reply: text)
         if move.saved {
             prefs.setTeach(chatId, nil)
+            let taught = TaughtBrokerTemplate(tripLabel: move.tripLabel, rateLabel: move.rateLabel)
+            let stored = UserBrokerTemplates.adding(taught, to: prefs.brokerTemplates)
+            prefs.brokerTemplates = stored
+            UserBrokerTemplates.current = stored
             let message = TelegramCopy.text("sync_teach_saved", language, move.tripLabel, move.rateLabel)
             return await reply(token, chatId, message, removeKeyboard: true)
         }
@@ -640,6 +656,18 @@ final class TelegramEngine {
             draft.kind = "def"
         } else if data == TelegramReceiptData.paycheck || data == TelegramReceiptData.confirm {
             if draft.kind == "unknown" { draft.kind = "paycheck" }
+        }
+        if draft.kind == "rate-parts" {
+            let reference = draft.date.map { Date(timeIntervalSince1970: TimeInterval($0)) } ?? Date()
+            var loads = InboundLoadParser.parseAll(draft.text, fileName: draft.fileName, reference: reference)
+            if TelegramReceiptData.parseAmount(data) != nil, let amount = draft.amount, !loads.isEmpty {
+                loads[0].totalRate = amount
+            }
+            let replyText = loads.isEmpty
+                ? TelegramCopy.text("sync_receipt_load_parse_failed", language)
+                : saveLoads(loads, raw: draft.text)
+            if !writeFailed { prefs.setReceipt(chatId, nil) }
+            return await reply(token, chatId, replyText, removeKeyboard: true)
         }
         if draft.kind == "load" {
             let reference = draft.date.map { Date(timeIntervalSince1970: TimeInterval($0)) } ?? Date()

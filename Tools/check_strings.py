@@ -37,7 +37,7 @@ SOURCE_DIRS = ["TruckoRig", "TruckoRigWidget", "TruckoRigShare"]
 NAMESPACES = (
     "about.", "action.", "analytics.", "attach.", "auth.", "camera.", "date.", "diesel.", "duration.", "error.",
     "expense.", "format.", "gallery.", "goal.", "heatmap.", "home.", "improve.", "journal.", "load.", "maintenance.", "map.",
-    "media.", "onboard.", "paycheck.", "penalty.", "premium.", "privacy.", "profile.", "receipt.", "relay.", "scanner.", "screen.",
+    "media.", "onboard.", "paycheck.", "penalty.", "premium.", "privacy.", "profile.", "receipt.", "relay.", "rpm.", "scanner.", "screen.",
     "settings.", "share.", "stat.", "status.", "stop.", "tab.", "tax.", "widget.", "app.name", "notify.",
 )
 

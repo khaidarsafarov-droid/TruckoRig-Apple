@@ -240,6 +240,12 @@ final class AppDatabase {
                 table.add(column: "originalMiles", .double)
             }
         }
+        migrator.registerMigration("v8_profile_truck") { db in
+            try db.alter(table: "profile") { table in
+                table.add(column: "truckType", .text)
+                table.add(column: "experienceYears", .integer)
+            }
+        }
         try migrator.migrate(queue)
     }
 

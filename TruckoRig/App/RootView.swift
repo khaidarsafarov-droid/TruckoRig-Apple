@@ -347,9 +347,9 @@ private struct SidebarReadable: ViewModifier {
 
     func body(content: Content) -> some View {
         switch item {
-        case .journal, .analytics, .maintenance, .map, .gallery:
+        case .journal, .analytics, .diesel, .maintenance, .map, .gallery:
             content
-        case .goal, .paycheck, .diesel, .expenses, .tax, .profile, .settings, .privacy, .about:
+        case .goal, .paycheck, .expenses, .tax, .profile, .settings, .privacy, .about:
             content.padReadable()
         }
     }

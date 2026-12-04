@@ -117,12 +117,10 @@ enum RateConfirmationText {
 }
 
 enum BrokerTemplateText {
-    private static let keywords = ["integrity express", "iel po", "schneider", "jb hunt", "landstar", "echo global", "coyote"]
-
+    /// Built-in broker templates, then labels the driver taught with /teach.
+    /// Amazon Relay still wins later, when that parser found a rate.
     static func parseOne(_ raw: String, fileName: String?, reference: Date) -> ParsedLoad? {
-        let haystack = (raw + " " + (fileName ?? "")).lowercased()
-        guard keywords.contains(where: { haystack.contains($0) }) else { return nil }
-        return RateConfirmationText.parseOne(raw, reference: reference) ?? FlexibleLoadText.parseOne(raw, reference: reference)
+        BrokerRateTemplateEngine.parseOne(raw, fileName: fileName, reference: reference)
     }
 }
 

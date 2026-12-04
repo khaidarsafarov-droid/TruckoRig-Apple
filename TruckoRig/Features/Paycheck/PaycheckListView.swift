@@ -1,3 +1,4 @@
+import QuickLook
 import SwiftUI
 import UIKit
 
@@ -11,6 +12,7 @@ struct PaycheckListView: View {
     @State private var editing: Paycheck?
     @State private var isAdding = false
     @State private var errorMessage: String?
+    @State private var preview: PaycheckPreview?
 
     private var total: Double { paychecks.reduce(0) { $0 + $1.amount } }
 
@@ -27,10 +29,21 @@ struct PaycheckListView: View {
             }
 
             ForEach(paychecks) { paycheck in
-                Button { editing = paycheck } label: {
-                    row(paycheck)
+                VStack(alignment: .leading, spacing: 6) {
+                    Button { editing = paycheck } label: {
+                        row(paycheck)
+                    }
+                    .buttonStyle(.plain)
+                    if let file = paycheck.sourceFileName?.nonEmpty {
+                        Button { openFile(paycheck) } label: {
+                            Label(URL(fileURLWithPath: file).lastPathComponent, systemImage: "doc")
+                                .font(.appCaption)
+                                .foregroundStyle(Color.forestPrimary)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(openLabel(file))
+                    }
                 }
-                .buttonStyle(.plain)
                 .listRowBackground(Color.forestCard)
                 .swipeActions {
                     Button(role: .destructive) { delete(paycheck) } label: {
@@ -68,6 +81,9 @@ struct PaycheckListView: View {
         .sheet(item: $editing) { paycheck in
             PaycheckEditorView(paycheck: paycheck)
         }
+        .sheet(item: $preview) { item in
+            PaycheckQuickLook(url: item.url)
+        }
         .alert(
             "error.title",
             isPresented: .isPresented($errorMessage),
@@ -92,6 +108,22 @@ struct PaycheckListView: View {
                 .foregroundStyle(Color.forestPrimary)
         }
         .accessibilityElement(children: .combine)
+    }
+
+    private func openLabel(_ file: String) -> String {
+        let name = URL(fileURLWithPath: file).lastPathComponent
+        return String(localized: "paycheck.open") + ": " + name
+    }
+
+    private func openFile(_ paycheck: Paycheck) {
+        guard let name = paycheck.sourceFileName,
+              let url = MediaStore(scope: appState.persistence.scope).receiptFile(relativePath: name)
+        else {
+            errorMessage = String(localized: "paycheck.file.missing")
+            editing = paycheck
+            return
+        }
+        preview = PaycheckPreview(url: url)
     }
 
     private func delete(_ paycheck: Paycheck) {
@@ -124,6 +156,7 @@ struct PaycheckEditorView: View {
     @State private var scanMessage: String?
     @State private var isScanning = false
     @State private var errorMessage: String?
+    @State private var preview: PaycheckPreview?
     @FocusState private var focus: String?
 
     private var focusBinding: Binding<String?> {
@@ -155,6 +188,12 @@ struct PaycheckEditorView: View {
                     ReceiptCaptureButtons { image in
                         Task { await recognize(image) }
                     }
+                    if let sourceFileName, !sourceFileName.isEmpty {
+                        Button { openSavedFile() } label: {
+                            Label(URL(fileURLWithPath: sourceFileName).lastPathComponent, systemImage: "doc")
+                        }
+                        .accessibilityLabel("paycheck.open")
+                    }
                     if isScanning { ProgressView("paycheck.parsing") }
                     if let scanMessage {
                         Text(scanMessage)
@@ -181,6 +220,9 @@ struct PaycheckEditorView: View {
                     Button("action.cancel") { dismiss() }
                 }
             }
+            .sheet(item: $preview) { item in
+                PaycheckQuickLook(url: item.url)
+            }
             .alert(
                 "error.title",
                 isPresented: .isPresented($errorMessage),
@@ -188,6 +230,16 @@ struct PaycheckEditorView: View {
                 message: { Text(errorMessage ?? "") }
             )
         }
+    }
+
+    private func openSavedFile() {
+        guard let sourceFileName,
+              let url = MediaStore(scope: appState.persistence.scope).receiptFile(relativePath: sourceFileName)
+        else {
+            errorMessage = String(localized: "paycheck.file.missing")
+            return
+        }
+        preview = PaycheckPreview(url: url)
     }
 
     private func save() {
@@ -267,5 +319,34 @@ struct PaycheckEditorView: View {
         components.month = pieces[1]
         components.day = pieces[2]
         return Calendar.current.date(from: components)
+    }
+}
+
+struct PaycheckPreview: Identifiable {
+    let url: URL
+    var id: String { url.path }
+}
+
+/// Opens a saved settlement photo or PDF.
+struct PaycheckQuickLook: UIViewControllerRepresentable {
+    let url: URL
+
+    func makeCoordinator() -> Coordinator { Coordinator(url: url) }
+
+    func makeUIViewController(context: Context) -> QLPreviewController {
+        let controller = QLPreviewController()
+        controller.dataSource = context.coordinator
+        return controller
+    }
+
+    func updateUIViewController(_ controller: QLPreviewController, context: Context) {}
+
+    final class Coordinator: NSObject, QLPreviewControllerDataSource {
+        let url: URL
+        init(url: URL) { self.url = url }
+        func numberOfPreviewItems(in controller: QLPreviewController) -> Int { 1 }
+        func previewController(_ controller: QLPreviewController, previewItemAt index: Int) -> QLPreviewItem {
+            url as NSURL
+        }
     }
 }

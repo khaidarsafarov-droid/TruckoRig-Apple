@@ -7,8 +7,12 @@ struct ProfileView: View {
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
     @State private var isEditing = false
+    @State private var showPaywall = false
 
     private var profile: DriverProfile? { appState.catalog.profile }
+    private var totals: LifetimeTotals {
+        LifetimeTotals.make(loads: appState.catalog.loads.map(\.summary))
+    }
 
     private var displayName: String {
         profile?.name?.nonEmpty ?? String(localized: "auth.localDriver")
@@ -21,7 +25,38 @@ struct ProfileView: View {
             }
             .listRowBackground(Color.forestCard)
 
+            Section("profile.totals") {
+                LabeledContent("profile.loads", value: USMoneyFormat.number(Double(totals.loads)))
+                LabeledContent(
+                    appState.settings.measurementSystem == .kilometers ? "profile.miles.km" : "profile.miles",
+                    value: USMoneyFormat.number(
+                        MeasurementUnits.displayDistance(totals.miles, system: appState.settings.measurementSystem)
+                    )
+                )
+            }
+            .listRowBackground(Color.forestCard)
+
+            Section("profile.account") {
+                Button { showPaywall = !appState.premium.subscriptionActive } label: {
+                    LabeledContent("premium.title", value: premiumStatus)
+                }
+                .disabled(appState.premium.subscriptionActive)
+                NavigationLink { SettingsView() } label: {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("profile.backup")
+                        Text(backupStatus)
+                            .font(.appCaption)
+                            .foregroundStyle(Color.forestTextSecondary)
+                    }
+                }
+            }
+            .listRowBackground(Color.forestCard)
+
             Section("profile.truck") {
+                if let line = truckLine {
+                    Text(line)
+                        .font(.appBody)
+                }
                 LabeledContent("profile.truckModel", value: profile?.truckDescription.nonEmpty ?? "—")
                 LabeledContent("profile.licensePlate", value: profile?.licensePlate?.nonEmpty ?? "—")
                 LabeledContent("profile.homeState", value: profile?.homeState?.nonEmpty ?? "—")
@@ -49,6 +84,61 @@ struct ProfileView: View {
         .sheet(isPresented: $isEditing) {
             ProfileEditorView(profile: profile)
         }
+        .sheet(isPresented: $showPaywall) {
+            PremiumPaywallSheet(entry: .general, onClose: { showPaywall = false })
+        }
+    }
+
+    private var premiumStatus: String {
+        if appState.premium.subscriptionActive {
+            return String(localized: "profile.premium.active")
+        }
+        if appState.premium.isInAppTrial {
+            return String(localized: "profile.premium.trial")
+        }
+        return String(localized: "profile.premium.inactive")
+    }
+
+    private var backupStatus: String {
+        let icloud = appState.icloud
+        switch icloud.availability {
+        case .available:
+            if icloud.lastSyncAt > 0 {
+                let date = ICloudCopyPresentation.dateText(icloud.lastSyncAt)
+                return String(localized: "settings.icloud.lastSync \(date)")
+            }
+            return String(localized: "profile.backup.subtitle")
+        case .signedOut:
+            return String(localized: "settings.icloud.unavailable")
+        case .containerMissing:
+            return String(localized: "settings.icloud.container")
+        case .unknown:
+            return String(localized: "settings.icloud.checking")
+        }
+    }
+
+    private var truckLine: String? {
+        let type = profile?.resolvedTruckType ?? .other
+        let years = profile?.experienceYears ?? 0
+        var parts: [String] = []
+        if type != .other {
+            parts.append("\(type.emoji) \(truckTitle(type))")
+        }
+        if years > 0 {
+            parts.append(String(localized: "profile.experience \(String(years))"))
+        }
+        let line = parts.joined(separator: " · ")
+        return line.isEmpty ? nil : line
+    }
+
+    private func truckTitle(_ type: ProfileTruckType) -> String {
+        switch type {
+        case .flatbed: return String(localized: "profile.truck.flatbed")
+        case .reefer: return String(localized: "profile.truck.reefer")
+        case .dryVan: return String(localized: "profile.truck.dryVan")
+        case .tanker: return String(localized: "profile.truck.tanker")
+        case .other: return String(localized: "profile.truck.other")
+        }
     }
 
     private var headerRow: some View {
@@ -59,11 +149,49 @@ struct ProfileView: View {
                 .frame(width: 60, height: 60)
                 .background(Color.forestPrimary, in: Circle())
 
-            Text(displayName)
-                .font(.appHeadline)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(displayName)
+                    .font(.appHeadline)
+                if totals.loads == 0 {
+                    Text("profile.empty.title")
+                        .font(.appBodyMedium)
+                    Text("profile.empty.hint")
+                        .font(.appCaption)
+                        .foregroundStyle(Color.forestTextSecondary)
+                } else {
+                    Text(String(localized: "profile.lifetime"))
+                        .font(.appCaption)
+                        .foregroundStyle(Color.forestTextSecondary)
+                    Text(Formatters.money(totals.income))
+                        .font(.appNumber)
+                    Text(String(localized: "profile.rpm \(rpmText)"))
+                        .font(.appCaptionMedium)
+                        .foregroundStyle(rpmColor)
+                }
+                Text(appState.premium.subscriptionActive ? "profile.premium.tag" : "profile.free")
+                    .font(.appCaptionMedium)
+                    .foregroundStyle(premiumInk)
+            }
             Spacer()
         }
         .accessibilityElement(children: .combine)
+    }
+
+    private var rpmText: String {
+        USMoneyFormat.rpmPerMile(totals.rpm, system: appState.settings.measurementSystem)
+    }
+
+    private var premiumInk: Color {
+        appState.premium.subscriptionActive ? Color.brandGoldInk : Color.forestTextSecondary
+    }
+
+    private var rpmColor: Color {
+        switch RPMCalculator.band(for: totals.rpm, thresholds: appState.settings.rpmThresholds) {
+        case .good: return .forestSuccess
+        case .acceptable: return .forestWarning
+        case .low: return .forestError
+        case .unknown: return .forestTextSecondary
+        }
     }
 }
 
@@ -81,6 +209,8 @@ struct ProfileEditorView: View {
     @State private var truckYearText: String
     @State private var licensePlate: String
     @State private var homeState: String
+    @State private var truckType: ProfileTruckType
+    @State private var experienceText: String
 
     init(profile: DriverProfile?) {
         self.profile = profile
@@ -91,6 +221,8 @@ struct ProfileEditorView: View {
         _truckYearText = State(initialValue: profile?.truckYear.map(String.init) ?? "")
         _licensePlate = State(initialValue: profile?.licensePlate ?? "")
         _homeState = State(initialValue: profile?.homeState ?? "")
+        _truckType = State(initialValue: profile?.resolvedTruckType ?? .other)
+        _experienceText = State(initialValue: profile?.experienceYears.map(String.init) ?? "")
     }
 
     var body: some View {
@@ -101,6 +233,12 @@ struct ProfileEditorView: View {
                     SoftTextField(title: "onboard.familyName", text: $familyName, autocapitalization: .words)
                 }
                 Section("profile.truck") {
+                    Picker("profile.truck.type", selection: $truckType) {
+                        ForEach(ProfileTruckType.allCases) { type in
+                            Text(type.title).tag(type)
+                        }
+                    }
+                    SoftTextField(title: "profile.experience.field", text: $experienceText, keyboard: .numberPad)
                     SoftTextField(title: "profile.truckModel", text: $truckModel, autocapitalization: .words)
                     SoftTextField(title: "profile.truckYear", text: $truckYearText, keyboard: .numberPad)
                     SoftTextField(title: "profile.licensePlate", text: $licensePlate, autocapitalization: .characters)
@@ -131,6 +269,9 @@ struct ProfileEditorView: View {
         target.truckYear = Int(truckYearText.filter(\.isNumber))
         target.licensePlate = licensePlate.nonEmpty
         target.homeState = homeState.nonEmpty.map(USStates.normalize)
+        target.truckType = truckType == .other ? nil : truckType.rawValue
+        let years = Int(experienceText.filter(\.isNumber)) ?? 0
+        target.experienceYears = years > 0 ? years : nil
         target.weeklyGoal = appState.settings.weeklyGoal
 
         appState.saveProfile(target)

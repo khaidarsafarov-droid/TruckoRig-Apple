@@ -9,6 +9,8 @@ public enum TelegramInbound: Equatable, Sendable {
     case partialLoad(found: String, missing: [String], draft: TelegramPartialDraft)
     /// Paycheck, diesel, or DEF. The bot asks before writing the journal.
     case confirm(kind: String, amount: Double?, gallons: Double?, pricePerGallon: Double?, location: String?, driverName: String?, weekHint: String?)
+    /// Linehaul + fuel + accessorials do not match the labeled total. Nothing is saved yet.
+    case confirmRateParts(labeled: Double, parts: Double)
     /// Settlement shape without a take-home total.
     case paycheckAmountMissing
     case unrecognized
@@ -32,7 +34,7 @@ public enum TelegramIngest {
         ) && (
             kind == .load || kind == .unknown || (loadScore >= 6 && loadScore >= fuelScore)
         )
-        if autoSave { return .saveLoads(loads) }
+        if autoSave { return saving(loads, text: text) }
         if loads.isEmpty && looksLikeLoad {
             // Same merge as the add-load form: Relay draft, chat, ranked, stop-block and generic readings.
             let fields = LoadFieldsExtractor.extract(text, reference: reference)
@@ -82,7 +84,7 @@ public enum TelegramIngest {
                 )
             }
         }
-        if !loads.isEmpty { return .saveLoads(loads) }
+        if !loads.isEmpty { return saving(loads, text: text) }
         // Not scored as a load, but the text names both ends of a trip (or a rate and one end): ask, don't reject.
         let fields = LoadFieldsExtractor.extract(text, reference: reference)
         let ends = [fields.pointA, fields.pointB].filter { !$0.isEmpty }.count
@@ -92,6 +94,17 @@ public enum TelegramIngest {
             return .partialLoad(found: foundSummary(draft.load), missing: draft.missingKeys, draft: draft)
         }
         return .unrecognized
+    }
+
+    /// A clear load is saved, unless the broker's rate parts disagree with the labeled total.
+    static func saving(_ loads: [ParsedLoad], text: String) -> TelegramInbound {
+        if let check = BrokerRateTemplateEngine.ratePartCheck(text), check.labeledCents != check.partsCents {
+            return .confirmRateParts(
+                labeled: Double(check.labeledCents) / 100,
+                parts: Double(check.partsCents) / 100
+            )
+        }
+        return .saveLoads(loads)
     }
 
     /// Keys (see `fieldLabel`) of the required pieces a partial draft does not have.

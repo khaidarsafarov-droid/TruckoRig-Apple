@@ -26,7 +26,7 @@ struct GoalHeroCard: View {
                 GoalBasisHeader(basis: basis)
             }
             HStack(spacing: Spacing.section) {
-                GoalProgressRing(progress: progress)
+                GoalProgressRing(progress: progress, breakevenFraction: breakevenFraction)
                     .frame(width: 132, height: 132)
                 VStack(alignment: .leading, spacing: Spacing.tight) {
                     Text(Formatters.money(progress.currentGross))
@@ -56,6 +56,21 @@ struct GoalHeroCard: View {
             // RPM is always on gross, whatever the header basis.
             GoalContextLine(progress: basis?.grossProgress ?? progress, measurement: measurement)
         }
+    }
+
+    /// Hollow gold dot on the ring. Hidden without Premium or without weekly fixed costs.
+    private var breakevenFraction: Double? {
+        guard premium, progress.targetAmount > 0, let basis else { return nil }
+        let mode = basis.mode.wrappedValue
+        guard let mark = GoalNetMath.breakeven(
+            earned: progress.currentGross,
+            fixedCosts: basis.fixedCosts,
+            weekDiesel: basis.weekDiesel,
+            mode: mode
+        ), mark.threshold > 0 else { return nil }
+        let raw = mark.threshold / progress.targetAmount
+        guard raw > 0 else { return nil }
+        return min(0.97, max(0.03, raw))
     }
 
     private var verdict: GoalVerdict { GoalHeadline.verdict(progress) }

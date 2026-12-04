@@ -137,6 +137,18 @@ final class TelegramPrefs {
     func teach(_ chatId: String) -> TelegramTeachDraft? { decode(key("teach.\(chatId)")) }
     func setTeach(_ chatId: String, _ draft: TelegramTeachDraft?) { encode(key("teach.\(chatId)"), draft) }
 
+    /// Labels remembered by /teach, newest first, at most 20.
+    var brokerTemplates: [TaughtBrokerTemplate] {
+        get {
+            guard let data = defaults.data(forKey: key("brokers")) else { return [] }
+            return (try? JSONDecoder().decode([TaughtBrokerTemplate].self, from: data)) ?? []
+        }
+        set {
+            guard let data = try? JSONEncoder().encode(newValue) else { return }
+            defaults.set(data, forKey: key("brokers"))
+        }
+    }
+
     func stash() -> [TelegramStash] { decode(key("stash")) ?? [] }
     /// Messages held until the chat is paired. Only the newest `stashLimit` are kept, so an unpaired
     /// bot cannot grow this without bound.

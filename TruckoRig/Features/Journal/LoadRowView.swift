@@ -10,7 +10,28 @@ struct LoadRowView: View {
     private var system: MeasurementSystem { appState.settings.measurementSystem }
 
     private var band: RPMBand {
-        RPMCalculator.band(for: load.ratePerMile, thresholds: thresholds)
+        guard !load.isCancelled, load.drivenMiles > 0 else { return .unknown }
+        let rpm = load.totalRate / load.drivenMiles
+        if rpm < thresholds.minProfit { return .low }
+        if rpm < thresholds.targetProfit { return .acceptable }
+        return .good
+    }
+
+    private var bandBackground: Color {
+        switch band {
+        case .good: return .successContainer
+        case .acceptable: return .warningContainer
+        case .low, .unknown: return .dangerContainer
+        }
+    }
+
+    private var levelName: String {
+        switch band {
+        case .good: return String(localized: "rpm.level.good")
+        case .acceptable: return String(localized: "rpm.level.ok")
+        case .low: return String(localized: "rpm.level.low")
+        case .unknown: return ""
+        }
     }
 
     var body: some View {
@@ -55,7 +76,7 @@ struct LoadRowView: View {
                         .foregroundStyle(band.tint)
                         .padding(.horizontal, 10)
                         .padding(.vertical, 4)
-                        .background(band.tint.opacity(0.12), in: Capsule())
+                        .background(bandBackground, in: Capsule())
                 }
             }
         }
@@ -71,7 +92,9 @@ struct LoadRowView: View {
             Formatters.moneyPrecise(load.totalRate),
             load.isCancelled
                 ? String(localized: "load.cancel.badge")
-                : Formatters.ratePerMile(load.ratePerMile, system: system),
+                : [levelName, Formatters.ratePerMile(load.ratePerMile, system: system)]
+                    .filter { !$0.isEmpty }
+                    .joined(separator: ", "),
         ]
         return pieces.filter { !$0.isEmpty }.joined(separator: ", ")
     }
