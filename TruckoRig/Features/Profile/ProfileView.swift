@@ -235,7 +235,7 @@ struct ProfileEditorView: View {
                 Section("profile.truck") {
                     Picker("profile.truck.type", selection: $truckType) {
                         ForEach(ProfileTruckType.allCases) { type in
-                            Text(type.title).tag(type)
+                            Text(LocalizedStringKey(type.titleKey)).tag(type)
                         }
                     }
                     SoftTextField(title: "profile.experience.field", text: $experienceText, keyboard: .numberPad)

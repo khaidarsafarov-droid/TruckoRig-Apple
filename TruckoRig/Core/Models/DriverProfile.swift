@@ -79,7 +79,7 @@ enum ProfileTruckType: String, CaseIterable, Identifiable {
 
     var id: String { rawValue }
 
-    var title: LocalizedStringKey {
+    var titleKey: String {
         switch self {
         case .flatbed: return "profile.truck.flatbed"
         case .reefer: return "profile.truck.reefer"

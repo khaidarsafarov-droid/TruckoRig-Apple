@@ -108,7 +108,9 @@ struct HomeWeekHeroCard: View {
                 Spacer(minLength: 8)
                 if goal > 0 {
                     goalRing
-                        .accessibilityLabel(String(localized: "home.goal.percent \(Int(shownPercent.rounded()))"))
+                        .accessibilityLabel(
+                            String(localized: "home.goal.percent \(GoalPercentLabel.display(rawPercent: percent))")
+                        )
                 }
             }
             .padding(.top, 8)

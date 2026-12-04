@@ -74,7 +74,7 @@ struct DieselListView: View {
 
     private var listPane: some View {
         let system = appState.settings.measurementSystem
-        List {
+        return List {
             if !fills.isEmpty {
                 Section {
                     Picker("diesel.scope", selection: $scope) {
@@ -352,8 +352,9 @@ struct DieselEditorView: View {
 
     private var system: MeasurementSystem { appState.settings.measurementSystem }
 
-    init(fill: Diesel?) {
+    init(fill: Diesel?, onFinished: (() -> Void)? = nil) {
         self.fill = fill
+        self.onFinished = onFinished
         _gallons = State(initialValue: fill?.gallons ?? 0)
         _totalCost = State(initialValue: fill?.totalCost ?? 0)
         _pricePerGallon = State(initialValue: fill?.pricePerGallon ?? 0)
