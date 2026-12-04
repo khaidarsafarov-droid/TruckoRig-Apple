@@ -6,6 +6,12 @@ import UniformTypeIdentifiers
 struct DieselListView: View {
 
     @Environment(AppState.self) private var appState
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @Environment(\.suppressesJournalSplit) private var suppressesJournalSplit
+
+    private var showsSplit: Bool { horizontalSizeClass == .regular && !suppressesJournalSplit }
+    private var showsInlineSplit: Bool { horizontalSizeClass == .regular && suppressesJournalSplit }
+    private var showsColumns: Bool { showsSplit || showsInlineSplit }
 
     private var fills: [Diesel] { appState.catalog.diesel }
 
@@ -50,8 +56,25 @@ struct DieselListView: View {
     }
 
     var body: some View {
+        if showsSplit {
+            NavigationSplitView { listPane } detail: { detailPane }
+                .navigationSplitViewStyle(.balanced)
+        } else if showsInlineSplit {
+            HStack(spacing: 0) {
+                listPane
+                    .frame(minWidth: 320, idealWidth: 400, maxWidth: 440)
+                Divider()
+                detailPane
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+        } else {
+            listPane
+        }
+    }
+
+    private var listPane: some View {
         let system = appState.settings.measurementSystem
-        List {
+        return List {
             if !fills.isEmpty {
                 Section {
                     Picker("diesel.scope", selection: $scope) {
@@ -78,7 +101,10 @@ struct DieselListView: View {
             }
 
             ForEach(visibleFills) { fill in
-                Button { editing = fill } label: {
+                Button {
+                    isAdding = false
+                    editing = fill
+                } label: {
                     row(fill)
                 }
                 .buttonStyle(.plain)
@@ -111,14 +137,17 @@ struct DieselListView: View {
                     Label("diesel.import.action", systemImage: "tablecells")
                 }
                 .accessibilityLabel("diesel.import.action")
-                Button { isAdding = true } label: {
+                Button {
+                    editing = nil
+                    isAdding = true
+                } label: {
                     Label("diesel.add", systemImage: "plus")
                 }
                 .accessibilityLabel("diesel.add")
             }
         }
-        .sheet(isPresented: $isAdding) { DieselEditorView(fill: nil) }
-        .sheet(item: $editing) { fill in DieselEditorView(fill: fill) }
+        .sheet(isPresented: phoneAdding) { DieselEditorView(fill: nil) }
+        .sheet(item: phoneEditing) { fill in DieselEditorView(fill: fill) }
         .sheet(item: $importDraft) { draft in
             DieselImportSheet(
                 draft: draft,
@@ -147,6 +176,32 @@ struct DieselListView: View {
             actions: { Button("action.ok") {} },
             message: { Text(statusMessage ?? "") }
         )
+    }
+
+    private var phoneAdding: Binding<Bool> {
+        Binding(get: { !showsColumns && isAdding }, set: { isAdding = $0 })
+    }
+
+    private var phoneEditing: Binding<Diesel?> {
+        Binding(get: { showsColumns ? nil : editing }, set: { editing = $0 })
+    }
+
+    @ViewBuilder
+    private var detailPane: some View {
+        if isAdding {
+            DieselEditorView(fill: nil, onFinished: { isAdding = false })
+        } else if let editing {
+            DieselEditorView(fill: editing, onFinished: { self.editing = nil })
+                .id(editing.id)
+        } else {
+            ContentUnavailableView {
+                Label("diesel.select.title", systemImage: "fuelpump")
+            } description: {
+                Text("diesel.select.message")
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .forestBackground()
+        }
     }
 
     private static var spreadsheetTypes: [UTType] {
@@ -273,6 +328,7 @@ struct DieselListView: View {
 struct DieselEditorView: View {
 
     let fill: Diesel?
+    var onFinished: (() -> Void)? = nil
 
     @Environment(AppState.self) private var appState
     @Environment(\.dismiss) private var dismiss
@@ -296,8 +352,9 @@ struct DieselEditorView: View {
 
     private var system: MeasurementSystem { appState.settings.measurementSystem }
 
-    init(fill: Diesel?) {
+    init(fill: Diesel?, onFinished: (() -> Void)? = nil) {
         self.fill = fill
+        self.onFinished = onFinished
         _gallons = State(initialValue: fill?.gallons ?? 0)
         _totalCost = State(initialValue: fill?.totalCost ?? 0)
         _pricePerGallon = State(initialValue: fill?.pricePerGallon ?? 0)
@@ -396,7 +453,7 @@ struct DieselEditorView: View {
                         .disabled(gallons <= 0 || (pricePerGallon <= 0 && totalCost <= 0))
                 }
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("action.cancel") { dismiss() }
+                    Button("action.cancel") { close() }
                 }
             }
             .alert(
@@ -405,6 +462,14 @@ struct DieselEditorView: View {
                 actions: { Button("action.ok") {} },
                 message: { Text(errorMessage ?? "") }
             )
+        }
+    }
+
+    private func close() {
+        if let onFinished {
+            onFinished()
+        } else {
+            dismiss()
         }
     }
 
@@ -455,7 +520,7 @@ struct DieselEditorView: View {
                     sourceFileName: sourceFileName
                 )
             }
-            dismiss()
+            close()
         } catch {
             errorMessage = error.localizedDescription
         }

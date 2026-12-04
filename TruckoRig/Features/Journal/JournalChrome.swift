@@ -108,7 +108,9 @@ struct HomeWeekHeroCard: View {
                 Spacer(minLength: 8)
                 if goal > 0 {
                     goalRing
-                        .accessibilityLabel(String(localized: "home.goal.percent \(Int(shownPercent.rounded()))"))
+                        .accessibilityLabel(
+                            String(localized: "home.goal.percent \(GoalPercentLabel.display(rawPercent: percent))")
+                        )
                 }
             }
             .padding(.top, 8)
@@ -151,7 +153,7 @@ struct HomeWeekHeroCard: View {
             Circle()
                 .stroke(Color.heroText.opacity(0.28), lineWidth: 8)
             Circle()
-                .trim(from: 0, to: min(1, shownPercent / 100))
+                .trim(from: 0, to: min(1, max(0, percent) / 100))
                 .stroke(Color.heroText, style: StrokeStyle(lineWidth: 8, lineCap: .round))
                 .rotationEffect(.degrees(-90))
             VStack(spacing: 0) {
@@ -171,13 +173,12 @@ struct HomeWeekHeroCard: View {
         .frame(width: 92, height: 92)
     }
 
-    /// Locale percent (French «0 %»), rounded to whole percent (Android C11 parity).
+    /// Locale percent (French «0 %»). 99.6% stays 99% until the goal is reached; 130% still shows.
     private var percentText: String {
-        (shownPercent / 100).formatted(.percent.precision(.fractionLength(0)).locale(AppLocale.locale))
+        let label = GoalPercentLabel.display(rawPercent: percent)
+        let fraction = Double(label) / 100
+        return fraction.formatted(.percent.precision(.fractionLength(0)).locale(AppLocale.locale))
     }
-
-    /// The ring stays full past the goal. The digits keep going: 130%, 1000%.
-    private var shownPercent: Double { max(0, percent) }
 
     private var widgetNumber: Font { Font(AppFont.uiFont(.bold, size: 16)) }
 
@@ -207,8 +208,13 @@ struct JournalLoadCard: View {
 
     private var system: MeasurementSystem { appState.settings.measurementSystem }
 
-    private var band: RPMBand {
-        RPMCalculator.band(for: load.ratePerMile, thresholds: thresholds)
+    /// Android `rpmTier`: under the red line is Low, under the green line is OK, otherwise Good.
+    private var rpmLevel: RPMBand {
+        guard !load.isCancelled, load.drivenMiles > 0 else { return .unknown }
+        let rpm = load.totalRate / load.drivenMiles
+        if rpm < thresholds.minProfit { return .low }
+        if rpm < thresholds.targetProfit { return .acceptable }
+        return .good
     }
 
     var body: some View {
@@ -270,14 +276,15 @@ struct JournalLoadCard: View {
                 .foregroundStyle(Color.heroText)
                 .lineLimit(1)
             Spacer(minLength: 8)
-            if load.totalMiles > 0 {
+            if rpmLevel != .unknown {
                 Text(rpmBadge)
                     .font(.appCaptionMedium)
-                    .foregroundStyle(band.tint)
+                    .foregroundStyle(rpmForeground)
                     .lineLimit(1)
                     .padding(.horizontal, 8)
                     .padding(.vertical, 4)
-                    .background(Color.successContainer, in: Capsule())
+                    .background(rpmBackground, in: Capsule())
+                    .accessibilityLabel(Text(rpmLevelName) + Text(verbatim: ", ") + Text(rpmBadge))
             }
         }
         .padding(.horizontal, 14)
@@ -298,6 +305,30 @@ struct JournalLoadCard: View {
             return String(localized: "load.card.kilometers \(shown)")
         }
         return String(localized: "load.card.miles \(shown)")
+    }
+
+    private var rpmForeground: Color {
+        switch rpmLevel {
+        case .good: return .forestSuccess
+        case .acceptable: return .forestWarning
+        case .low, .unknown: return .forestError
+        }
+    }
+
+    private var rpmBackground: Color {
+        switch rpmLevel {
+        case .good: return .successContainer
+        case .acceptable: return .warningContainer
+        case .low, .unknown: return .dangerContainer
+        }
+    }
+
+    private var rpmLevelName: LocalizedStringKey {
+        switch rpmLevel {
+        case .good: return "rpm.level.good"
+        case .acceptable: return "rpm.level.ok"
+        case .low, .unknown: return "rpm.level.low"
+        }
     }
 
     private var rpmBadge: String {

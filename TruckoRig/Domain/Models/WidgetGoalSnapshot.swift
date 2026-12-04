@@ -198,10 +198,11 @@ public enum USMoneyFormat {
     }
 
     /// `89%`, `130%`, or `72.4%`. Drops a decimal that would only be noise.
-    /// The words are not capped at 100. The bar uses `progressFraction`.
-    /// Grouping stays off: `String(format:)` prints `1,000%` on Linux and `1000%` on Apple.
+    /// Below the goal the words stay at most 99, so 99.6% paints as 99%. Past the goal, 130% stays.
+    /// The bar uses `progressFraction`. Grouping stays off so Linux and Apple both print `1000%`.
     public static func ringPercent(_ progress: Double) -> String {
         let shown = max(0, progress)
+        if shown > 0, shown < 100, shown.rounded() >= 100 { return "99%" }
         let nearest = shown.rounded()
         let whole = abs(shown - nearest) < 0.05
         let value = whole ? nearest : (shown * 10).rounded() / 10

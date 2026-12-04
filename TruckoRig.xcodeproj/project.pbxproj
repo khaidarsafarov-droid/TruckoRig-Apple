@@ -120,11 +120,16 @@
 		9E78766E42AD96F871B06E6B /* ICloudBackupPolicy.swift */ = {isa = PBXBuildFile; fileRef = 7F129C433867C02F18FD644D /* ICloudBackupPolicy.swift */; };
 		C593829C85260A5B0B9554D6 /* ICloudMediaPolicy.swift */ = {isa = PBXBuildFile; fileRef = 441C9F73ED83409F5854B29A /* ICloudMediaPolicy.swift */; };
 		CAA15F3749734C7DF1F06C21 /* AnalyticsCalculator.swift */ = {isa = PBXBuildFile; fileRef = 2875D2376898F097057DD656 /* AnalyticsCalculator.swift */; };
+		FD3598FD7263CE919F63F19D /* AnalyticsReport.swift */ = {isa = PBXBuildFile; fileRef = 2859C86EE38FBDCA94876291 /* AnalyticsReport.swift */; };
+		08747321C22ACD96B955FAA1 /* AnalyticsWindow.swift */ = {isa = PBXBuildFile; fileRef = FE470D08B349321FCC282F81 /* AnalyticsWindow.swift */; };
 		83CD9B859D55E2203BE15087 /* DateFormatCache.swift */ = {isa = PBXBuildFile; fileRef = 5F2C3151E13094EEB1620E61 /* DateFormatCache.swift */; };
 		0A5466476D266FA9021B8563 /* GoalHeadline.swift */ = {isa = PBXBuildFile; fileRef = 8843A0F6E9846D511436076E /* GoalHeadline.swift */; };
 		A2B2C1D2AECD92AEDCC57D80 /* GoalMoneyMath.swift */ = {isa = PBXBuildFile; fileRef = 9EAEBE3183224DD8538AFFEC /* GoalMoneyMath.swift */; };
 		D17CA4EDC75FEEE47384ECE3 /* GoalNetMath.swift */ = {isa = PBXBuildFile; fileRef = 78A54791C9E0A958385FFB08 /* GoalNetMath.swift */; };
+		B63CCE5D05B8AD632D6C6604 /* GoalPercentLabel.swift */ = {isa = PBXBuildFile; fileRef = 3953F7092A293C0204D7EBD5 /* GoalPercentLabel.swift */; };
+		9F25D67FB00C588EB3EB7599 /* GoalWeekHistory.swift */ = {isa = PBXBuildFile; fileRef = 2E5F284B5992F222CC658268 /* GoalWeekHistory.swift */; };
 		DC9AE4F5F30721B62872B22A /* GoalWorkDays.swift */ = {isa = PBXBuildFile; fileRef = 1003DABE856DD72C158C4DC6 /* GoalWorkDays.swift */; };
+		B63689660E462B1D071E3BDC /* LifetimeTotals.swift */ = {isa = PBXBuildFile; fileRef = 523664D1FBAB0621A51D3681 /* LifetimeTotals.swift */; };
 		B9201D8E99B6550737AC9D20 /* LoadYieldCalculator.swift */ = {isa = PBXBuildFile; fileRef = 6276B810B4D94930DEACA223 /* LoadYieldCalculator.swift */; };
 		FBB26F7A7CEBA02D76DCC57B /* OnRoadCalendar.swift */ = {isa = PBXBuildFile; fileRef = C9586AD73DA70791A70A65EE /* OnRoadCalendar.swift */; };
 		E35E372B80EE11DC8A2B3F50 /* PeriodFinance.swift */ = {isa = PBXBuildFile; fileRef = AB6A692E324ABCB3AEA2BE7E /* PeriodFinance.swift */; };
@@ -189,6 +194,7 @@
 		72169DFBA3460A7BBBA71BDF /* AmazonRelayParser.swift */ = {isa = PBXBuildFile; fileRef = 752F4F175FC643C4B14F3E5C /* AmazonRelayParser.swift */; };
 		8AB69158A36D5505599F6002 /* BrokerAddressLines.swift */ = {isa = PBXBuildFile; fileRef = 693CCD2B1DC79FE3081B374A /* BrokerAddressLines.swift */; };
 		A434C3D2176D7BB463CD785D /* BrokerDetector.swift */ = {isa = PBXBuildFile; fileRef = 714BCCA81292D4553F4E5666 /* BrokerDetector.swift */; };
+		386506177E148B2CB5C9A6BD /* BrokerRateTemplateEngine.swift */ = {isa = PBXBuildFile; fileRef = 2ABBD331E6FB060E2369DF6B /* BrokerRateTemplateEngine.swift */; };
 		AEA065BA0C226C76AF27282C /* CSVExportParser.swift */ = {isa = PBXBuildFile; fileRef = 002DEF18EE84F28AFD0D3969 /* CSVExportParser.swift */; };
 		EA65E4DD09272FE88ACD4E55 /* ChatHistoryDates.swift */ = {isa = PBXBuildFile; fileRef = AEAF784A101838AFD38F9A8F /* ChatHistoryDates.swift */; };
 		3C65A247D4A2C2D9FDA922CA /* ChatLoadParser.swift */ = {isa = PBXBuildFile; fileRef = A1DB7423B82A2EF4A8D9D695 /* ChatLoadParser.swift */; };
@@ -385,11 +391,16 @@
 		77495E2186BCB564480AA11C /* ICloudBackupPolicy.swift */ = {isa = PBXBuildFile; fileRef = 7F129C433867C02F18FD644D /* ICloudBackupPolicy.swift */; };
 		F77F5B35AC59CBC4AB45C491 /* ICloudMediaPolicy.swift */ = {isa = PBXBuildFile; fileRef = 441C9F73ED83409F5854B29A /* ICloudMediaPolicy.swift */; };
 		7355D436AF250ADEB5A35316 /* AnalyticsCalculator.swift */ = {isa = PBXBuildFile; fileRef = 2875D2376898F097057DD656 /* AnalyticsCalculator.swift */; };
+		3CE79D0BDF144FC6D958D888 /* AnalyticsReport.swift */ = {isa = PBXBuildFile; fileRef = 2859C86EE38FBDCA94876291 /* AnalyticsReport.swift */; };
+		D1495599FBA6C746AAF3FFBE /* AnalyticsWindow.swift */ = {isa = PBXBuildFile; fileRef = FE470D08B349321FCC282F81 /* AnalyticsWindow.swift */; };
 		B8F39BCE2F5F853C1462161A /* DateFormatCache.swift */ = {isa = PBXBuildFile; fileRef = 5F2C3151E13094EEB1620E61 /* DateFormatCache.swift */; };
 		E55058AC1E4DCC08C9B5200A /* GoalHeadline.swift */ = {isa = PBXBuildFile; fileRef = 8843A0F6E9846D511436076E /* GoalHeadline.swift */; };
 		9C2431F7BCA060C8598B645B /* GoalMoneyMath.swift */ = {isa = PBXBuildFile; fileRef = 9EAEBE3183224DD8538AFFEC /* GoalMoneyMath.swift */; };
 		EAE70C645A428C1166E8C6C6 /* GoalNetMath.swift */ = {isa = PBXBuildFile; fileRef = 78A54791C9E0A958385FFB08 /* GoalNetMath.swift */; };
+		BB493549D854AD8F16F9CB31 /* GoalPercentLabel.swift */ = {isa = PBXBuildFile; fileRef = 3953F7092A293C0204D7EBD5 /* GoalPercentLabel.swift */; };
+		2CE86CE7ECC23BEB9B855C99 /* GoalWeekHistory.swift */ = {isa = PBXBuildFile; fileRef = 2E5F284B5992F222CC658268 /* GoalWeekHistory.swift */; };
 		A423D96A2C80C381B663862D /* GoalWorkDays.swift */ = {isa = PBXBuildFile; fileRef = 1003DABE856DD72C158C4DC6 /* GoalWorkDays.swift */; };
+		C5486B237C94B4A9FEC56672 /* LifetimeTotals.swift */ = {isa = PBXBuildFile; fileRef = 523664D1FBAB0621A51D3681 /* LifetimeTotals.swift */; };
 		F86AED66F39751207C742F2C /* LoadYieldCalculator.swift */ = {isa = PBXBuildFile; fileRef = 6276B810B4D94930DEACA223 /* LoadYieldCalculator.swift */; };
 		8D4F186D0BE353553EF9A512 /* OnRoadCalendar.swift */ = {isa = PBXBuildFile; fileRef = C9586AD73DA70791A70A65EE /* OnRoadCalendar.swift */; };
 		0341A7087BF8161A12E13F7A /* PeriodFinance.swift */ = {isa = PBXBuildFile; fileRef = AB6A692E324ABCB3AEA2BE7E /* PeriodFinance.swift */; };
@@ -454,6 +465,7 @@
 		E3D140902B5FFDC639A297C5 /* AmazonRelayParser.swift */ = {isa = PBXBuildFile; fileRef = 752F4F175FC643C4B14F3E5C /* AmazonRelayParser.swift */; };
 		2FD2F75E83EC6FDEA87863DC /* BrokerAddressLines.swift */ = {isa = PBXBuildFile; fileRef = 693CCD2B1DC79FE3081B374A /* BrokerAddressLines.swift */; };
 		C3629FD8048B0745CB89CB3A /* BrokerDetector.swift */ = {isa = PBXBuildFile; fileRef = 714BCCA81292D4553F4E5666 /* BrokerDetector.swift */; };
+		6BC92EAD90AC87ABA4814413 /* BrokerRateTemplateEngine.swift */ = {isa = PBXBuildFile; fileRef = 2ABBD331E6FB060E2369DF6B /* BrokerRateTemplateEngine.swift */; };
 		4CFA6242F8A1B0F9BF3FE640 /* CSVExportParser.swift */ = {isa = PBXBuildFile; fileRef = 002DEF18EE84F28AFD0D3969 /* CSVExportParser.swift */; };
 		716402C9C7166FB5D757F600 /* ChatHistoryDates.swift */ = {isa = PBXBuildFile; fileRef = AEAF784A101838AFD38F9A8F /* ChatHistoryDates.swift */; };
 		41BD128823AE12026F295066 /* ChatLoadParser.swift */ = {isa = PBXBuildFile; fileRef = A1DB7423B82A2EF4A8D9D695 /* ChatLoadParser.swift */; };
@@ -728,11 +740,16 @@
 		7F129C433867C02F18FD644D /* ICloudBackupPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ICloudBackupPolicy.swift"; sourceTree = "<group>"; };
 		441C9F73ED83409F5854B29A /* ICloudMediaPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ICloudMediaPolicy.swift"; sourceTree = "<group>"; };
 		2875D2376898F097057DD656 /* AnalyticsCalculator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AnalyticsCalculator.swift"; sourceTree = "<group>"; };
+		2859C86EE38FBDCA94876291 /* AnalyticsReport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AnalyticsReport.swift"; sourceTree = "<group>"; };
+		FE470D08B349321FCC282F81 /* AnalyticsWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AnalyticsWindow.swift"; sourceTree = "<group>"; };
 		5F2C3151E13094EEB1620E61 /* DateFormatCache.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DateFormatCache.swift"; sourceTree = "<group>"; };
 		8843A0F6E9846D511436076E /* GoalHeadline.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GoalHeadline.swift"; sourceTree = "<group>"; };
 		9EAEBE3183224DD8538AFFEC /* GoalMoneyMath.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GoalMoneyMath.swift"; sourceTree = "<group>"; };
 		78A54791C9E0A958385FFB08 /* GoalNetMath.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GoalNetMath.swift"; sourceTree = "<group>"; };
+		3953F7092A293C0204D7EBD5 /* GoalPercentLabel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GoalPercentLabel.swift"; sourceTree = "<group>"; };
+		2E5F284B5992F222CC658268 /* GoalWeekHistory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GoalWeekHistory.swift"; sourceTree = "<group>"; };
 		1003DABE856DD72C158C4DC6 /* GoalWorkDays.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GoalWorkDays.swift"; sourceTree = "<group>"; };
+		523664D1FBAB0621A51D3681 /* LifetimeTotals.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "LifetimeTotals.swift"; sourceTree = "<group>"; };
 		6276B810B4D94930DEACA223 /* LoadYieldCalculator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "LoadYieldCalculator.swift"; sourceTree = "<group>"; };
 		C9586AD73DA70791A70A65EE /* OnRoadCalendar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "OnRoadCalendar.swift"; sourceTree = "<group>"; };
 		AB6A692E324ABCB3AEA2BE7E /* PeriodFinance.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PeriodFinance.swift"; sourceTree = "<group>"; };
@@ -797,6 +814,7 @@
 		752F4F175FC643C4B14F3E5C /* AmazonRelayParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AmazonRelayParser.swift"; sourceTree = "<group>"; };
 		693CCD2B1DC79FE3081B374A /* BrokerAddressLines.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "BrokerAddressLines.swift"; sourceTree = "<group>"; };
 		714BCCA81292D4553F4E5666 /* BrokerDetector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "BrokerDetector.swift"; sourceTree = "<group>"; };
+		2ABBD331E6FB060E2369DF6B /* BrokerRateTemplateEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "BrokerRateTemplateEngine.swift"; sourceTree = "<group>"; };
 		002DEF18EE84F28AFD0D3969 /* CSVExportParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CSVExportParser.swift"; sourceTree = "<group>"; };
 		AEAF784A101838AFD38F9A8F /* ChatHistoryDates.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ChatHistoryDates.swift"; sourceTree = "<group>"; };
 		A1DB7423B82A2EF4A8D9D695 /* ChatLoadParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ChatLoadParser.swift"; sourceTree = "<group>"; };
@@ -1390,11 +1408,16 @@
 			isa = PBXGroup;
 			children = (
 				2875D2376898F097057DD656 /* AnalyticsCalculator.swift */,
+				2859C86EE38FBDCA94876291 /* AnalyticsReport.swift */,
+				FE470D08B349321FCC282F81 /* AnalyticsWindow.swift */,
 				5F2C3151E13094EEB1620E61 /* DateFormatCache.swift */,
 				8843A0F6E9846D511436076E /* GoalHeadline.swift */,
 				9EAEBE3183224DD8538AFFEC /* GoalMoneyMath.swift */,
 				78A54791C9E0A958385FFB08 /* GoalNetMath.swift */,
+				3953F7092A293C0204D7EBD5 /* GoalPercentLabel.swift */,
+				2E5F284B5992F222CC658268 /* GoalWeekHistory.swift */,
 				1003DABE856DD72C158C4DC6 /* GoalWorkDays.swift */,
+				523664D1FBAB0621A51D3681 /* LifetimeTotals.swift */,
 				6276B810B4D94930DEACA223 /* LoadYieldCalculator.swift */,
 				C9586AD73DA70791A70A65EE /* OnRoadCalendar.swift */,
 				AB6A692E324ABCB3AEA2BE7E /* PeriodFinance.swift */,
@@ -1557,6 +1580,7 @@
 				752F4F175FC643C4B14F3E5C /* AmazonRelayParser.swift */,
 				693CCD2B1DC79FE3081B374A /* BrokerAddressLines.swift */,
 				714BCCA81292D4553F4E5666 /* BrokerDetector.swift */,
+				2ABBD331E6FB060E2369DF6B /* BrokerRateTemplateEngine.swift */,
 				002DEF18EE84F28AFD0D3969 /* CSVExportParser.swift */,
 				AEAF784A101838AFD38F9A8F /* ChatHistoryDates.swift */,
 				A1DB7423B82A2EF4A8D9D695 /* ChatLoadParser.swift */,
@@ -2433,11 +2457,16 @@
 				9E78766E42AD96F871B06E6B /* ICloudBackupPolicy.swift */,
 				C593829C85260A5B0B9554D6 /* ICloudMediaPolicy.swift */,
 				CAA15F3749734C7DF1F06C21 /* AnalyticsCalculator.swift */,
+				FD3598FD7263CE919F63F19D /* AnalyticsReport.swift */,
+				08747321C22ACD96B955FAA1 /* AnalyticsWindow.swift */,
 				83CD9B859D55E2203BE15087 /* DateFormatCache.swift */,
 				0A5466476D266FA9021B8563 /* GoalHeadline.swift */,
 				A2B2C1D2AECD92AEDCC57D80 /* GoalMoneyMath.swift */,
 				D17CA4EDC75FEEE47384ECE3 /* GoalNetMath.swift */,
+				B63CCE5D05B8AD632D6C6604 /* GoalPercentLabel.swift */,
+				9F25D67FB00C588EB3EB7599 /* GoalWeekHistory.swift */,
 				DC9AE4F5F30721B62872B22A /* GoalWorkDays.swift */,
+				B63689660E462B1D071E3BDC /* LifetimeTotals.swift */,
 				B9201D8E99B6550737AC9D20 /* LoadYieldCalculator.swift */,
 				FBB26F7A7CEBA02D76DCC57B /* OnRoadCalendar.swift */,
 				E35E372B80EE11DC8A2B3F50 /* PeriodFinance.swift */,
@@ -2502,6 +2531,7 @@
 				72169DFBA3460A7BBBA71BDF /* AmazonRelayParser.swift */,
 				8AB69158A36D5505599F6002 /* BrokerAddressLines.swift */,
 				A434C3D2176D7BB463CD785D /* BrokerDetector.swift */,
+				386506177E148B2CB5C9A6BD /* BrokerRateTemplateEngine.swift */,
 				AEA065BA0C226C76AF27282C /* CSVExportParser.swift */,
 				EA65E4DD09272FE88ACD4E55 /* ChatHistoryDates.swift */,
 				3C65A247D4A2C2D9FDA922CA /* ChatLoadParser.swift */,
@@ -2687,11 +2717,16 @@
 				77495E2186BCB564480AA11C /* ICloudBackupPolicy.swift */,
 				F77F5B35AC59CBC4AB45C491 /* ICloudMediaPolicy.swift */,
 				7355D436AF250ADEB5A35316 /* AnalyticsCalculator.swift */,
+				3CE79D0BDF144FC6D958D888 /* AnalyticsReport.swift */,
+				D1495599FBA6C746AAF3FFBE /* AnalyticsWindow.swift */,
 				B8F39BCE2F5F853C1462161A /* DateFormatCache.swift */,
 				E55058AC1E4DCC08C9B5200A /* GoalHeadline.swift */,
 				9C2431F7BCA060C8598B645B /* GoalMoneyMath.swift */,
 				EAE70C645A428C1166E8C6C6 /* GoalNetMath.swift */,
+				BB493549D854AD8F16F9CB31 /* GoalPercentLabel.swift */,
+				2CE86CE7ECC23BEB9B855C99 /* GoalWeekHistory.swift */,
 				A423D96A2C80C381B663862D /* GoalWorkDays.swift */,
+				C5486B237C94B4A9FEC56672 /* LifetimeTotals.swift */,
 				F86AED66F39751207C742F2C /* LoadYieldCalculator.swift */,
 				8D4F186D0BE353553EF9A512 /* OnRoadCalendar.swift */,
 				0341A7087BF8161A12E13F7A /* PeriodFinance.swift */,
@@ -2756,6 +2791,7 @@
 				E3D140902B5FFDC639A297C5 /* AmazonRelayParser.swift */,
 				2FD2F75E83EC6FDEA87863DC /* BrokerAddressLines.swift */,
 				C3629FD8048B0745CB89CB3A /* BrokerDetector.swift */,
+				6BC92EAD90AC87ABA4814413 /* BrokerRateTemplateEngine.swift */,
 				4CFA6242F8A1B0F9BF3FE640 /* CSVExportParser.swift */,
 				716402C9C7166FB5D757F600 /* ChatHistoryDates.swift */,
 				41BD128823AE12026F295066 /* ChatLoadParser.swift */,

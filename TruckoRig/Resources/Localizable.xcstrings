@@ -29653,6 +29653,690 @@
         "fr": { "stringUnit": { "state": "translated", "value": "Activez au moins un indicateur" } },
         "ru": { "stringUnit": { "state": "translated", "value": "Включите хотя бы одну метрику" } }
       }
+    },
+    "analytics.summary.loads": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Loads" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Viajes" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Voyages" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Грузы" } }
+      }
+    },
+    "analytics.summary.gross": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Earned from loads" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Ganado en viajes" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Gagné sur les voyages" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Заработано с грузов" } }
+      }
+    },
+    "analytics.summary.miles": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Miles driven" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Millas recorridas" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Milles parcourus" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Проехано миль" } }
+      }
+    },
+    "analytics.summary.miles.km": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Kilometers driven" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Kilómetros recorridos" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Kilomètres parcourus" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Проехано километров" } }
+      }
+    },
+    "analytics.summary.rpm": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Average per mile" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Promedio por milla" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Moyenne par mille" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Среднее за милю" } }
+      }
+    },
+    "analytics.summary.rpm.km": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Average per kilometer" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Promedio por kilómetro" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Moyenne par kilomètre" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Среднее за километр" } }
+      }
+    },
+    "analytics.summary.perLoad": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Average per load" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Promedio por viaje" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Moyenne par voyage" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Среднее за груз" } }
+      }
+    },
+    "analytics.summary.bestWeek": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Best week" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Mejor semana" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Meilleure semaine" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Лучшая неделя" } }
+      }
+    },
+    "analytics.rpm.hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Colors follow your low and good rates." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Los colores siguen tus tarifas baja y buena." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Les couleurs suivent vos tarifs bas et bons." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Цвета — по вашим ставкам «низко» и «хорошо»." } }
+      }
+    },
+    "analytics.rpm.hint.km": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Colors follow your low and good rates." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Los colores siguen tus tarifas baja y buena." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Les couleurs suivent vos tarifs bas et bons." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Цвета — по вашим ставкам «низко» и «хорошо»." } }
+      }
+    },
+    "analytics.legend.low %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Low: under %@ per mile" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Bajo: menos de %@ por milla" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Faible : moins de %@ par mille" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Низко: меньше %@ за милю" } }
+      }
+    },
+    "analytics.legend.ok %@ %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "OK: %@–%@ per mile" } },
+        "es": { "stringUnit": { "state": "translated", "value": "OK: %@–%@ por milla" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "OK : %@–%@ par mille" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Норма: %@–%@ за милю" } }
+      }
+    },
+    "analytics.legend.good %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Good: over %@ per mile" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Bueno: más de %@ por milla" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Bon : plus de %@ par mille" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Хорошо: больше %@ за милю" } }
+      }
+    },
+    "analytics.legend.low.km %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Low: under %@ per kilometer" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Bajo: menos de %@ por kilómetro" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Faible : moins de %@ par kilomètre" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Низко: меньше %@ за километр" } }
+      }
+    },
+    "analytics.legend.ok.km %@ %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "OK: %@–%@ per kilometer" } },
+        "es": { "stringUnit": { "state": "translated", "value": "OK: %@–%@ por kilómetro" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "OK : %@–%@ par kilomètre" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Норма: %@–%@ за километр" } }
+      }
+    },
+    "analytics.legend.good.km %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Good: over %@ per kilometer" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Bueno: más de %@ por kilómetro" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Bon : plus de %@ par kilomètre" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Хорошо: больше %@ за километр" } }
+      }
+    },
+    "analytics.filter.years": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Years" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Años" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Années" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Годы" } }
+      }
+    },
+    "analytics.filter.months": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Months" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Meses" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Mois" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Месяцы" } }
+      }
+    },
+    "analytics.filter.weeks": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Weeks" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Semanas" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Semaines" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Недели" } }
+      }
+    },
+    "analytics.share": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Share" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Compartir" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Partager" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Поделиться" } }
+      }
+    },
+    "analytics.share.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Share my numbers" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Compartir mis cifras" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Partager mes chiffres" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Поделиться цифрами" } }
+      }
+    },
+    "analytics.share.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Add your name if you want it on the report." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Añade tu nombre si quieres que salga en el informe." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Ajoutez votre nom s'il doit figurer sur le rapport." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Добавьте имя, если оно нужно в отчёте." } }
+      }
+    },
+    "analytics.share.text": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Text" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Texto" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Texte" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Текст" } }
+      }
+    },
+    "analytics.share.csv": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Spreadsheet (CSV)" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Hoja de cálculo (CSV)" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Tableur (CSV)" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Таблица (CSV)" } }
+      }
+    },
+    "analytics.share.given": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "First name" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Nombre" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Prénom" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Имя" } }
+      }
+    },
+    "analytics.share.family": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Last name" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Apellido" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Nom" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Фамилия" } }
+      }
+    },
+    "analytics.share.hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Shown as the driver on the report. Leave blank to skip." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Aparece como conductor en el informe. Déjalo en blanco para omitirlo." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Affiché comme conducteur sur le rapport. Laissez vide pour l'omettre." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Так водитель будет подписан в отчёте. Оставьте пустым, чтобы не указывать." } }
+      }
+    },
+    "analytics.share.failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Could not prepare the report." } },
+        "es": { "stringUnit": { "state": "translated", "value": "No se pudo preparar el informe." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Impossible de préparer le rapport." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Не удалось подготовить отчёт." } }
+      }
+    },
+    "analytics.share.owner": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Driver" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Conductor" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Conducteur" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Водитель" } }
+      }
+    },
+    "analytics.share.section.summary": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Summary" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Resumen" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Résumé" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Сводка" } }
+      }
+    },
+    "analytics.share.section.finance": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Money for this period" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Dinero de este período" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Argent pour cette période" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Деньги за период" } }
+      }
+    },
+    "analytics.share.section.weeks": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Money by week" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Dinero por semana" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Argent par semaine" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Деньги по неделям" } }
+      }
+    },
+    "analytics.share.section.routes": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Best-paying routes" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Rutas que mejor pagan" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Trajets les mieux payés" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Самые выгодные маршруты" } }
+      }
+    },
+    "analytics.share.section.days": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Which days earn you more" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Qué días te pagan más" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Quels jours rapportent le plus" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Какие дни приносят больше" } }
+      }
+    },
+    "analytics.share.column.week": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Week" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Semana" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Semaine" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Неделя" } }
+      }
+    },
+    "analytics.share.column.year": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Year" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Año" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Année" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Год" } }
+      }
+    },
+    "analytics.share.column.amount": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Amount" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Importe" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Montant" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Сумма" } }
+      }
+    },
+    "analytics.share.column.miles": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Miles" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Millas" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Milles" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Мили" } }
+      }
+    },
+    "analytics.share.column.loads": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Loads" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Viajes" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Voyages" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Грузы" } }
+      }
+    },
+    "analytics.share.column.route": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Route" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Ruta" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Trajet" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Маршрут" } }
+      }
+    },
+    "analytics.share.column.rpm": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "RPM" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Por milla" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Par mille" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "За милю" } }
+      }
+    },
+    "analytics.share.column.day": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Day" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Día" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Jour" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "День" } }
+      }
+    },
+    "analytics.share.period %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Period: %@" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Período: %@" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Période : %@" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Период: %@" } }
+      }
+    },
+    "analytics.share.savings": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Savings" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Ahorro" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Économie" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Экономия" } }
+      }
+    },
+    "profile.totals": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Lifetime totals" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Totales de siempre" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Totaux depuis le début" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Итоги за всё время" } }
+      }
+    },
+    "profile.loads": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "loads" } },
+        "es": { "stringUnit": { "state": "translated", "value": "viajes" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "voyages" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "грузы" } }
+      }
+    },
+    "profile.miles": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "miles" } },
+        "es": { "stringUnit": { "state": "translated", "value": "millas" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "milles" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "мили" } }
+      }
+    },
+    "profile.miles.km": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "kilometers" } },
+        "es": { "stringUnit": { "state": "translated", "value": "kilómetros" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "kilomètres" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "километры" } }
+      }
+    },
+    "profile.account": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Account" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Cuenta" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Compte" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Аккаунт" } }
+      }
+    },
+    "profile.backup": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Backup" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Copia de seguridad" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Sauvegarde" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Резервная копия" } }
+      }
+    },
+    "profile.backup.subtitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Create or restore" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Crear o restaurar" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Créer ou restaurer" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Создать или восстановить" } }
+      }
+    },
+    "profile.lifetime": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Lifetime income" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Ingresos de siempre" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Revenu depuis le début" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Доход за всё время" } }
+      }
+    },
+    "profile.rpm %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "RPM %@" } },
+        "es": { "stringUnit": { "state": "translated", "value": "RPM %@" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "RPM %@" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "RPM %@" } }
+      }
+    },
+    "profile.empty.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "No loads yet" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Aún no hay viajes" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Pas encore de voyage" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Пока нет грузов" } }
+      }
+    },
+    "profile.empty.hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Add the first load — income, miles, and RPM will show up here." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Añade el primer viaje: aquí verás ingresos, millas y la tarifa por milla." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Ajoutez le premier voyage : le revenu, les milles et le tarif au mille s'afficheront ici." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Добавьте первый груз — здесь появятся доход, мили и ставка за милю." } }
+      }
+    },
+    "profile.premium.active": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Active" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Activa" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Active" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Активна" } }
+      }
+    },
+    "profile.premium.trial": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Free trial" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Prueba gratis" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Essai gratuit" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Пробный период" } }
+      }
+    },
+    "profile.premium.inactive": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Not active" } },
+        "es": { "stringUnit": { "state": "translated", "value": "No activa" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Pas active" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Не активна" } }
+      }
+    },
+    "profile.premium.tag": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Premium" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Premium" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Premium" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Premium" } }
+      }
+    },
+    "profile.free": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Free version" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Versión gratuita" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Version gratuite" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Бесплатная версия" } }
+      }
+    },
+    "profile.truck.type": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Truck type" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Tipo de camión" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Type de camion" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Тип трака" } }
+      }
+    },
+    "profile.experience %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%@ years of experience" } },
+        "es": { "stringUnit": { "state": "translated", "value": "%@ años de experiencia" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "%@ ans d'expérience" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "%@ лет опыта" } }
+      }
+    },
+    "profile.experience.field": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Years of experience" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Años de experiencia" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Années d'expérience" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Лет опыта" } }
+      }
+    },
+    "profile.truck.flatbed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Flatbed" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Plataforma" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Plateau" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Площадка" } }
+      }
+    },
+    "profile.truck.reefer": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Reefer" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Refrigerado" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Frigorifique" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Рефрижератор" } }
+      }
+    },
+    "profile.truck.dryVan": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Dry van" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Caja seca" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Fourgon" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Тент" } }
+      }
+    },
+    "profile.truck.tanker": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Tanker" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Cisterna" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Citerne" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Цистерна" } }
+      }
+    },
+    "profile.truck.other": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Other" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Otro" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Autre" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Другой" } }
+      }
+    },
+    "goal.history.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Past weeks" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Semanas anteriores" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Semaines passées" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Прошлые недели" } }
+      }
+    },
+    "rpm.level.good": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Good" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Bueno" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Bon" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Хорошо" } }
+      }
+    },
+    "rpm.level.ok": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "OK" } },
+        "es": { "stringUnit": { "state": "translated", "value": "OK" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "OK" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Норма" } }
+      }
+    },
+    "rpm.level.low": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Low" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Bajo" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Faible" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Низко" } }
+      }
+    },
+    "paycheck.open": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Open file" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Abrir archivo" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Ouvrir le fichier" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Открыть файл" } }
+      }
+    },
+    "paycheck.file.missing": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The file is gone. Attach it again." } },
+        "es": { "stringUnit": { "state": "translated", "value": "El archivo ya no está. Adjúntalo de nuevo." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Le fichier a disparu. Joignez-le à nouveau." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Файла нет. Прикрепите его снова." } }
+      }
+    },
+    "diesel.select.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Pick a fill-up" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Elige un repostaje" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Choisissez un plein" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Выберите заправку" } }
+      }
+    },
+    "diesel.select.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Choose a fill-up from the list, or add one." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Elige un repostaje de la lista o añade uno." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Choisissez un plein dans la liste, ou ajoutez-en un." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Выберите заправку в списке или добавьте новую." } }
+      }
     }
   },
   "version": "1.0"

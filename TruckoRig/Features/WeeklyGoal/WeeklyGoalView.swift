@@ -132,6 +132,7 @@ struct WeeklyGoalView: View {
             )
             if goalUnlocked {
                 paceCard(header)
+                historyCard(progress)
             }
             // Loads are gross, so the helper works on the gross remainder.
             if goalUnlocked, showsLoadNeed(progress) {
@@ -489,6 +490,57 @@ struct WeeklyGoalView: View {
         return formatted.replacingOccurrences(of: ".", with: "").lowercased(with: AppLocale.locale)
     }
 
+    /// Closed weeks before this one, newest first, with a check when they cleared the current goal.
+    @ViewBuilder
+    private func historyCard(_ progress: WeeklyGoalProgress) -> some View {
+        let records = closedWeeks(progress)
+        if GoalWeekHistory.showsCard(records) {
+            SoftCard {
+                SectionHeader(title: "goal.history.title")
+                if let change = weekChange(progress) {
+                    Text(String(localized: "goal.history.vsLast \(change)"))
+                        .font(.appCaption)
+                        .foregroundStyle(Color.forestTextSecondary)
+                }
+                ForEach(records, id: \.week) { record in
+                    HStack(spacing: 8) {
+                        Text(record.label)
+                            .font(.appCaption)
+                            .foregroundStyle(Color.forestTextSecondary)
+                            .lineLimit(1)
+                        Spacer(minLength: 8)
+                        if record.met {
+                            Image(systemName: "checkmark")
+                                .font(.system(size: 12, weight: .bold))
+                                .foregroundStyle(Color.forestSuccess)
+                                .accessibilityLabel("goal.status.met")
+                        }
+                        Text(Formatters.money(record.gross))
+                            .font(.appBodyMedium)
+                            .foregroundStyle(Color.forestText)
+                    }
+                }
+            }
+        }
+    }
+
+    private func closedWeeks(_ progress: WeeklyGoalProgress) -> [GoalWeekRecord] {
+        let ref = WeekRef(weekNumber: progress.weekNumber, year: progress.year)
+        var grossByWeek: [WeekRef: Double] = [:]
+        for load in loads {
+            let week = WeekRef(weekNumber: load.weekNumber, year: load.year)
+            grossByWeek[week, default: 0] += load.totalRate
+        }
+        let formatter = WeekLabelFormatter(week: calendar, locale: AppLocale.locale)
+        return GoalWeekHistory.records(
+            grossByWeek: grossByWeek,
+            current: ref,
+            target: progress.targetAmount,
+            calendar: calendar,
+            label: { formatter.shortLabel(for: $0) }
+        )
+    }
+
     /// "+12%" / "−47%" against the week before.
     private func weekChange(_ progress: WeeklyGoalProgress) -> String? {
         let ref = WeekRef(weekNumber: progress.weekNumber, year: progress.year)
@@ -509,11 +561,6 @@ struct WeeklyGoalView: View {
                 )
                 StatTile(title: "stat.daysActive", value: progress.totalActiveDays.formatted(.number.precision(.fractionLength(1)).locale(AppLocale.locale)))
             }
-            if goalUnlocked, let change = weekChange(progress) {
-                Text(String(localized: "goal.history.vsLast \(change)"))
-                    .font(.appCaption)
-                    .foregroundStyle(Color.forestTextSecondary)
-            }
             HStack {
                 StatTile(title: "goal.remaining", value: Formatters.money(progress.remainingAmount))
                 StatTile(title: "goal.expectedByNow", value: Formatters.money(progress.expectedGrossByNow))
@@ -522,9 +569,11 @@ struct WeeklyGoalView: View {
     }
 }
 
-/// Progress ring with a marker showing where an even pace would be.
+/// Progress ring with a pace tick and, when fixed costs are set, a breakeven dot.
 struct GoalProgressRing: View {
     let progress: WeeklyGoalProgress
+    /// Share of the goal where weekly fixed costs (plus diesel, in gross mode) sit.
+    var breakevenFraction: Double?
     @Environment(\.cabinReduceMotion) private var reduceMotion
 
     private var expectedFraction: Double {
@@ -554,6 +603,23 @@ struct GoalProgressRing: View {
                     .rotationEffect(.degrees(-90))
             }
 
+            if let fraction = breakevenFraction, fraction > 0 {
+                GeometryReader { geo in
+                    let side = min(geo.size.width, geo.size.height)
+                    let radius = side / 2 - 7
+                    let angle = (-90 + fraction * 360) * Double.pi / 180
+                    Circle()
+                        .stroke(Color.brandGold, lineWidth: 2)
+                        .background(Circle().fill(Color.forestCard))
+                        .frame(width: 12, height: 12)
+                        .position(
+                            x: geo.size.width / 2 + CGFloat(cos(angle)) * radius,
+                            y: geo.size.height / 2 + CGFloat(sin(angle)) * radius
+                        )
+                }
+                .accessibilityHidden(true)
+            }
+
             VStack(spacing: 0) {
                 Text(percentText)
                     .font(.appNumber)
@@ -571,9 +637,11 @@ struct GoalProgressRing: View {
         .accessibilityLabel(Text("goal.a11y.progress \(percentText)"))
     }
 
-    /// The ring stops at a full circle. The label keeps the real percent, including 130% and 1000%.
+    /// The ring stops at a full circle. The label stays at 99 until the goal is actually reached,
+    /// then keeps going: 100%, 130%, 1000%.
     private var percentText: String {
-        Formatters.percent(max(0, progress.progressPercent) / 100)
+        let label = GoalPercentLabel.display(rawPercent: progress.progressPercent)
+        return Formatters.percent(Double(label) / 100)
     }
 }
 
