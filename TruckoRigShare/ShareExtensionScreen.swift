@@ -5,6 +5,7 @@ struct ShareExtensionScreen: View {
     @Bindable var model: ShareExtensionModel
 
     var body: some View {
+        ScrollView {
         VStack(alignment: .leading, spacing: 18) {
             HStack(spacing: 10) {
                 Image(systemName: "truck.box.fill")
@@ -25,6 +26,8 @@ struct ShareExtensionScreen: View {
                             .font(.body)
                             .foregroundStyle(Color.heroText)
                     }
+                } else if model.phase == .chooseType {
+                    typePicker
                 } else {
                     Text(message)
                         .font(.body)
@@ -36,7 +39,7 @@ struct ShareExtensionScreen: View {
             .padding(16)
             .background(Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
 
-            if model.phase != .checking {
+            if model.phase != .checking && model.phase != .chooseType {
                 VStack(spacing: 10) {
                     if showsOpen {
                         Button(action: model.openHost) {
@@ -64,22 +67,45 @@ struct ShareExtensionScreen: View {
             }
         }
         .padding(20)
+        }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(Color(hex: "0D0F1E"))
         .preferredColorScheme(.dark)
+    }
+
+    private var typePicker: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("share.choose.title")
+                .font(.body.weight(.semibold))
+                .foregroundStyle(Color.heroText)
+            Text("share.choose.body")
+                .font(.callout)
+                .foregroundStyle(Color.heroText.opacity(0.8))
+                .fixedSize(horizontal: false, vertical: true)
+            ForEach(InboundFileKind.pickerOrder, id: \.self) { kind in
+                Button {
+                    Task { await model.choose(kind) }
+                } label: {
+                    Text(LocalizedStringKey(kind.titleKey))
+                        .font(.body.weight(.semibold))
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.vertical, 10)
+                        .padding(.horizontal, 12)
+                }
+                .buttonStyle(.plain)
+                .foregroundStyle(Color.goldOnGold)
+                .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            }
+        }
     }
 
     private var showsOpen: Bool {
         switch model.phase {
         case .added:
             return true
-        case .duplicate:
+        case .duplicate, .filed:
             return true
-        case .checking:
-            return false
-        case .rejected:
-            return false
-        case .unavailable:
+        case .checking, .chooseType, .unavailable:
             return false
         case .failed:
             return false
@@ -95,8 +121,10 @@ struct ShareExtensionScreen: View {
             return partial ? "share.added.partial" : "share.added"
         case .duplicate:
             return "share.duplicate"
-        case .rejected:
-            return "share.rejected"
+        case .chooseType:
+            return "share.choose.title"
+        case .filed:
+            return "share.filed"
         case .unavailable:
             return "share.unavailable"
         case .failed:

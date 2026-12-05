@@ -1,12 +1,12 @@
 # Share sheet import
 
-TruckoRig appears in the iOS share sheet and tries to turn the shared item into a load. Recognition runs on the phone. Nothing is uploaded. If the item is not a load, the journal is left unchanged.
+TruckoRig appears in the iOS share sheet and in Open In for PDF, Excel, and CSV. Recognition runs on the phone. Nothing is uploaded. A recognized load is imported. Anything else asks which section to file it in.
 
 ## What was researched
 
 Apple’s current share-extension shape is still an app extension whose `NSExtensionPointIdentifier` is `com.apple.share-services`. The principal class is a `UIViewController`. SwiftUI is hosted inside that controller; there is no separate SwiftUI share-extension template.
 
-Activation uses one `NSExtensionActivationRule` predicate, not the older boolean keys alone. The predicate turns the extension on for text, URL, PDF, and images, and only when that share has at least one matching attachment and at most eight attachments total. The dictionary form (`NSExtensionActivationSupportsImageWithMaxCount` and the other `*WithMaxCount` keys) is the alternative when a predicate gets too long for the system to evaluate. A predicate that is too complex is simply ignored and the extension never appears.
+Activation uses one `NSExtensionActivationRule` predicate, not the older boolean keys alone. The predicate turns the extension on for text, URL, PDF, Excel (xlsx and xls), CSV, and images, and only when that share has at least one matching attachment and at most eight attachments total. The dictionary form (`NSExtensionActivationSupportsImageWithMaxCount` and the other `*WithMaxCount` keys) is the alternative when a predicate gets too long for the system to evaluate. A predicate that is too complex is simply ignored and the extension never appears.
 
 The extension and the app pass files through the existing App Group `group.com.truckorig`. `FileManager.containerURL(forSecurityApplicationGroupIdentifier:)` is the shared container. The extension writes `ShareInbox/records` and `ShareInbox/files`. The app also publishes `ShareInbox/index.json`, a list of load number, broker, and file hash, so a later share can skip a duplicate without opening the database.
 

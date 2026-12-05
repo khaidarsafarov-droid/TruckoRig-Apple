@@ -34,6 +34,16 @@ struct RootView: View {
             .onOpenURL { url in
                 appState.open(url)
             }
+            .sheet(item: Binding(
+                get: { appState.pendingOpenedFile },
+                set: { opened in
+                    if opened == nil { appState.discardOpenedDocument() }
+                }
+            )) { file in
+                InboundTypePicker(fileName: file.fileName) { kind in
+                    appState.fileOpenedDocument(file, as: kind)
+                }
+            }
             .onChange(of: QuickActionInbox.shared.pending, initial: true) { _, route in
                 guard let route, appState.settings.onboardingComplete else { return }
                 QuickActionInbox.shared.pending = nil

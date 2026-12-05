@@ -3,6 +3,14 @@ import Observation
 import SwiftUI
 import UserNotifications
 
+/// A document copied into the sandbox from Open In, waiting for a type.
+struct OpenedInboundFile: Identifiable, Equatable {
+    let id = UUID()
+    var fileURL: URL
+    var text: String
+    var fileName: String
+}
+
 enum MainTab: String, CaseIterable, Identifiable {
     case journal
     case goal
@@ -48,6 +56,12 @@ final class AppState {
 
     /// Screen a widget deep link asked to open. Cleared when the cover dismisses.
     var pendingPresentation: WidgetPresentation?
+
+    /// A file opened from Files, Mail, or Telegram that was not a load.
+    var pendingOpenedFile: OpenedInboundFile?
+
+    /// Short confirmation after a chosen type is filed. The journal shows it once.
+    var inboundFilingNote: String?
 
     /// Loads just imported from the share sheet. The journal draws a gold stroke until this clears.
     var highlightedLoadIDs: Set<UUID> = []
@@ -242,10 +256,27 @@ final class AppState {
             highlight: { [weak self] ids in self?.highlightedLoadIDs = ids },
             showJournal: { [weak self] in self?.selectedTab = .journal }
         )
+        let store = MediaStore(scope: persistence.scope)
+        InboundFileCommit.receive(
+            loads: catalog.loads,
+            repository: loadRepository(),
+            finance: financeRepository(),
+            media: mediaRepository(store: store),
+            store: store,
+            week: settings.dieselWeek,
+            metric: settings.measurementSystem == .kilometers,
+            onFiled: { [weak self] result in
+                self?.noteFiled(result)
+            }
+        )
     }
 
-    /// Widget and home-screen links. Unknown `truckorig://` paths open the journal.
+    /// Widget and home-screen links. A file URL is an Open In document.
     func open(_ url: URL) {
+        if url.isFileURL {
+            stageOpenedDocument(url)
+            return
+        }
         guard let route = WidgetDeepLink.route(from: url) else { return }
         switch route {
         case .home:
@@ -270,6 +301,116 @@ final class AppState {
             selectedTab = .journal
             pendingPresentation = .addLoad
         }
+    }
+
+    /// Copies an Open In file into the sandbox, then the same inbox the share sheet uses.
+    func stageOpenedDocument(_ url: URL) {
+        guard InboundFileGate.acceptsOpen(pathExtension: url.pathExtension) else { return }
+        let scoped = url.startAccessingSecurityScopedResource()
+        defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+        let ext = url.pathExtension.isEmpty ? "bin" : url.pathExtension
+        let copy = FileManager.default.temporaryDirectory
+            .appendingPathComponent("inbound-\(UUID().uuidString).\(ext)")
+        do {
+            if FileManager.default.fileExists(atPath: copy.path) {
+                try FileManager.default.removeItem(at: copy)
+            }
+            try FileManager.default.copyItem(at: url, to: copy)
+        } catch {
+            return
+        }
+        let text = (try? LoadDocumentText.read(url: copy)) ?? ""
+        let name = url.lastPathComponent
+        let bytes = (try? Data(contentsOf: copy)) ?? Data()
+        switch InboundFileGate.decide(text: text, fileName: name, hasFile: !bytes.isEmpty) {
+        case .importLoads:
+            enqueueOpenedLoad(text: text, bytes: bytes, fileName: name)
+            try? FileManager.default.removeItem(at: copy)
+            importSharedLoads()
+        case .chooseType:
+            pendingOpenedFile = OpenedInboundFile(fileURL: copy, text: text, fileName: name)
+        case .unreadable:
+            try? FileManager.default.removeItem(at: copy)
+        }
+    }
+
+    /// Files the opened document into the section the driver picked.
+    func fileOpenedDocument(_ file: OpenedInboundFile, as kind: InboundFileKind) {
+        let bytes = (try? Data(contentsOf: file.fileURL)) ?? Data()
+        let store = MediaStore(scope: persistence.scope)
+        if let result = try? InboundFileCommit.apply(
+            kind: kind,
+            fileName: file.fileName,
+            text: file.text,
+            bytes: bytes,
+            pageCount: 1,
+            loads: catalog.loads,
+            repository: loadRepository(),
+            finance: financeRepository(),
+            media: mediaRepository(store: store),
+            store: store,
+            week: settings.dieselWeek,
+            metric: settings.measurementSystem == .kilometers
+        ) {
+            noteFiled(result)
+        }
+        try? FileManager.default.removeItem(at: file.fileURL)
+        pendingOpenedFile = nil
+        reloadJournal()
+    }
+
+    func discardOpenedDocument() {
+        if let file = pendingOpenedFile {
+            try? FileManager.default.removeItem(at: file.fileURL)
+        }
+        pendingOpenedFile = nil
+    }
+
+    private func enqueueOpenedLoad(text: String, bytes: Data, fileName: String) {
+        guard case .importLoads(let fields) = InboundFileGate.decide(
+            text: text, fileName: fileName, hasFile: !bytes.isEmpty
+        ), let root = ShareImportContainer.rootURL() else {
+            let store = MediaStore(scope: persistence.scope)
+            if let result = try? InboundFileCommit.apply(
+                kind: .load,
+                fileName: fileName,
+                text: text,
+                bytes: bytes,
+                pageCount: 1,
+                loads: catalog.loads,
+                repository: loadRepository(),
+                finance: financeRepository(),
+                media: mediaRepository(store: store),
+                store: store,
+                week: settings.dieselWeek,
+                metric: settings.measurementSystem == .kilometers
+            ) {
+                noteFiled(result)
+                reloadJournal()
+            }
+            return
+        }
+        let inbox = ShareImportInbox(root: root)
+        let hash = bytes.isEmpty ? nil : ShareFileHash.sha256Hex(data: bytes)
+        for item in fields {
+            let record = ShareImportRecord(
+                sourceText: text,
+                fileSHA256: hash,
+                originalFileName: fileName,
+                pageCount: 1,
+                load: item
+            )
+            _ = try? inbox.enqueue(record, bytes: bytes.isEmpty ? nil : bytes)
+        }
+    }
+
+    private func noteFiled(_ result: InboundFileCommit.Result) {
+        if !result.loadIDs.isEmpty {
+            highlightedLoadIDs = Set(result.loadIDs)
+            selectedTab = .journal
+        }
+        inboundFilingNote = result.section.rawValue
+        selectedTab = .journal
     }
 
     /// Taps on paycheck / diesel reminders and pickup alarms. Opens a screen, never writes.

@@ -9,7 +9,8 @@ final class ShareExtensionModel {
         case checking
         case added(partial: Bool, many: Bool)
         case duplicate
-        case rejected
+        case chooseType
+        case filed
         case unavailable
         case failed
     }
@@ -19,6 +20,7 @@ final class ShareExtensionModel {
     private var context: NSExtensionContext?
     private var didFinish = false
     private var didStart = false
+    private var waiting: [SharePiece] = []
 
     func start(context: NSExtensionContext?) {
         guard !didStart else { return }
@@ -82,7 +84,46 @@ final class ShareExtensionModel {
             openHost()
             return
         }
-        phase = tally.duplicates > 0 ? .duplicate : .rejected
+        if !waiting.isEmpty {
+            phase = .chooseType
+            return
+        }
+        phase = tally.duplicates > 0 ? .duplicate : .failed
+    }
+
+    func choose(_ kind: InboundFileKind) async {
+        guard phase == .chooseType, let root = ShareImportContainer.rootURL() else {
+            phase = .unavailable
+            return
+        }
+        guard !waiting.isEmpty else {
+            phase = .failed
+            return
+        }
+        let inbox = ShareImportInbox(root: root)
+        var storedAny = false
+        for piece in waiting {
+            let record = ShareTypedRecord(
+                kind: kind,
+                sourceText: piece.text,
+                originalFileName: piece.fileName,
+                pageCount: piece.pageCount
+            )
+            let bytes = piece.fileBytes
+            let stored = await Task.detached(priority: .userInitiated) {
+                (try? inbox.enqueueTyped(record, bytes: bytes)) != nil
+            }.value
+            if stored { storedAny = true }
+        }
+        guard storedAny else {
+            phase = .failed
+            return
+        }
+        waiting = []
+        ShareImportNotifier.shared.post()
+        phase = .filed
+        try? await Task.sleep(nanoseconds: 900_000_000)
+        openHost()
     }
 
     private struct Tally {
@@ -99,10 +140,13 @@ final class ShareExtensionModel {
         tally: inout Tally
     ) async {
         let text = piece.text.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !text.isEmpty else { return }
+        if text.isEmpty {
+            if piece.fileBytes != nil { waiting.append(piece) }
+            return
+        }
         switch ShareLoadClassifier.classify(text: text, fileName: piece.fileName) {
         case .rejected:
-            break
+            waiting.append(piece)
         case .accepted(let loads):
             let hash = await Self.fileHash(piece.fileBytes)
             for fields in loads {

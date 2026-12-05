@@ -236,6 +236,35 @@ public enum ShareInboxCodec {
     }
 }
 
+/// A file the driver typed after it was not a load. The app files it on the next foreground pass.
+public struct ShareTypedRecord: Codable, Equatable, Sendable {
+    public var id: UUID
+    public var createdAt: Date
+    public var kind: InboundFileKind
+    public var sourceText: String
+    public var originalFileName: String?
+    public var storedFileName: String?
+    public var pageCount: Int
+
+    public init(
+        id: UUID = UUID(),
+        createdAt: Date = Date(),
+        kind: InboundFileKind,
+        sourceText: String,
+        originalFileName: String? = nil,
+        storedFileName: String? = nil,
+        pageCount: Int = 0
+    ) {
+        self.id = id
+        self.createdAt = createdAt
+        self.kind = kind
+        self.sourceText = sourceText
+        self.originalFileName = originalFileName
+        self.storedFileName = storedFileName
+        self.pageCount = pageCount
+    }
+}
+
 /// `records/` and `files/` under a directory the caller owns. The app group path stays out of this
 /// type so the Linux domain tests can use a temporary folder.
 public struct ShareImportInbox: Equatable, Sendable {
@@ -346,6 +375,7 @@ public struct ShareImportInbox: Equatable, Sendable {
                 live.insert(name)
             }
         }
+        rememberTyped(live: &live, now: now, skipOrphans: &skipOrphans)
         guard !skipOrphans else { return }
         if let names = try? FileManager.default.contentsOfDirectory(atPath: files.path) {
             for name in names where !live.contains(name) && MediaPathRules.fileName(name) != nil {
@@ -373,6 +403,118 @@ public struct ShareImportInbox: Equatable, Sendable {
         }
         if FileManager.default.fileExists(atPath: recordURL.path) {
             try FileManager.default.removeItem(at: recordURL)
+        }
+    }
+
+    public func enqueueTyped(_ record: ShareTypedRecord, bytes: Data?) throws -> ShareTypedRecord {
+        let records = root.appendingPathComponent("typed", isDirectory: true)
+        let files = root.appendingPathComponent("files", isDirectory: true)
+        try FileManager.default.createDirectory(at: records, withIntermediateDirectories: true)
+        try FileManager.default.createDirectory(at: files, withIntermediateDirectories: true)
+        ShareDiskProtection.apply(to: root)
+        ShareDiskProtection.apply(to: records)
+        ShareDiskProtection.apply(to: files)
+        var stored = record
+        if let bytes {
+            let ext = record.originalFileName.map { ($0 as NSString).pathExtension } ?? ""
+            let safeExt = ext.isEmpty ? "bin" : ext
+            guard MediaPathRules.fileName("file.\(safeExt)") != nil else {
+                throw CocoaError(.fileWriteInvalidFileName)
+            }
+            let name = "\(record.id.uuidString).\(safeExt)"
+            let destination = files.appendingPathComponent(name)
+            if FileManager.default.fileExists(atPath: destination.path) {
+                try FileManager.default.removeItem(at: destination)
+            }
+            let sealed = try ShareInboxCodec.sealed(bytes)
+            try sealed.write(to: destination, options: .atomic)
+            ShareDiskProtection.apply(to: destination)
+            stored.storedFileName = name
+        }
+        let data = try ShareInboxCodec.sealed(ShareImportCoding.encoder().encode(stored))
+        let recordURL = records.appendingPathComponent("\(record.id.uuidString).json")
+        try data.write(to: recordURL, options: .atomic)
+        ShareDiskProtection.apply(to: recordURL)
+        return stored
+    }
+
+    public func pendingTyped() throws -> [ShareTypedRecord] {
+        let records = root.appendingPathComponent("typed", isDirectory: true)
+        guard FileManager.default.fileExists(atPath: records.path) else { return [] }
+        let urls = try FileManager.default.contentsOfDirectory(
+            at: records,
+            includingPropertiesForKeys: nil
+        ).filter { $0.pathExtension.lowercased() == "json" }
+        let decoder = ShareImportCoding.decoder()
+        let decoded = try urls.map { url in
+            let data = try ShareInboxCodec.opened(Data(contentsOf: url))
+            return try decoder.decode(ShareTypedRecord.self, from: data)
+        }
+        return decoded.sorted { $0.createdAt < $1.createdAt }
+    }
+
+    public func fileData(for record: ShareTypedRecord) throws -> Data? {
+        guard let name = record.storedFileName, MediaPathRules.fileName(name) != nil else { return nil }
+        let url = root.appendingPathComponent("files", isDirectory: true).appendingPathComponent(name)
+        guard FileManager.default.fileExists(atPath: url.path) else { return nil }
+        return try ShareInboxCodec.opened(Data(contentsOf: url))
+    }
+
+    public func removeTyped(_ id: UUID) throws {
+        let recordURL = root.appendingPathComponent("typed", isDirectory: true)
+            .appendingPathComponent("\(id.uuidString).json")
+        if let raw = try? Data(contentsOf: recordURL),
+           let data = try? ShareInboxCodec.opened(raw),
+           let record = try? ShareImportCoding.decoder().decode(ShareTypedRecord.self, from: data),
+           let name = record.storedFileName, MediaPathRules.fileName(name) != nil {
+            try? FileManager.default.removeItem(
+                at: root.appendingPathComponent("files", isDirectory: true).appendingPathComponent(name)
+            )
+        }
+        if FileManager.default.fileExists(atPath: recordURL.path) {
+            try FileManager.default.removeItem(at: recordURL)
+        }
+    }
+
+    private func rememberTyped(live: inout Set<String>, now: Date, skipOrphans: inout Bool) {
+        let records = root.appendingPathComponent("typed", isDirectory: true)
+        let listed = try? FileManager.default.contentsOfDirectory(
+            at: records,
+            includingPropertiesForKeys: nil
+        )
+        guard let urls = listed else { return }
+        let decoder = ShareImportCoding.decoder()
+        for url in urls where url.pathExtension.lowercased() == "json" {
+            guard let raw = try? Data(contentsOf: url) else {
+                skipOrphans = true
+                continue
+            }
+            let opened: Data
+            do {
+                opened = try ShareInboxCodec.opened(raw)
+            } catch let error as ShareInboxOpenError {
+                switch error {
+                case .authenticationFailed:
+                    try? FileManager.default.removeItem(at: url)
+                case .keyUnavailable, .keychain:
+                    skipOrphans = true
+                }
+                continue
+            } catch {
+                skipOrphans = true
+                continue
+            }
+            guard let record = try? decoder.decode(ShareTypedRecord.self, from: opened) else {
+                try? FileManager.default.removeItem(at: url)
+                continue
+            }
+            if now.timeIntervalSince(record.createdAt) > ShareFileRules.staleInterval {
+                try? removeTyped(record.id)
+                continue
+            }
+            if let name = record.storedFileName, MediaPathRules.fileName(name) != nil {
+                live.insert(name)
+            }
         }
     }
 }

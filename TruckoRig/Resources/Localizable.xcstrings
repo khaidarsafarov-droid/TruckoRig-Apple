@@ -29202,13 +29202,112 @@
         "ru": { "stringUnit": { "state": "translated", "value": "Открыть TruckoRig" } }
       }
     },
-    "share.rejected": {
+    "share.choose.title": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "This doesn't look like a load, so nothing was added." } },
-        "es": { "stringUnit": { "state": "translated", "value": "Esto no parece un viaje, así que no se añadió nada." } },
-        "fr": { "stringUnit": { "state": "translated", "value": "Cela ne ressemble pas à un voyage, donc rien n'a été ajouté." } },
-        "ru": { "stringUnit": { "state": "translated", "value": "Это не похоже на груз, поэтому ничего не добавлено." } }
+        "en": { "stringUnit": { "state": "translated", "value": "What kind of file is this?" } },
+        "es": { "stringUnit": { "state": "translated", "value": "¿Qué tipo de archivo es?" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Quel type de fichier est-ce?" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Что это за файл?" } }
+      }
+    },
+    "share.choose.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "This file wasn't recognized as a load. Choose a type and it will be added to that section." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Este archivo no se reconoció como una carga. Elija el tipo y se añadirá en la sección correspondiente." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Ce fichier n'a pas été reconnu comme un chargement. Choisissez le type : il sera ajouté dans la section correspondante." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Файл не распознан как груз. Выберите тип — он будет добавлен в нужный раздел." } }
+      }
+    },
+    "share.filed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Added to the section you chose." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Añadido a la sección que eligió." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Ajouté à la section que vous avez choisie." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Добавлено в выбранный раздел." } }
+      }
+    },
+    "share.kind.load": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Load" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Carga" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Chargement" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Груз" } }
+      }
+    },
+    "share.kind.diesel": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Diesel" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Diésel" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Diesel" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Дизель" } }
+      }
+    },
+    "share.kind.def": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "DEF" } },
+        "es": { "stringUnit": { "state": "translated", "value": "DEF" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "DEF" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "DEF" } }
+      }
+    },
+    "share.kind.paycheck": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Paycheck" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Pago" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Paie" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Зарплата" } }
+      }
+    },
+    "share.kind.rateConfirmation": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Rate Confirmation" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Rate Confirmation" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Rate Confirmation" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Rate Confirmation" } }
+      }
+    },
+    "share.kind.expenses": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Other expenses" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Otros gastos" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Autres dépenses" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Разные расходы" } }
+      }
+    },
+    "share.kind.maintenance": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Maintenance" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Mantenimiento" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Entretien" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "ТО" } }
+      }
+    },
+    "share.kind.truck": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Truck" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Camión" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Camion" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Машина" } }
+      }
+    },
+    "share.kind.other": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Other" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Otro" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Autre" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Другое" } }
       }
     },
     "share.title": {
