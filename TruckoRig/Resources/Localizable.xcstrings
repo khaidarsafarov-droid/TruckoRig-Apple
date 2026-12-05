@@ -29269,7 +29269,7 @@
       "extractionState": "manual",
       "localizations": {
         "en": { "stringUnit": { "state": "translated", "value": "Added to the section you chose." } },
-        "es": { "stringUnit": { "state": "translated", "value": "Añadido a la sección que eligió." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Añadido a la sección que elegiste." } },
         "fr": { "stringUnit": { "state": "translated", "value": "Ajouté à la section que vous avez choisie." } },
         "ru": { "stringUnit": { "state": "translated", "value": "Добавлено в выбранный раздел." } }
       }
@@ -29316,7 +29316,7 @@
         "en": { "stringUnit": { "state": "translated", "value": "Rate Confirmation" } },
         "es": { "stringUnit": { "state": "translated", "value": "Confirmación de tarifa" } },
         "fr": { "stringUnit": { "state": "translated", "value": "Confirmation de tarif" } },
-        "ru": { "stringUnit": { "state": "translated", "value": "Rate Confirmation" } }
+        "ru": { "stringUnit": { "state": "translated", "value": "Подтверждение ставки" } }
       }
     },
     "share.kind.expenses": {

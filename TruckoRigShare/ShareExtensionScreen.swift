@@ -96,13 +96,13 @@ struct ShareExtensionScreen: View {
                 .font(.callout)
                 .foregroundStyle(Color.heroText.opacity(0.8))
                 .fixedSize(horizontal: false, vertical: true)
-            if InboundFileCatalog.showsXlsHint(model.fileFormat) {
+            if InboundFileCatalog.showsXlsHint(model.fileFormats) {
                 Text("share.choose.xls")
                     .font(.callout)
                     .foregroundStyle(Color.heroText.opacity(0.8))
                     .fixedSize(horizontal: false, vertical: true)
             }
-            ForEach(InboundFileCatalog.rows(for: model.fileFormat), id: \.kind) { row in
+            ForEach(InboundFileCatalog.rows(for: model.fileFormats), id: \.kind) { row in
                 Button {
                     model.select(row.kind)
                 } label: {

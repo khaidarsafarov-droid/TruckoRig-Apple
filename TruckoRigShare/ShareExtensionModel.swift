@@ -18,7 +18,7 @@ final class ShareExtensionModel {
 
     var phase: Phase = .checking
     var selectedKind: InboundFileKind?
-    var fileFormat: InboundFileFormat = .other
+    var fileFormats: [InboundFileFormat] = []
 
     private var context: NSExtensionContext?
     private var didFinish = false
@@ -93,8 +93,20 @@ final class ShareExtensionModel {
             return
         }
         if !waiting.isEmpty {
-            let piece = waiting[0]
-            fileFormat = Self.format(of: piece)
+            let formats = waiting.map { Self.format(of: $0) }
+            fileFormats = formats
+            let first = waiting[0]
+            let sheet = waiting.contains { Self.dieselSheet($0) }
+            let guess = InboundTypeDetection.preselect(
+                text: first.text,
+                fileName: first.fileName,
+                format: Self.format(of: first),
+                spreadsheetParsed: sheet
+            )
+            selectedKind = InboundFileCatalog.selection(
+                InboundFileCatalog.rows(for: formats),
+                preselect: guess
+            )
             phase = .chooseType
             return
         }
@@ -106,24 +118,30 @@ final class ShareExtensionModel {
     }
 
     func select(_ kind: InboundFileKind) {
-        guard InboundFileCatalog.accepts(kind, fileFormat) else { return }
+        let rows = InboundFileCatalog.rows(for: fileFormats)
+        guard InboundFileCatalog.selection(rows, preselect: kind) == kind else { return }
         selectedKind = kind
     }
 
     func confirm() async {
         guard phase == .chooseType, let kind = selectedKind,
-              InboundFileCatalog.accepts(kind, fileFormat),
               let root = ShareImportContainer.rootURL() else {
             phase = .unavailable
             return
         }
-        guard !waiting.isEmpty else {
+        let formats = waiting.map { Self.format(of: $0) }
+        guard let kept = InboundFileCatalog.kept(kind, formats: formats) else {
+            phase = .failed
+            return
+        }
+        let chosen = kept.indexes.compactMap { waiting.indices.contains($0) ? waiting[$0] : nil }
+        guard !chosen.isEmpty else {
             phase = .failed
             return
         }
         let inbox = ShareImportInbox(root: root)
         var storedAny = false
-        for piece in waiting {
+        for piece in chosen {
             let record = ShareTypedRecord(
                 kind: kind,
                 sourceText: piece.text,
@@ -150,6 +168,12 @@ final class ShareExtensionModel {
         phase = .filed
         try? await Task.sleep(nanoseconds: 900_000_000)
         openHost()
+    }
+
+    private static func dieselSheet(_ piece: SharePiece) -> Bool {
+        guard format(of: piece) == .xlsx, let bytes = piece.fileBytes else { return false }
+        let name = piece.fileName ?? "fuel.xlsx"
+        return InboundTypeDetection.spreadsheetParsed(bytes, fileName: name)
     }
 
     private static func format(of piece: SharePiece) -> InboundFileFormat {

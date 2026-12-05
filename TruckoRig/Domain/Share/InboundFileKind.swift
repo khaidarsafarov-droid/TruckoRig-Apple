@@ -97,14 +97,48 @@ public enum InboundFileCatalog {
     }
 
     public static func rows(for format: InboundFileFormat) -> [InboundPickerRow] {
+        rows(for: [format])
+    }
+
+    /// A row is enabled when any file in the share can use it.
+    public static func rows(for formats: [InboundFileFormat]) -> [InboundPickerRow] {
         InboundFileKind.pickerOrder.map { kind in
-            InboundPickerRow(kind: kind, enabled: accepts(kind, format))
+            InboundPickerRow(kind: kind, enabled: formats.contains { accepts(kind, $0) })
         }
+    }
+
+    /// The guess is kept only when that row can take one of the files.
+    public static func selection(
+        _ rows: [InboundPickerRow],
+        preselect: InboundFileKind?
+    ) -> InboundFileKind? {
+        guard let preselect else { return nil }
+        let enabled = rows.contains { $0.kind == preselect && $0.enabled }
+        return enabled ? preselect : nil
+    }
+
+    /// Files that open the same screen as the first file this journal accepts.
+    public static func kept(
+        _ kind: InboundFileKind,
+        formats: [InboundFileFormat]
+    ) -> (destination: InboundFileDestination, indexes: [Int])? {
+        let matching = formats.enumerated().filter { accepts(kind, $0.element) }
+        guard let first = matching.first else { return nil }
+        guard let destination = destination(kind, first.element) else { return nil }
+        let indexes = matching.compactMap { item -> Int? in
+            self.destination(kind, item.element) == destination ? item.offset : nil
+        }
+        return (destination, indexes)
     }
 
     /// Classic Excel. Every row stays disabled and the sheet asks for `.xlsx`.
     public static func showsXlsHint(_ format: InboundFileFormat) -> Bool {
-        format == .xls
+        showsXlsHint([format])
+    }
+
+    /// The hint is shown only when every file in the share is classic `.xls`.
+    public static func showsXlsHint(_ formats: [InboundFileFormat]) -> Bool {
+        !formats.isEmpty && formats.allSatisfy { $0 == .xls }
     }
 
     /// Zip, exe, and anything else the journals do not read.
@@ -272,4 +306,113 @@ public enum InboundOnceStore {
     private static func file(_ root: URL) -> URL {
         root.appendingPathComponent("once.txt")
     }
+}
+
+/// Which picker row to highlight. Nil means nothing is preselected.
+/// A load `ShareLoadClassifier` already accepts never reaches this.
+public enum InboundTypeDetection {
+    public static func preselect(
+        text: String,
+        fileName: String?,
+        format: InboundFileFormat,
+        spreadsheetParsed: Bool = false
+    ) -> InboundFileKind? {
+        let guessed = guess(text: text, fileName: fileName, spreadsheetParsed: spreadsheetParsed)
+        guard let guessed, InboundFileCatalog.accepts(guessed, format) else { return nil }
+        return guessed
+    }
+
+    /// True when the workbook has fuel columns the diesel importer can read.
+    public static func spreadsheetParsed(_ data: Data, fileName: String) -> Bool {
+        guard data.count <= spreadsheetByteLimit else { return false }
+        guard let rows = XlsxTableReader.primaryTable(data: data), !rows.isEmpty else { return false }
+        let parsed = try? DieselSpreadsheetParser.parse(
+            rows: rows,
+            fileName: fileName,
+            week: TruckingWeek(),
+            metricFallback: false
+        )
+        return parsed != nil
+    }
+
+    private static let spreadsheetByteLimit = 16 * 1024 * 1024
+
+    private static func guess(
+        text: String,
+        fileName: String?,
+        spreadsheetParsed: Bool
+    ) -> InboundFileKind? {
+        if spreadsheetParsed { return .diesel }
+        if maintenanceMatches(text, fileName) { return .maintenance }
+        if let kind = fromKind(text, fileName) { return kind }
+        if let kind = fromLooksLike(text, fileName) { return kind }
+        let inferred = ScanDocumentFinder.infer(loadId: nil, fileName: fileName ?? "", ocrText: text)
+        return inferred == .truck ? .truck : nil
+    }
+
+    private static func fromKind(_ text: String, _ fileName: String?) -> InboundFileKind? {
+        switch ReceiptKindClassifier.classify(text, fileName: fileName) {
+        case .def:
+            return .def
+        case .diesel:
+            return .diesel
+        case .paycheck:
+            return .paycheck
+        case .load:
+            return looksLikeRate(text, fileName) ? .rateConfirmation : .load
+        case .unknown:
+            return nil
+        }
+    }
+
+    private static func fromLooksLike(_ text: String, _ fileName: String?) -> InboundFileKind? {
+        if looksLikeRate(text, fileName) { return .rateConfirmation }
+        if PaycheckTextParser.looksLikePaycheck(text, fileName: fileName) { return .paycheck }
+        if DieselTextParser.looksLikeDiesel(text) { return .diesel }
+        return nil
+    }
+
+    private static func looksLikeRate(_ text: String, _ fileName: String?) -> Bool {
+        let source = [fileName?.replacingOccurrences(of: "-", with: " "), text]
+            .compactMap { $0 }
+            .joined(separator: "\n")
+        guard let rateMarkers else { return false }
+        let range = NSRange(source.startIndex..., in: source)
+        return rateMarkers.firstMatch(in: source, range: range) != nil
+    }
+
+    private static func maintenanceMatches(_ text: String, _ fileName: String?) -> Bool {
+        let haystack = "\(fileName ?? "") \(text)".lowercased()
+        let trimmed = haystack.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return false }
+        return maintenanceTokens.contains { haystack.contains($0) }
+    }
+
+    private static let rateMarkers: NSRegularExpression? = {
+        let pattern = [
+            #"rate[\s\-]*confirmation|load[\s\-]*confirmation|carrier[\s\-]*rate|"#,
+            #"load\s*information|estimated\s*rate|IEL\s*PO|pick\s*ups\b|"#,
+            #"shipper.{0,80}consignee|bill\s*of\s*lading|rate\s*con\b"#,
+        ].joined()
+        return try? NSRegularExpression(pattern: pattern, options: [.caseInsensitive])
+    }()
+
+    private static let maintenanceTokens = [
+        "oil change",
+        "preventive maintenance",
+        "pm service",
+        "pm inspection",
+        "shop invoice",
+        "work order",
+        "lube service",
+        "техобслуж",
+        "техосмотр",
+        "замена масла",
+        "сервисный чек",
+        "чек то",
+        "factura de taller",
+        "cambio de aceite",
+        "facture d'entretien",
+        "vidange",
+    ]
 }

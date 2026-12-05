@@ -40,7 +40,11 @@ struct RootView: View {
                     if opened == nil { appState.discardOpenedDocument() }
                 }
             )) { file in
-                InboundTypePicker(fileName: file.fileName, format: file.format) { kind in
+                InboundTypePicker(
+                    fileName: file.fileName,
+                    format: file.format,
+                    suggested: file.suggested
+                ) { kind in
                     appState.fileOpenedDocument(file, as: kind)
                 }
             }

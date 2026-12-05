@@ -11,6 +11,7 @@ struct OpenedInboundFile: Identifiable, Equatable {
     var fileName: String
     var format: InboundFileFormat
     var contentHash: String
+    var suggested: InboundFileKind?
 }
 
 /// A chosen type opens the screen Android already uses for that journal.
@@ -344,6 +345,10 @@ final class AppState {
             return
         }
         let format = InboundFileFormats.detect(fileName: name, header: Data(bytes.prefix(16)))
+        let sheet = format == .xlsx && InboundTypeDetection.spreadsheetParsed(bytes, fileName: name)
+        let suggested = InboundTypeDetection.preselect(
+            text: text, fileName: name, format: format, spreadsheetParsed: sheet
+        )
         if InboundFileCatalog.isUnsupported(format) {
             showUnsupportedFile = true
             if let root = onceRoot() { InboundOnceStore.mark(hash, root: root) }
@@ -358,7 +363,8 @@ final class AppState {
             importSharedLoads()
         case .chooseType:
             pendingOpenedFile = OpenedInboundFile(
-                fileURL: copy, text: text, fileName: name, format: format, contentHash: hash
+                fileURL: copy, text: text, fileName: name, format: format,
+                contentHash: hash, suggested: suggested
             )
         case .unreadable:
             try? FileManager.default.removeItem(at: copy)
