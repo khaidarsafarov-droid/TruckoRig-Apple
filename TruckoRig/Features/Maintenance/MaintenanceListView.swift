@@ -73,6 +73,11 @@ struct MaintenanceListView: View {
         }
         .forestBackground()
         .navigationTitle("screen.maintenance")
+        .onAppear {
+            guard let image = appState.pendingMaintenanceImage else { return }
+            appState.pendingMaintenanceImage = nil
+            acceptReceipt(image: image, original: image.jpegData(compressionQuality: 0.92))
+        }
         .sheet(isPresented: $showsTaskEditor) {
             MaintenanceTaskEditor { task in
                 try appState.financeRepository().addTask(task)
@@ -236,7 +241,8 @@ struct MaintenanceListView: View {
     private func milesBody(_ item: MaintenanceProgress, urgent: Bool) -> some View {
         let system = appState.settings.measurementSystem
         let driven = USMoneyFormat.number(MeasurementUnits.displayDistance(item.milesDrivenSinceStart, system: system))
-        let remaining = USMoneyFormat.number(MeasurementUnits.displayDistance(max(0, item.milesRemaining ?? 0), system: system))
+        let distance = MeasurementUnits.displayDistance(max(0, item.milesRemaining ?? 0), system: system)
+        let remaining = USMoneyFormat.number(distance)
         Text(
             UnitCopy.maintenanceProgress(
                 driven: driven,
@@ -318,7 +324,11 @@ struct MaintenanceListView: View {
                     if visit.lines.count > 1 || !visit.shopName.isEmpty {
                         ForEach(visit.lines) { line in
                             HStack {
-                                Text(line.description.isEmpty ? String(localized: "maintenance.line.name") : line.description)
+                                Text(
+                                    line.description.isEmpty
+                                        ? String(localized: "maintenance.line.name")
+                                        : line.description
+                                )
                                     .font(.appCaption)
                                     .foregroundStyle(Color.forestTextSecondary)
                                 Spacer()

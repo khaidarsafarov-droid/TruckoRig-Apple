@@ -1,29 +1,6 @@
 import Foundation
 
-/// Where a shared or opened file is stored after the driver picks a type.
-public enum InboundFileSection: String, Codable, Equatable, Sendable {
-    case loads
-    case diesel
-    case paycheck
-    case expenses
-    case maintenance
-    case gallery
-}
-
-/// Document types the journal can file.
-///
-/// Order is the Android type-choice keyboard, then the other places a file can land.
-/// There is no open MyFinance pull request that replaces this list (checked 2026-12-05;
-/// open pulls are dependency bumps). Sources, in order, on `truckerload/` `main`:
-///
-/// 1–4 `TelegramReceiptKeyboard.inline` — load, diesel, DEF, paycheck
-///     (`sync/telegram/TelegramReceiptKeyboard.kt`).
-/// 5 Rate confirmation — the add-load document (`AddLoadDocumentSection`, string
-///     `add_load_input_label`). It is a load document with its own label.
-/// 6 Other expenses — drawer entry `MISC_EXPENSES` (`AppDrawer.kt`).
-/// 7 Maintenance — drawer section `drawer_section_maintenance`. Shop receipts are filed
-///     on the maintenance screen (`MaintenanceReceiptHint`).
-/// 8–9 Truck and Other — `ScanDocumentCategory` after the kinds already listed.
+/// Picker rows in the same order as Android `ShareImportType` (MyFinance PR #590).
 public enum InboundFileKind: String, Codable, CaseIterable, Equatable, Sendable {
     case load
     case diesel
@@ -35,52 +12,9 @@ public enum InboundFileKind: String, Codable, CaseIterable, Equatable, Sendable 
     case truck
     case other
 
-    /// Shown top to bottom. Do not sort alphabetically.
     public static let pickerOrder: [InboundFileKind] = [
-        .load,
-        .diesel,
-        .def,
-        .paycheck,
-        .rateConfirmation,
-        .expenses,
-        .maintenance,
-        .truck,
-        .other,
+        .load, .diesel, .def, .paycheck, .rateConfirmation, .expenses, .maintenance, .truck, .other,
     ]
-
-    public var section: InboundFileSection {
-        switch self {
-        case .load, .rateConfirmation:
-            return .loads
-        case .diesel, .def:
-            return .diesel
-        case .paycheck:
-            return .paycheck
-        case .expenses:
-            return .expenses
-        case .maintenance:
-            return .maintenance
-        case .truck, .other:
-            return .gallery
-        }
-    }
-
-    /// Gallery folder. Fuel, pay, and expenses have their own journals, so they stay nil.
-    public var scanCategory: ScanDocumentCategory? {
-        switch self {
-        case .load, .rateConfirmation:
-            return .load
-        case .truck:
-            return .truck
-        case .other:
-            return .other
-        case .diesel, .def, .paycheck, .expenses, .maintenance:
-            return nil
-        }
-    }
-
-    /// Android `TelegramReceiptWriter` stores DEF in the diesel journal with this marker.
-    public var marksDEF: Bool { self == .def }
 
     public var titleKey: String {
         switch self {
@@ -97,55 +31,177 @@ public enum InboundFileKind: String, Codable, CaseIterable, Equatable, Sendable 
     }
 }
 
-/// How one chosen type is filed. Spreadsheets of fuel go through the diesel workbook.
-public struct InboundFileRoute: Equatable, Sendable {
+/// File shape after the name and header are read together. Port of `SharedFileFormat`.
+public enum InboundFileFormat: String, Codable, Equatable, Sendable {
+    case xlsx
+    case xls
+    case csv
+    case pdf
+    case image
+    case text
+    case other
+}
+
+/// Screen the existing journal already uses. Port of `ShareImportDestination`.
+public enum InboundFileDestination: String, Equatable, Sendable {
+    case addLoad
+    case dieselSpreadsheet
+    case dieselReceipt
+    case dieselDEF
+    case addPaycheck
+    case expenses
+    case maintenance
+    case galleryTruck
+    case galleryOther
+}
+
+public struct InboundPickerRow: Equatable, Sendable {
     public var kind: InboundFileKind
-    public var section: InboundFileSection
-    public var scanCategory: ScanDocumentCategory?
-    public var marksDEF: Bool
-    public var importSpreadsheet: Bool
+    public var enabled: Bool
 
-    public init(
-        kind: InboundFileKind,
-        section: InboundFileSection,
-        scanCategory: ScanDocumentCategory?,
-        marksDEF: Bool,
-        importSpreadsheet: Bool
-    ) {
+    public init(kind: InboundFileKind, enabled: Bool) {
         self.kind = kind
-        self.section = section
-        self.scanCategory = scanCategory
-        self.marksDEF = marksDEF
-        self.importSpreadsheet = importSpreadsheet
+        self.enabled = enabled
     }
 }
 
-public enum InboundFileRouter {
-    public static func route(kind: InboundFileKind, fileName: String?) -> InboundFileRoute {
+/// Which formats each journal can take, and which screen opens. Port of `ShareImportCatalog`.
+public enum InboundFileCatalog {
+    public static func accepts(_ kind: InboundFileKind, _ format: InboundFileFormat) -> Bool {
+        formats(kind).contains(format)
+    }
+
+    public static func destination(
+        _ kind: InboundFileKind,
+        _ format: InboundFileFormat
+    ) -> InboundFileDestination? {
+        guard accepts(kind, format) else { return nil }
+        switch kind {
+        case .load, .rateConfirmation:
+            return .addLoad
+        case .diesel:
+            return format == .xlsx ? .dieselSpreadsheet : .dieselReceipt
+        case .def:
+            return .dieselDEF
+        case .paycheck:
+            return .addPaycheck
+        case .expenses:
+            return .expenses
+        case .maintenance:
+            return .maintenance
+        case .truck:
+            return .galleryTruck
+        case .other:
+            return .galleryOther
+        }
+    }
+
+    public static func rows(for format: InboundFileFormat) -> [InboundPickerRow] {
+        InboundFileKind.pickerOrder.map { kind in
+            InboundPickerRow(kind: kind, enabled: accepts(kind, format))
+        }
+    }
+
+    /// Classic Excel. Every row stays disabled and the sheet asks for `.xlsx`.
+    public static func showsXlsHint(_ format: InboundFileFormat) -> Bool {
+        format == .xls
+    }
+
+    /// Zip, exe, and anything else the journals do not read.
+    public static func isUnsupported(_ format: InboundFileFormat) -> Bool {
+        format == .other
+    }
+
+    private static func formats(_ kind: InboundFileKind) -> Set<InboundFileFormat> {
+        switch kind {
+        case .load, .paycheck, .diesel:
+            return documentFormats
+        case .def:
+            return receiptFormats
+        case .rateConfirmation:
+            return rateFormats
+        case .expenses, .maintenance:
+            return photoFormats
+        case .truck, .other:
+            return galleryFormats
+        }
+    }
+
+    private static let documentFormats: Set<InboundFileFormat> = [.xlsx, .csv, .pdf, .image, .text]
+    private static let rateFormats: Set<InboundFileFormat> = [.pdf, .image, .text]
+    private static let photoFormats: Set<InboundFileFormat> = [.image]
+    private static let receiptFormats: Set<InboundFileFormat> = [.csv, .pdf, .image, .text]
+    private static let galleryFormats: Set<InboundFileFormat> = [.pdf, .image]
+}
+
+/// Name plus header. Port of `ShareFileFormats.detect` for the extensions iOS receives.
+public enum InboundFileFormats {
+    public static func detect(fileName: String?, header: Data = Data()) -> InboundFileFormat {
         let ext = (fileName as NSString?)?.pathExtension.lowercased() ?? ""
-        let sheet = ["xlsx", "xls", "csv"].contains(ext)
-        let fuel = kind == .diesel || kind == .def
-        return InboundFileRoute(
-            kind: kind,
-            section: kind.section,
-            scanCategory: kind.scanCategory,
-            marksDEF: kind.marksDEF,
-            importSpreadsheet: sheet && fuel
-        )
+        if ext == "pdf" || header.starts(with: Data("%PDF".utf8)) { return .pdf }
+        if imageExtensions.contains(ext) || isJPEG(header) || isPNG(header) { return .image }
+        if ext == "xlsx" || (isZip(header) && (ext == "xls" || ext == "xlsx")) { return .xlsx }
+        if ext == "xls", !isZip(header) { return .xls }
+        if ext == "csv" { return .csv }
+        if ext == "txt" || ext == "text" { return .text }
+        return .other
+    }
+
+    private static let imageExtensions: Set<String> = ["jpg", "jpeg", "png", "gif", "webp", "heic", "heif"]
+
+    private static func isZip(_ header: Data) -> Bool {
+        header.starts(with: Data([0x50, 0x4B]))
+    }
+
+    private static func isJPEG(_ header: Data) -> Bool {
+        header.starts(with: Data([0xFF, 0xD8, 0xFF]))
+    }
+
+    private static func isPNG(_ header: Data) -> Bool {
+        header.count >= 2 && header.starts(with: Data([0x89, 0x50]))
     }
 }
 
-/// What the share sheet or an Open In hand-off does with one file.
+/// DEF is not its own column. The diesel location is prefixed, as `TelegramReceiptWriter` does.
+public enum InboundFuelLocation {
+    public static func text(marksDEF: Bool, location: String?, vendor: String?) -> String {
+        let parts = [marksDEF ? "DEF" : nil, location, vendor]
+            .compactMap { $0?.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty }
+        return parts.joined(separator: " · ")
+    }
+}
+
+/// One delivery is imported once across a repeated open, a relaunch, and a second share.
+public enum InboundOnceLedger {
+    public static let limit = 40
+
+    public static func contains(_ key: String, ledger: String) -> Bool {
+        let trimmed = key.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return false }
+        return keys(in: ledger).contains(trimmed)
+    }
+
+    public static func remembering(_ key: String, ledger: String) -> String {
+        let trimmed = key.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return ledger }
+        let next = (keys(in: ledger).filter { $0 != trimmed } + [trimmed]).suffix(limit)
+        return next.joined(separator: "\n")
+    }
+
+    private static func keys(in ledger: String) -> [String] {
+        ledger.split(separator: "\n", omittingEmptySubsequences: true).map(String.init)
+    }
+}
+
+/// A file that is not a load asks for a type. It never uses the retired “not a load” refusal.
 public enum InboundFileDecision: Equatable, Sendable {
     case importLoads([ShareLoadFields])
     case chooseType
     case unreadable
 }
 
-/// A file that is not a load asks for a type. It never uses the retired “not a load” refusal.
 public enum InboundFileGate {
-    /// Copy that used to be shown and must not come back. English, Russian, Spanish, French,
-    /// including the Android share-sheet wording and the previous iOS share wording.
     public static let retiredNotALoadPhrases: [String] = [
         "This doesn't look like a load, so nothing was added.",
         "This doesn't look like a load. Nothing was added.",
@@ -157,7 +213,9 @@ public enum InboundFileGate {
         "Ça ne ressemble pas à un chargement. Rien n'a été ajouté.",
     ]
 
-    public static let openExtensions: Set<String> = ["pdf", "xlsx", "xls", "csv"]
+    public static let openExtensions: Set<String> = [
+        "pdf", "xlsx", "xls", "csv", "txt", "text", "jpg", "jpeg", "png", "heic",
+    ]
 
     public static func acceptsOpen(pathExtension: String) -> Bool {
         openExtensions.contains(pathExtension.lowercased())
@@ -181,7 +239,6 @@ public enum InboundFileGate {
         }
     }
 
-    /// True only when the UI would show one of `retiredNotALoadPhrases`. The gate never does.
     public static func usesNotALoadRefusal(_ decision: InboundFileDecision) -> Bool {
         switch decision {
         case .importLoads, .chooseType, .unreadable:
@@ -191,5 +248,28 @@ public enum InboundFileGate {
 
     public static func refusalCopy(for decision: InboundFileDecision) -> String? {
         usesNotALoadRefusal(decision) ? retiredNotALoadPhrases[0] : nil
+    }
+}
+
+/// Reads and writes the ledger beside the share inbox so the extension and the app agree.
+public enum InboundOnceStore {
+    public static func isDone(_ key: String, root: URL) -> Bool {
+        contains(key, root: root)
+    }
+
+    public static func mark(_ key: String, root: URL) {
+        let current = (try? String(contentsOf: file(root), encoding: .utf8)) ?? ""
+        let next = InboundOnceLedger.remembering(key, ledger: current)
+        try? FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        try? next.write(to: file(root), atomically: true, encoding: .utf8)
+    }
+
+    private static func contains(_ key: String, root: URL) -> Bool {
+        let current = (try? String(contentsOf: file(root), encoding: .utf8)) ?? ""
+        return InboundOnceLedger.contains(key, ledger: current)
+    }
+
+    private static func file(_ root: URL) -> URL {
+        root.appendingPathComponent("once.txt")
     }
 }

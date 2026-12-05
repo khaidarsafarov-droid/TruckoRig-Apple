@@ -9,6 +9,24 @@ struct OpenedInboundFile: Identifiable, Equatable {
     var fileURL: URL
     var text: String
     var fileName: String
+    var format: InboundFileFormat
+    var contentHash: String
+}
+
+/// A chosen type opens the screen Android already uses for that journal.
+struct InboundPresentedRoute: Identifiable {
+    let id = UUID()
+    var kind: Kind
+
+    enum Kind {
+        case addLoad(text: String)
+        case dieselSheet(DieselImportDraft)
+        case addDiesel(location: String, receipt: String?, text: String?)
+        case addPaycheck(text: String, source: String?)
+        case expense(UIImage)
+        case maintenance
+        case gallery
+    }
 }
 
 enum MainTab: String, CaseIterable, Identifiable {
@@ -60,8 +78,14 @@ final class AppState {
     /// A file opened from Files, Mail, or Telegram that was not a load.
     var pendingOpenedFile: OpenedInboundFile?
 
-    /// Short confirmation after a chosen type is filed. The journal shows it once.
-    var inboundFilingNote: String?
+    /// Screen opened after the driver picks a type.
+    var pendingRoute: InboundPresentedRoute?
+
+    /// Zip, exe, and other files the journals do not read.
+    var showUnsupportedFile = false
+
+    /// Photo the maintenance screen should OCR into the archive dialog.
+    var pendingMaintenanceImage: UIImage?
 
     /// Loads just imported from the share sheet. The journal draws a gold stroke until this clears.
     var highlightedLoadIDs: Set<UUID> = []
@@ -256,19 +280,7 @@ final class AppState {
             highlight: { [weak self] ids in self?.highlightedLoadIDs = ids },
             showJournal: { [weak self] in self?.selectedTab = .journal }
         )
-        let store = MediaStore(scope: persistence.scope)
-        InboundFileCommit.receive(
-            loads: catalog.loads,
-            repository: loadRepository(),
-            finance: financeRepository(),
-            media: mediaRepository(store: store),
-            store: store,
-            week: settings.dieselWeek,
-            metric: settings.measurementSystem == .kilometers,
-            onFiled: { [weak self] result in
-                self?.noteFiled(result)
-            }
-        )
+        presentTypedHandoff()
     }
 
     /// Widget and home-screen links. A file URL is an Open In document.
@@ -322,41 +334,45 @@ final class AppState {
         let text = (try? LoadDocumentText.read(url: copy)) ?? ""
         let name = url.lastPathComponent
         let bytes = (try? Data(contentsOf: copy)) ?? Data()
+        let hash = bytes.isEmpty ? name : ShareFileHash.sha256Hex(data: bytes)
+        if let root = onceRoot(), InboundOnceStore.isDone(hash, root: root) {
+            try? FileManager.default.removeItem(at: copy)
+            return
+        }
+        if pendingOpenedFile?.contentHash == hash {
+            try? FileManager.default.removeItem(at: copy)
+            return
+        }
+        let format = InboundFileFormats.detect(fileName: name, header: Data(bytes.prefix(16)))
+        if InboundFileCatalog.isUnsupported(format) {
+            showUnsupportedFile = true
+            if let root = onceRoot() { InboundOnceStore.mark(hash, root: root) }
+            try? FileManager.default.removeItem(at: copy)
+            return
+        }
         switch InboundFileGate.decide(text: text, fileName: name, hasFile: !bytes.isEmpty) {
         case .importLoads:
+            if let root = onceRoot() { InboundOnceStore.mark(hash, root: root) }
             enqueueOpenedLoad(text: text, bytes: bytes, fileName: name)
             try? FileManager.default.removeItem(at: copy)
             importSharedLoads()
         case .chooseType:
-            pendingOpenedFile = OpenedInboundFile(fileURL: copy, text: text, fileName: name)
+            pendingOpenedFile = OpenedInboundFile(
+                fileURL: copy, text: text, fileName: name, format: format, contentHash: hash
+            )
         case .unreadable:
             try? FileManager.default.removeItem(at: copy)
         }
     }
 
-    /// Files the opened document into the section the driver picked.
+    /// Opens the journal screen for the type the driver picked. The file is not saved twice.
     func fileOpenedDocument(_ file: OpenedInboundFile, as kind: InboundFileKind) {
+        guard let destination = InboundFileCatalog.destination(kind, file.format) else { return }
         let bytes = (try? Data(contentsOf: file.fileURL)) ?? Data()
-        let store = MediaStore(scope: persistence.scope)
-        if let result = try? InboundFileCommit.apply(
-            kind: kind,
-            fileName: file.fileName,
-            text: file.text,
-            bytes: bytes,
-            pageCount: 1,
-            loads: catalog.loads,
-            repository: loadRepository(),
-            finance: financeRepository(),
-            media: mediaRepository(store: store),
-            store: store,
-            week: settings.dieselWeek,
-            metric: settings.measurementSystem == .kilometers
-        ) {
-            noteFiled(result)
-        }
+        if let root = onceRoot() { InboundOnceStore.mark(file.contentHash, root: root) }
+        present(destination, bytes: bytes, text: file.text, fileName: file.fileName)
         try? FileManager.default.removeItem(at: file.fileURL)
         pendingOpenedFile = nil
-        reloadJournal()
     }
 
     func discardOpenedDocument() {
@@ -370,24 +386,7 @@ final class AppState {
         guard case .importLoads(let fields) = InboundFileGate.decide(
             text: text, fileName: fileName, hasFile: !bytes.isEmpty
         ), let root = ShareImportContainer.rootURL() else {
-            let store = MediaStore(scope: persistence.scope)
-            if let result = try? InboundFileCommit.apply(
-                kind: .load,
-                fileName: fileName,
-                text: text,
-                bytes: bytes,
-                pageCount: 1,
-                loads: catalog.loads,
-                repository: loadRepository(),
-                finance: financeRepository(),
-                media: mediaRepository(store: store),
-                store: store,
-                week: settings.dieselWeek,
-                metric: settings.measurementSystem == .kilometers
-            ) {
-                noteFiled(result)
-                reloadJournal()
-            }
+            pendingRoute = InboundPresentedRoute(kind: .addLoad(text: text))
             return
         }
         let inbox = ShareImportInbox(root: root)
@@ -404,13 +403,84 @@ final class AppState {
         }
     }
 
-    private func noteFiled(_ result: InboundFileCommit.Result) {
-        if !result.loadIDs.isEmpty {
-            highlightedLoadIDs = Set(result.loadIDs)
-            selectedTab = .journal
+    private func onceRoot() -> URL? {
+        if let root = ShareImportContainer.rootURL() { return root }
+        return FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
+    }
+
+    private func presentTypedHandoff() {
+        guard let root = ShareImportContainer.rootURL() else { return }
+        let inbox = ShareImportInbox(root: root)
+        guard let record = (try? inbox.pendingTyped())?.first else { return }
+        let bytes = (try? inbox.fileData(for: record)) ?? Data()
+        let name = record.originalFileName ?? "shared"
+        let format = InboundFileFormats.detect(fileName: name, header: Data(bytes.prefix(16)))
+        try? inbox.removeTyped(record.id)
+        guard let destination = InboundFileCatalog.destination(record.kind, format) else { return }
+        present(destination, bytes: bytes, text: record.sourceText, fileName: name)
+    }
+
+    private func present(
+        _ destination: InboundFileDestination,
+        bytes: Data,
+        text: String,
+        fileName: String
+    ) {
+        let store = MediaStore(scope: persistence.scope)
+        switch destination {
+        case .addLoad:
+            pendingRoute = InboundPresentedRoute(kind: .addLoad(text: text))
+        case .dieselSpreadsheet:
+            if let rows = try? DieselWorkbook.rows(from: bytes),
+               let parsed = try? DieselSpreadsheetParser.parse(
+                rows: rows,
+                fileName: fileName,
+                week: settings.dieselWeek,
+                metricFallback: settings.measurementSystem == .kilometers
+               ) {
+                pendingRoute = InboundPresentedRoute(
+                    kind: .dieselSheet(DieselImportDraft(spreadsheet: parsed, existing: []))
+                )
+            } else {
+                present(.dieselReceipt, bytes: bytes, text: text, fileName: fileName)
+                return
+            }
+        case .dieselReceipt, .dieselDEF:
+            let receipt = try? store.writeReceipt(data: bytes, fileName: receiptName(fileName))
+            let parsed = DieselTextParser.parse(text)
+            let location = InboundFuelLocation.text(
+                marksDEF: destination == .dieselDEF,
+                location: parsed?.location,
+                vendor: parsed?.vendor
+            )
+            pendingRoute = InboundPresentedRoute(
+                kind: .addDiesel(location: location, receipt: receipt, text: text.isEmpty ? nil : text)
+            )
+        case .addPaycheck:
+            let source = try? store.writeReceipt(data: bytes, fileName: receiptName(fileName))
+            pendingRoute = InboundPresentedRoute(kind: .addPaycheck(text: text, source: source))
+        case .expenses:
+            if let image = UIImage(data: bytes) {
+                pendingRoute = InboundPresentedRoute(kind: .expense(image))
+            }
+        case .maintenance:
+            pendingMaintenanceImage = UIImage(data: bytes)
+            pendingRoute = InboundPresentedRoute(kind: .maintenance)
+        case .galleryTruck, .galleryOther:
+            let category: ScanDocumentCategory = destination == .galleryTruck ? .truck : .other
+            let media = mediaRepository(store: store)
+            try? InboundFileCommit.saveGallery(
+                bytes: bytes, fileName: fileName, text: text, category: category, media: media
+            )
+            pendingRoute = InboundPresentedRoute(kind: .gallery)
         }
-        inboundFilingNote = result.section.rawValue
         selectedTab = .journal
+    }
+
+    private func receiptName(_ fileName: String) -> String {
+        let ext = (fileName as NSString).pathExtension.lowercased()
+        let suffix = ext.isEmpty ? "bin" : ext
+        return "inbound_\(UUID().uuidString).\(suffix)"
     }
 
     /// Taps on paycheck / diesel reminders and pickup alarms. Opens a screen, never writes.

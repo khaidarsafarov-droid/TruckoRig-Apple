@@ -29205,19 +29205,64 @@
     "share.choose.title": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "What kind of file is this?" } },
-        "es": { "stringUnit": { "state": "translated", "value": "¿Qué tipo de archivo es?" } },
-        "fr": { "stringUnit": { "state": "translated", "value": "Quel type de fichier est-ce?" } },
-        "ru": { "stringUnit": { "state": "translated", "value": "Что это за файл?" } }
+        "en": { "stringUnit": { "state": "translated", "value": "What should we do with this file?" } },
+        "es": { "stringUnit": { "state": "translated", "value": "¿Qué hacemos con este archivo?" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Que faire de ce fichier ?" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Куда добавить этот файл?" } }
       }
     },
     "share.choose.body": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "This file wasn't recognized as a load. Choose a type and it will be added to that section." } },
-        "es": { "stringUnit": { "state": "translated", "value": "Este archivo no se reconoció como una carga. Elija el tipo y se añadirá en la sección correspondiente." } },
-        "fr": { "stringUnit": { "state": "translated", "value": "Ce fichier n'a pas été reconnu comme un chargement. Choisissez le type : il sera ajouté dans la section correspondante." } },
-        "ru": { "stringUnit": { "state": "translated", "value": "Файл не распознан как груз. Выберите тип — он будет добавлен в нужный раздел." } }
+        "en": { "stringUnit": { "state": "translated", "value": "Choose the journal this file belongs to." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Elige el diario al que pertenece." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Choisissez le journal auquel il appartient." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Выберите журнал, куда его отправить." } }
+      }
+    },
+    "share.choose.import": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Import" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Importar" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Importer" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Импорт" } }
+      }
+    },
+    "share.choose.xls": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Classic .xls files can't be imported. Save the workbook as .xlsx and share it again." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Los archivos .xls clásicos no se pueden importar. Guárdalo como .xlsx y compártelo de nuevo." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Les fichiers .xls classiques ne peuvent pas être importés. Enregistrez le classeur en .xlsx et partagez-le à nouveau." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Старый формат .xls нельзя импортировать. Сохраните книгу как .xlsx и отправьте снова." } }
+      }
+    },
+    "share.choose.unavailable": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Not available for this file" } },
+        "es": { "stringUnit": { "state": "translated", "value": "No disponible para este archivo" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Indisponible pour ce fichier" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Нельзя для этого файла" } }
+      }
+    },
+    "share.unsupported.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Can't open this file" } },
+        "es": { "stringUnit": { "state": "translated", "value": "No se puede abrir este archivo" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Impossible d'ouvrir ce fichier" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Нельзя открыть этот файл" } }
+      }
+    },
+    "share.unsupported.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "TruckoRig can open an Excel workbook (.xlsx or .xls), a CSV, or a PDF. Nothing was added." } },
+        "es": { "stringUnit": { "state": "translated", "value": "TruckoRig abre un libro de Excel (.xlsx o .xls), un CSV o un PDF. No se añadió nada." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "TruckoRig ouvre un classeur Excel (.xlsx ou .xls), un CSV ou un PDF. Rien n'a été ajouté." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "TruckoRig открывает книгу Excel (.xlsx или .xls), CSV или PDF. Ничего не добавлено." } }
       }
     },
     "share.filed": {
@@ -29269,8 +29314,8 @@
       "extractionState": "manual",
       "localizations": {
         "en": { "stringUnit": { "state": "translated", "value": "Rate Confirmation" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Rate Confirmation" } },
-        "fr": { "stringUnit": { "state": "translated", "value": "Rate Confirmation" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Confirmación de tarifa" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Confirmation de tarif" } },
         "ru": { "stringUnit": { "state": "translated", "value": "Rate Confirmation" } }
       }
     },

@@ -310,6 +310,7 @@
 		E30840EA4AB3D621DE11905C /* SettingsJournalExport.swift */ = {isa = PBXBuildFile; fileRef = 08815E58665199B63055D801 /* SettingsJournalExport.swift */; };
 		C1AFBE27692193C5FEF14A69 /* SettingsView.swift */ = {isa = PBXBuildFile; fileRef = B569DDAA030C4217F07077AF /* SettingsView.swift */; };
 		4CDF01DE94B9F44F70777678 /* TelegramSettingsSection.swift */ = {isa = PBXBuildFile; fileRef = 82764F490E37BC1688993580 /* TelegramSettingsSection.swift */; };
+		4C5672BE7803732580F97294 /* InboundRouteScreen.swift */ = {isa = PBXBuildFile; fileRef = E36E6FDFF514990D02629977 /* InboundRouteScreen.swift */; };
 		5DF6DF7BCC5A26C3D1243652 /* InboundTypePicker.swift */ = {isa = PBXBuildFile; fileRef = 0F19B095226F52AD6AA21B32 /* InboundTypePicker.swift */; };
 		8B4ED60A785176648990FAB6 /* TaxTrackerView.swift */ = {isa = PBXBuildFile; fileRef = EEC971AF7240CF20B136736B /* TaxTrackerView.swift */; };
 		18F7085EB4CA9E22DBF979DA /* GoalHeroViews.swift */ = {isa = PBXBuildFile; fileRef = F57A85CFD04DDB4A7CF32108 /* GoalHeroViews.swift */; };
@@ -934,6 +935,7 @@
 		08815E58665199B63055D801 /* SettingsJournalExport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SettingsJournalExport.swift"; sourceTree = "<group>"; };
 		B569DDAA030C4217F07077AF /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SettingsView.swift"; sourceTree = "<group>"; };
 		82764F490E37BC1688993580 /* TelegramSettingsSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TelegramSettingsSection.swift"; sourceTree = "<group>"; };
+		E36E6FDFF514990D02629977 /* InboundRouteScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "InboundRouteScreen.swift"; sourceTree = "<group>"; };
 		0F19B095226F52AD6AA21B32 /* InboundTypePicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "InboundTypePicker.swift"; sourceTree = "<group>"; };
 		EEC971AF7240CF20B136736B /* TaxTrackerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TaxTrackerView.swift"; sourceTree = "<group>"; };
 		F57A85CFD04DDB4A7CF32108 /* GoalHeroViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GoalHeroViews.swift"; sourceTree = "<group>"; };
@@ -1937,6 +1939,7 @@
 		88FB0DAB1009231FA94FB353 /* Share */ = {
 			isa = PBXGroup;
 			children = (
+				E36E6FDFF514990D02629977 /* InboundRouteScreen.swift */,
 				0F19B095226F52AD6AA21B32 /* InboundTypePicker.swift */,
 			);
 			path = "Share";
@@ -2665,6 +2668,7 @@
 				E30840EA4AB3D621DE11905C /* SettingsJournalExport.swift */,
 				C1AFBE27692193C5FEF14A69 /* SettingsView.swift */,
 				4CDF01DE94B9F44F70777678 /* TelegramSettingsSection.swift */,
+				4C5672BE7803732580F97294 /* InboundRouteScreen.swift */,
 				5DF6DF7BCC5A26C3D1243652 /* InboundTypePicker.swift */,
 				8B4ED60A785176648990FAB6 /* TaxTrackerView.swift */,
 				18F7085EB4CA9E22DBF979DA /* GoalHeroViews.swift */,

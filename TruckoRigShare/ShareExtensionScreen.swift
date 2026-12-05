@@ -28,6 +28,16 @@ struct ShareExtensionScreen: View {
                     }
                 } else if model.phase == .chooseType {
                     typePicker
+                } else if model.phase == .unsupported {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("share.unsupported.title")
+                            .font(.body.weight(.semibold))
+                            .foregroundStyle(Color.heroText)
+                        Text("share.unsupported.body")
+                            .font(.body)
+                            .foregroundStyle(Color.heroText)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 } else {
                     Text(message)
                         .font(.body)
@@ -51,7 +61,11 @@ struct ShareExtensionScreen: View {
                         .buttonStyle(.plain)
                         .foregroundStyle(Color.goldOnGold)
                         .background(
-                            LinearGradient(colors: [Color.goldStart, Color.goldEnd], startPoint: .leading, endPoint: .trailing),
+                            LinearGradient(
+                                colors: [Color.goldStart, Color.goldEnd],
+                                startPoint: .leading,
+                                endPoint: .trailing
+                            ),
                             in: RoundedRectangle(cornerRadius: 14, style: .continuous)
                         )
                     }
@@ -82,20 +96,59 @@ struct ShareExtensionScreen: View {
                 .font(.callout)
                 .foregroundStyle(Color.heroText.opacity(0.8))
                 .fixedSize(horizontal: false, vertical: true)
-            ForEach(InboundFileKind.pickerOrder, id: \.self) { kind in
+            if InboundFileCatalog.showsXlsHint(model.fileFormat) {
+                Text("share.choose.xls")
+                    .font(.callout)
+                    .foregroundStyle(Color.heroText.opacity(0.8))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            ForEach(InboundFileCatalog.rows(for: model.fileFormat), id: \.kind) { row in
                 Button {
-                    Task { await model.choose(kind) }
+                    model.select(row.kind)
                 } label: {
-                    Text(LocalizedStringKey(kind.titleKey))
-                        .font(.body.weight(.semibold))
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.vertical, 10)
-                        .padding(.horizontal, 12)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(LocalizedStringKey(row.kind.titleKey))
+                            .font(.body.weight(.semibold))
+                        if !row.enabled {
+                            Text("share.choose.unavailable")
+                                .font(.caption)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.vertical, 10)
+                    .padding(.horizontal, 12)
                 }
                 .buttonStyle(.plain)
-                .foregroundStyle(Color.goldOnGold)
-                .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .disabled(!row.enabled)
+                .foregroundStyle(row.enabled ? Color.goldOnGold : Color.heroText.opacity(0.38))
+                .background(
+                    model.selectedKind == row.kind ? Color.white.opacity(0.16) : Color.white.opacity(0.08),
+                    in: RoundedRectangle(cornerRadius: 12, style: .continuous)
+                )
             }
+            Button {
+                Task { await model.confirm() }
+            } label: {
+                Text("share.choose.import")
+                    .font(.body.weight(.semibold))
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 12)
+            }
+            .buttonStyle(.plain)
+            .disabled(model.selectedKind == nil)
+            .foregroundStyle(Color.goldOnGold)
+            .background(
+                Color.white.opacity(model.selectedKind == nil ? 0.08 : 0.16),
+                in: RoundedRectangle(cornerRadius: 12, style: .continuous)
+            )
+            Button(action: model.finish) {
+                Text("share.done")
+                    .font(.body.weight(.semibold))
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 8)
+            }
+            .buttonStyle(.plain)
+            .foregroundStyle(Color.heroText)
         }
     }
 
@@ -105,7 +158,7 @@ struct ShareExtensionScreen: View {
             return true
         case .duplicate, .filed:
             return true
-        case .checking, .chooseType, .unavailable:
+        case .checking, .chooseType, .unsupported, .unavailable:
             return false
         case .failed:
             return false
@@ -125,6 +178,8 @@ struct ShareExtensionScreen: View {
             return "share.choose.title"
         case .filed:
             return "share.filed"
+        case .unsupported:
+            return "share.unsupported.body"
         case .unavailable:
             return "share.unavailable"
         case .failed:

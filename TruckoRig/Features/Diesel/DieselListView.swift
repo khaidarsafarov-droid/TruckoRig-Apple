@@ -39,8 +39,14 @@ struct DieselListView: View {
         guard scope == .thisWeek else { return fills }
         let week = appState.settings.dieselWeek
         let current = week.currentWeek()
-        let rows = fills.map { DieselJournalRow(id: $0.id.uuidString, recordedAt: $0.date, sourceFileName: $0.sourceFileName) }
-        let kept = Set(DieselJournalFilter.forWeek(rows, weekNumber: current.weekNumber, year: current.year, week: week).map(\.id))
+        let rows = fills.map {
+            DieselJournalRow(id: $0.id.uuidString, recordedAt: $0.date, sourceFileName: $0.sourceFileName)
+        }
+        let kept = Set(
+            DieselJournalFilter.forWeek(
+                rows, weekNumber: current.weekNumber, year: current.year, week: week
+            ).map(\.id)
+        )
         return fills.filter { kept.contains($0.id.uuidString) }
     }
 
@@ -289,7 +295,9 @@ struct DieselListView: View {
                 Text(fill.location ?? String(localized: "diesel.untitled"))
                     .font(.appBodyMedium)
                     .foregroundStyle(Color.forestText)
-                Text("\(DateUtils.mediumDate(fill.date)) · \(Formatters.gallons(fill.gallons, system: appState.settings.measurementSystem))" as String)
+                Text(
+                    "\(DateUtils.mediumDate(fill.date)) · \(Formatters.gallons(fill.gallons, system: appState.settings.measurementSystem))" as String
+                )
                     .font(.appCaption)
                     .foregroundStyle(Color.forestTextSecondary)
             }
@@ -352,19 +360,26 @@ struct DieselEditorView: View {
 
     private var system: MeasurementSystem { appState.settings.measurementSystem }
 
-    init(fill: Diesel?, onFinished: (() -> Void)? = nil) {
+    init(
+        fill: Diesel?,
+        locationSeed: String = "",
+        receiptSeed: String? = nil,
+        textSeed: String? = nil,
+        onFinished: (() -> Void)? = nil
+    ) {
         self.fill = fill
         self.onFinished = onFinished
-        _gallons = State(initialValue: fill?.gallons ?? 0)
-        _totalCost = State(initialValue: fill?.totalCost ?? 0)
-        _pricePerGallon = State(initialValue: fill?.pricePerGallon ?? 0)
+        let parsed = textSeed.flatMap { DieselTextParser.parse($0) }
+        _gallons = State(initialValue: fill?.gallons ?? parsed?.gallons ?? 0)
+        _totalCost = State(initialValue: fill?.totalCost ?? parsed?.totalAmount ?? 0)
+        _pricePerGallon = State(initialValue: fill?.pricePerGallon ?? parsed?.pricePerGallon ?? 0)
         _discountPrice = State(initialValue: fill?.discountPricePerGallon ?? 0)
-        _location = State(initialValue: fill?.location ?? "")
+        _location = State(initialValue: fill?.location ?? locationSeed)
         _state = State(initialValue: fill?.state ?? "")
         _date = State(initialValue: fill?.date ?? Date())
         _odometerText = State(initialValue: fill?.odometer.map(String.init) ?? "")
-        _rawText = State(initialValue: fill?.rawText)
-        _receiptFileName = State(initialValue: fill?.receiptFileName)
+        _rawText = State(initialValue: fill?.rawText ?? textSeed)
+        _receiptFileName = State(initialValue: fill?.receiptFileName ?? receiptSeed)
         _sourceFileName = State(initialValue: fill?.sourceFileName)
     }
 

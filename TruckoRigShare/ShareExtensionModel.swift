@@ -11,11 +11,14 @@ final class ShareExtensionModel {
         case duplicate
         case chooseType
         case filed
+        case unsupported
         case unavailable
         case failed
     }
 
     var phase: Phase = .checking
+    var selectedKind: InboundFileKind?
+    var fileFormat: InboundFileFormat = .other
 
     private var context: NSExtensionContext?
     private var didFinish = false
@@ -73,7 +76,12 @@ final class ShareExtensionModel {
         if tally.added == 0, pieces.count > 1 {
             let joined = pieces.map(\.text).filter { !$0.isEmpty }.joined(separator: "\n\n")
             let carrier = pieces.first { $0.fileBytes != nil } ?? pieces[0]
-            let combined = SharePiece(text: joined, fileBytes: carrier.fileBytes, fileName: carrier.fileName, pageCount: carrier.pageCount)
+            let combined = SharePiece(
+                text: joined,
+                fileBytes: carrier.fileBytes,
+                fileName: carrier.fileName,
+                pageCount: carrier.pageCount
+            )
             await accept(combined, inbox: inbox, saved: saved, batch: &batch, tally: &tally)
         }
 
@@ -85,14 +93,27 @@ final class ShareExtensionModel {
             return
         }
         if !waiting.isEmpty {
+            let piece = waiting[0]
+            fileFormat = Self.format(of: piece)
             phase = .chooseType
+            return
+        }
+        if tally.unsupported > 0 {
+            phase = .unsupported
             return
         }
         phase = tally.duplicates > 0 ? .duplicate : .failed
     }
 
-    func choose(_ kind: InboundFileKind) async {
-        guard phase == .chooseType, let root = ShareImportContainer.rootURL() else {
+    func select(_ kind: InboundFileKind) {
+        guard InboundFileCatalog.accepts(kind, fileFormat) else { return }
+        selectedKind = kind
+    }
+
+    func confirm() async {
+        guard phase == .chooseType, let kind = selectedKind,
+              InboundFileCatalog.accepts(kind, fileFormat),
+              let root = ShareImportContainer.rootURL() else {
             phase = .unavailable
             return
         }
@@ -113,7 +134,12 @@ final class ShareExtensionModel {
             let stored = await Task.detached(priority: .userInitiated) {
                 (try? inbox.enqueueTyped(record, bytes: bytes)) != nil
             }.value
-            if stored { storedAny = true }
+            if stored {
+                storedAny = true
+                if let bytes, let root = ShareImportContainer.rootURL() {
+                    InboundOnceStore.mark(ShareFileHash.sha256Hex(data: bytes), root: root)
+                }
+            }
         }
         guard storedAny else {
             phase = .failed
@@ -126,10 +152,20 @@ final class ShareExtensionModel {
         openHost()
     }
 
+    private static func format(of piece: SharePiece) -> InboundFileFormat {
+        let header = piece.fileBytes.map { Data($0.prefix(16)) } ?? Data()
+        let detected = InboundFileFormats.detect(fileName: piece.fileName, header: header)
+        if piece.fileBytes == nil, !piece.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            return .text
+        }
+        return detected
+    }
+
     private struct Tally {
         var added = 0
         var duplicates = 0
         var partial = false
+        var unsupported = 0
     }
 
     private func accept(
@@ -139,14 +175,23 @@ final class ShareExtensionModel {
         batch: inout [ShareImportFingerprint],
         tally: inout Tally
     ) async {
+        if let bytes = piece.fileBytes, let root = ShareImportContainer.rootURL() {
+            let key = ShareFileHash.sha256Hex(data: bytes)
+            if InboundOnceStore.isDone(key, root: root) {
+                tally.duplicates += 1
+                return
+            }
+        }
         let text = piece.text.trimmingCharacters(in: .whitespacesAndNewlines)
+        let format = Self.format(of: piece)
         if text.isEmpty {
-            if piece.fileBytes != nil { waiting.append(piece) }
+            if piece.fileBytes == nil { return }
+            if format == .other { tally.unsupported += 1 } else { waiting.append(piece) }
             return
         }
         switch ShareLoadClassifier.classify(text: text, fileName: piece.fileName) {
         case .rejected:
-            waiting.append(piece)
+            if format == .other { tally.unsupported += 1 } else { waiting.append(piece) }
         case .accepted(let loads):
             let hash = await Self.fileHash(piece.fileBytes)
             for fields in loads {
@@ -167,6 +212,9 @@ final class ShareExtensionModel {
                     (try? inbox.enqueue(record, bytes: bytes)) != nil
                 }.value
                 guard stored else { continue }
+                if let bytes = piece.fileBytes, let root = ShareImportContainer.rootURL() {
+                    InboundOnceStore.mark(ShareFileHash.sha256Hex(data: bytes), root: root)
+                }
                 batch.append(fingerprint)
                 tally.added += 1
                 if !fields.missing.isEmpty { tally.partial = true }

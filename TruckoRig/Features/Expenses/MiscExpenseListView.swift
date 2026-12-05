@@ -68,7 +68,11 @@ struct MiscExpenseListView: View {
         .sheet(isPresented: $isAdding) { MiscExpenseEditor(expense: nil) }
         .sheet(item: $editing) { expense in MiscExpenseEditor(expense: expense) }
         .sheet(item: $exportURL) { export in ShareSheet(items: [export.url]) }
-        .confirmationDialog("expense.delete.title", isPresented: .isPresented($pendingDelete), titleVisibility: .visible) {
+        .confirmationDialog(
+            "expense.delete.title",
+            isPresented: .isPresented($pendingDelete),
+            titleVisibility: .visible
+        ) {
             Button("action.delete", role: .destructive) { deletePending() }
             Button("action.cancel", role: .cancel) {}
         } message: {
@@ -152,19 +156,24 @@ struct MiscExpenseEditor: View {
     @State private var pendingImage: UIImage?
     @State private var errorMessage: String?
 
-    init(expense: MiscExpense?) {
+    init(expense: MiscExpense?, photo: UIImage? = nil) {
         self.expense = expense
         _amount = State(initialValue: expense?.amount ?? 0)
         _descriptionText = State(initialValue: expense?.expenseDescription ?? "")
         _date = State(initialValue: expense?.date ?? Date())
         _receiptFileName = State(initialValue: expense?.receiptFileName)
+        _pendingImage = State(initialValue: photo)
     }
 
     var body: some View {
         NavigationStack {
             Form {
                 SoftNumberField(title: "expense.amount", value: $amount)
-                SoftTextField(title: "expense.description", text: $descriptionText, placeholder: "expense.description.hint")
+                SoftTextField(
+                    title: "expense.description",
+                    text: $descriptionText,
+                    placeholder: "expense.description.hint"
+                )
                 DatePicker("expense.date", selection: $date, displayedComponents: .date)
                 Section("expense.receipt") {
                     Text("expense.receipt.hint")
@@ -220,9 +229,13 @@ struct MiscExpenseEditor: View {
         do {
             let repository = appState.financeRepository()
             if let expense {
-                try repository.update(expense, amount: amount, description: descriptionText, date: date, receiptFileName: fileName)
+                try repository.update(
+                    expense, amount: amount, description: descriptionText, date: date, receiptFileName: fileName
+                )
             } else {
-                try repository.addExpense(amount: amount, description: descriptionText, date: date, receiptFileName: fileName)
+                try repository.addExpense(
+                    amount: amount, description: descriptionText, date: date, receiptFileName: fileName
+                )
             }
             dismiss()
         } catch {
