@@ -296,7 +296,9 @@ struct DieselListView: View {
                     .font(.appBodyMedium)
                     .foregroundStyle(Color.forestText)
                 Text(
-                    "\(DateUtils.mediumDate(fill.date)) · \(Formatters.gallons(fill.gallons, system: appState.settings.measurementSystem))" as String
+                    DateUtils.mediumDate(fill.date)
+                        + " · "
+                        + Formatters.gallons(fill.gallons, system: appState.settings.measurementSystem)
                 )
                     .font(.appCaption)
                     .foregroundStyle(Color.forestTextSecondary)

@@ -99,7 +99,9 @@ struct PaycheckListView: View {
                     .font(.appBodyMedium)
                     .foregroundStyle(Color.forestText)
                 Text(
-                    "\(DateUtils.mediumDate(paycheck.date)) · \(String(localized: "analytics.weekTick \(paycheck.weekNumber)"))"
+                    DateUtils.mediumDate(paycheck.date)
+                        + " · "
+                        + String(localized: "analytics.weekTick \(paycheck.weekNumber)")
                 )
                     .font(.appCaption)
                     .foregroundStyle(Color.forestTextSecondary)
