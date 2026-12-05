@@ -34,6 +34,35 @@ struct RootView: View {
             .onOpenURL { url in
                 appState.open(url)
             }
+            .sheet(item: Binding(
+                get: { appState.pendingOpenedFile },
+                set: { opened in
+                    if opened == nil { appState.discardOpenedDocument() }
+                }
+            )) { file in
+                InboundTypePicker(
+                    fileName: file.fileName,
+                    format: file.format,
+                    suggested: file.suggested
+                ) { kind in
+                    appState.fileOpenedDocument(file, as: kind)
+                }
+            }
+            .sheet(item: Binding(
+                get: { appState.pendingRoute },
+                set: { appState.pendingRoute = $0 }
+            )) { route in
+                InboundRouteScreen(route: route)
+                    .environment(appState)
+            }
+            .alert("share.unsupported.title", isPresented: Binding(
+                get: { appState.showUnsupportedFile },
+                set: { appState.showUnsupportedFile = $0 }
+            )) {
+                Button("action.ok", role: .cancel) {}
+            } message: {
+                Text("share.unsupported.body")
+            }
             .onChange(of: QuickActionInbox.shared.pending, initial: true) { _, route in
                 guard let route, appState.settings.onboardingComplete else { return }
                 QuickActionInbox.shared.pending = nil
@@ -252,7 +281,8 @@ struct SidebarView: View {
     @State private var selection: SidebarItem? = .journal
 
     enum SidebarItem: String, CaseIterable, Identifiable, Hashable {
-        case journal, goal, analytics, paycheck, diesel, expenses, tax, maintenance, map, gallery, profile, settings, privacy, about
+        case journal, goal, analytics, paycheck, diesel, expenses, tax, maintenance,
+             map, gallery, profile, settings, privacy, about
 
         var id: Self { self }
 

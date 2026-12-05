@@ -30,7 +30,9 @@ public enum ShareFileRules {
         return cut.isEmpty ? keepTail : cut + "\n\n" + keepTail
     }
 
-    public static let allowedExtensions: Set<String> = ["pdf", "jpg", "jpeg", "png", "heic"]
+    public static let allowedExtensions: Set<String> = [
+        "pdf", "jpg", "jpeg", "png", "heic", "xlsx", "xls", "csv",
+    ]
 
     /// Extension to store, or nil when the header is not an allowed type.
     ///
@@ -44,6 +46,8 @@ public enum ShareFileRules {
         if header.starts(with: Data([0xFF, 0xD8, 0xFF])) { return "jpg" }
         if header.starts(with: Data([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A])) { return "png" }
         if isHEIC(header) { return "heic" }
+        if isZip(header) { return "xlsx" }
+        if isOLE(header) { return "xls" }
         return nil
     }
 
@@ -59,9 +63,33 @@ public enum ShareFileRules {
             return header.starts(with: Data([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A]))
         case "heic":
             return isHEIC(header)
+        case "xlsx":
+            return isZip(header)
+        case "xls":
+            return isOLE(header)
+        case "csv":
+            return !isForeignDocument(header)
         default:
             return false
         }
+    }
+
+    private static func isZip(_ header: Data) -> Bool {
+        header.starts(with: Data([0x50, 0x4B, 0x03, 0x04]))
+    }
+
+    private static func isOLE(_ header: Data) -> Bool {
+        header.starts(with: Data([0xD0, 0xCF, 0x11, 0xE0]))
+    }
+
+    /// A CSV must not be a PDF, image, workbook, or other container with a wrong name.
+    private static func isForeignDocument(_ header: Data) -> Bool {
+        header.starts(with: Data("%PDF".utf8))
+            || header.starts(with: Data([0xFF, 0xD8, 0xFF]))
+            || header.starts(with: Data([0x89, 0x50, 0x4E, 0x47]))
+            || isZip(header)
+            || isOLE(header)
+            || isHEIC(header)
     }
 
     /// ISO BMFF `ftyp` box. HEIC, HEIF, and the still-image brands iPhones write.

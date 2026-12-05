@@ -83,6 +83,7 @@
 		64500F05D825DF95F6C389A4 /* TrialNotificationCenter.swift */ = {isa = PBXBuildFile; fileRef = 9404946154788D50EA73D843 /* TrialNotificationCenter.swift */; };
 		E29F4B01496238A6D32D3C42 /* UpsellStore.swift */ = {isa = PBXBuildFile; fileRef = 461B353A7C1002F6C4899E6E /* UpsellStore.swift */; };
 		40B8026AE855B42133BDD4D7 /* AppLock.swift */ = {isa = PBXBuildFile; fileRef = 865B077243B6E41094E11619 /* AppLock.swift */; };
+		2D2A0B954809028ABFED5374 /* InboundFileCommit.swift */ = {isa = PBXBuildFile; fileRef = 4B500FE43371DD72C769E14E /* InboundFileCommit.swift */; };
 		81F739C8607C6C62816F6B63 /* PayloadSealer.swift */ = {isa = PBXBuildFile; fileRef = 12AFB2387EE88E9C4997CEA7 /* PayloadSealer.swift */; };
 		878FDB09292869616D901C55 /* ShareFileHash.swift */ = {isa = PBXBuildFile; fileRef = DEA0A3EB70AE5336568A5D4A /* ShareFileHash.swift */; };
 		8368DBE50EE19026F2DC356A /* ShareImportContainer.swift */ = {isa = PBXBuildFile; fileRef = 77751DF97729886AF394E479 /* ShareImportContainer.swift */; };
@@ -236,6 +237,7 @@
 		5B98BF4D0F70F9C7D5C7917E /* PeriodReportCopy.swift */ = {isa = PBXBuildFile; fileRef = 9EB1129D1682843697FA15AC /* PeriodReportCopy.swift */; };
 		62B63782F75609D80A9BA2F4 /* PeriodReportModels.swift */ = {isa = PBXBuildFile; fileRef = 6F3F8D84BEAB20C4362705CC /* PeriodReportModels.swift */; };
 		1B3C7CD8396206B0F622DAA2 /* PeriodReportStatement.swift */ = {isa = PBXBuildFile; fileRef = 70E07C3FA587F667B45532F5 /* PeriodReportStatement.swift */; };
+		6E71EF0C10F73FB4227E241B /* InboundFileKind.swift */ = {isa = PBXBuildFile; fileRef = F6886E8010A2766D13BB59AF /* InboundFileKind.swift */; };
 		30A65540B8E65A1466209385 /* ShareFileRules.swift */ = {isa = PBXBuildFile; fileRef = 8980FF096619F13700D4F489 /* ShareFileRules.swift */; };
 		6A46C72B9A00A56A6ECB8DF2 /* ShareLoadClassifier.swift */ = {isa = PBXBuildFile; fileRef = FCFC2A5F4205705CFBA2EF58 /* ShareLoadClassifier.swift */; };
 		F5AF5F849FDEE2F129D64364 /* ShareLoadModels.swift */ = {isa = PBXBuildFile; fileRef = CC3E3672744CA2A690DF4B44 /* ShareLoadModels.swift */; };
@@ -308,6 +310,8 @@
 		E30840EA4AB3D621DE11905C /* SettingsJournalExport.swift */ = {isa = PBXBuildFile; fileRef = 08815E58665199B63055D801 /* SettingsJournalExport.swift */; };
 		C1AFBE27692193C5FEF14A69 /* SettingsView.swift */ = {isa = PBXBuildFile; fileRef = B569DDAA030C4217F07077AF /* SettingsView.swift */; };
 		4CDF01DE94B9F44F70777678 /* TelegramSettingsSection.swift */ = {isa = PBXBuildFile; fileRef = 82764F490E37BC1688993580 /* TelegramSettingsSection.swift */; };
+		4C5672BE7803732580F97294 /* InboundRouteScreen.swift */ = {isa = PBXBuildFile; fileRef = E36E6FDFF514990D02629977 /* InboundRouteScreen.swift */; };
+		5DF6DF7BCC5A26C3D1243652 /* InboundTypePicker.swift */ = {isa = PBXBuildFile; fileRef = 0F19B095226F52AD6AA21B32 /* InboundTypePicker.swift */; };
 		8B4ED60A785176648990FAB6 /* TaxTrackerView.swift */ = {isa = PBXBuildFile; fileRef = EEC971AF7240CF20B136736B /* TaxTrackerView.swift */; };
 		18F7085EB4CA9E22DBF979DA /* GoalHeroViews.swift */ = {isa = PBXBuildFile; fileRef = F57A85CFD04DDB4A7CF32108 /* GoalHeroViews.swift */; };
 		46527ED5A9313C2DC59FCBD1 /* GoalPlanToolsViews.swift */ = {isa = PBXBuildFile; fileRef = 0F57259814535596016367B0 /* GoalPlanToolsViews.swift */; };
@@ -507,6 +511,7 @@
 		E16F4E3A3CB77A6A7E953900 /* PeriodReportCopy.swift */ = {isa = PBXBuildFile; fileRef = 9EB1129D1682843697FA15AC /* PeriodReportCopy.swift */; };
 		F194395D6B5C41E2992B23C4 /* PeriodReportModels.swift */ = {isa = PBXBuildFile; fileRef = 6F3F8D84BEAB20C4362705CC /* PeriodReportModels.swift */; };
 		28B151D630BC58FAB3A14171 /* PeriodReportStatement.swift */ = {isa = PBXBuildFile; fileRef = 70E07C3FA587F667B45532F5 /* PeriodReportStatement.swift */; };
+		C0053CEC7C1DAC397FCDD1CB /* InboundFileKind.swift */ = {isa = PBXBuildFile; fileRef = F6886E8010A2766D13BB59AF /* InboundFileKind.swift */; };
 		A4C3AB85F1E92009CA40DE6E /* ShareFileRules.swift */ = {isa = PBXBuildFile; fileRef = 8980FF096619F13700D4F489 /* ShareFileRules.swift */; };
 		A524FA06355FBBEA5F925065 /* ShareLoadClassifier.swift */ = {isa = PBXBuildFile; fileRef = FCFC2A5F4205705CFBA2EF58 /* ShareLoadClassifier.swift */; };
 		50E14DA852AD019CF5C1FD4A /* ShareLoadModels.swift */ = {isa = PBXBuildFile; fileRef = CC3E3672744CA2A690DF4B44 /* ShareLoadModels.swift */; };
@@ -703,6 +708,7 @@
 		9404946154788D50EA73D843 /* TrialNotificationCenter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TrialNotificationCenter.swift"; sourceTree = "<group>"; };
 		461B353A7C1002F6C4899E6E /* UpsellStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UpsellStore.swift"; sourceTree = "<group>"; };
 		865B077243B6E41094E11619 /* AppLock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppLock.swift"; sourceTree = "<group>"; };
+		4B500FE43371DD72C769E14E /* InboundFileCommit.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "InboundFileCommit.swift"; sourceTree = "<group>"; };
 		12AFB2387EE88E9C4997CEA7 /* PayloadSealer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PayloadSealer.swift"; sourceTree = "<group>"; };
 		DEA0A3EB70AE5336568A5D4A /* ShareFileHash.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ShareFileHash.swift"; sourceTree = "<group>"; };
 		77751DF97729886AF394E479 /* ShareImportContainer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ShareImportContainer.swift"; sourceTree = "<group>"; };
@@ -856,6 +862,7 @@
 		9EB1129D1682843697FA15AC /* PeriodReportCopy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PeriodReportCopy.swift"; sourceTree = "<group>"; };
 		6F3F8D84BEAB20C4362705CC /* PeriodReportModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PeriodReportModels.swift"; sourceTree = "<group>"; };
 		70E07C3FA587F667B45532F5 /* PeriodReportStatement.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PeriodReportStatement.swift"; sourceTree = "<group>"; };
+		F6886E8010A2766D13BB59AF /* InboundFileKind.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "InboundFileKind.swift"; sourceTree = "<group>"; };
 		8980FF096619F13700D4F489 /* ShareFileRules.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ShareFileRules.swift"; sourceTree = "<group>"; };
 		FCFC2A5F4205705CFBA2EF58 /* ShareLoadClassifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ShareLoadClassifier.swift"; sourceTree = "<group>"; };
 		CC3E3672744CA2A690DF4B44 /* ShareLoadModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ShareLoadModels.swift"; sourceTree = "<group>"; };
@@ -928,6 +935,8 @@
 		08815E58665199B63055D801 /* SettingsJournalExport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SettingsJournalExport.swift"; sourceTree = "<group>"; };
 		B569DDAA030C4217F07077AF /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SettingsView.swift"; sourceTree = "<group>"; };
 		82764F490E37BC1688993580 /* TelegramSettingsSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TelegramSettingsSection.swift"; sourceTree = "<group>"; };
+		E36E6FDFF514990D02629977 /* InboundRouteScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "InboundRouteScreen.swift"; sourceTree = "<group>"; };
+		0F19B095226F52AD6AA21B32 /* InboundTypePicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "InboundTypePicker.swift"; sourceTree = "<group>"; };
 		EEC971AF7240CF20B136736B /* TaxTrackerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TaxTrackerView.swift"; sourceTree = "<group>"; };
 		F57A85CFD04DDB4A7CF32108 /* GoalHeroViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GoalHeroViews.swift"; sourceTree = "<group>"; };
 		0F57259814535596016367B0 /* GoalPlanToolsViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GoalPlanToolsViews.swift"; sourceTree = "<group>"; };
@@ -1305,6 +1314,7 @@
 		D37E669B63FD251F7FB32862 /* Share */ = {
 			isa = PBXGroup;
 			children = (
+				4B500FE43371DD72C769E14E /* InboundFileCommit.swift */,
 				12AFB2387EE88E9C4997CEA7 /* PayloadSealer.swift */,
 				DEA0A3EB70AE5336568A5D4A /* ShareFileHash.swift */,
 				77751DF97729886AF394E479 /* ShareImportContainer.swift */,
@@ -1657,6 +1667,7 @@
 		08147527EC737AD03EC4B80B /* Share */ = {
 			isa = PBXGroup;
 			children = (
+				F6886E8010A2766D13BB59AF /* InboundFileKind.swift */,
 				8980FF096619F13700D4F489 /* ShareFileRules.swift */,
 				FCFC2A5F4205705CFBA2EF58 /* ShareLoadClassifier.swift */,
 				CC3E3672744CA2A690DF4B44 /* ShareLoadModels.swift */,
@@ -1722,6 +1733,7 @@
 				B9DA6FA81E0CAEAF932E33C9 /* Profile */,
 				0EB81F22256FB307ED161F23 /* Scanner */,
 				6BDE0CF79E8A192A3E6B8639 /* Settings */,
+				88FB0DAB1009231FA94FB353 /* Share */,
 				B462FE27BC46A315316E0089 /* Tax */,
 				7334E852395B18F68E9CF412 /* WeeklyGoal */,
 				6FCE891CD0CF492A42C2E13A /* Widget */,
@@ -1922,6 +1934,15 @@
 				82764F490E37BC1688993580 /* TelegramSettingsSection.swift */,
 			);
 			path = "Settings";
+			sourceTree = "<group>";
+		};
+		88FB0DAB1009231FA94FB353 /* Share */ = {
+			isa = PBXGroup;
+			children = (
+				E36E6FDFF514990D02629977 /* InboundRouteScreen.swift */,
+				0F19B095226F52AD6AA21B32 /* InboundTypePicker.swift */,
+			);
+			path = "Share";
 			sourceTree = "<group>";
 		};
 		B462FE27BC46A315316E0089 /* Tax */ = {
@@ -2420,6 +2441,7 @@
 				64500F05D825DF95F6C389A4 /* TrialNotificationCenter.swift */,
 				E29F4B01496238A6D32D3C42 /* UpsellStore.swift */,
 				40B8026AE855B42133BDD4D7 /* AppLock.swift */,
+				2D2A0B954809028ABFED5374 /* InboundFileCommit.swift */,
 				81F739C8607C6C62816F6B63 /* PayloadSealer.swift */,
 				878FDB09292869616D901C55 /* ShareFileHash.swift */,
 				8368DBE50EE19026F2DC356A /* ShareImportContainer.swift */,
@@ -2573,6 +2595,7 @@
 				5B98BF4D0F70F9C7D5C7917E /* PeriodReportCopy.swift */,
 				62B63782F75609D80A9BA2F4 /* PeriodReportModels.swift */,
 				1B3C7CD8396206B0F622DAA2 /* PeriodReportStatement.swift */,
+				6E71EF0C10F73FB4227E241B /* InboundFileKind.swift */,
 				30A65540B8E65A1466209385 /* ShareFileRules.swift */,
 				6A46C72B9A00A56A6ECB8DF2 /* ShareLoadClassifier.swift */,
 				F5AF5F849FDEE2F129D64364 /* ShareLoadModels.swift */,
@@ -2645,6 +2668,8 @@
 				E30840EA4AB3D621DE11905C /* SettingsJournalExport.swift */,
 				C1AFBE27692193C5FEF14A69 /* SettingsView.swift */,
 				4CDF01DE94B9F44F70777678 /* TelegramSettingsSection.swift */,
+				4C5672BE7803732580F97294 /* InboundRouteScreen.swift */,
+				5DF6DF7BCC5A26C3D1243652 /* InboundTypePicker.swift */,
 				8B4ED60A785176648990FAB6 /* TaxTrackerView.swift */,
 				18F7085EB4CA9E22DBF979DA /* GoalHeroViews.swift */,
 				46527ED5A9313C2DC59FCBD1 /* GoalPlanToolsViews.swift */,
@@ -2833,6 +2858,7 @@
 				E16F4E3A3CB77A6A7E953900 /* PeriodReportCopy.swift */,
 				F194395D6B5C41E2992B23C4 /* PeriodReportModels.swift */,
 				28B151D630BC58FAB3A14171 /* PeriodReportStatement.swift */,
+				C0053CEC7C1DAC397FCDD1CB /* InboundFileKind.swift */,
 				A4C3AB85F1E92009CA40DE6E /* ShareFileRules.swift */,
 				A524FA06355FBBEA5F925065 /* ShareLoadClassifier.swift */,
 				50E14DA852AD019CF5C1FD4A /* ShareLoadModels.swift */,

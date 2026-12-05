@@ -185,10 +185,23 @@ def check_project_regions(problems: list[str]) -> None:
                 problems.append(f"knownRegions is missing {region}")
 
 
+def check_duplicate_keys(problems: list[str]) -> None:
+    """JSON keeps the last copy of a repeated key, so the raw catalog is scanned first."""
+    raw = open(CATALOG, encoding="utf-8").read()
+    keys = re.findall(r'\n    "((?:\\.|[^"\\])*)": \{', raw)
+    seen: dict[str, int] = {}
+    for key in keys:
+        seen[key] = seen.get(key, 0) + 1
+    for key, count in sorted(seen.items()):
+        if count > 1:
+            problems.append(f"duplicate key in Localizable.xcstrings: {key} ({count})")
+
+
 def main() -> int:
+    problems: list[str] = []
+    check_duplicate_keys(problems)
     catalog = json.load(open(CATALOG, encoding="utf-8"))
     strings = catalog["strings"]
-    problems: list[str] = []
 
     declared = {base(key): key for key in strings}
     used = used_keys()

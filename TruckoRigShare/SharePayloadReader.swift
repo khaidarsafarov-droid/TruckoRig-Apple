@@ -15,6 +15,11 @@ struct SharePiece: Sendable {
 /// Reads share-sheet items on device. OCR is capped so the extension stays under its memory limit.
 enum SharePayloadReader {
     static let maxAttachments = 8
+    static let spreadsheetTypes = [
+        "org.openxmlformats.spreadsheetml.sheet",
+        "com.microsoft.excel.xls",
+        "public.comma-separated-values-text",
+    ]
     static let maxOCRPages = 3
     static let maxImageEdge = 1600
     static let maxOCRBytes = ShareFileRules.maxBytes
@@ -68,6 +73,16 @@ enum SharePayloadReader {
             if fileName == nil { fileName = url.lastPathComponent }
         }
 
+        if fileBytes == nil {
+            for type in Self.spreadsheetTypes where provider.hasItemConformingToTypeIdentifier(type) {
+                if let file = try? await readFile(provider, type: type) {
+                    fileBytes = file.bytes
+                    fileName = file.name
+                    break
+                }
+            }
+        }
+
         if fileBytes == nil, provider.hasItemConformingToTypeIdentifier(UTType.fileURL.identifier) {
             if let file = try? await readFile(provider, type: UTType.fileURL.identifier) {
                 fileBytes = file.bytes
@@ -76,6 +91,11 @@ enum SharePayloadReader {
                     texts.append(text)
                 }
             }
+        }
+
+        if let bytes = fileBytes, let name = fileName, texts.isEmpty,
+           let text = officeOrCSVText(bytes, name: name), !text.isEmpty {
+            texts.append(text)
         }
 
         let joined = texts.joined(separator: "\n\n").trimmingCharacters(in: .whitespacesAndNewlines)
@@ -144,10 +164,24 @@ enum SharePayloadReader {
     }
 
     private static func textFromBytes(_ bytes: Data, name: String) -> String? {
-        if name.lowercased().hasSuffix("pdf") {
+        let ext = (name as NSString).pathExtension.lowercased()
+        if ext == "pdf" || ext == "xlsx" || ext == "xls" { return nil }
+        return String(data: bytes.prefix(textLimit), encoding: .utf8)
+    }
+
+    /// Excel and CSV text, so a rate confirmation in a workbook can still import as a load.
+    private static func officeOrCSVText(_ bytes: Data, name: String) -> String? {
+        let ext = (name as NSString).pathExtension.lowercased()
+        guard ext == "xlsx" || ext == "xls" || ext == "csv" else { return nil }
+        let temp = FileManager.default.temporaryDirectory
+            .appendingPathComponent("share-\(UUID().uuidString).\(ext)")
+        do {
+            try bytes.write(to: temp, options: .atomic)
+            defer { try? FileManager.default.removeItem(at: temp) }
+            return try LoadDocumentText.read(url: temp)
+        } catch {
             return nil
         }
-        return String(data: bytes.prefix(textLimit), encoding: .utf8)
     }
 
     private static func byteCount(_ url: URL) -> Int? {

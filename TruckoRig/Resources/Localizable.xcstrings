@@ -29202,13 +29202,157 @@
         "ru": { "stringUnit": { "state": "translated", "value": "Открыть TruckoRig" } }
       }
     },
-    "share.rejected": {
+    "share.choose.title": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "This doesn't look like a load, so nothing was added." } },
-        "es": { "stringUnit": { "state": "translated", "value": "Esto no parece un viaje, así que no se añadió nada." } },
-        "fr": { "stringUnit": { "state": "translated", "value": "Cela ne ressemble pas à un voyage, donc rien n'a été ajouté." } },
-        "ru": { "stringUnit": { "state": "translated", "value": "Это не похоже на груз, поэтому ничего не добавлено." } }
+        "en": { "stringUnit": { "state": "translated", "value": "What should we do with this file?" } },
+        "es": { "stringUnit": { "state": "translated", "value": "¿Qué hacemos con este archivo?" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Que faire de ce fichier ?" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Куда добавить этот файл?" } }
+      }
+    },
+    "share.choose.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Choose the journal this file belongs to." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Elige el diario al que pertenece." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Choisissez le journal auquel il appartient." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Выберите журнал, куда его отправить." } }
+      }
+    },
+    "share.choose.import": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Import" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Importar" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Importer" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Импорт" } }
+      }
+    },
+    "share.choose.xls": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Classic .xls files can't be imported. Save the workbook as .xlsx and share it again." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Los archivos .xls clásicos no se pueden importar. Guárdalo como .xlsx y compártelo de nuevo." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Les fichiers .xls classiques ne peuvent pas être importés. Enregistrez le classeur en .xlsx et partagez-le à nouveau." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Старый формат .xls нельзя импортировать. Сохраните книгу как .xlsx и отправьте снова." } }
+      }
+    },
+    "share.choose.unavailable": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Not available for this file" } },
+        "es": { "stringUnit": { "state": "translated", "value": "No disponible para este archivo" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Indisponible pour ce fichier" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Нельзя для этого файла" } }
+      }
+    },
+    "share.unsupported.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Can't open this file" } },
+        "es": { "stringUnit": { "state": "translated", "value": "No se puede abrir este archivo" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Impossible d'ouvrir ce fichier" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Нельзя открыть этот файл" } }
+      }
+    },
+    "share.unsupported.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "TruckoRig can open an Excel workbook (.xlsx or .xls), a CSV, or a PDF. Nothing was added." } },
+        "es": { "stringUnit": { "state": "translated", "value": "TruckoRig abre un libro de Excel (.xlsx o .xls), un CSV o un PDF. No se añadió nada." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "TruckoRig ouvre un classeur Excel (.xlsx ou .xls), un CSV ou un PDF. Rien n'a été ajouté." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "TruckoRig открывает книгу Excel (.xlsx или .xls), CSV или PDF. Ничего не добавлено." } }
+      }
+    },
+    "share.filed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Added to the section you chose." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Añadido a la sección que elegiste." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Ajouté à la section que vous avez choisie." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Добавлено в выбранный раздел." } }
+      }
+    },
+    "share.kind.load": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Load" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Carga" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Chargement" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Груз" } }
+      }
+    },
+    "share.kind.diesel": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Diesel" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Diésel" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Diesel" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Дизель" } }
+      }
+    },
+    "share.kind.def": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "DEF" } },
+        "es": { "stringUnit": { "state": "translated", "value": "DEF" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "DEF" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "DEF" } }
+      }
+    },
+    "share.kind.paycheck": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Paycheck" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Pago" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Paie" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Зарплата" } }
+      }
+    },
+    "share.kind.rateConfirmation": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Rate Confirmation" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Confirmación de tarifa" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Confirmation de tarif" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Подтверждение ставки" } }
+      }
+    },
+    "share.kind.expenses": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Other expenses" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Otros gastos" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Autres dépenses" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Разные расходы" } }
+      }
+    },
+    "share.kind.maintenance": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Maintenance" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Mantenimiento" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Entretien" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "ТО" } }
+      }
+    },
+    "share.kind.truck": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Truck" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Camión" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Camion" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Машина" } }
+      }
+    },
+    "share.kind.other": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Other" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Otro" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Autre" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Другое" } }
       }
     },
     "share.title": {

@@ -37,6 +37,18 @@ final class AddLoadViewModel {
     ///
     /// The first trip fills the form so the driver can check it before saving; any extra trips in
     /// the same paste are kept aside and imported in one go.
+    /// Shared load and rate-confirmation files use the same inbound parser as Android.
+    func importInboundText(_ text: String, now: Date = Date()) {
+        relayText = text
+        let loads = InboundLoadParser.parseAll(text, reference: now)
+        if let first = loads.first {
+            draft = LoadDraft(parsed: first, fallbackDate: now)
+            highlightMissing = !draft.isValid
+            return
+        }
+        parseRelayText(now: now)
+    }
+
     func parseRelayText(now: Date = Date()) {
         parseMessage = nil
         errorMessage = nil

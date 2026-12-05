@@ -7,6 +7,7 @@ struct AddLoadView: View {
     @Environment(AppState.self) private var appState
     @Environment(\.dismiss) private var dismiss
 
+    var initialText: String? = nil
     @State private var viewModel = AddLoadViewModel()
     @State private var editingStop: StopEditTarget?
     @State private var relayFocused = false
@@ -104,6 +105,10 @@ struct AddLoadView: View {
                 message: { Text("load.duplicate.message \(viewModel.duplicateTripId ?? "")") }
             )
             .loadingOverlay(viewModel.isSaving, message: "status.saving")
+            .onAppear {
+                guard let initialText, !initialText.isEmpty, viewModel.relayText.isEmpty else { return }
+                viewModel.importInboundText(initialText)
+            }
         }
     }
 

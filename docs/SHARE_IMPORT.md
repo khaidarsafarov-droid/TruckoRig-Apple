@@ -1,12 +1,12 @@
 # Share sheet import
 
-TruckoRig appears in the iOS share sheet and tries to turn the shared item into a load. Recognition runs on the phone. Nothing is uploaded. If the item is not a load, the journal is left unchanged.
+TruckoRig appears in the iOS share sheet and in Open In for PDF, Excel, and CSV. Recognition runs on the phone. Nothing is uploaded. A recognized load is imported. Anything else asks which section to file it in.
 
 ## What was researched
 
 Apple’s current share-extension shape is still an app extension whose `NSExtensionPointIdentifier` is `com.apple.share-services`. The principal class is a `UIViewController`. SwiftUI is hosted inside that controller; there is no separate SwiftUI share-extension template.
 
-Activation uses one `NSExtensionActivationRule` predicate, not the older boolean keys alone. The predicate turns the extension on for text, URL, PDF, and images, and only when that share has at least one matching attachment and at most eight attachments total. The dictionary form (`NSExtensionActivationSupportsImageWithMaxCount` and the other `*WithMaxCount` keys) is the alternative when a predicate gets too long for the system to evaluate. A predicate that is too complex is simply ignored and the extension never appears.
+Activation uses one `NSExtensionActivationRule` predicate, not the older boolean keys alone. The predicate turns the extension on for text, URL, PDF, Excel (xlsx and xls), CSV, and images, and only when that share has at least one matching attachment and at most eight attachments total. The dictionary form (`NSExtensionActivationSupportsImageWithMaxCount` and the other `*WithMaxCount` keys) is the alternative when a predicate gets too long for the system to evaluate. A predicate that is too complex is simply ignored and the extension never appears.
 
 The extension and the app pass files through the existing App Group `group.com.truckorig`. `FileManager.containerURL(forSecurityApplicationGroupIdentifier:)` is the shared container. The extension writes `ShareInbox/records` and `ShareInbox/files`. The app also publishes `ShareInbox/index.json`, a list of load number, broker, and file hash, so a later share can skip a duplicate without opening the database.
 
@@ -18,9 +18,9 @@ The journal stays in the encrypted SQLCipher store. The extension does not open 
 
 ## What was built
 
-The share target is `TruckoRigShare`, bundle id `com.truckorig.share`. Debug and Release embed it. The sheet shows Checking…, then Load added, a partial-field note, a duplicate note, or a short refusal. The copy is in English, Russian, French, and Spanish, and follows the language stored for the widget.
+The share target is `TruckoRigShare`, bundle id `com.truckorig.share`. Debug and Release embed it. The sheet shows Checking…, then Load added, a partial-field note, a duplicate note, or a type picker. The copy is in English, Russian, French, and Spanish, and follows the language stored for the widget.
 
-Classification reuses `InboundLoadParser` and `ReceiptKindClassifier`. The share gate adds its own score: 25 for a rate, 15 for each city, 10 for a date, 5 for miles, and 5 per keyword family up to 25 (rate confirmation, load number, PO, shipper, consignee, pickup, delivery, broker, MC#, carrier, dispatch). The accept line is 55, which is a rate plus both places, or a rate plus one place and several other signals. Below that line nothing is saved. Fuel receipts and settlements are refused unless the text is clearly a rate confirmation. A high score with blank miles, dates, broker, or one city is still saved, and those gaps are marked. At most 20 loads are taken from one share.
+Classification reuses `InboundLoadParser` and `ReceiptKindClassifier`. The share gate adds its own score: 25 for a rate, 15 for each city, 10 for a date, 5 for miles, and 5 per keyword family up to 25 (rate confirmation, load number, PO, shipper, consignee, pickup, delivery, broker, MC#, carrier, dispatch). The accept line is 55, which is a rate plus both places, or a rate plus one place and several other signals. Below that line the driver picks a journal. Fuel, DEF, paychecks, and photos are filed into the section they choose. A confident load is still saved without the picker. A high score with blank miles, dates, broker, or one city is still saved, and those gaps are marked. At most 20 loads are taken from one share.
 
 The original PDF is stored as a load scan. An image is stored as a load photo. Word files are read for text only; scans in this app are PDFs. A repeated file hash, or the same load number when the brokers are not both present and different, is not added again. Two different broker names with the same load number are kept. The journal’s trip id is unique, so the second one is stored as `LOAD-BROKER` while the printed number stays in the note.
 

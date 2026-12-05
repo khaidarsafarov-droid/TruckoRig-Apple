@@ -98,7 +98,11 @@ struct PaycheckListView: View {
                 Text(paycheck.company ?? String(localized: "paycheck.untitled"))
                     .font(.appBodyMedium)
                     .foregroundStyle(Color.forestText)
-                Text("\(DateUtils.mediumDate(paycheck.date)) · \(String(localized: "analytics.weekTick \(paycheck.weekNumber)"))")
+                Text(
+                    DateUtils.mediumDate(paycheck.date)
+                        + " · "
+                        + String(localized: "analytics.weekTick \(paycheck.weekNumber)")
+                )
                     .font(.appCaption)
                     .foregroundStyle(Color.forestTextSecondary)
             }
@@ -163,16 +167,17 @@ struct PaycheckEditorView: View {
         Binding(get: { focus }, set: { focus = $0 })
     }
 
-    init(paycheck: Paycheck?) {
+    init(paycheck: Paycheck?, textSeed: String? = nil, sourceSeed: String? = nil) {
         self.paycheck = paycheck
-        _amount = State(initialValue: paycheck?.amount ?? 0)
+        let parsed = textSeed.flatMap { PaycheckTextParser.parse($0) }
+        _amount = State(initialValue: paycheck?.amount ?? parsed?.netAmount ?? 0)
         _gross = State(initialValue: paycheck?.grossAmount ?? 0)
         _date = State(initialValue: paycheck?.date ?? Date())
         _company = State(initialValue: paycheck?.company ?? "")
         _driverName = State(initialValue: paycheck?.driverName ?? "")
         _notes = State(initialValue: paycheck?.notes ?? "")
-        _rawText = State(initialValue: paycheck?.rawText)
-        _sourceFileName = State(initialValue: paycheck?.sourceFileName)
+        _sourceFileName = State(initialValue: paycheck?.sourceFileName ?? sourceSeed)
+        _rawText = State(initialValue: paycheck?.rawText ?? textSeed)
     }
 
     var body: some View {
