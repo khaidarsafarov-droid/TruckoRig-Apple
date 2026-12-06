@@ -35,10 +35,10 @@ final class PaywallYearlyScreenshotTests: XCTestCase {
             trialLength: catalog.monthlyTrial,
             annualTrialLength: catalog.annualTrial,
             safeAreaBottom: 34,
-            scrollPlanIntoView: true,
             onSubscribe: {},
             onRestore: {},
-            onClose: {}
+            onClose: {},
+            scrollPlanIntoView: true
         )
         .environment(\.locale, Locale(identifier: "en"))
         .modifier(AppCabinTheme(mode: .dark, oledDark: false, reduceMotion: true))
@@ -46,7 +46,7 @@ final class PaywallYearlyScreenshotTests: XCTestCase {
         let data = try await render(paywall)
         let folder = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
         let url = folder.appendingPathComponent(shotName)
-        try data.write(to: url, options: .atomic)
+        try data.write(to: url, options: Data.WritingOptions.atomic)
         print("PAYWALL_SHOT \(url.path)")
 
         guard let image = UIImage(data: data), let cgImage = image.cgImage else {
