@@ -105,7 +105,9 @@ final class PaywallYearlyScreenshotTests: XCTestCase {
         host.view.frame = bounds
         host.view.setNeedsLayout()
         host.view.layoutIfNeeded()
-        scrollToBottom(host.view)
+        // The sticky footer covers the bottom of the scroll view. Leave that
+        // height free so the yearly terms sit above the subscribe button.
+        scrollToBottom(host.view, reserve: 150)
         host.view.layoutIfNeeded()
 
         let format = UIGraphicsImageRendererFormat()
@@ -122,13 +124,13 @@ final class PaywallYearlyScreenshotTests: XCTestCase {
         return data
     }
 
-    private func scrollToBottom(_ view: UIView) {
+    private func scrollToBottom(_ view: UIView, reserve: CGFloat) {
         if let scroll = view as? UIScrollView, scroll.contentSize.height > scroll.bounds.height + 1 {
-            let y = scroll.contentSize.height - scroll.bounds.height
+            let y = max(0, scroll.contentSize.height - scroll.bounds.height - reserve)
             scroll.setContentOffset(CGPoint(x: 0, y: y), animated: false)
         }
         for subview in view.subviews {
-            scrollToBottom(subview)
+            scrollToBottom(subview, reserve: reserve)
         }
     }
 }
