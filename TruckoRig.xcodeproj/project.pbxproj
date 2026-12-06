@@ -560,6 +560,7 @@
 		1E927A95D6A9FACC9A0457FF /* PaywallFeatureListTests.swift */ = {isa = PBXBuildFile; fileRef = 5B10F04FE472582C9514EAF3 /* PaywallFeatureListTests.swift */; };
 		2D05C0C61945CFE7F90AFE27 /* PaywallLayoutTests.swift */ = {isa = PBXBuildFile; fileRef = 7AEAB90FB41C740A8813A809 /* PaywallLayoutTests.swift */; };
 		1B3775FFB3186EB44761B7C4 /* PaywallScreenshotCatalogTests.swift */ = {isa = PBXBuildFile; fileRef = C4D909B7689FC381EAC157E9 /* PaywallScreenshotCatalogTests.swift */; };
+		C1C2DFC651B8676E2B1AB05F /* PaywallYearlyScreenshotTests.swift */ = {isa = PBXBuildFile; fileRef = B795EAFEA00198DF07C36675 /* PaywallYearlyScreenshotTests.swift */; };
 		300046D00DC011C923CD534B /* PeriodReportPDFTests.swift */ = {isa = PBXBuildFile; fileRef = F11A03133B521EF1294F7811 /* PeriodReportPDFTests.swift */; };
 		C16A31C292BEB0B98546A6AE /* PeriodReportShareTests.swift */ = {isa = PBXBuildFile; fileRef = CC19CF9C45F07E3A839FB5AB /* PeriodReportShareTests.swift */; };
 		B73F68E186EBA6E6366F267C /* ShareImportProcessorTests.swift */ = {isa = PBXBuildFile; fileRef = EEE124AC09734D80806413A4 /* ShareImportProcessorTests.swift */; };
@@ -1014,6 +1015,7 @@
 		5B10F04FE472582C9514EAF3 /* PaywallFeatureListTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PaywallFeatureListTests.swift"; sourceTree = "<group>"; };
 		7AEAB90FB41C740A8813A809 /* PaywallLayoutTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PaywallLayoutTests.swift"; sourceTree = "<group>"; };
 		C4D909B7689FC381EAC157E9 /* PaywallScreenshotCatalogTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PaywallScreenshotCatalogTests.swift"; sourceTree = "<group>"; };
+		B795EAFEA00198DF07C36675 /* PaywallYearlyScreenshotTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PaywallYearlyScreenshotTests.swift"; sourceTree = "<group>"; };
 		F11A03133B521EF1294F7811 /* PeriodReportPDFTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PeriodReportPDFTests.swift"; sourceTree = "<group>"; };
 		CC19CF9C45F07E3A839FB5AB /* PeriodReportShareTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PeriodReportShareTests.swift"; sourceTree = "<group>"; };
 		EEE124AC09734D80806413A4 /* ShareImportProcessorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ShareImportProcessorTests.swift"; sourceTree = "<group>"; };
@@ -2099,6 +2101,7 @@
 				5B10F04FE472582C9514EAF3 /* PaywallFeatureListTests.swift */,
 				7AEAB90FB41C740A8813A809 /* PaywallLayoutTests.swift */,
 				C4D909B7689FC381EAC157E9 /* PaywallScreenshotCatalogTests.swift */,
+				B795EAFEA00198DF07C36675 /* PaywallYearlyScreenshotTests.swift */,
 				F11A03133B521EF1294F7811 /* PeriodReportPDFTests.swift */,
 				CC19CF9C45F07E3A839FB5AB /* PeriodReportShareTests.swift */,
 				EEE124AC09734D80806413A4 /* ShareImportProcessorTests.swift */,
@@ -2924,6 +2927,7 @@
 				1E927A95D6A9FACC9A0457FF /* PaywallFeatureListTests.swift */,
 				2D05C0C61945CFE7F90AFE27 /* PaywallLayoutTests.swift */,
 				1B3775FFB3186EB44761B7C4 /* PaywallScreenshotCatalogTests.swift */,
+				C1C2DFC651B8676E2B1AB05F /* PaywallYearlyScreenshotTests.swift */,
 				300046D00DC011C923CD534B /* PeriodReportPDFTests.swift */,
 				C16A31C292BEB0B98546A6AE /* PeriodReportShareTests.swift */,
 				B73F68E186EBA6E6366F267C /* ShareImportProcessorTests.swift */,
