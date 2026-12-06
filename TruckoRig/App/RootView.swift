@@ -11,10 +11,12 @@ struct RootView: View {
     var body: some View {
         screens
             .safeAreaInset(edge: .top, spacing: 0) {
-                StoreStatusBanner(
-                    isEphemeral: appState.persistence.isEphemeral,
-                    recoveredFromKeyLoss: appState.persistence.recoveredFromKeyLoss
-                )
+                if !UITestLaunch.showsPaywallScreenshot {
+                    StoreStatusBanner(
+                        isEphemeral: appState.persistence.isEphemeral,
+                        recoveredFromKeyLoss: appState.persistence.recoveredFromKeyLoss
+                    )
+                }
             }
             .id(appState.settings.language)
             .onChange(of: lockCoverShown, initial: true) { _, shown in
@@ -116,7 +118,9 @@ struct RootView: View {
     /// Tabs, onboarding and covers. A new language replaces this whole tree once.
     private var screens: some View {
         Group {
-            if !appState.settings.onboardingComplete {
+            if UITestLaunch.showsPaywallScreenshot {
+                PaywallScreenshotScreen()
+            } else if !appState.settings.onboardingComplete {
                 OnboardingView()
             } else if horizontalSizeClass == .regular {
                 SidebarView()
@@ -126,7 +130,7 @@ struct RootView: View {
         }
         // The three in-app trial touches (ReverseTrialPolicy). No sales push notifications.
         .sheet(item: Binding(
-            get: { appState.pendingTrialTouch },
+            get: { UITestLaunch.showsPaywallScreenshot ? nil : appState.pendingTrialTouch },
             set: { appState.pendingTrialTouch = $0 }
         )) { touch in
             TrialTouchSheet(touch: touch)

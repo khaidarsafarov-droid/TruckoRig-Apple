@@ -118,6 +118,84 @@ if grep -Eq "keychain-access-groups|application-identifier" "$DERIVED/host-signa
   exit 1
 fi
 
+# TEST_RUNNER_* variables in this process are copied into the UI test runner.
+# xcodebuild does not always forward them on its own.
+python3 - "$XCTESTRUN" <<'PY'
+import os
+import plistlib
+import sys
+
+path = sys.argv[1]
+prefix = "TEST_RUNNER_"
+injected = {
+    key[len(prefix):]: value
+    for key, value in os.environ.items()
+    if key.startswith(prefix) and len(key) > len(prefix)
+}
+with open(path, "rb") as handle:
+    plist = plistlib.load(handle)
+
+found_storekit = []
+
+def walk_strings(node):
+    if isinstance(node, str):
+        if "Premium.storekit" in node:
+            found_storekit.append(node)
+    elif isinstance(node, dict):
+        for value in node.values():
+            walk_strings(value)
+    elif isinstance(node, list):
+        for value in node:
+            walk_strings(value)
+
+walk_strings(plist)
+if found_storekit:
+    print("xctestrun references Premium.storekit")
+else:
+    print("xctestrun has no Premium.storekit path; the screenshot uses the file's US prices")
+
+if not injected:
+    print("No TEST_RUNNER_ variables to inject")
+    raise SystemExit(0)
+
+patched = 0
+
+def inject(node):
+    global patched
+    if isinstance(node, dict):
+        marker = f"{node.get('BlueprintName', '')} {node.get('TestBundlePath', '')}"
+        if "UITest" in marker:
+            for key in ("EnvironmentVariables", "TestingEnvironmentVariables"):
+                env = node.get(key)
+                if not isinstance(env, dict):
+                    env = {}
+                    node[key] = env
+                env.update(injected)
+            patched += 1
+        for value in node.values():
+            inject(value)
+    elif isinstance(node, list):
+        for item in node:
+            inject(item)
+
+inject(plist)
+if patched == 0:
+    for key, value in list(plist.items()):
+        if isinstance(value, dict) and "UITest" in str(key):
+            for field in ("EnvironmentVariables", "TestingEnvironmentVariables"):
+                env = value.get(field)
+                if not isinstance(env, dict):
+                    env = {}
+                    value[field] = env
+                env.update(injected)
+            patched += 1
+if patched == 0:
+    raise SystemExit("Could not find the UI test target in the xctestrun")
+with open(path, "wb") as handle:
+    plistlib.dump(plist, handle)
+print(f"Injected {sorted(injected)} into {patched} UI test target(s)")
+PY
+
 boot_simulator() {
   # boot exits non-zero when the device is already booted.
   xcrun simctl boot "$1" >/dev/null 2>&1 || true

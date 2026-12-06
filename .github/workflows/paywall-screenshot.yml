@@ -1,0 +1,164 @@
+name: Paywall screenshot
+
+# Push-triggered on the screenshot branch. workflow_dispatch is not used: the integration
+# token cannot start it. This does not run on main.
+on:
+  push:
+    branches:
+      - cursor/paywall-yearly-screenshot-be50
+
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  shot:
+    name: iPhone 6.7-inch paywall
+    runs-on: macos-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5 Node 24
+
+      - name: Select the latest stable Xcode
+        run: |
+          set -euo pipefail
+          developer_dir="$(python3 - <<'PY'
+          import pathlib
+          import plistlib
+          import sys
+
+          found = []
+          for app in pathlib.Path("/Applications").glob("Xcode*.app"):
+              label = app.name.lower()
+              if "beta" in label or "-rc" in label or "release candidate" in label:
+                  continue
+              version_plist = app / "Contents" / "version.plist"
+              if not version_plist.exists():
+                  continue
+              with version_plist.open("rb") as handle:
+                  info = plistlib.load(handle)
+              short = str(info.get("CFBundleShortVersionString", "0"))
+              parts = []
+              for piece in short.split("."):
+                  digits = "".join(ch for ch in piece if ch.isdigit())
+                  parts.append(int(digits) if digits else 0)
+              found.append((tuple(parts), short, app))
+          if not found:
+              raise SystemExit("No stable Xcode is installed on this runner")
+          found.sort()
+          _, short, chosen = found[-1]
+          print(f"Using {chosen.name} ({short})", file=sys.stderr)
+          print(chosen / "Contents" / "Developer")
+          PY
+          )"
+          sudo xcode-select -s "$developer_dir"
+          xcodebuild -version | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Confirm Premium.storekit prices
+        run: |
+          python3 - <<'PY'
+          import json
+          data = json.load(open("TruckoRig/Resources/Premium.storekit"))
+          prices = {}
+          for group in data["subscriptionGroups"]:
+              for sub in group["subscriptions"]:
+                  prices[sub["productID"]] = sub["displayPrice"]
+          assert prices["premium_monthly_subscription"] == "2.99", prices
+          assert prices["premium_yearly_subscription"] == "24.99", prices
+          print("Premium.storekit monthly 2.99 yearly 24.99")
+          PY
+
+      - name: Boot a 1290×2796 simulator
+        id: simulator
+        run: |
+          set -euo pipefail
+          udid="$(python3 Tools/paywall_screenshot_simulator.py)"
+          echo "udid=${udid}" >> "$GITHUB_OUTPUT"
+          xcrun simctl ui "$udid" appearance dark
+          xcrun simctl status_bar "$udid" override \
+            --time "9:41" \
+            --batteryState charged \
+            --batteryLevel 100 \
+            --cellularMode active \
+            --cellularBars 4 \
+            --wifiMode active \
+            --wifiBars 3 \
+            || echo "status bar override skipped"
+
+      - name: Capture the paywall
+        id: test
+        env:
+          TEST_RUNNER_TRUCKORIG_CAPTURE_PAYWALL: "1"
+        run: |
+          set -euo pipefail
+          Tools/run_simulator_tests.sh \
+            --udid "${{ steps.simulator.outputs.udid }}" \
+            --derived "$RUNNER_TEMP/paywall" \
+            --result "$RUNNER_TEMP/paywall.xcresult" \
+            --only-testing "TruckoRigUITests/PaywallScreenshotUITests/testPaywallYearlyScreenshot"
+
+      - name: Copy the screenshot
+        if: always()
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/paywall-shot"
+          log="$RUNNER_TEMP/paywall.xcresult.log"
+          python3 - "$log" "$RUNNER_TEMP/paywall-shot/paywall_yearly_1290x2796.png" <<'PY'
+          import re
+          import shutil
+          import sys
+          from pathlib import Path
+          log = Path(sys.argv[1]).read_text(errors="replace") if Path(sys.argv[1]).exists() else ""
+          matches = re.findall(r"PAYWALL_SHOT (/\S+)", log)
+          if not matches:
+              raise SystemExit("PAYWALL_SHOT path was not in the test log")
+          source = Path(matches[-1])
+          if not source.is_file():
+              raise SystemExit(f"screenshot missing at {source}")
+          shutil.copyfile(source, sys.argv[2])
+          print(f"copied {source}")
+          PY
+
+      - name: Check dimensions and on-screen text
+        if: always()
+        run: |
+          set -euo pipefail
+          shot="$RUNNER_TEMP/paywall-shot/paywall_yearly_1290x2796.png"
+          test -f "$shot"
+          sips -g pixelWidth -g pixelHeight -g format "$shot" | tee "$RUNNER_TEMP/paywall-shot/sips.txt"
+          python3 - "$shot" <<'PY'
+          import subprocess
+          import sys
+          text = subprocess.check_output(["sips", "-g", "pixelWidth", "-g", "pixelHeight", sys.argv[1]], text=True)
+          width = height = 0
+          for line in text.splitlines():
+              if "pixelWidth:" in line:
+                  width = int(line.split(":")[1].strip())
+              if "pixelHeight:" in line:
+                  height = int(line.split(":")[1].strip())
+          if (width, height) != (1290, 2796):
+              raise SystemExit(f"expected 1290x2796, got {width}x{height}")
+          print("dimensions 1290x2796")
+          PY
+          xcrun swiftc -O -o "$RUNNER_TEMP/ocr_png" Tools/ocr_png.swift
+          "$RUNNER_TEMP/ocr_png" "$shot" | tee "$RUNNER_TEMP/paywall-shot/ocr.txt"
+          python3 - "$RUNNER_TEMP/paywall-shot/ocr.txt" <<'PY'
+          import sys
+          text = open(sys.argv[1], encoding="utf-8").read()
+          lowered = text.lower()
+          if "google play" in lowered or "android" in lowered:
+              raise SystemExit("screenshot text mentions Google Play or Android:\n" + text)
+          if "24.99" not in text:
+              raise SystemExit("screenshot text is missing 24.99:\n" + text)
+          if "2.99" not in text:
+              raise SystemExit("screenshot text is missing 2.99:\n" + text)
+          print("ocr shows yearly 24.99 and monthly 2.99")
+          PY
+
+      - name: Upload the paywall screenshot
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: paywall-yearly-1290x2796
+          path: ${{ runner.temp }}/paywall-shot
+          if-no-files-found: error

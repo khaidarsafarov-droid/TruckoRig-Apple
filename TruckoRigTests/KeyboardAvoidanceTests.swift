@@ -59,6 +59,11 @@ final class KeyboardAvoidanceTests: XCTestCase {
         XCTAssertTrue(UITestLaunch.isEnabled(arguments: [UITestLaunch.argument], environment: [:]))
         XCTAssertTrue(UITestLaunch.isEnabled(arguments: [], environment: [UITestLaunch.environmentKey: "1"]))
         XCTAssertFalse(UITestLaunch.isEnabled(arguments: [], environment: [:]))
+        XCTAssertFalse(UITestLaunch.showsPaywallScreenshot(arguments: []))
+        XCTAssertTrue(UITestLaunch.showsPaywallScreenshot(arguments: [UITestLaunch.paywallScreenshotArgument]))
+        XCTAssertTrue(
+            UITestLaunch.isEnabled(arguments: [UITestLaunch.paywallScreenshotArgument], environment: [:])
+        )
     }
 
     func testSystemPromptsAreSuppressedForTheUITestAndTheUnitTestHost() {

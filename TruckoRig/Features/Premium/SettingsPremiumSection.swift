@@ -124,6 +124,7 @@ struct SettingsPremiumSection: View {
 struct PremiumPaywallSheet: View {
     @Environment(AppState.self) private var appState
     var entry: PaywallEntry = .general
+    var scrollPlanIntoView: Bool = false
     var onClose: () -> Void
 
     var body: some View {
@@ -141,7 +142,8 @@ struct PremiumPaywallSheet: View {
             onSubscribe: { Task { await premium.purchase() } },
             onRestore: { Task { await premium.restore() } },
             onClose: onClose,
-            onSubscribePlan: { plan in Task { await premium.purchase(plan: plan) } }
+            onSubscribePlan: { plan in Task { await premium.purchase(plan: plan) } },
+            scrollPlanIntoView: scrollPlanIntoView
         )
         .onChange(of: premium.subscriptionActive) { _, active in
             if active { onClose() }

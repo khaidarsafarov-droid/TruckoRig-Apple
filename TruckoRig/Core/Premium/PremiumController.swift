@@ -224,9 +224,24 @@ final class PremiumController {
     }
 
     func refresh() async {
+        if UITestLaunch.showsPaywallScreenshot {
+            await refreshForPaywallScreenshot()
+            return
+        }
         let loaded = (try? await gateway.loadCatalog()) ?? catalog
         let entitlement = try? await gateway.currentEntitlement()
         await apply(entitlement: entitlement, catalog: loaded, now: now())
+    }
+
+    /// Shows the paywall before StoreKit answers. Prices come from StoreKit when it returns a
+    /// yearly product; otherwise they match `Premium.storekit` (US $2.99 / $24.99). Entitlements
+    /// are not queried here, so a missing App Store sign-in cannot cover the screenshot.
+    private func refreshForPaywallScreenshot() async {
+        let seeded = PaywallScreenshotCatalog.fallbackIfNeeded(catalog, screenshot: true)
+        await apply(entitlement: nil, catalog: seeded, now: now())
+        let loaded = (try? await gateway.loadCatalog()) ?? seeded
+        let resolved = PaywallScreenshotCatalog.fallbackIfNeeded(loaded, screenshot: true)
+        await apply(entitlement: nil, catalog: resolved, now: now())
     }
 
     /// Launch and every return to the foreground. Catches refunds and expiries on the next resume.

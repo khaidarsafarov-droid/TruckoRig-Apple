@@ -55,6 +55,8 @@ struct PaywallView: View {
     var onClose: () -> Void
     /// Receives the chosen plan. Falls back to `onSubscribe` (monthly) when not set.
     var onSubscribePlan: ((PremiumPlan) -> Void)? = nil
+    /// Scrolls the yearly/monthly choice into view once StoreKit (or the screenshot fallback) has it.
+    var scrollPlanIntoView: Bool = false
 
     @State private var observedKeyboard: CGFloat = 0
     @State private var chosenPlan: PremiumPlan?
@@ -64,6 +66,18 @@ struct PaywallView: View {
     }
 
     private var offersAnnual: Bool { annualPriceText != nil }
+
+    private func revealPlans(_ available: Bool, using scroller: ScrollViewProxy) {
+        guard scrollPlanIntoView, available else { return }
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 350_000_000)
+            var transaction = Transaction()
+            transaction.disablesAnimations = true
+            withTransaction(transaction) {
+                scroller.scrollTo("paywall.plans", anchor: .center)
+            }
+        }
+    }
 
     /// The year is preselected when the App Store offers it (anchor price), otherwise the month.
     private var plan: PremiumPlan {
@@ -83,6 +97,7 @@ struct PaywallView: View {
         GeometryReader { proxy in
             let safe = safeAreaBottom ?? proxy.safeAreaInsets.bottom
             let inset = PaywallInsets.bottom(safeArea: safe, keyboard: keyboard)
+            ScrollViewReader { scroller in
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
                     hero
@@ -95,6 +110,7 @@ struct PaywallView: View {
                         PaywallIncludedSection(entry: entry)
                         if offersAnnual {
                             planPicker
+                                .id("paywall.plans")
                         }
                         SubscriptionLegalNotice(
                             priceText: planPrice,
@@ -123,11 +139,15 @@ struct PaywallView: View {
                     }
                 }
             }
+            .onChange(of: offersAnnual, initial: true) { _, available in
+                revealPlans(available, using: scroller)
+            }
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 footer(inset: inset)
             }
             .ignoresSafeArea(edges: .bottom)
             .ignoresSafeArea(.keyboard, edges: .bottom)
+            }
         }
         .background(Color.forestBackground.ignoresSafeArea())
         .onPreferenceChange(PaywallButtonFrameKey.self) { frame in

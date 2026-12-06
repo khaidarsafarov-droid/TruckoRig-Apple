@@ -56,6 +56,15 @@ final class AppSettings {
             self.onboardingComplete = true
             self.appLockEnabled = false
         }
+        // Review screenshot: English copy on the dark Midnight cabin, not OLED black.
+        if UITestLaunch.showsPaywallScreenshot {
+            self.language = .english
+            self.themeMode = .dark
+            self.oledDark = false
+            self.reduceMotion = true
+            self.onboardingComplete = true
+            self.appLockEnabled = false
+        }
         self.explicitMeasurementSystem = UnitPreferenceStore(
             defaults: widgetDefaults ?? defaults,
             explicitKey: Self.explicitUnitKey(scope)
