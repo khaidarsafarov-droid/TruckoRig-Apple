@@ -131,6 +131,10 @@ struct PaywallView: View {
                         Color.forestCard,
                         in: RoundedRectangle(cornerRadius: Spacing.cardRadius, style: .continuous)
                     )
+                    if scrollPlanIntoView {
+                        // Keeps the auto-renew terms above the sticky footer in the review shot.
+                        Color.clear.frame(height: 160)
+                    }
                 }
                 .padding(16)
                 .background {
