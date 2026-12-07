@@ -24,7 +24,7 @@ enum PremiumCopy {
     }
 }
 
-/// Premium entitlement, the one-time offer, and the three-day reminder.
+/// Premium entitlement, the one-time offer, and the reminder two days before the store trial ends.
 @MainActor
 @Observable
 final class PremiumController {
@@ -146,6 +146,11 @@ final class PremiumController {
 
     var annualSavingsPercent: Int? {
         catalog.annualSavingsPercent
+    }
+
+    /// Yearly price divided by 12, already formatted by StoreKit. `nil` hides the line.
+    var annualPerMonthDisplayPrice: String? {
+        PremiumPolicy.displayPrice(catalog.annualPerMonthDisplayPrice)
     }
 
     func displayPrice(for plan: PremiumPlan) -> String? {

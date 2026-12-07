@@ -44,17 +44,17 @@ final class TrialReminderPolicyTests: XCTestCase {
         )))
     }
 
-    func testTriggerIsThreeDaysBeforeTheStoreKitEnd() {
+    func testTriggerIsTwoDaysBeforeTheStoreKitEnd() {
         let trigger = TrialReminderPolicy.triggerDate(trialEnd: trialEnd)
         XCTAssertEqual(trigger.timeIntervalSince(trialEnd), -TrialReminderPolicy.lead)
-        XCTAssertEqual(TrialReminderPolicy.lead, 3 * 24 * 60 * 60)
+        XCTAssertEqual(TrialReminderPolicy.lead, 2 * 24 * 60 * 60)
         let parts = calendar.dateComponents([.year, .month, .day], from: trigger)
         XCTAssertEqual(parts.year, 2026)
         XCTAssertEqual(parts.month, 2)
-        XCTAssertEqual(parts.day, 25)
+        XCTAssertEqual(parts.day, 26)
     }
 
-    func testReminderWindowIsTheThreeDaysBeforeTrialEnd() {
+    func testReminderWindowIsTheTwoDaysBeforeTrialEnd() {
         let opens = TrialReminderPolicy.triggerDate(trialEnd: trialEnd)
         XCTAssertFalse(TrialReminderPolicy.inReminderWindow(now: opens.addingTimeInterval(-1), trialEnd: trialEnd))
         XCTAssertTrue(TrialReminderPolicy.inReminderWindow(now: opens, trialEnd: trialEnd))
@@ -158,13 +158,11 @@ final class TrialReminderPolicyTests: XCTestCase {
     }
 
     func testAnnualSavingsFromStorePrices() {
-        let monthly = Decimal(string: "2.99")
-        let annual = Decimal(string: "24.99")
-        XCTAssertEqual(PremiumPolicy.annualSavingsPercent(monthly: monthly, annual: annual), 30)
+        let monthly = Decimal(string: "4.99")
+        let annual = Decimal(string: "49.99")
+        XCTAssertEqual(PremiumPolicy.annualSavingsPercent(monthly: monthly, annual: annual), 16)
         XCTAssertNil(PremiumPolicy.annualSavingsPercent(monthly: nil, annual: annual))
-        XCTAssertNil(PremiumPolicy.annualSavingsPercent(monthly: monthly, annual: Decimal(string: "40")))
-        XCTAssertEqual(PremiumPolicy.usMonthlyCatalogPrice, Decimal(string: "2.99"))
-        XCTAssertEqual(PremiumPolicy.usAnnualCatalogPrice, Decimal(string: "24.99"))
+        XCTAssertNil(PremiumPolicy.annualSavingsPercent(monthly: monthly, annual: Decimal(string: "80")))
     }
 
     func testForegroundRefreshAge() {

@@ -29,10 +29,8 @@ final class PaywallLayoutProbe {
     var contentHeight: CGFloat = 0
 }
 
-/// Contextual paywall (Gemini review, Midnight & Gold): compact hero with the offer pill and a
-/// headline for the tool the driver came from, that tool's outcome first, four outcomes instead of
-/// a long checklist, a plan choice when the App Store returns the yearly plan, and a sticky footer
-/// so the subscribe button is always above the taller of the safe area and the keyboard.
+/// Premium paywall. Full (after onboarding and from Settings) leads with the trial.
+/// Short (a locked tool) leads with four verified outcomes. Prices come from StoreKit.
 struct PaywallView: View {
     /// StoreKit monthly price. `nil` shows the button without a number.
     var priceText: String?
@@ -43,6 +41,8 @@ struct PaywallView: View {
     var annualPriceText: String? = nil
     var annualIncludesFreeMonth: Bool = false
     var annualSavingsPercent: Int? = nil
+    /// Yearly price ÷ 12, formatted with the product's price style.
+    var annualPerMonthText: String? = nil
     /// StoreKit trial lengths; `nil` uses the fallback (7 days month, 14 days year).
     var trialLength: StoreTrialLength? = nil
     var annualTrialLength: StoreTrialLength? = nil
@@ -65,18 +65,26 @@ struct PaywallView: View {
 
     private var offersAnnual: Bool { annualPriceText != nil }
 
-    /// The year is preselected when the App Store offers it (anchor price), otherwise the month.
+    /// The year is preselected when the App Store offers it, otherwise the month.
     private var plan: PremiumPlan {
         if let chosenPlan, chosenPlan == .monthly || offersAnnual { return chosenPlan }
         return offersAnnual ? .annual : .monthly
     }
 
+    private var presentation: PaywallPresentation {
+        PaywallPresentation.forEntry(entry)
+    }
+
     private var planPrice: String? { plan == .annual ? annualPriceText : priceText }
     private var planFreeMonth: Bool { plan == .annual ? annualIncludesFreeMonth : includesFreeMonth }
     private var planTrialLength: StoreTrialLength? { plan == .annual ? annualTrialLength : trialLength }
-    /// «7 дней» / «14 дней», from StoreKit or the fallback.
-    private var trialPhrase: String {
-        StoreTrialText.phrase(StoreTrialLength.resolved(planTrialLength, plan: plan))
+
+    private var resolvedTrial: StoreTrialLength {
+        StoreTrialLength.resolved(planTrialLength, plan: plan)
+    }
+
+    private var timeline: PaywallTimelineDays {
+        PaywallPitch.timeline(trialDays: resolvedTrial.days)
     }
 
     var body: some View {
@@ -87,21 +95,11 @@ struct PaywallView: View {
                 VStack(alignment: .leading, spacing: 12) {
                     hero
                     VStack(alignment: .leading, spacing: 12) {
-                        Text(planFreeMonth ? "premium.body.trial \(trialPhrase)" : "premium.body")
-                            .font(.appBody)
-                            .foregroundStyle(Color.forestText)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .accessibilityIdentifier("paywall.body")
-                        PaywallIncludedSection(entry: entry)
+                        offerBody
                         if offersAnnual {
                             planPicker
                         }
-                        SubscriptionLegalNotice(
-                            priceText: planPrice,
-                            includesFreeMonth: planFreeMonth,
-                            plan: plan,
-                            trialLength: planTrialLength
-                        )
+                        LegalDocumentLinks()
                         Button(action: onClose) {
                             Text("premium.back")
                                 .font(.appBody)
@@ -143,36 +141,56 @@ struct PaywallView: View {
         }
     }
 
+    @ViewBuilder
+    private var offerBody: some View {
+        switch presentation {
+        case .full:
+            if planFreeMonth {
+                PaywallTimelineView(reminderDay: timeline.reminderDay, endDay: timeline.endDay)
+            }
+            Text("premium.privacy.line")
+                .font(.appCaption)
+                .foregroundStyle(Color.forestTextSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("paywall.privacy")
+                .preference(key: PaywallRowIDKey.self, value: ["paywall.privacy"])
+        case .short:
+            PaywallBulletList(entry: entry)
+        }
+    }
+
     private var hero: some View {
         VStack(alignment: .leading, spacing: 8) {
-            if planFreeMonth {
-                Text("premium.pill.trial \(trialPhrase)")
-                    .font(.appCaptionMedium)
-                    .foregroundStyle(Color.goldOnGold)
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 4)
-                    .background(Color.brandGold, in: Capsule())
-                    .accessibilityIdentifier("paywall.pill")
-            }
-            Text("premium.title")
-                .font(.appCaptionMedium)
-                .foregroundStyle(Color.heroTextMuted)
-            Text(PaywallHeadline.key(for: entry))
+            Text(planFreeMonth ? PaywallHeadline.key(for: entry) : "premium.short.headline")
                 .font(.appTitle)
                 .foregroundStyle(Color.heroText)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
                 .accessibilityIdentifier("paywall.headline")
-            Text("premium.subheadline")
-                .font(.appCallout)
-                .foregroundStyle(Color.heroTextMuted)
-                .fixedSize(horizontal: false, vertical: true)
+            if presentation == .full, planFreeMonth {
+                Text(subhead)
+                    .font(.appCallout)
+                    .foregroundStyle(Color.heroTextMuted)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("paywall.subhead")
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(20)
         .background {
             HeroGradient()
                 .clipShape(RoundedRectangle(cornerRadius: Spacing.cardLargeRadius, style: .continuous))
+        }
+    }
+
+    private var subhead: LocalizedStringKey {
+        switch PaywallPitch.subhead(trialDays: resolvedTrial.days) {
+        case .twoSettlementWeeks:
+            return "premium.full.subhead.14"
+        case .oneSettlementWeek:
+            return "premium.full.subhead.7"
+        case .days(let count):
+            return "premium.full.subhead.days \(count)"
         }
     }
 
@@ -190,6 +208,7 @@ struct PaywallView: View {
         PaywallPlanCard(
             title: "premium.plan.annual",
             price: annualPriceText.map { "premium.plan.perYear \($0)" },
+            equivalent: annualPerMonthText.map { "premium.plan.perMonth \($0)" },
             badge: annualSavingsPercent.map { "premium.plan.save \($0)" },
             selected: plan == .annual,
             identifier: "paywall.plan.annual"
@@ -197,6 +216,7 @@ struct PaywallView: View {
         PaywallPlanCard(
             title: "premium.plan.monthly",
             price: priceText.map { "premium.plan.perMonth \($0)" },
+            equivalent: nil,
             badge: nil,
             selected: plan == .monthly,
             identifier: "paywall.plan.monthly"
@@ -225,6 +245,13 @@ struct PaywallView: View {
                     )
                 }
             }
+            Text(disclosure)
+                .font(.appCaption)
+                .foregroundStyle(Color.forestTextSecondary)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity)
+                .accessibilityIdentifier("paywall.legal")
             Button(action: onRestore) {
                 Text("premium.restore")
                     .font(.appBodyMedium)
@@ -246,24 +273,40 @@ struct PaywallView: View {
 
     private var subscribeLabel: LocalizedStringKey {
         if isLoading { return "premium.price.loading" }
+        guard planFreeMonth else { return "premium.cta.continue" }
+        return "premium.cta.trial \(resolvedTrial.days)"
+    }
+
+    private var periodWord: String {
+        let key: String.LocalizationValue
+        switch plan {
+        case .annual:
+            key = "premium.period.year"
+        case .monthly:
+            key = "premium.period.month"
+        }
+        return String(localized: key)
+    }
+
+    private var disclosure: LocalizedStringKey {
+        let period = periodWord
         guard let price = planPrice else {
-            return planFreeMonth ? "premium.subscribe.trial \(trialPhrase)" : "premium.subscribe.plain"
+            return planFreeMonth ? "premium.disclosure.trial.noPrice" : "premium.disclosure.paid.noPrice"
         }
-        switch (plan, planFreeMonth) {
-        case (.monthly, true): return "premium.subscribe.price \(trialPhrase) \(price)"
-        case (.monthly, false): return "premium.subscribe.paid \(price)"
-        case (.annual, true): return "premium.subscribe.annual.price \(trialPhrase) \(price)"
-        case (.annual, false): return "premium.subscribe.annual.paid \(price)"
+        if planFreeMonth {
+            return "premium.disclosure.trial \(price) \(period)"
         }
+        return "premium.disclosure.paid \(price) \(period)"
     }
 
     static let subscribeID = "paywall.subscribe"
 }
 
-/// One plan in the picker. Gold edge when selected.
+/// One plan in the picker. Gold edge when selected. Yearly also shows the per-month equivalent.
 private struct PaywallPlanCard: View {
     var title: LocalizedStringKey
     var price: LocalizedStringKey?
+    var equivalent: LocalizedStringKey?
     var badge: LocalizedStringKey?
     var selected: Bool
     var identifier: String
@@ -285,6 +328,12 @@ private struct PaywallPlanCard: View {
                     Text(price)
                         .font(.appBodyMedium)
                         .foregroundStyle(Color.forestText)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                if let equivalent {
+                    Text(equivalent)
+                        .font(.appCallout)
+                        .foregroundStyle(Color.forestTextSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 if let badge {
