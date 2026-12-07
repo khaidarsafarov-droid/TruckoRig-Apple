@@ -29806,10 +29806,10 @@
     "premium.bullet.proof": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Photos stamped with the date, city, state, ZIP, and GPS. A scan keeps the text and does not fill in the load." } },
-        "ru": { "stringUnit": { "state": "translated", "value": "Фото со штампом: дата, город, штат, ZIP и GPS. Скан хранит текст и не заполняет рейс." } },
-        "es": { "stringUnit": { "state": "translated", "value": "Fotos con sello de fecha, ciudad, estado, ZIP y GPS. Un escaneo guarda el texto y no rellena la carga." } },
-        "fr": { "stringUnit": { "state": "translated", "value": "Photos avec la date, la ville, l'État, le ZIP et le GPS. Un scan garde le texte et ne remplit pas le chargement." } }
+        "en": { "stringUnit": { "state": "translated", "value": "Photos stamped with the date, city, state, ZIP, and GPS. Scan rate cons and BOLs and keep every document in one place." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Фото со штампом: дата, город, штат, ZIP и GPS. Сканируйте Rate Con и BOL — все документы в одном месте." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Fotos con sello de fecha, ciudad, estado, ZIP y GPS. Escanea rate cons y BOL y guarda todos los documentos en un solo lugar." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Photos avec la date, la ville, l'État, le ZIP et le GPS. Numérisez les rate cons et les BOL et gardez tous les documents au même endroit." } }
       }
     },
     "premium.bullet.export": {

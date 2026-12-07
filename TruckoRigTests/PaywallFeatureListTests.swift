@@ -49,7 +49,10 @@ final class PaywallFeatureListTests: XCTestCase {
             }
         }
         let proof = Self.text("premium.bullet.proof", locale: "en")
-        XCTAssertTrue(proof.localizedCaseInsensitiveContains("does not fill"))
+        XCTAssertTrue(proof.localizedCaseInsensitiveContains("Scan rate cons and BOLs"))
+        XCTAssertTrue(proof.localizedCaseInsensitiveContains("one place"))
+        XCTAssertFalse(proof.localizedCaseInsensitiveContains("does not"))
+        XCTAssertFalse(Self.text("premium.bullet.proof", locale: "ru").localizedCaseInsensitiveContains("не заполняет"))
         XCTAssertFalse(Self.text("premium.privacy.line", locale: "en").localizedCaseInsensitiveContains("cloud"))
     }
 
