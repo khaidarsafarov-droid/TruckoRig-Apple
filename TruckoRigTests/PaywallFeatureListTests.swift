@@ -8,65 +8,49 @@ final class PaywallRowProbe {
     var ids: [String] = []
 }
 
-/// The paywall lists each paid tool, then the free-forever chips.
-/// Copy is checked in en, ru, es, and fr. The hosted screen is the same scrollable paywall.
+/// Full and short paywall copy, in en, ru, es, and fr.
 @MainActor
 final class PaywallFeatureListTests: XCTestCase {
-    func testFeatureOrderSymbolsAndCopy() {
+    func testHeadlinesBulletsAndTimelineCopy() {
+        XCTAssertEqual(PaywallHeadline.keyName(for: .general), "premium.full.headline")
+        XCTAssertEqual(PaywallHeadline.keyName(for: .goal), "premium.short.headline")
+        XCTAssertEqual(PaywallHeadline.keyName(for: .export), "premium.short.headline")
         XCTAssertEqual(
-            PaywallFeature.allCases.map(\.rawValue),
-            ["automation", "insights", "tax", "exports"]
+            PaywallBullet.ordered(for: .goal).map(\.rawValue),
+            ["week", "rate", "export", "proof"]
         )
-        XCTAssertEqual(
-            PaywallFeature.allCases.map(\.symbol),
-            ["paperplane.fill", "chart.line.uptrend.xyaxis", "receipt", "square.and.arrow.down"]
-        )
-        XCTAssertEqual(
-            PaywallFreeTool.allCases.map(\.rawValue),
-            ["loads", "diesel", "pay", "photos", "goal", "weekSummary", "backup"]
-        )
-        // The entry point's outcome comes first; general keeps the usual order.
-        XCTAssertEqual(PaywallFeature.ordered(for: .general), PaywallFeature.allCases)
-        XCTAssertEqual(PaywallFeature.ordered(for: .map).first, .insights)
-        XCTAssertEqual(PaywallFeature.ordered(for: .tax).first, .tax)
-        XCTAssertEqual(PaywallFeature.ordered(for: .export).first, .exports)
-        XCTAssertEqual(PaywallFeature.ordered(for: .telegram).first, .automation)
-        XCTAssertEqual(PaywallFeature.ordered(for: .goal).count, 4)
-        let general = PaywallHeadline.keyName(for: .general)
-        XCTAssertEqual(Self.text(general, locale: "ru"), "Окупается за один звонок брокеру")
-        XCTAssertEqual(Self.text(general, locale: "en"), "Pays for itself on one broker call")
-        for entry in PaywallEntry.allCases {
-            let headline = Self.text(PaywallHeadline.keyName(for: entry), locale: "ru")
-            XCTAssertFalse(headline.hasPrefix("MISSING"), entry.rawValue)
-        }
+        XCTAssertEqual(PaywallBullet.ordered(for: .export).first, .export)
 
-        for (feature, copy) in zip(PaywallFeature.allCases, Self.features) {
-            for (locale, title, benefit) in copy {
-                XCTAssertEqual(Self.text(feature.titleKeyName, locale: locale), title, locale)
-                XCTAssertEqual(Self.text(feature.benefitKeyName, locale: locale), benefit, locale)
-                let combined = title + " " + benefit
-                XCTAssertFalse(combined.localizedCaseInsensitiveContains("Google Drive"), combined)
-                XCTAssertFalse(combined.localizedCaseInsensitiveContains("Drive folder"), combined)
+        for (locale, headline) in Self.fullHeadline {
+            XCTAssertEqual(Self.text("premium.full.headline", locale: locale), headline, locale)
+        }
+        for (locale, headline) in Self.shortHeadline {
+            XCTAssertEqual(Self.text("premium.short.headline", locale: locale), headline, locale)
+        }
+        XCTAssertEqual(
+            Self.text("premium.full.subhead.14", locale: "en"),
+            "Test it on 2 full settlement weeks."
+        )
+        XCTAssertEqual(
+            Self.text("premium.full.subhead.7", locale: "en"),
+            "Test it on 1 full settlement week."
+        )
+        let remind = Self.text("premium.timeline.remind.body", locale: "en")
+        XCTAssertTrue(remind.localizedCaseInsensitiveContains("remind"))
+        let end = Self.text("premium.timeline.end.body", locale: "en")
+        XCTAssertTrue(end.contains("$0"))
+        XCTAssertFalse(end.localizedCaseInsensitiveContains("pdf"))
+
+        for bullet in PaywallBullet.allCases {
+            for locale in ["en", "ru", "es", "fr"] {
+                let line = Self.text(bullet.titleKeyName, locale: locale)
+                XCTAssertFalse(line.hasPrefix("MISSING"), "\(bullet.rawValue) \(locale)")
+                XCTAssertFalse(line.localizedCaseInsensitiveContains("drop a pdf"), line)
             }
         }
-        for (tool, copy) in zip(PaywallFreeTool.allCases, Self.freeTools) {
-            for (locale, title) in copy {
-                XCTAssertEqual(Self.text(tool.titleKeyName, locale: locale), title, locale)
-            }
-        }
-        for (locale, title) in Self.includedTitle {
-            XCTAssertEqual(Self.text("premium.included.title", locale: locale), title, locale)
-        }
-        for (locale, title) in Self.freeTitle {
-            XCTAssertEqual(Self.text("premium.free.title", locale: locale), title, locale)
-        }
-        for (locale, body) in Self.body {
-            let resolved = Self.text("premium.body", locale: locale)
-            XCTAssertEqual(resolved, body, locale)
-            XCTAssertFalse(resolved.contains("Telegram"), resolved)
-            XCTAssertFalse(resolved.localizedCaseInsensitiveContains("scanner"), resolved)
-            XCTAssertFalse(resolved.localizedCaseInsensitiveContains("Google"), resolved)
-        }
+        let proof = Self.text("premium.bullet.proof", locale: "en")
+        XCTAssertTrue(proof.localizedCaseInsensitiveContains("does not fill"))
+        XCTAssertFalse(Self.text("premium.privacy.line", locale: "en").localizedCaseInsensitiveContains("cloud"))
     }
 
     func testFeatureRowsRenderOnSEAtAccessibilitySize() async {
@@ -76,9 +60,13 @@ final class PaywallFeatureListTests: XCTestCase {
         let layout = PaywallLayoutProbe()
         let host = UIHostingController(
             rootView: PaywallView(
-                priceText: "$2.99",
+                priceText: "$4.99",
                 includesFreeMonth: true,
                 isLoading: false,
+                annualPriceText: "$49.99",
+                annualIncludesFreeMonth: true,
+                annualSavingsPercent: 16,
+                annualPerMonthText: "$4.17",
                 safeAreaBottom: 48,
                 keyboardHeight: 0,
                 layoutProbe: layout,
@@ -107,17 +95,52 @@ final class PaywallFeatureListTests: XCTestCase {
         host.view.setNeedsLayout()
         host.view.layoutIfNeeded()
 
-        let expected = ["paywall.included"]
-            + PaywallFeature.allCases.map(\.accessibilityID)
-            + ["paywall.free.title"]
-            + PaywallFreeTool.allCases.map(\.accessibilityID)
+        let expected = [
+            "paywall.timeline.today",
+            "paywall.timeline.remind",
+            "paywall.timeline.end",
+            "paywall.privacy",
+        ]
         XCTAssertEqual(rows.ids, expected, "laid-out paywall rows \(rows.ids)")
         XCTAssertGreaterThan(
             layout.contentHeight,
             height - 48,
-            "Feature list should make the paywall scroll on a 320×568 SE at accessibility Dynamic Type"
+            "The full paywall should scroll on a 320×568 SE at accessibility Dynamic Type"
         )
-        XCTAssertFalse(rows.ids.contains { $0.localizedCaseInsensitiveContains("drive") })
+        window.isHidden = true
+    }
+
+    func testShortPaywallListsBulletsWithoutTheTimeline() async {
+        let rows = PaywallRowProbe()
+        let host = UIHostingController(
+            rootView: PaywallView(
+                priceText: "$4.99",
+                includesFreeMonth: false,
+                isLoading: false,
+                entry: .goal,
+                annualPriceText: "$49.99",
+                annualIncludesFreeMonth: false,
+                annualPerMonthText: "$4.17",
+                safeAreaBottom: 20,
+                onSubscribe: {},
+                onRestore: {},
+                onClose: {}
+            )
+            .onPreferenceChange(PaywallRowIDKey.self) { rows.ids = $0 }
+            .environment(\.locale, Locale(identifier: "en"))
+        )
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        window.rootViewController = host
+        window.makeKeyAndVisible()
+        host.view.frame = window.bounds
+        host.view.setNeedsLayout()
+        host.view.layoutIfNeeded()
+        try? await Task.sleep(nanoseconds: 400_000_000)
+        XCTAssertEqual(
+            rows.ids,
+            ["paywall.bullet.week", "paywall.bullet.rate", "paywall.bullet.export", "paywall.bullet.proof"]
+        )
+        XCTAssertFalse(rows.ids.contains("paywall.timeline.today"))
         window.isHidden = true
     }
 
@@ -128,7 +151,7 @@ final class PaywallFeatureListTests: XCTestCase {
         )
         XCTAssertEqual(
             LegalDocuments.termsOfUse.absoluteString,
-            "https://khaidarsafarov-droid.github.io/truckorig-legal/terms/"
+            "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/"
         )
         let privacy = [
             ("en", "Privacy Policy"),
@@ -137,10 +160,10 @@ final class PaywallFeatureListTests: XCTestCase {
             ("fr", "Politique de confidentialité"),
         ]
         let terms = [
-            ("en", "Terms of Use (EULA)"),
-            ("ru", "Условия использования (EULA)"),
-            ("es", "Condiciones de uso (EULA)"),
-            ("fr", "Conditions d'utilisation (CLUF)"),
+            ("en", "Terms of Use (Apple standard EULA)"),
+            ("ru", "Условия использования (стандартное EULA Apple)"),
+            ("es", "Condiciones de uso (EULA estándar de Apple)"),
+            ("fr", "Conditions d'utilisation (CLUF standard d'Apple)"),
         ]
         for (locale, title) in privacy {
             XCTAssertEqual(Self.text("premium.legal.privacy", locale: locale), title, locale)
@@ -148,24 +171,24 @@ final class PaywallFeatureListTests: XCTestCase {
         for (locale, title) in terms {
             XCTAssertEqual(Self.text("premium.legal.terms", locale: locale), title, locale)
         }
-        let trial = Self.text("premium.legal.trial %@ %@", locale: "en")
-        // Trial length and price both come from StoreKit: two placeholders.
+        let trial = Self.text("premium.disclosure.trial %@ %@", locale: "en")
         XCTAssertEqual(trial.components(separatedBy: "%@").count - 1, 2)
-        XCTAssertTrue(trial.localizedCaseInsensitiveContains("month"))
-        XCTAssertTrue(trial.localizedCaseInsensitiveContains("free"))
-        XCTAssertTrue(trial.localizedCaseInsensitiveContains("Settings"))
-        let paid = Self.text("premium.legal.paid %@", locale: "en")
-        XCTAssertTrue(paid.contains("%@"))
-        XCTAssertTrue(paid.localizedCaseInsensitiveContains("month"))
-        XCTAssertTrue(paid.localizedCaseInsensitiveContains("Settings"))
+        XCTAssertTrue(trial.localizedCaseInsensitiveContains("No payment due now"))
+        XCTAssertTrue(trial.localizedCaseInsensitiveContains("App Store"))
+        XCTAssertFalse(trial.contains("$"))
+        let paid = Self.text("premium.disclosure.paid %@ %@", locale: "en")
+        XCTAssertEqual(paid.components(separatedBy: "%@").count - 1, 2)
+        XCTAssertTrue(paid.localizedCaseInsensitiveContains("App Store"))
+        let cta = Self.text("premium.cta.trial %lld", locale: "en")
+        XCTAssertTrue(cta.contains("%lld"))
+        XCTAssertEqual(Self.text("premium.cta.continue", locale: "en"), "Continue")
         for locale in ["ru", "es", "fr"] {
-            XCTAssertNotEqual(Self.text("premium.legal.trial %@ %@", locale: locale), trial, locale)
+            XCTAssertNotEqual(Self.text("premium.disclosure.trial %@ %@", locale: locale), trial, locale)
             XCTAssertEqual(
-                Self.text("premium.legal.trial %@ %@", locale: locale).components(separatedBy: "%@").count - 1,
+                Self.text("premium.disclosure.trial %@ %@", locale: locale).components(separatedBy: "%@").count - 1,
                 2,
                 locale
             )
-            XCTAssertTrue(Self.text("premium.legal.paid %@", locale: locale).contains("%@"), locale)
         }
     }
 
@@ -183,101 +206,17 @@ final class PaywallFeatureListTests: XCTestCase {
         return bundle.localizedString(forKey: key, value: "MISSING", table: nil)
     }
 
-    private static let includedTitle: [(String, String)] = [
-        ("en", "What's included in Premium"),
-        ("ru", "Что входит в Premium"),
-        ("es", "Qué incluye Premium"),
-        ("fr", "Ce qui est inclus dans Premium"),
+    private static let fullHeadline: [(String, String)] = [
+        ("en", "Try TruckoRig Premium free"),
+        ("ru", "Попробуйте TruckoRig Premium бесплатно"),
+        ("es", "Prueba TruckoRig Premium gratis"),
+        ("fr", "Essayez TruckoRig Premium gratuitement"),
     ]
 
-    private static let freeTitle: [(String, String)] = [
-        ("en", "Free forever"),
-        ("ru", "Бесплатно навсегда"),
-        ("es", "Gratis para siempre"),
-        ("fr", "Gratuit pour toujours"),
-    ]
-
-    private static let body: [(String, String)] = [
-        ("en", "The App Store charges the price shown on the button for your country."),
-        ("ru", "App Store списывает цену с кнопки — она зависит от вашей страны."),
-        ("es", "El App Store cobra el precio del botón para tu país."),
-        ("fr", "L'App Store facture le prix indiqué sur le bouton pour votre pays."),
-    ]
-
-    /// locale, title, benefit. Order matches `PaywallFeature.allCases`.
-    private static let features: [[(String, String, String)]] = [
-        [
-            ("en",
-             "Telegram import and Pro scanner",
-             "Forward rate cons and receipts to your bot, or scan crisp multi-page PDF BOLs one-handed in the cab."),
-            ("ru",
-             "Автозанос из Telegram и Pro-сканер",
-             "Пересылайте рейт-коны и чеки боту или делайте чёткие PDF-сканы BOL одной рукой в кабине."),
-            ("es",
-             "Importación de Telegram y escáner Pro",
-             "Reenvía rate cons y recibos a tu bot o escanea BOL en PDF de varias páginas con una mano en la cabina."),
-            ("fr",
-             "Import Telegram et numériseur Pro",
-             "Transférez les rate cons et les reçus à votre bot, ou numérisez des BOL PDF multipages "
-                + "d'une main dans la cabine."),
-        ],
-        [
-            ("en",
-             "State rate map and analytics",
-             "Your real rate per mile by state and by week, so you negotiate with brokers on facts."),
-            ("ru",
-             "Карта ставок и аналитика",
-             "Ваш реальный RPM по штатам и неделям, чтобы торговаться с брокером по фактам."),
-            ("es",
-             "Mapa de tarifas por estado y análisis",
-             "Tu tarifa real por milla por estado y por semana, para negociar con brókers con datos."),
-            ("fr",
-             "Carte des tarifs par État et analyses",
-             "Votre vrai tarif au mille par État et par semaine, pour négocier avec les courtiers sur des faits."),
-        ],
-        [
-            ("en",
-             "Quarterly taxes and per diem",
-             "Income, diesel and deductions gathered for the quarter — no IRS surprises."),
-            ("ru",
-             "Квартальные налоги и Per Diem",
-             "Доход, дизель и вычеты собраны к концу квартала — без сюрпризов от IRS."),
-            ("es",
-             "Impuestos trimestrales y per diem",
-             "Ingresos, diésel y deducciones reunidos para el trimestre, sin sorpresas del IRS."),
-            ("fr",
-             "Impôts trimestriels et per diem",
-             "Revenus, diesel et déductions réunis pour le trimestre — sans surprise de l'IRS."),
-        ],
-        [
-            ("en",
-             "Accountant exports and goal pacing",
-             "CSV and PDF reports in two taps, plus how much you still need each day, after diesel."),
-            ("ru",
-             "Отчёты бухгалтеру и темп цели",
-             "CSV и PDF-отчёт за пару касаний и сколько нужно закрыть в день — уже после дизеля."),
-            ("es",
-             "Exportaciones para el contador y ritmo de la meta",
-             "Informes CSV y PDF en dos toques, y cuánto te falta cada día, después del diésel."),
-            ("fr",
-             "Exports pour le comptable et rythme de l'objectif",
-             "Rapports CSV et PDF en deux touches, et ce qu'il reste à faire chaque jour, après le diesel."),
-        ],
-    ]
-
-    private static let freeTools: [[(String, String)]] = [
-        [("en", "Loads"), ("ru", "Грузы"), ("es", "Cargas"), ("fr", "Chargements")],
-        [("en", "Diesel"), ("ru", "Дизель"), ("es", "Diésel"), ("fr", "Diesel")],
-        [("en", "Paychecks"), ("ru", "Зарплаты"), ("es", "Pagos"), ("fr", "Chèques de paie")],
-        [("en", "Load photos"), ("ru", "Фото груза"), ("es", "Fotos de carga"), ("fr", "Photos de chargement")],
-        [("en", "Weekly goal"), ("ru", "Цель недели"), ("es", "Meta semanal"), ("fr", "Objectif de la semaine")],
-        [
-            ("en", "Text week summary"), ("ru", "Текстовая сводка недели"),
-            ("es", "Resumen semanal en texto"), ("fr", "Résumé texte de la semaine"),
-        ],
-        [
-            ("en", "Backup file"), ("ru", "Резервная копия"),
-            ("es", "Copia de seguridad"), ("fr", "Fichier de sauvegarde"),
-        ],
+    private static let shortHeadline: [(String, String)] = [
+        ("en", "Know every dollar you keep."),
+        ("ru", "Знайте каждый доллар, который остаётся вам."),
+        ("es", "Conoce cada dólar que te queda."),
+        ("fr", "Sachez chaque dollar qui vous reste."),
     ]
 }

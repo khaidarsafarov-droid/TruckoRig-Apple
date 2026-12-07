@@ -120,7 +120,7 @@ struct OnboardingView: View {
                 .foregroundStyle(Color.forestTextSecondary)
         }
         .sheet(isPresented: $showPaywall) {
-            PremiumPaywallSheet(entry: .telegram, onClose: { showPaywall = false })
+            PremiumPaywallSheet(entry: .general, onClose: { showPaywall = false })
         }
     }
 

@@ -11,12 +11,17 @@
 | Годовой продукт (Product ID) | `premium_yearly_subscription` — создать (раздел 3) |
 | Вводное предложение (решение 29.11.2026) | месяц — **7 дней бесплатно** (вместо нынешнего «1 месяц бесплатно»); год — **14 дней бесплатно** (раздел 5.2) |
 | Пробный период в приложении | 14 дней всё открыто с первого запуска (без App Store, без карты) |
-| Цена США, месяц | $2.99 |
-| Цена США, год | $24.99 |
+| Цена США, месяц | $4.99 — ввести в App Store Connect, не в коде |
+| Цена США, год | $49.99 — ввести в App Store Connect, не в коде |
 
 Цены в приложении не зашиты: экран оплаты показывает `Product.displayPrice` из App Store
-(в валюте страны покупателя). Если годовой продукт ещё не создан или не одобрен,
-приложение просто не показывает выбор «Год» — ничего не ломается.
+(в валюте страны покупателя), эквивалент месяца считает из `price` и `priceFormatStyle`,
+а длину пробного периода — из `introductoryOffer`. Если годовой продукт ещё не создан или не
+одобрен, приложение просто не показывает выбор «Год».
+
+Версия **1.6.5, сборка 7** сейчас на ревью. Пока она там, продукты и вводные предложения в
+App Store Connect не менять: цена $4.99 / $49.99 и смена месячного пробного периода с месяца
+на 7 дней — после одобрения этой сборки.
 
 ## Состояние на 29.11.2026 (со слов владельца; здесь ничего не менялось)
 
@@ -56,14 +61,14 @@
 
 ## 2. Месячный продукт (уже создан — только сверить)
 
-`premium_monthly_subscription` уже есть. Сверьте: 1 Month, $2.99, бесплатный первый месяц,
+`premium_monthly_subscription` уже есть. После ревью 1.6.5 сверьте: 1 Month, $4.99, пробный период 7 дней,
 заполнены локализация и Review Information (иначе статус станет Missing Metadata).
 Для справки — как он создаётся:
 
 1. В группе `Premium` → **Subscriptions → Create**.
 2. Reference Name: `Premium Monthly`, Product ID: `premium_monthly_subscription`.
 3. **Subscription Duration:** 1 Month.
-4. **Subscription Prices → Add Subscription Price** → страна United States → **$2.99** →
+4. **Subscription Prices → Add Subscription Price** → страна United States → **$4.99** →
    App Store сам посчитает остальные страны → **Next → Confirm**.
 5. **App Store Localization → +** (English и Russian):
    - Display Name: `TruckoRig Premium`
@@ -77,7 +82,7 @@
 1. В **той же** группе `Premium` (ID `22623514`) → **Subscriptions → Create**.
 2. Reference Name: `Premium Yearly`, Product ID: `premium_yearly_subscription`.
 3. **Subscription Duration:** 1 Year.
-4. **Subscription Prices** → United States → **$24.99** → **Next → Confirm**.
+4. **Subscription Prices** → United States → **$49.99** → **Next → Confirm**.
 5. **App Store Localization** (English и Russian):
    - Display Name: `TruckoRig Premium (yearly)` / `TruckoRig Premium (год)`
    - Description: `All Premium tools, billed once a year.` / `Все функции Premium, оплата раз в год.`
@@ -143,9 +148,10 @@ offers for auto-renewable subscriptions».
 - Длина пробного периода в текстах приложения берётся из StoreKit
   (`Product.subscription.introductoryOffer`: период × количество). Если App Store её не вернул,
   приложение пишет 7 дней для месяца и 14 для года. Цены — только `Product.displayPrice`.
-- Напоминание о конце пробного периода приходит за 3 дня до конца (для 7 дней — на 4-й день),
-  с ценой и периодом выбранного плана («/ мес» или «/ год»). Это не реклама, а требование
-  честности перед списанием.
+- Напоминание о конце пробного периода приходит за 2 дня до конца (14 дней — на 12-й день,
+  7 дней — на 5-й), с ценой и периодом выбранного плана («/ мес» или «/ год»). Это не реклама,
+  а предупреждение перед списанием. Касание дня 12 у пробного периода внутри приложения
+  (без покупки) остаётся отдельно.
 - Локальный файл `TruckoRig/Resources/Premium.storekit` уже настроен так же (P1W и P2W) — только для
   проверки в Xcode, на App Store он не влияет.
 
@@ -163,7 +169,7 @@ offers for auto-renewable subscriptions».
 ## 7. Проверка без публикации
 
 - **В Xcode:** схема `TruckoRig` уже использует `TruckoRig/Resources/Premium.storekit`
-  (в нём оба продукта, $2.99 и $24.99, пробный период 7 и 14 дней — локальный тестовый файл, на App Store не влияет).
+  (в нём оба продукта, $4.99 и $49.99, пробный период 7 и 14 дней — локальный тестовый файл, на App Store не влияет).
 - **Sandbox:** App Store Connect → **Users and Access → Sandbox → Test Accounts → +**.
   На iPhone: Настройки → App Store → Sandbox Account. В TestFlight-сборке оплата не списывается.
 - Что проверить: на экране оплаты две карточки «Месяц» и «Год», цены из App Store,
@@ -173,8 +179,9 @@ offers for auto-renewable subscriptions».
 
 ## Что сделать владельцу
 
-1. Дождаться одобрения 1.0 (уже на ревью с месячной подпиской); пока она на ревью, подписку не менять.
-2. Создать `premium_yearly_subscription` в группе `Premium` (ID `22623514`) за $24.99 (раздел 3).
+1. Дождаться одобрения 1.6.5 (сборка 7). Пока она на ревью, подписку и цены не менять.
+2. Создать `premium_yearly_subscription` в группе `Premium` (ID `22623514`) за $49.99 (раздел 3),
+   если его ещё нет, и выставить месячную цену $4.99.
 3. Поставить годовой план уровнем 1, месячный — уровнем 2 (раздел 4).
 4. В день выпуска следующей версии (с новыми текстами): месяц — 7 дней вместо 1 месяца,
    год — 14 дней (раздел 5.2).

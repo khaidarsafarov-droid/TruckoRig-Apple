@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Dismissable note on the settings Premium block, three days before the free month ends.
+/// Dismissable note on the settings Premium block, two days before the store trial ends.
 struct TrialEndReminderBanner: View {
     var text: String
     var onDismiss: () -> Void
@@ -88,7 +88,6 @@ struct SettingsPremiumSection: View {
                 SubscriptionLegalNotice(
                     priceText: premium.displayPrice,
                     includesFreeMonth: premium.includesFreeMonth,
-                    trialLength: premium.trialLength(for: .monthly),
                     textColor: Color.heroTextMuted,
                     linkColor: Color.heroText
                 )
@@ -136,6 +135,7 @@ struct PremiumPaywallSheet: View {
             annualPriceText: premium.annualDisplayPrice,
             annualIncludesFreeMonth: premium.includesFreeMonth(for: .annual),
             annualSavingsPercent: premium.annualSavingsPercent,
+            annualPerMonthText: premium.annualPerMonthDisplayPrice,
             trialLength: premium.trialLength(for: .monthly),
             annualTrialLength: premium.trialLength(for: .annual),
             onSubscribe: { Task { await premium.purchase() } },

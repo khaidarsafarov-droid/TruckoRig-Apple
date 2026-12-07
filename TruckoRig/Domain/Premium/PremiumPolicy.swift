@@ -38,11 +38,6 @@ public enum PremiumPolicy {
     /// Introductory offer. StoreKit reports it on the transaction; the app does not invent the end date.
     public static let freeMonthOfferID = "free-month"
 
-    /// United States catalog prices to enter in App Store Connect. Documentation and tests only:
-    /// screens never print these. The price on screen always comes from StoreKit.
-    public static let usMonthlyCatalogPrice: Decimal = Decimal(string: "2.99") ?? 0
-    public static let usAnnualCatalogPrice: Decimal = Decimal(string: "24.99") ?? 0
-
     /// StoreKit's formatted price, or `nil`. Screens show neutral copy without a number when `nil`.
     public static func displayPrice(_ storePrice: String?) -> String? {
         let trimmed = storePrice?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""

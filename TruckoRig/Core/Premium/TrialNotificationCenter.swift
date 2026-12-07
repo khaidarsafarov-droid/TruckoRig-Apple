@@ -23,7 +23,7 @@ protocol TrialNotificationCenter: AnyObject {
 }
 
 enum TrialNotificationTrigger {
-    /// Fires once, on the calendar components StoreKit's trial end minus the three-day lead.
+    /// Fires once, on the calendar components StoreKit's trial end minus the two-day lead.
     static func calendar(matching components: DateComponents) -> UNCalendarNotificationTrigger {
         UNCalendarNotificationTrigger(dateMatching: components, repeats: false)
     }

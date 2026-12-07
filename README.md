@@ -270,10 +270,11 @@ Maps SDK for iOS 11.4.0 прикладывает свой манифест: ко
 Доменный слой локализации не знает: ошибки — типизированные значения, а их текст живёт в
 `Shared/Components/DomainMessages.swift`.
 
-Локальная подписка для отладки — `TruckoRig/Resources/Premium.storekit` (группа `Premium`:
-`premium_monthly_subscription` за $2.99 и `premium_yearly_subscription` за $24.99, вводный бесплатный
-период 7 и 14 дней; длину приложение берёт из StoreKit `introductoryOffer`, при отсутствии — эти
-значения). Цену на экранах берём только из StoreKit (`Product.displayPrice`); годовой план
+Локальная подписка для отладки — `TruckoRig/Resources/Premium.storekit` (группа `Premium`,
+`premium_monthly_subscription` и `premium_yearly_subscription`). Файл для Xcode задаёт $4.99 и
+$49.99 и вводные 7 и 14 дней; на экран эти числа не зашиты. Длину приложение берёт из StoreKit
+`introductoryOffer`, при отсутствии — 7 и 14 дней. Цену на экранах берём только из StoreKit
+(`Product.displayPrice`, `price` и `priceFormatStyle`); годовой план
 скрыт, если App Store его не вернул. Как завести продукты в App Store Connect —
 [docs/APP_STORE_SUBSCRIPTIONS_RU.md](docs/APP_STORE_SUBSCRIPTIONS_RU.md). Схема `TruckoRig`
 подхватывает этот файл. Кадры 06 и 07 для App Store лежат в `store/app-store/` и

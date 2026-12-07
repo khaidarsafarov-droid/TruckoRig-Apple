@@ -14,6 +14,8 @@ struct PremiumCatalog: Equatable, Sendable {
     var annualTrial: StoreTrialLength? = nil
     /// Whole percent the year saves against twelve months, from StoreKit's numeric prices.
     var annualSavingsPercent: Int? = nil
+    /// Annual price divided by 12, formatted with that product's `priceFormatStyle`.
+    var annualPerMonthDisplayPrice: String? = nil
 
     var offersAnnual: Bool { PremiumPolicy.displayPrice(annualDisplayPrice) != nil }
 
@@ -114,7 +116,8 @@ final class StoreKitPremiumGateway: PremiumGateway {
             annualIncludesFreeMonth: eligible && (annual.map(Self.offersFreeMonth) ?? false),
             monthlyTrial: monthly.flatMap(Self.trialLength),
             annualTrial: annual.flatMap(Self.trialLength),
-            annualSavingsPercent: PremiumPolicy.annualSavingsPercent(monthly: monthly?.price, annual: annual?.price)
+            annualSavingsPercent: PremiumPolicy.annualSavingsPercent(monthly: monthly?.price, annual: annual?.price),
+            annualPerMonthDisplayPrice: annual.map(Self.perMonthText)
         )
     }
 
@@ -221,6 +224,12 @@ final class StoreKitPremiumGateway: PremiumGateway {
     private static func eligibleForIntroOffer(_ product: Product?) async -> Bool {
         guard let subscription = product?.subscription else { return true }
         return await subscription.isEligibleForIntroOffer
+    }
+
+    /// Yearly price ÷ 12, in the product's own currency format. Not a second StoreKit price.
+    private static func perMonthText(_ product: Product) -> String {
+        let perMonth = PaywallPriceMath.monthlyEquivalent(ofAnnual: product.price)
+        return perMonth.formatted(product.priceFormatStyle)
     }
 
     /// Length of the free introductory offer, straight from StoreKit.

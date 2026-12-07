@@ -88,11 +88,12 @@ public struct TrialReminderDecision: Equatable, Sendable {
     }
 }
 
-/// Three days before the free month ends, while Premium is still active.
+/// Two days before the store trial ends, while Premium is still active.
+/// A 14-day offer reminds on day 12; a 7-day offer reminds on day 5.
 public enum TrialReminderPolicy {
-    public static let lead: TimeInterval = 3 * 24 * 60 * 60
+    public static let lead: TimeInterval = 2 * 24 * 60 * 60
 
-    /// Inclusive of the instant three days before `trialEnd`, exclusive of the end.
+    /// Inclusive of the instant two days before `trialEnd`, exclusive of the end.
     public static func inReminderWindow(now: Date, trialEnd: Date) -> Bool {
         let opens = triggerDate(trialEnd: trialEnd)
         return now >= opens && now < trialEnd

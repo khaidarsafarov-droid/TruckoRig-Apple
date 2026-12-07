@@ -26,9 +26,13 @@ final class PaywallLayoutTests: XCTestCase {
         let probe = PaywallLayoutProbe()
         let host = UIHostingController(
             rootView: PaywallView(
-                priceText: "$2.99",
+                priceText: "$4.99",
                 includesFreeMonth: true,
                 isLoading: false,
+                annualPriceText: "$49.99",
+                annualIncludesFreeMonth: true,
+                annualSavingsPercent: 16,
+                annualPerMonthText: "$4.17",
                 safeAreaBottom: safeArea,
                 keyboardHeight: keyboard,
                 layoutProbe: probe,
