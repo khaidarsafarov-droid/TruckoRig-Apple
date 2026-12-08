@@ -23574,35 +23574,6 @@
         }
       }
     },
-    "map.state.header %@ %@": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ (%@) — your outbound"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ (%@) — tu salida"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ (%@) — ваши отправления"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ (%@) — vos départs"
-          }
-        }
-      }
-    },
     "map.state.avg %@ %lld": {
       "extractionState": "manual",
       "localizations": {
@@ -24045,35 +24016,6 @@
         }
       }
     },
-    "map.rating.low": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Low"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bajo"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Низко"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bas"
-          }
-        }
-      }
-    },
     "map.rating.neutral": {
       "extractionState": "manual",
       "localizations": {
@@ -24161,31 +24103,60 @@
         }
       }
     },
+    "map.emptyWeek.widened": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This week is empty, so the map opened on a wider period."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta semana está vacía, así que el mapa abrió un período más amplio."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На этой неделе пусто, поэтому карта открыта за более длинный период."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette semaine est vide, la carte s'est donc ouverte sur une période plus large."
+          }
+        }
+      }
+    },
     "map.reset": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Reset"
+            "value": "All states"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Restablecer"
+            "value": "Todos los estados"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Сброс"
+            "value": "Все штаты"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Réinitialiser"
+            "value": "Tous les états"
           }
         }
       }

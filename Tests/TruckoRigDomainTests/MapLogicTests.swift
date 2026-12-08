@@ -302,6 +302,74 @@ final class MapLogicTests: XCTestCase {
         XCTAssertTrue(ignore.contains("Config/Secrets.xcconfig"))
     }
 
+    func testEventTimeUsesTheFiledDateNotALaterEdit() {
+        let filed = now - 20 * 86_400_000
+        let load = MapLoadInput(
+            pointA: "Dallas, TX",
+            pointB: "Austin, TX",
+            totalRateDollars: 800,
+            totalMiles: 200,
+            parsedAtMillis: now,
+            updatedAtMillis: now,
+            filedOnISO: filedISO(from: filed)
+        )
+        XCTAssertTrue(
+            CrowdMapAggregator.reportsFromLoads([load], nowMillis: now, windowMs: MapPeriod.week.windowMs).isEmpty
+        )
+        XCTAssertEqual(
+            CrowdMapAggregator.reportsFromLoads([load], nowMillis: now, windowMs: MapPeriod.month.windowMs).count,
+            1
+        )
+    }
+
+    func testGrossKeepsTheLoadRateInsteadOfRoundedRpmTimesMiles() {
+        let load = sample(
+            pointA: "Dallas, TX",
+            pointB: "Austin, TX",
+            rate: 1000.01,
+            miles: 333,
+            parsedAt: now - 86_400_000
+        )
+        let reports = CrowdMapAggregator.reportsFromLoads([load], nowMillis: now)
+        XCTAssertEqual(reports.count, 1)
+        XCTAssertEqual(reports[0].rate, MapMoney.fromDollars(1000.01))
+    }
+
+    func testOneValidStateKeepsTheLoad() {
+        let load = sample(
+            pointA: "Dallas, TX",
+            pointB: "Somewhere",
+            rate: 900,
+            miles: 100,
+            parsedAt: now - 86_400_000
+        )
+        let reports = CrowdMapAggregator.reportsFromLoads([load], nowMillis: now)
+        XCTAssertEqual(reports.count, 1)
+        XCTAssertEqual(reports[0].fromState, "TX")
+        XCTAssertEqual(reports[0].toState, "TX")
+    }
+
+    func testChipCodesOmitStatesWithNoTrips() {
+        let texas = USStateMetric(
+            code: "TX", revenue: 100, trips: 2, level: .high,
+            revenuePerMile: 2, avgMilesPerTrip: 50, rating: .good
+        )
+        let oregon = USStateMetric(
+            code: "OR", revenue: 0, trips: 0, level: .low,
+            revenuePerMile: 0, avgMilesPerTrip: 0, rating: .noData
+        )
+        let metrics = [texas, oregon]
+        XCTAssertEqual(CrowdMapAggregator.chipCodes(metrics), ["TX"])
+    }
+
+    private func filedISO(from millis: Int64) -> String {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(secondsFromGMT: 0) ?? .gmt
+        let date = Date(timeIntervalSince1970: TimeInterval(millis) / 1000)
+        let parts = calendar.dateComponents([.year, .month, .day], from: date)
+        return String(format: "%04d-%02d-%02d", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)
+    }
+
     private func sample(
         pointA: String,
         pointB: String,
@@ -317,7 +385,7 @@ final class MapLogicTests: XCTestCase {
             totalMiles: miles,
             parsedAtMillis: parsedAt,
             updatedAtMillis: parsedAt,
-            filedOnISO: "2026-07-28",
+            filedOnISO: filedISO(from: parsedAt),
             equipmentType: equipmentType
         )
     }

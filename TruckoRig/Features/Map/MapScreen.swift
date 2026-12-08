@@ -48,6 +48,9 @@ private struct MapScreenBody: View {
     @State private var isLoading = true
     @State private var fullscreen = false
     @State private var outlines: [StatePolygon] = []
+    @State private var didChoosePeriod = false
+    @State private var widenedFromWeek = false
+    @State private var showAddLoad = false
 
     private var loads: [Load] { appState.catalog.loads }
 
@@ -66,6 +69,15 @@ private struct MapScreenBody: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 10) {
                         periodSelector
+                        if loads.isEmpty {
+                            Button("journal.addLoad") { showAddLoad = true }
+                                .buttonStyle(GoldButtonStyle())
+                        }
+                        if widenedFromWeek {
+                            Text("map.emptyWeek.widened")
+                                .font(.appCaption)
+                                .foregroundStyle(Color.forestTextSecondary)
+                        }
                         metaRow
                         hint
                         MapHeatmapCard(
@@ -94,6 +106,10 @@ private struct MapScreenBody: View {
             if outlines.isEmpty {
                 outlines = StateOutlineLoader.load()
             }
+        }
+        .sheet(isPresented: $showAddLoad) {
+            AddLoadView()
+                .environment(appState)
         }
         .fullScreenCover(isPresented: $fullscreen) {
             MapFullscreenCover(
@@ -145,11 +161,6 @@ private struct MapScreenBody: View {
     @ViewBuilder
     private var summary: some View {
         if let summary = snapshot.stateSummary, !summary.stateCode.isEmpty {
-            labeledTitle("mappin.circle", text: String(localized: "map.state.header \(stateName(summary.stateCode)) \(summary.stateCode)"))
-            labeledBody(
-                "speedometer",
-                text: stateAverage(summary)
-            )
             labeledTitle("clock", text: String(localized: "map.recent.title"))
             if summary.recent.isEmpty {
                 Text(emptyRecent(snapshot.period))
@@ -223,10 +234,25 @@ private struct MapScreenBody: View {
         }.value
         yearReports = reports
         loadedAt = now
+        var next = period
+        widenedFromWeek = false
+        if !didChoosePeriod, period == .week {
+            let weekCount = MapSession.apply(
+                reports: reports, selectedCode: selectedCode, period: .week, nowMillis: now
+            ).tripCount
+            if weekCount == 0, !reports.isEmpty {
+                let monthCount = MapSession.apply(
+                    reports: reports, selectedCode: selectedCode, period: .month, nowMillis: now
+                ).tripCount
+                next = monthCount > 0 ? .month : .year
+                widenedFromWeek = true
+            }
+        }
+        period = next
         snapshot = MapSession.apply(
             reports: reports,
             selectedCode: selectedCode,
-            period: period,
+            period: next,
             nowMillis: now
         )
         isLoading = false
@@ -234,6 +260,8 @@ private struct MapScreenBody: View {
 
     private func setPeriod(_ next: MapPeriod) {
         guard next != period else { return }
+        didChoosePeriod = true
+        widenedFromWeek = false
         period = next
         guard !isLoading else { return }
         snapshot = MapSession.apply(
@@ -266,11 +294,6 @@ private struct MapScreenBody: View {
     private func rpm(_ dollarsPerMile: Double) -> String {
         let shown = MeasurementUnits.displayPerDistance(dollarsPerMile, system: system)
         return MapNumberFormat.rpm(shown, locale: locale)
-    }
-
-    private func stateAverage(_ summary: CrowdStateSummary) -> String {
-        let value = rpm(summary.avgOutboundRpm.dollars)
-        return UnitCopy.mapStateAverage(rpm: value, trips: summary.outboundTrips, system: system)
     }
 
     private func laneText(_ lane: CrowdLaneAggregate) -> String {
@@ -442,7 +465,7 @@ private struct MapHeatmapCard: View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 6) {
                 legendChip("map.rating.good", Color.successContainer, Color.forestSuccess)
-                legendChip("map.rating.low", Color.dangerContainer, Color.forestError)
+                legendChip("map.rating.bad", Color.dangerContainer, Color.forestError)
                 legendChip("map.rating.neutral", Color.warningContainer, Color.forestText)
                 legendChip("map.rating.none", Color(hex: "E2E8F0"), Color.forestTextSecondary)
             }

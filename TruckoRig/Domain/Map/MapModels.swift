@@ -27,7 +27,7 @@ public struct MapLoadInput: Equatable, Sendable {
     public var deadheadMiles: Double
     public var parsedAtMillis: Int64
     public var updatedAtMillis: Int64
-    /// `yyyy-MM-dd`, used only when both timestamps are missing.
+    /// `yyyy-MM-dd` of the load. This is the map's event time; edit timestamps are only a fallback.
     public var filedOnISO: String
     public var equipmentType: String?
 

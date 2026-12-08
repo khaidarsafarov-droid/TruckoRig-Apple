@@ -19,16 +19,19 @@ public enum CrowdMapAggregator {
         return loads.enumerated().compactMap { index, load in
             let at = eventTimeMillis(load)
             if at < cutoff || at > skew { return nil }
-            guard let from = originState(load), USStateCodes.known.contains(from) else { return nil }
-            guard let to = destState(load), USStateCodes.known.contains(to) else { return nil }
+            let fromKnown = originState(load).flatMap { USStateCodes.known.contains($0) ? $0 : nil }
+            let toKnown = destState(load).flatMap { USStateCodes.known.contains($0) ? $0 : nil }
+            guard let anchor = fromKnown ?? toKnown else { return nil }
+            let from = fromKnown ?? anchor
+            let to = toKnown ?? anchor
             guard let sample = anonymized(load, from: from, to: to) else { return nil }
-            let rpmMoney = MapMoney.fromDollars(sample.rpm)
+            let gross = MapMoney.fromDollars(load.totalRateDollars)
             return CrowdRateReport(
                 id: "anon:\(index)",
                 fromState: from,
                 toState: to,
-                rpm: rpmMoney,
-                rate: rpmMoney.scaledBy(sample.miles),
+                rpm: MapMoney.fromDollars(sample.rpm),
+                rate: gross,
                 miles: sample.miles,
                 reportedAtMillis: at,
                 source: .me,
@@ -129,7 +132,7 @@ public enum CrowdMapAggregator {
     }
 
     public static func chipCodes(_ metrics: [USStateMetric], limit: Int = 6) -> [String] {
-        Array(metrics.sorted { $0.revenue > $1.revenue }.prefix(limit).map(\.code))
+        Array(metrics.filter { $0.trips > 0 }.sorted { $0.revenue > $1.revenue }.prefix(limit).map(\.code))
     }
 
     public static func originState(_ load: MapLoadInput) -> String? {
@@ -140,10 +143,13 @@ public enum CrowdMapAggregator {
         twoLetterState(load.pointB)
     }
 
+    /// The load's filed date is when the trip happened. `parsedAt` / `updatedAt` move when the
+    /// row is edited, which was dropping the trip into the wrong week.
     public static func eventTimeMillis(_ load: MapLoadInput) -> Int64 {
+        if let filed = utcDayMillis(load.filedOnISO), filed > 0 { return filed }
         if load.parsedAtMillis > 0 { return load.parsedAtMillis }
         if load.updatedAtMillis > 0 { return load.updatedAtMillis }
-        return utcDayMillis(load.filedOnISO) ?? 0
+        return 0
     }
 
     public static func regionOf(_ fromState: String?, _ toState: String?) -> String? {
