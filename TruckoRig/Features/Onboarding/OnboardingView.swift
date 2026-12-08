@@ -14,6 +14,7 @@ struct OnboardingView: View {
     @State private var errorMessage: String?
     @State private var tokenSaved = false
     @State private var showPaywall = false
+    @State private var isFinishing = false
     @FocusState private var focus: String?
 
     private var canContinueName: Bool {
@@ -48,6 +49,16 @@ struct OnboardingView: View {
                 focus = nil
                 KeyboardDismissal.resign()
             }
+            .overlay {
+                if isFinishing {
+                    ProgressView()
+                        .controlSize(.large)
+                        .tint(Color.brandGold)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .background(Color.forestBackground.opacity(0.72))
+                }
+            }
+            .allowsHitTesting(!isFinishing)
         }
     }
 
@@ -96,10 +107,11 @@ struct OnboardingView: View {
             Text("onboard.telegram.premiumBody")
                 .font(.appBody)
                 .foregroundStyle(Color.forestText)
-            switch TelegramOnboardingFlow.priceNote(
+            let note = TelegramOnboardingFlow.priceNote(
                 displayPrice: appState.premium.displayPrice,
                 includesFreeTrial: appState.premium.includesFreeMonth
-            ) {
+            )
+            switch note {
             case .trial(let price):
                 Text("onboard.telegram.premiumTrial \(price)")
                     .font(.appCaption)
@@ -108,9 +120,10 @@ struct OnboardingView: View {
                 Text("onboard.telegram.premiumPrice \(price)")
                     .font(.appCaption)
                     .foregroundStyle(Color.forestTextSecondary)
-            case nil:
-                EmptyView()
             }
+            Text("premium.plan.perYear \(appState.premium.annualDisplayPrice ?? TelegramOnboardingFlow.yearlyFallback)")
+                .font(.appCaption)
+                .foregroundStyle(Color.forestTextSecondary)
             SoftButton(title: "onboard.telegram.premiumOpen") { showPaywall = true }
             Button("onboard.telegram.later") { finish(name: enteredName) }
                 .font(.appCaptionMedium)
@@ -233,6 +246,8 @@ struct OnboardingView: View {
     }
 
     private func finish(name: String?) {
+        guard !isFinishing else { return }
+        isFinishing = true
         let profile = appState.catalog.profile ?? DriverProfile(
             preferredLanguage: appState.settings.language,
             weeklyGoal: appState.settings.weeklyGoal
@@ -240,7 +255,11 @@ struct OnboardingView: View {
         if let name {
             profile.name = name
         }
-        appState.saveProfile(profile)
-        appState.settings.onboardingComplete = true
+        Task {
+            if await appState.saveProfileOffMain(profile) {
+                appState.settings.onboardingComplete = true
+            }
+            isFinishing = false
+        }
     }
 }
