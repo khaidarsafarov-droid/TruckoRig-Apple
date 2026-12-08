@@ -121,6 +121,9 @@ final class PremiumController {
             markOfferHandled()
         } else {
             trialStart = FirstLaunchStore().ensure()
+            #if !SIDELOAD
+            subscriptionActive = store.cachedEntitled()
+            #endif
         }
     }
 
@@ -260,6 +263,7 @@ final class PremiumController {
             ?? entitlement?.displayPrice
         if let entitlement, entitlement.isActive {
             subscriptionActive = true
+            store.setCachedEntitled(true)
             activePlan = entitlement.plan
             markOfferHandled()
             let trialEnd = StoreKitTrialEnd.date(from: entitlement.facts)
@@ -269,11 +273,14 @@ final class PremiumController {
                 await cancelPendingReminder()
                 store.clearActiveTrial()
             }
-        } else {
+        } else if entitlement != nil {
             subscriptionActive = false
+            store.setCachedEntitled(false)
             activePlan = nil
             await cancelPendingReminder()
             store.clearActiveTrial()
+        } else {
+            subscriptionActive = store.cachedEntitled()
         }
         revision += 1
         await syncReminder(now: now)
@@ -292,6 +299,8 @@ final class PremiumController {
             case .unavailable:
                 purchaseError = String(localized: "premium.purchase.unavailable", locale: localeProvider())
             }
+        } catch is CancellationError {
+            return
         } catch {
             purchaseError = String(localized: "premium.purchase.unavailable", locale: localeProvider())
         }
@@ -302,6 +311,8 @@ final class PremiumController {
         do {
             try await gateway.restore()
             await refresh()
+        } catch is CancellationError {
+            return
         } catch {
             purchaseError = String(localized: "premium.purchase.unavailable", locale: localeProvider())
         }
@@ -351,7 +362,7 @@ final class PremiumController {
                     title: String(localized: "premium.reminder.title", locale: locale),
                     body: PremiumCopy.reminderBody(
                         trialEnd: end,
-                        price: state.formattedPrice,
+                        price: activePlan.flatMap { catalog.displayPrice(for: $0) } ?? state.formattedPrice,
                         plan: activePlan,
                         locale: locale
                     ),

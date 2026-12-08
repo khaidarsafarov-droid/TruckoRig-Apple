@@ -16,6 +16,15 @@ final class PremiumLocalStore {
         PremiumLocalStore(defaults: UserDefaults(suiteName: suiteName) ?? .standard)
     }
 
+    /// Last confirmed StoreKit entitlement. Used when the next refresh cannot reach the store.
+    func cachedEntitled() -> Bool {
+        defaults.bool(forKey: Key.entitled)
+    }
+
+    func setCachedEntitled(_ active: Bool) {
+        defaults.set(active, forKey: Key.entitled)
+    }
+
     func read() -> TrialReminderState {
         let purchaseID = defaults.string(forKey: Key.purchaseID) ?? ""
         return TrialReminderState(
@@ -100,5 +109,6 @@ final class PremiumLocalStore {
         static let scheduled = "scheduled_trigger"
         static let notified = "notified_purchase_ids"
         static let dismissed = "dismissed_purchase_ids"
+        static let entitled = "cached_entitled"
     }
 }
