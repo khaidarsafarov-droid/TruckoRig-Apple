@@ -368,8 +368,12 @@ public enum DieselSpreadsheetParser {
             .joined(separator: " | ")
         if rawLine.isEmpty { return nil }
         let lower = rawLine.lowercased(with: posix)
-        if lower.contains("total") && !lower.contains("total qty") { return nil }
-        if lower == "итого" || lower.hasPrefix("total,") { return nil }
+        let dateText = columns.date.flatMap { cellAt(row, $0) }
+        let dated = dateText.flatMap { parseDateCell($0) } != nil
+        // A footer says Total and has no date. A station or product that contains "total" does not.
+        if !dated && (lower.contains("total") || lower == "итого" || lower.hasPrefix("итого")) {
+            return nil
+        }
 
         let product = columns.product.flatMap { index in
             row.indices.contains(index) ? row[index].trimmingCharacters(in: .whitespaces) : nil
@@ -539,6 +543,54 @@ public enum DieselSpreadsheetParser {
     private static func isoDay(_ date: Date, calendar: Calendar) -> String {
         let parts = calendar.dateComponents([.year, .month, .day], from: date)
         return String(format: "%04d-%02d-%02d", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)
+    }
+
+    /// Comma-separated fuel exports. Quoted commas stay in the field. There is no `.xls` BIFF reader.
+    public static func csvTable(_ text: String) -> [[String]] {
+        var rows: [[String]] = []
+        var row: [String] = []
+        var field = ""
+        var inQuotes = false
+        let characters = Array(text)
+        var index = 0
+        while index < characters.count {
+            let character = characters[index]
+            if inQuotes {
+                if character == "\"" {
+                    if index + 1 < characters.count, characters[index + 1] == "\"" {
+                        field.append("\"")
+                        index += 1
+                    } else {
+                        inQuotes = false
+                    }
+                } else {
+                    field.append(character)
+                }
+            } else if character == "\"" {
+                inQuotes = true
+            } else if character == "," {
+                row.append(field)
+                field = ""
+            } else if character == "\n" || character == "\r" {
+                if character == "\r", index + 1 < characters.count, characters[index + 1] == "\n" {
+                    index += 1
+                }
+                row.append(field)
+                field = ""
+                if row.contains(where: { !$0.trimmingCharacters(in: .whitespaces).isEmpty }) {
+                    rows.append(row)
+                }
+                row = []
+            } else {
+                field.append(character)
+            }
+            index += 1
+        }
+        row.append(field)
+        if row.contains(where: { !$0.trimmingCharacters(in: .whitespaces).isEmpty }) {
+            rows.append(row)
+        }
+        return rows
     }
 }
 

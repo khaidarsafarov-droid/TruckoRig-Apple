@@ -211,8 +211,9 @@ struct DieselListView: View {
     }
 
     private static var spreadsheetTypes: [UTType] {
-        var types: [UTType] = [.spreadsheet, .data]
+        var types: [UTType] = [.commaSeparatedText]
         if let xlsx = UTType(filenameExtension: "xlsx") { types.append(xlsx) }
+        if let csv = UTType(filenameExtension: "csv") { types.append(csv) }
         return types
     }
 

@@ -15,14 +15,13 @@ enum DieselWorkbook {
         if let stored = XlsxTableReader.primaryTable(data: data), !stored.isEmpty {
             return stored
         }
-        let entries: [ZipArchive.Entry]
-        do {
-            entries = try ZipArchive.entries(in: data)
-        } catch {
-            throw ReadError.unreadable
+        if let entries = try? ZipArchive.entries(in: data) {
+            let table = XlsxTableReader.primaryTable(files: entries.map { ($0.name, $0.text) })
+            if !table.isEmpty { return table }
         }
-        let table = XlsxTableReader.primaryTable(files: entries.map { ($0.name, $0.text) })
-        guard !table.isEmpty else { throw ReadError.unreadable }
-        return table
+        guard let text = String(data: data, encoding: .utf8) else { throw ReadError.unreadable }
+        let csv = DieselSpreadsheetParser.csvTable(text)
+        guard DieselSpreadsheetParser.headerQuality(csv) > 0 else { throw ReadError.unreadable }
+        return csv
     }
 }

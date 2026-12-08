@@ -473,6 +473,18 @@ final class AppDatabase {
         }
     }
 
+    /// One transaction so a failed import does not delete the old week and then stop halfway.
+    func replaceDiesel(removing existing: [Diesel], with fills: [Diesel]) throws {
+        try queue.write { db in
+            for fill in existing {
+                try db.execute(sql: "DELETE FROM diesel WHERE id = ?", arguments: [fill.id.uuidString])
+            }
+            for fill in fills {
+                try Self.upsert(db, fill)
+            }
+        }
+    }
+
     func save(_ task: MaintenanceTask) throws {
         try queue.write { try Self.upsert($0, task) }
     }
