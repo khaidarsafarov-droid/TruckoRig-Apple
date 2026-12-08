@@ -151,25 +151,30 @@ public struct MaintenanceArchiveDraft: Equatable, Sendable {
     public var lines: [MaintenanceArchiveLineDraft]
     public var photoPath: String?
     public var ocrText: String?
+    /// Blank means the visit has no dash reading.
+    public var odometer: String
 
     public init(
         serviceName: String = "",
         serviceDate: String,
         lines: [MaintenanceArchiveLineDraft] = [MaintenanceArchiveLineDraft()],
         photoPath: String? = nil,
-        ocrText: String? = nil
+        ocrText: String? = nil,
+        odometer: String = ""
     ) {
         self.serviceName = serviceName
         self.serviceDate = serviceDate
         self.lines = lines
         self.photoPath = photoPath
         self.ocrText = ocrText
+        self.odometer = odometer
     }
 
     public enum Failure: String, Equatable, Sendable {
         case emptyLines
         case emptyDescription
         case invalidAmount
+        case invalidOdometer
     }
 
     public func filledLines() -> [MaintenanceArchiveLineDraft] {
@@ -180,17 +185,28 @@ public struct MaintenanceArchiveDraft: Equatable, Sendable {
     }
 
     public func validationError() -> Failure? {
+        if case .invalid = readOdometer() { return .invalidOdometer }
         let filled = filledLines()
         if filled.isEmpty { return .emptyLines }
         for line in filled {
-            if line.description.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return .emptyDescription }
-            guard let amount = line.parsedAmount(), amount >= 0 else { return .invalidAmount }
+            if let failure = failure(for: line) { return failure }
         }
+        return nil
+    }
+
+    /// The error for one filled line, so the form can mark that field.
+    public func failure(for line: MaintenanceArchiveLineDraft) -> Failure? {
+        let description = line.description.trimmingCharacters(in: .whitespacesAndNewlines)
+        let amount = line.amount.trimmingCharacters(in: .whitespacesAndNewlines)
+        if description.isEmpty && amount.isEmpty { return nil }
+        if description.isEmpty { return .emptyDescription }
+        guard let parsed = line.parsedAmount(), parsed >= 0 else { return .invalidAmount }
         return nil
     }
 
     public func toEntries(createdAt: Int64) -> [MaintenanceArchiveEntry] {
         guard validationError() == nil else { return [] }
+        let reading = storedOdometer()
         return filledLines().map { line in
             MaintenanceArchiveEntry(
                 id: line.existingID ?? UUID().uuidString,
@@ -200,9 +216,28 @@ public struct MaintenanceArchiveDraft: Equatable, Sendable {
                 amount: MoneyCents.fromDollars(line.parsedAmount() ?? 0),
                 photoPath: photoPath,
                 ocrText: ocrText,
-                createdAt: createdAt
+                createdAt: createdAt,
+                odometer: reading
             )
         }
+    }
+
+    private enum OdometerRead {
+        case empty
+        case value(Double)
+        case invalid
+    }
+
+    private func readOdometer() -> OdometerRead {
+        let trimmed = odometer.trimmingCharacters(in: .whitespacesAndNewlines)
+        if trimmed.isEmpty { return .empty }
+        guard let value = DecimalInput.parse(trimmed), value >= 0 else { return .invalid }
+        return .value(value)
+    }
+
+    private func storedOdometer() -> Double? {
+        if case .value(let reading) = readOdometer() { return reading }
+        return nil
     }
 
     public static func formatAmount(_ value: Double) -> String {
@@ -222,12 +257,14 @@ public struct MaintenanceArchiveDraft: Equatable, Sendable {
                 existingID: line.id
             )
         }
+        let reading = visit.odometer.map { formatStoredAmount($0) } ?? ""
         return MaintenanceArchiveDraft(
             serviceName: visit.shopName,
             serviceDate: visit.serviceDate,
             lines: lines.isEmpty ? [MaintenanceArchiveLineDraft()] : lines,
             photoPath: visit.photoPath,
-            ocrText: visit.lines.first?.ocrText
+            ocrText: visit.lines.first?.ocrText,
+            odometer: reading
         )
     }
 }

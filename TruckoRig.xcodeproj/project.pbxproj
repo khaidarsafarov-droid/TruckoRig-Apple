@@ -157,9 +157,13 @@
 		51B8D72C0A106F67561CC67C /* LoadCalendarMonth.swift */ = {isa = PBXBuildFile; fileRef = 93AD03517167474A8B96C810 /* LoadCalendarMonth.swift */; };
 		F3AD29C36EE586CD9ED6E827 /* MonthWeekPicker.swift */ = {isa = PBXBuildFile; fileRef = BFF5740728342E99D7982E89 /* MonthWeekPicker.swift */; };
 		CD9A2A43406E0A63693EB89F /* MaintenanceCompletion.swift */ = {isa = PBXBuildFile; fileRef = 477A49D34497DACB99BC645F /* MaintenanceCompletion.swift */; };
+		BEB4046FA8A0D7E9A85C0C02 /* MaintenanceDates.swift */ = {isa = PBXBuildFile; fileRef = 5FCDC0BCBE4DABA6E5379E66 /* MaintenanceDates.swift */; };
 		82D6344895F51FD4C3B77CFA /* MaintenanceDrafts.swift */ = {isa = PBXBuildFile; fileRef = 39E5094B7BFEEC47FAD0FD11 /* MaintenanceDrafts.swift */; };
 		262C265EFD1DC3509C54223C /* MaintenanceMileage.swift */ = {isa = PBXBuildFile; fileRef = 800504AC56F6EABFD67BE63B /* MaintenanceMileage.swift */; };
 		B5C98623FAD9EA8EAB92E92E /* MaintenanceModels.swift */ = {isa = PBXBuildFile; fileRef = 0875DD2F7E84D2E8599FF469 /* MaintenanceModels.swift */; };
+		F8EA7C7913408B365C704579 /* MaintenanceSpend.swift */ = {isa = PBXBuildFile; fileRef = 69B67A1841BD8597C8367B0D /* MaintenanceSpend.swift */; };
+		6C94049BDE67102CF2929EDA /* MaintenanceStatus.swift */ = {isa = PBXBuildFile; fileRef = F621D271CEC553996714745E /* MaintenanceStatus.swift */; };
+		777236D0BE613424659DFDDE /* TruckOdometer.swift */ = {isa = PBXBuildFile; fileRef = 64591EFA5AB5766E08FFFE8E /* TruckOdometer.swift */; };
 		CA8ACB9E495C4E3C07380084 /* CrowdMapAggregator.swift */ = {isa = PBXBuildFile; fileRef = 2312523487B12A0A692A5520 /* CrowdMapAggregator.swift */; };
 		A4292F555DFC28F3761833C6 /* MapModels.swift */ = {isa = PBXBuildFile; fileRef = E9B6FE24C5C474C04FB9AE8C /* MapModels.swift */; };
 		FCDFD814B101492355F988D0 /* MapMoney.swift */ = {isa = PBXBuildFile; fileRef = 3719D8E23771B2BE98F43C6D /* MapMoney.swift */; };
@@ -434,9 +438,13 @@
 		C79764D9F40004F956FFEAFF /* LoadCalendarMonth.swift */ = {isa = PBXBuildFile; fileRef = 93AD03517167474A8B96C810 /* LoadCalendarMonth.swift */; };
 		6CCF78A850997577DA730C01 /* MonthWeekPicker.swift */ = {isa = PBXBuildFile; fileRef = BFF5740728342E99D7982E89 /* MonthWeekPicker.swift */; };
 		2A02CEE95B35AD62E882E6B6 /* MaintenanceCompletion.swift */ = {isa = PBXBuildFile; fileRef = 477A49D34497DACB99BC645F /* MaintenanceCompletion.swift */; };
+		E0BC38B27421BE3F9C9984DB /* MaintenanceDates.swift */ = {isa = PBXBuildFile; fileRef = 5FCDC0BCBE4DABA6E5379E66 /* MaintenanceDates.swift */; };
 		5C94F81AB821570322D75A00 /* MaintenanceDrafts.swift */ = {isa = PBXBuildFile; fileRef = 39E5094B7BFEEC47FAD0FD11 /* MaintenanceDrafts.swift */; };
 		CDC74122105781460EF2BB15 /* MaintenanceMileage.swift */ = {isa = PBXBuildFile; fileRef = 800504AC56F6EABFD67BE63B /* MaintenanceMileage.swift */; };
 		48FF384C6B0A5B6F8E535D2C /* MaintenanceModels.swift */ = {isa = PBXBuildFile; fileRef = 0875DD2F7E84D2E8599FF469 /* MaintenanceModels.swift */; };
+		09DF232045F406DE56D072E5 /* MaintenanceSpend.swift */ = {isa = PBXBuildFile; fileRef = 69B67A1841BD8597C8367B0D /* MaintenanceSpend.swift */; };
+		F6B10CFC430E0362DE6CF7F8 /* MaintenanceStatus.swift */ = {isa = PBXBuildFile; fileRef = F621D271CEC553996714745E /* MaintenanceStatus.swift */; };
+		D97D46BABFB927499612DF72 /* TruckOdometer.swift */ = {isa = PBXBuildFile; fileRef = 64591EFA5AB5766E08FFFE8E /* TruckOdometer.swift */; };
 		D4FE1410D05F2BDB99F98813 /* CrowdMapAggregator.swift */ = {isa = PBXBuildFile; fileRef = 2312523487B12A0A692A5520 /* CrowdMapAggregator.swift */; };
 		335FEB7EFC8E219BF5FD905E /* MapModels.swift */ = {isa = PBXBuildFile; fileRef = E9B6FE24C5C474C04FB9AE8C /* MapModels.swift */; };
 		751EA49CDB3AA183E38E09A3 /* MapMoney.swift */ = {isa = PBXBuildFile; fileRef = 3719D8E23771B2BE98F43C6D /* MapMoney.swift */; };
@@ -789,9 +797,13 @@
 		93AD03517167474A8B96C810 /* LoadCalendarMonth.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "LoadCalendarMonth.swift"; sourceTree = "<group>"; };
 		BFF5740728342E99D7982E89 /* MonthWeekPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MonthWeekPicker.swift"; sourceTree = "<group>"; };
 		477A49D34497DACB99BC645F /* MaintenanceCompletion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MaintenanceCompletion.swift"; sourceTree = "<group>"; };
+		5FCDC0BCBE4DABA6E5379E66 /* MaintenanceDates.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MaintenanceDates.swift"; sourceTree = "<group>"; };
 		39E5094B7BFEEC47FAD0FD11 /* MaintenanceDrafts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MaintenanceDrafts.swift"; sourceTree = "<group>"; };
 		800504AC56F6EABFD67BE63B /* MaintenanceMileage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MaintenanceMileage.swift"; sourceTree = "<group>"; };
 		0875DD2F7E84D2E8599FF469 /* MaintenanceModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MaintenanceModels.swift"; sourceTree = "<group>"; };
+		69B67A1841BD8597C8367B0D /* MaintenanceSpend.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MaintenanceSpend.swift"; sourceTree = "<group>"; };
+		F621D271CEC553996714745E /* MaintenanceStatus.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MaintenanceStatus.swift"; sourceTree = "<group>"; };
+		64591EFA5AB5766E08FFFE8E /* TruckOdometer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TruckOdometer.swift"; sourceTree = "<group>"; };
 		2312523487B12A0A692A5520 /* CrowdMapAggregator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CrowdMapAggregator.swift"; sourceTree = "<group>"; };
 		E9B6FE24C5C474C04FB9AE8C /* MapModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MapModels.swift"; sourceTree = "<group>"; };
 		3719D8E23771B2BE98F43C6D /* MapMoney.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MapMoney.swift"; sourceTree = "<group>"; };
@@ -1515,9 +1527,13 @@
 			isa = PBXGroup;
 			children = (
 				477A49D34497DACB99BC645F /* MaintenanceCompletion.swift */,
+				5FCDC0BCBE4DABA6E5379E66 /* MaintenanceDates.swift */,
 				39E5094B7BFEEC47FAD0FD11 /* MaintenanceDrafts.swift */,
 				800504AC56F6EABFD67BE63B /* MaintenanceMileage.swift */,
 				0875DD2F7E84D2E8599FF469 /* MaintenanceModels.swift */,
+				69B67A1841BD8597C8367B0D /* MaintenanceSpend.swift */,
+				F621D271CEC553996714745E /* MaintenanceStatus.swift */,
+				64591EFA5AB5766E08FFFE8E /* TruckOdometer.swift */,
 			);
 			path = "Maintenance";
 			sourceTree = "<group>";
@@ -2532,9 +2548,13 @@
 				51B8D72C0A106F67561CC67C /* LoadCalendarMonth.swift */,
 				F3AD29C36EE586CD9ED6E827 /* MonthWeekPicker.swift */,
 				CD9A2A43406E0A63693EB89F /* MaintenanceCompletion.swift */,
+				BEB4046FA8A0D7E9A85C0C02 /* MaintenanceDates.swift */,
 				82D6344895F51FD4C3B77CFA /* MaintenanceDrafts.swift */,
 				262C265EFD1DC3509C54223C /* MaintenanceMileage.swift */,
 				B5C98623FAD9EA8EAB92E92E /* MaintenanceModels.swift */,
+				F8EA7C7913408B365C704579 /* MaintenanceSpend.swift */,
+				6C94049BDE67102CF2929EDA /* MaintenanceStatus.swift */,
+				777236D0BE613424659DFDDE /* TruckOdometer.swift */,
 				CA8ACB9E495C4E3C07380084 /* CrowdMapAggregator.swift */,
 				A4292F555DFC28F3761833C6 /* MapModels.swift */,
 				FCDFD814B101492355F988D0 /* MapMoney.swift */,
@@ -2798,9 +2818,13 @@
 				C79764D9F40004F956FFEAFF /* LoadCalendarMonth.swift */,
 				6CCF78A850997577DA730C01 /* MonthWeekPicker.swift */,
 				2A02CEE95B35AD62E882E6B6 /* MaintenanceCompletion.swift */,
+				E0BC38B27421BE3F9C9984DB /* MaintenanceDates.swift */,
 				5C94F81AB821570322D75A00 /* MaintenanceDrafts.swift */,
 				CDC74122105781460EF2BB15 /* MaintenanceMileage.swift */,
 				48FF384C6B0A5B6F8E535D2C /* MaintenanceModels.swift */,
+				09DF232045F406DE56D072E5 /* MaintenanceSpend.swift */,
+				F6B10CFC430E0362DE6CF7F8 /* MaintenanceStatus.swift */,
+				D97D46BABFB927499612DF72 /* TruckOdometer.swift */,
 				D4FE1410D05F2BDB99F98813 /* CrowdMapAggregator.swift */,
 				335FEB7EFC8E219BF5FD905E /* MapModels.swift */,
 				751EA49CDB3AA183E38E09A3 /* MapMoney.swift */,

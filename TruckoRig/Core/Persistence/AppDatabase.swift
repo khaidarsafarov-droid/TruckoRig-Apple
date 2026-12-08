@@ -276,6 +276,17 @@ final class AppDatabase {
                 )
             }
         }
+        migrator.registerMigration("v10_maintenance_odometer") { db in
+            try db.alter(table: "maintenance_archive") { table in
+                table.add(column: "odometerMiles", .double)
+            }
+            try db.create(table: "truck_odometer") { table in
+                table.primaryKey("id", .text)
+                table.column("reading", .double).notNull()
+                table.column("offsetMiles", .double).notNull().defaults(to: 0)
+                table.column("calibratedAt", .integer).notNull()
+            }
+        }
         try migrator.migrate(queue)
     }
 
@@ -515,6 +526,14 @@ final class AppDatabase {
 
     func save(_ entry: MaintenanceArchiveEntry) throws {
         try queue.write { try Self.upsert($0, entry) }
+    }
+
+    func truckOdometer() throws -> TruckOdometerState? {
+        try queue.read { try Self.fetchTruckOdometer($0) }
+    }
+
+    func save(_ state: TruckOdometerState) throws {
+        try queue.write { try Self.upsert($0, state) }
     }
 
     /// Replaces visit rows in one write. Returns receipt paths no remaining row still uses.

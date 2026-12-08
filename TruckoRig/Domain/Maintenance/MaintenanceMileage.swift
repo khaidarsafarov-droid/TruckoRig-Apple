@@ -84,7 +84,8 @@ public enum MaintenanceMileage {
         serviceDate: String,
         loads: [LoadInput],
         today: Date,
-        week: TruckingWeek
+        week: TruckingWeek,
+        untrackedMiles: Int64 = 0
     ) -> MileageSnapshot {
         let service = String(serviceDate.prefix(10))
         let endCap = inclusiveEndDateCap(today: today, week: week)
@@ -103,6 +104,7 @@ public enum MaintenanceMileage {
             totalDriven += miles
             loadCount += 1
         }
+        if untrackedMiles > 0 { totalDriven += untrackedMiles }
 
         let safeBase = max(0, baseOdometer)
         let safeInterval = max(0, targetInterval)
@@ -132,7 +134,8 @@ public enum MaintenanceMileage {
         task: MaintenanceTask,
         loads: [LoadInput],
         today: Date,
-        week: TruckingWeek
+        week: TruckingWeek,
+        untrackedMiles: Double = 0
     ) -> MaintenanceProgress {
         switch task.reminderType {
         case .miles:
@@ -144,7 +147,8 @@ public enum MaintenanceMileage {
                 serviceDate: task.startDate,
                 loads: loads,
                 today: today,
-                week: week
+                week: week,
+                untrackedMiles: max(0, Int64(untrackedMiles.rounded(.toNearestOrAwayFromZero)))
             )
             return MaintenanceProgress(
                 task: task,

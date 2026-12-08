@@ -14,10 +14,21 @@ enum MaintenanceAlertPoster {
         let settings = appState.settings
         let week = settings.truckingWeek
         let loads = mileageLoads(appState, week: week)
+        let odometer = try? appState.persistence.database.truckOdometer()
         let tasks = appState.catalog.maintenance
         var progressByID: [String: MaintenanceProgress] = [:]
         for task in tasks {
-            progressByID[task.id] = MaintenanceMileage.progress(task: task, loads: loads, today: now, week: week)
+            progressByID[task.id] = MaintenanceMileage.progress(
+                task: task,
+                loads: loads,
+                today: now,
+                week: week,
+                untrackedMiles: TruckOdometerCalibration.untrackedMiles(
+                    taskStart: task.startDate,
+                    state: odometer,
+                    calendar: week.calendar
+                )
+            )
         }
         let fires = MaintenanceReminderSchedule.plan(
             tasks: tasks,

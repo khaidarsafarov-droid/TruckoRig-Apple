@@ -39,15 +39,17 @@ extension AppDatabase {
     static func upsert(_ db: Database, _ entry: MaintenanceArchiveEntry) throws {
         try execute(db, """
         INSERT INTO maintenance_archive (
-            id, serviceName, serviceDate, description, amountCents, photoPath, ocrText, createdAt
-        ) VALUES (\(marks(8)))
+            id, serviceName, serviceDate, description, amountCents, photoPath, ocrText, createdAt,
+            odometerMiles
+        ) VALUES (\(marks(9)))
         ON CONFLICT(id) DO UPDATE SET
             serviceName = excluded.serviceName, serviceDate = excluded.serviceDate,
             description = excluded.description, amountCents = excluded.amountCents,
-            photoPath = excluded.photoPath, ocrText = excluded.ocrText, createdAt = excluded.createdAt
+            photoPath = excluded.photoPath, ocrText = excluded.ocrText, createdAt = excluded.createdAt,
+            odometerMiles = excluded.odometerMiles
         """, [
             entry.id, entry.serviceName, entry.serviceDate, entry.description, entry.amount.cents,
-            entry.photoPath, entry.ocrText, entry.createdAt,
+            entry.photoPath, entry.ocrText, entry.createdAt, entry.odometer,
         ])
     }
 
@@ -81,7 +83,29 @@ extension AppDatabase {
             amount: MoneyCents(cents: int64(row, "amountCents") ?? 0),
             photoPath: string(row, "photoPath"),
             ocrText: string(row, "ocrText"),
-            createdAt: int64(row, "createdAt") ?? 0
+            createdAt: int64(row, "createdAt") ?? 0,
+            odometer: double(row, "odometerMiles")
         )
+    }
+
+    static func fetchTruckOdometer(_ db: Database) throws -> TruckOdometerState? {
+        guard let row = try Row.fetchOne(db, sql: "SELECT * FROM truck_odometer WHERE id = 'truck'") else {
+            return nil
+        }
+        return TruckOdometerState(
+            reading: double(row, "reading") ?? 0,
+            offsetMiles: double(row, "offsetMiles") ?? 0,
+            calibratedAt: int64(row, "calibratedAt") ?? 0
+        )
+    }
+
+    static func upsert(_ db: Database, _ state: TruckOdometerState) throws {
+        try execute(db, """
+        INSERT INTO truck_odometer (id, reading, offsetMiles, calibratedAt)
+        VALUES (\(marks(4)))
+        ON CONFLICT(id) DO UPDATE SET
+            reading = excluded.reading, offsetMiles = excluded.offsetMiles,
+            calibratedAt = excluded.calibratedAt
+        """, ["truck", state.reading, state.offsetMiles, state.calibratedAt])
     }
 }

@@ -67,6 +67,8 @@ public struct MaintenanceArchiveEntry: Equatable, Identifiable, Sendable {
     public var photoPath: String?
     public var ocrText: String?
     public var createdAt: Int64
+    /// Dash reading when the work was done. Nil on rows saved before calibration.
+    public var odometer: Double?
 
     public init(
         id: String = UUID().uuidString,
@@ -76,7 +78,8 @@ public struct MaintenanceArchiveEntry: Equatable, Identifiable, Sendable {
         amount: MoneyCents,
         photoPath: String? = nil,
         ocrText: String? = nil,
-        createdAt: Int64 = 0
+        createdAt: Int64 = 0,
+        odometer: Double? = nil
     ) {
         self.id = id
         self.serviceName = serviceName
@@ -86,6 +89,7 @@ public struct MaintenanceArchiveEntry: Equatable, Identifiable, Sendable {
         self.photoPath = photoPath
         self.ocrText = ocrText
         self.createdAt = createdAt
+        self.odometer = odometer
     }
 }
 
@@ -134,6 +138,7 @@ public struct MaintenanceVisit: Equatable, Sendable {
 
     public var total: Double { lines.reduce(MoneyCents.zero) { $0 + $1.amount }.dollars }
     public var ids: [String] { lines.map(\.id) }
+    public var odometer: Double? { lines.compactMap(\.odometer).first }
 
     public init(
         shopName: String,

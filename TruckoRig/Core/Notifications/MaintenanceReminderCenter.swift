@@ -184,7 +184,18 @@ enum MaintenanceReminderCenter {
                 lastDeliveryAt: load.lastDeliveryAt
             )
         }
-        let progress = MaintenanceMileage.progress(task: task, loads: loads, today: now, week: week)
+        let odometer = try? appState.persistence.database.truckOdometer()
+        let progress = MaintenanceMileage.progress(
+            task: task,
+            loads: loads,
+            today: now,
+            week: week,
+            untrackedMiles: TruckOdometerCalibration.untrackedMiles(
+                taskStart: task.startDate,
+                state: odometer,
+                calendar: week.calendar
+            )
+        )
         var outcome = MaintenanceCompletion.afterDone(
             task: task,
             estimatedOdometer: confirmedOdometer ?? progress.estimatedOdometer,
@@ -196,8 +207,28 @@ enum MaintenanceReminderCenter {
             outcome.task.odometerAtStart = confirmedOdometer
         }
         MaintenanceSnoozeStore.clear(task.id)
+        let repository = appState.financeRepository()
         do {
-            try appState.financeRepository().addTask(outcome.task)
+            try repository.addTask(outcome.task)
+            if let confirmedOdometer {
+                let raw = appState.catalog.maintenance
+                    .filter { !$0.isCompleted && $0.id != task.id && $0.reminderType == .miles }
+                    .map { item in
+                        let progress = MaintenanceMileage.progress(
+                            task: item,
+                            loads: loads,
+                            today: now,
+                            week: week
+                        )
+                        return progress.estimatedOdometer ?? 0
+                    }
+                let calibrated = TruckOdometerCalibration.calibrate(
+                    dashMiles: confirmedOdometer,
+                    appEstimates: raw + [confirmedOdometer],
+                    nowMillis: Int64(now.timeIntervalSince1970 * 1000)
+                )
+                try repository.save(calibrated)
+            }
         } catch {
             appState.noteJournalFailure(error)
         }
@@ -215,7 +246,7 @@ enum MaintenanceReminderCenter {
         try appState.financeRepository().addTask(stored)
     }
 
-    /// Delivers the same alert again tomorrow. Quiet hours still shift the fire time.
+    /// Delivers the same alert again in one hour. Quiet hours still shift the fire time.
     static func snooze(taskID: String, in appState: AppState, now: Date = Date()) {
         guard var task = appState.catalog.maintenance.first(where: { $0.id == taskID }) else { return }
         let millis = Int64(now.timeIntervalSince1970 * 1000)

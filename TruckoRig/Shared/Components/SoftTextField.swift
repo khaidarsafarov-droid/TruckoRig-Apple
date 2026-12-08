@@ -35,10 +35,10 @@ struct SoftTextField: View {
 
             Group {
                 if isSecure {
-                    SecureField(placeholder, text: $text)
+                    SecureField(text: $text, prompt: fieldPrompt)
                         .modifier(FieldIdentifier(id: fieldID))
                 } else {
-                    TextField(placeholder, text: $text)
+                    TextField(text: $text, prompt: fieldPrompt)
                         .modifier(FieldIdentifier(id: fieldID))
                 }
             }
@@ -81,6 +81,11 @@ struct SoftTextField: View {
                 isFocused = shouldFocus
             }
         }
+    }
+
+    /// Darker than the system placeholder so a hint stays readable on the cabin field.
+    private var fieldPrompt: Text {
+        Text(placeholder).foregroundStyle(Color.forestTextSecondary)
     }
 
     private var showsFocusRing: Bool {

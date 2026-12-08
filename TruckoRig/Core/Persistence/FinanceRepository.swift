@@ -244,6 +244,11 @@ struct FinanceRepository {
         saved(.maintenance)
     }
 
+    func save(_ odometer: TruckOdometerState) throws {
+        try database.save(odometer)
+        saved(.maintenance)
+    }
+
     func deleteVisit(ids: [String], store: MediaStore) throws {
         let paths = try database.deleteArchives(ids: ids)
         for path in paths {

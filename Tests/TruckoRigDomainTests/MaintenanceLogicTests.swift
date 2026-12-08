@@ -317,6 +317,86 @@ final class MaintenanceLogicTests: XCTestCase {
         )
     }
 
+    func testSoonBandAndSpendAndTaxGap() {
+        let soon = MaintenanceProgress(
+            task: milesTask(interval: 10_000, odometer: 100_000, start: "2026-01-01"),
+            milesDrivenSinceStart: 9_200,
+            estimatedOdometer: 109_200,
+            targetOdometer: 110_000,
+            milesRemaining: 800,
+            daysRemaining: nil,
+            isDue: false
+        )
+        XCTAssertEqual(MaintenanceStatus.urgency(for: soon), .soon)
+        var due = soon
+        due.isDue = true
+        due.milesRemaining = 0
+        XCTAssertEqual(MaintenanceStatus.urgency(for: due), .due)
+
+        let dated = MaintenanceProgress(
+            task: MaintenanceTask(title: "DOT", startDate: "2026-01-01", reminderType: .date, dueDate: "2026-08-01"),
+            milesDrivenSinceStart: 0,
+            estimatedOdometer: nil,
+            targetOdometer: nil,
+            milesRemaining: nil,
+            daysRemaining: 5,
+            isDue: false
+        )
+        XCTAssertEqual(MaintenanceStatus.urgency(for: dated), .soon)
+
+        let summary = MaintenanceSpend.summary(
+            entries: [
+                line("1", "Oil", 100, 1, date: "2026-07-02"),
+                line("2", "Tires", 40, 2, date: "2026-03-02"),
+            ],
+            loads: [load("T", 1_000, "2026-07-02", "2026-07-02")],
+            today: makeDate(2026, 7, 28, 12, 0),
+            calendar: week.calendar
+        )
+        XCTAssertEqual(summary.yearTotal, 140, accuracy: 0.01)
+        XCTAssertEqual(summary.monthTotal, 100, accuracy: 0.01)
+        XCTAssertEqual(summary.monthMiles, 1_000, accuracy: 0.01)
+        XCTAssertEqual(summary.monthPerMile ?? 0, 0.1, accuracy: 0.001)
+        XCTAssertNil(MaintenanceSpend.summary(
+            entries: [],
+            loads: [],
+            today: today,
+            calendar: week.calendar
+        ).yearPerMile)
+
+        let fees = MaintenanceSpend.uncountedFees(
+            items: [ServiceReceiptLine(description: "Oil", amount: 90)],
+            total: 100
+        )
+        XCTAssertEqual(fees ?? 0, 10, accuracy: 0.001)
+        XCTAssertNil(MaintenanceSpend.uncountedFees(items: [], total: 100))
+    }
+
+    func testCalibrationOffsetSkipsAReminderRolledToday() {
+        let state = TruckOdometerCalibration.calibrate(
+            dashMiles: 105_000,
+            appEstimates: [102_000, 100_000],
+            nowMillis: 50
+        )
+        XCTAssertEqual(state.offsetMiles, 3_000, accuracy: 0.01)
+        XCTAssertEqual(state.reading, 105_000, accuracy: 0.01)
+        let calendar = week.calendar
+        let calibratedAt = Int64(today.timeIntervalSince1970 * 1000)
+        let olderState = TruckOdometerState(reading: 105_000, offsetMiles: 3_000, calibratedAt: calibratedAt)
+        let older = TruckOdometerCalibration.untrackedMiles(
+            taskStart: "2026-01-01",
+            state: olderState,
+            calendar: calendar
+        )
+        XCTAssertEqual(older, 3_000, accuracy: 0.01)
+        let rolled = TruckOdometerCalibration.untrackedMiles(
+            taskStart: MaintenanceMileage.isoDay(today, calendar: calendar),
+            state: olderState,
+            calendar: calendar
+        )
+        XCTAssertEqual(rolled, 0, accuracy: 0.01)
+    }
+
     func testEditedVisitKeepsLineIds() {
         let draft = MaintenanceArchiveDraft.fromVisit(MaintenanceVisit(
             shopName: "Shop",

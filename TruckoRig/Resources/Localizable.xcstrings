@@ -15980,60 +15980,31 @@
         }
       }
     },
-    "maintenance.urgent": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Urgent"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Urgente"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Срочно"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Urgent"
-          }
-        }
-      }
-    },
     "maintenance.urgent.message": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Service required now!"
+            "value": "Time for service"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "¡Se necesita servicio ahora!"
+            "value": "Hora del servicio"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Срочно требуется замена!"
+            "value": "Пора на ТО"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Entretien requis maintenant!"
+            "value": "C'est l'heure de l'entretien"
           }
         }
       }
@@ -16532,25 +16503,25 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Service"
+            "value": "Job / part"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Servicio"
+            "value": "Trabajo / pieza"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Сервис"
+            "value": "Работа / запчасть"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Service"
+            "value": "Travail / pièce"
           }
         }
       }
@@ -16942,6 +16913,186 @@
         "es": { "stringUnit": { "state": "translated", "value": "Odómetro actual (opcional)" } },
         "ru": { "stringUnit": { "state": "translated", "value": "Сейчас на одометре (необязательно)" } },
         "fr": { "stringUnit": { "state": "translated", "value": "Compteur actuel (facultatif)" } }
+      }
+    },
+    "maintenance.banner.toggle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Collapse warning" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Ocultar aviso" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Свернуть предупреждение" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Réduire l'avertissement" } }
+      }
+    },
+    "maintenance.completedOn %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Done %@" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Hecho %@" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Выполнено %@" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Fait %@" } }
+      }
+    },
+    "maintenance.empty.addTask": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Add a reminder" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Añadir un recordatorio" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Добавить напоминание" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Ajouter un rappel" } }
+      }
+    },
+    "maintenance.empty.addVisit": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Add a visit" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Añadir una visita" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Добавить визит" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Ajouter une visite" } }
+      }
+    },
+    "maintenance.odometer.calibrate": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Calibrate" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Calibrar" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Калибровка" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Calibrer" } }
+      }
+    },
+    "maintenance.odometer.calibrateHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Enter the reading on the dash. Every miles reminder uses it." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Introduzca la lectura del tablero. Todos los recordatorios por millas la usan." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Введите показание с приборки. Его подхватят все напоминания по милям." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Saisissez le relevé du tableau. Tous les rappels au kilométrage l'utilisent." } }
+      }
+    },
+    "maintenance.odometer.reading %@ %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%@ · %@" } },
+        "es": { "stringUnit": { "state": "translated", "value": "%@ · %@" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "%@ · %@" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "%@ · %@" } }
+      }
+    },
+    "maintenance.odometer.truck": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Truck odometer" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Odómetro del camión" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Одометр трака" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Compteur du camion" } }
+      }
+    },
+    "maintenance.odometer.unset": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Not set yet" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Aún no definido" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Ещё не задан" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Pas encore défini" } }
+      }
+    },
+    "maintenance.soon": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Soon" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Pronto" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Скоро" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Bientôt" } }
+      }
+    },
+    "maintenance.summary.line %@ %@ %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%@ · %@ mi · %@/mi" } },
+        "es": { "stringUnit": { "state": "translated", "value": "%@ · %@ mi · %@/mi" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "%@ · %@ миль · %@/милю" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "%@ · %@ mi · %@/mi" } }
+      }
+    },
+    "maintenance.summary.line.km %@ %@ %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%@ · %@ km · %@/km" } },
+        "es": { "stringUnit": { "state": "translated", "value": "%@ · %@ km · %@/km" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "%@ · %@ км · %@/км" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "%@ · %@ km · %@/km" } }
+      }
+    },
+    "maintenance.summary.month": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "This month" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Este mes" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "За месяц" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Ce mois" } }
+      }
+    },
+    "maintenance.summary.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Totals" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Totales" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Итоги" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Totaux" } }
+      }
+    },
+    "maintenance.summary.year": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "This year" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Este año" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "За год" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Cette année" } }
+      }
+    },
+    "maintenance.tab.history": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "History and costs" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Historial y gastos" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "История и расходы" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Historique et dépenses" } }
+      }
+    },
+    "maintenance.tab.reminders": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Reminders" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Recordatorios" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Напоминания" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Rappels" } }
+      }
+    },
+    "maintenance.targetDate %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Due %@" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Vence %@" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Срок ТО: %@" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Échéance : %@" } }
+      }
+    },
+    "maintenance.taxLine": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Tax / Fees" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Impuesto / cargos" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Налог / сборы" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Taxe / frais" } }
+      }
+    },
+    "maintenance.visit.odometer %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Odometer %@" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Odómetro %@" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Одометр %@" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Compteur %@" } }
       }
     },
     "maintenance.error.save": {
@@ -28055,25 +28206,25 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Snooze"
+            "value": "Snooze (1 h)"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Posponer"
+            "value": "Posponer (1 h)"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Отложить"
+            "value": "Отложить (1 ч)"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Reporter"
+            "value": "Reporter (1 h)"
           }
         }
       }

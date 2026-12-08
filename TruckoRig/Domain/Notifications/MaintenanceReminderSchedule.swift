@@ -23,7 +23,8 @@ public struct MaintenanceFire: Equatable, Sendable {
 
 public enum MaintenanceReminderSchedule {
     public static let alertHour = 9
-    public static let snoozeInterval: TimeInterval = 24 * 60 * 60
+    /// One hour, matching the notification action “Snooze (1 h)”.
+    public static let snoozeInterval: TimeInterval = 60 * 60
     public static let immediateLead: TimeInterval = 60
 
     public static func plan(

@@ -5,7 +5,6 @@ import UIKit
 struct MaintenanceListView: View {
 
     @Environment(AppState.self) private var appState
-    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
     @State private var showsTaskEditor = false
     @State private var showsArchiveEditor = false
@@ -19,6 +18,9 @@ struct MaintenanceListView: View {
     @State private var photoError = false
     @State private var didRestorePending = false
     @State private var archiveSeed = MaintenanceArchiveDraft(serviceDate: "")
+    @State private var page = MaintenancePage.reminders
+    @State private var truckOdometer: TruckOdometerState?
+    @State private var showsCalibration = false
 
     private var week: TruckingWeek { appState.settings.truckingWeek }
 
@@ -26,7 +28,28 @@ struct MaintenanceListView: View {
         let loads = mileageLoads
         return appState.catalog.maintenance
             .filter { !$0.isCompleted }
-            .map { MaintenanceMileage.progress(task: $0, loads: loads, today: Date(), week: week) }
+            .map { task in
+                MaintenanceMileage.progress(
+                    task: task,
+                    loads: loads,
+                    today: Date(),
+                    week: week,
+                    untrackedMiles: TruckOdometerCalibration.untrackedMiles(
+                        taskStart: task.startDate,
+                        state: truckOdometer,
+                        calendar: week.calendar
+                    )
+                )
+            }
+    }
+
+    private var spend: MaintenanceSpendSummary {
+        MaintenanceSpend.summary(
+            entries: appState.catalog.maintenanceArchive,
+            loads: mileageLoads,
+            today: Date(),
+            calendar: week.calendar
+        )
     }
 
     private var completed: [MaintenanceTask] {
@@ -54,30 +77,33 @@ struct MaintenanceListView: View {
 
     var body: some View {
         ScrollView {
-            Group {
-                if horizontalSizeClass == .regular {
-                    LazyVGrid(
-                        columns: [GridItem(.flexible(), spacing: 16), GridItem(.flexible(), spacing: 16)],
-                        alignment: .leading,
-                        spacing: 16
-                    ) {
-                        taskSection
-                        archiveSection
-                    }
+            LazyVStack(alignment: .leading, spacing: Spacing.section) {
+                Picker("screen.maintenance", selection: $page) {
+                    Text("maintenance.tab.reminders").tag(MaintenancePage.reminders)
+                    Text("maintenance.tab.history").tag(MaintenancePage.history)
+                }
+                .pickerStyle(.segmented)
+                if page == .reminders {
+                    taskSection
+                    truckOdometerCard
                 } else {
-                    LazyVStack(alignment: .leading, spacing: Spacing.section) {
-                        taskSection
-                        archiveSection
-                    }
+                    summaryCard
+                    archiveSection
                 }
             }
             .padding(Spacing.standard)
         }
         .forestBackground()
         .navigationTitle("screen.maintenance")
-        .onAppear(perform: openSharedOrPendingReceipt)
+        .onAppear {
+            truckOdometer = try? appState.persistence.database.truckOdometer()
+            openSharedOrPendingReceipt()
+        }
         .sheet(isPresented: $showsTaskEditor, onDismiss: { editingTask = nil }) {
-            MaintenanceTaskEditor(existing: editingTask) { task in
+            MaintenanceTaskEditor(
+                existing: editingTask,
+                suggestedOdometer: editingTask == nil ? truckOdometer?.reading : nil
+            ) { task in
                 try MaintenanceReminderCenter.save(task, previous: editingTask, in: appState)
             }
         }
@@ -102,7 +128,10 @@ struct MaintenanceListView: View {
                 onPhotoFailed: { photoError = true }
             )
         }
-        .sheet(item: $doneRequest, onDismiss: { openVisitAfterDone() }) { request in
+        .sheet(item: $doneRequest, onDismiss: {
+            truckOdometer = try? appState.persistence.database.truckOdometer()
+            openVisitAfterDone()
+        }) { request in
             MaintenanceDoneSheet(request: request) { miles in
                 MaintenanceReminderCenter.complete(
                     request.task,
@@ -123,6 +152,12 @@ struct MaintenanceListView: View {
         }
         .sheet(item: $viewingReceipt) { receipt in
             ReceiptViewer(relativePath: receipt.path, store: MediaStore(scope: appState.persistence.scope))
+        }
+        .sheet(isPresented: $showsCalibration) {
+            MaintenanceCalibrationSheet(estimates: rawEstimates) { state in
+                try appState.financeRepository().save(state)
+                truckOdometer = state
+            }
         }
         .alert("maintenance.error.photo", isPresented: $photoError) {
             Button("action.ok") {}
@@ -152,7 +187,10 @@ struct MaintenanceListView: View {
                 MaintenanceNotificationDeniedCard()
             }
             if progress.isEmpty {
-                hint("maintenance.empty.tasks")
+                empty("maintenance.empty.tasks", action: "maintenance.empty.addTask") {
+                    editingTask = nil
+                    showsTaskEditor = true
+                }
             } else {
                 ForEach(progress, id: \.task.id) { item in
                     activeCard(item)
@@ -174,7 +212,7 @@ struct MaintenanceListView: View {
         VStack(alignment: .leading, spacing: Spacing.tight) {
             header("maintenance.archive.section") {
                 editingVisit = nil
-                archiveSeed = MaintenanceArchiveDraft(serviceDate: todayISO)
+                archiveSeed = MaintenanceArchiveDraft(serviceDate: todayISO, odometer: prefilledOdometer)
                 showsArchiveEditor = true
             }
             Text("maintenance.archive.hint")
@@ -187,7 +225,11 @@ struct MaintenanceListView: View {
                     .foregroundStyle(Color.forestTextSecondary)
             }
             if visits.isEmpty {
-                hint("maintenance.empty.archive")
+                empty("maintenance.empty.archive", action: "maintenance.empty.addVisit") {
+                    editingVisit = nil
+                    archiveSeed = MaintenanceArchiveDraft(serviceDate: todayISO, odometer: prefilledOdometer)
+                    showsArchiveEditor = true
+                }
             } else {
                 ForEach(visits, id: \.ids) { visit in
                     visitCard(visit)
@@ -211,36 +253,52 @@ struct MaintenanceListView: View {
         }
     }
 
-    private func hint(_ key: LocalizedStringKey) -> some View {
+    private func empty(
+        _ message: LocalizedStringKey,
+        action: LocalizedStringKey,
+        add: @escaping () -> Void
+    ) -> some View {
         SoftCard {
-            Text(key)
+            Text(message)
                 .font(.appBody)
                 .foregroundStyle(Color.forestTextSecondary)
+            Button(action, action: add)
+                .buttonStyle(.softSecondary)
         }
     }
 
     private func activeCard(_ item: MaintenanceProgress) -> some View {
-        let urgent = item.isDue && item.task.reminderType == .miles
+        let urgency = MaintenanceStatus.urgency(for: item)
+        let accent = urgencyColor(urgency)
         return SoftCard {
             HStack(alignment: .firstTextBaseline) {
                 Image(systemName: "wrench.and.screwdriver")
-                    .foregroundStyle(urgent ? Color.forestError : Color.forestPrimary)
+                    .foregroundStyle(accent)
                 Text(item.task.title)
                     .font(.appHeadline)
                     .foregroundStyle(Color.forestText)
                 Spacer()
-                if item.isDue {
-                    Text(urgent ? LocalizedStringKey("maintenance.urgent") : LocalizedStringKey("maintenance.due"))
+                if urgency == .due {
+                    Text("maintenance.due")
                         .font(.appCaptionMedium)
                         .foregroundStyle(Color.forestError)
+                } else if urgency == .soon {
+                    Text("maintenance.soon")
+                        .font(.appCaptionMedium)
+                        .foregroundStyle(Color.forestWarning)
                 }
             }
-            Text(serviceDate(item.task.startDate))
+            Text(serviceDate(item.task.startDate, calendar: week.calendar))
                 .font(.appCaption)
                 .foregroundStyle(Color.forestTextSecondary)
+            if item.task.reminderType == .date, let due = item.task.dueDate {
+                Text(dueDateLine(due, calendar: week.calendar))
+                    .font(.appCaption)
+                    .foregroundStyle(Color.forestTextSecondary)
+            }
             switch item.task.reminderType {
             case .miles:
-                milesBody(item, urgent: urgent)
+                milesBody(item, urgency: urgency)
             case .date:
                 dateBody(item)
             }
@@ -257,10 +315,14 @@ struct MaintenanceListView: View {
                 deleteButton(.task) { try? appState.financeRepository().delete(item.task) }
             }
         }
+        .overlay(
+            RoundedRectangle(cornerRadius: Spacing.cardRadius, style: .continuous)
+                .strokeBorder(urgency == .onTrack ? Color.clear : accent, lineWidth: 1.5)
+        )
     }
 
     @ViewBuilder
-    private func milesBody(_ item: MaintenanceProgress, urgent: Bool) -> some View {
+    private func milesBody(_ item: MaintenanceProgress, urgency: MaintenanceUrgency) -> some View {
         let system = appState.settings.measurementSystem
         let driven = USMoneyFormat.number(MeasurementUnits.displayDistance(item.milesDrivenSinceStart, system: system))
         let distance = MeasurementUnits.displayDistance(max(0, item.milesRemaining ?? 0), system: system)
@@ -274,8 +336,8 @@ struct MaintenanceListView: View {
             )
         )
             .font(.appBody)
-            .foregroundStyle(urgent ? Color.forestError : Color.forestText)
-        if urgent {
+            .foregroundStyle(urgency == .due ? Color.forestError : Color.forestText)
+        if urgency == .due {
             Text("maintenance.urgent.message")
                 .font(.appCallout)
                 .foregroundStyle(Color.forestError)
@@ -284,13 +346,98 @@ struct MaintenanceListView: View {
             .font(.appCaption)
             .foregroundStyle(Color.forestTextSecondary)
         ProgressView(value: min(1, max(0, item.progressFraction)))
-            .tint(urgent ? Color.forestError : Color.forestPrimary)
+            .tint(urgencyColor(urgency))
     }
 
     private func dateBody(_ item: MaintenanceProgress) -> some View {
+        let urgency = MaintenanceStatus.urgency(for: item)
         Text(dateStatus(item))
             .font(.appBody)
-            .foregroundStyle(item.isDue ? Color.forestError : Color.forestText)
+            .foregroundStyle(urgencyColor(urgency))
+        if urgency == .due {
+            Text("maintenance.urgent.message")
+                .font(.appCallout)
+                .foregroundStyle(Color.forestError)
+        }
+    }
+
+    private var summaryCard: some View {
+        SoftCard {
+            Text("maintenance.summary.title")
+                .font(.appHeadline)
+                .foregroundStyle(Color.forestText)
+            summaryRow(
+                "maintenance.summary.year",
+                amount: spend.yearTotal,
+                miles: spend.yearMiles,
+                perMile: spend.yearPerMile
+            )
+            summaryRow(
+                "maintenance.summary.month",
+                amount: spend.monthTotal,
+                miles: spend.monthMiles,
+                perMile: spend.monthPerMile
+            )
+        }
+    }
+
+    private func summaryRow(_ title: LocalizedStringKey, amount: Double, miles: Double, perMile: Double?) -> some View {
+        let system = appState.settings.measurementSystem
+        let rate = perMile.map { USMoneyFormat.currency($0, fractionDigits: 2) } ?? "—"
+        let distance = USMoneyFormat.number(MeasurementUnits.displayDistance(miles, system: system))
+        let money = USMoneyFormat.currency(amount, fractionDigits: 2)
+        return VStack(alignment: .leading, spacing: 2) {
+            Text(title)
+                .font(.appCaption)
+                .foregroundStyle(Color.forestTextSecondary)
+            Text(summaryLine(money: money, miles: distance, perMile: rate, system: system))
+                .font(.appBody)
+                .foregroundStyle(Color.forestText)
+        }
+    }
+
+    private var truckOdometerCard: some View {
+        SoftCard {
+            HStack {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("maintenance.odometer.truck")
+                        .font(.appHeadline)
+                        .foregroundStyle(Color.forestText)
+                    Text(truckReadingLine)
+                        .font(.appBody)
+                        .foregroundStyle(Color.forestTextSecondary)
+                }
+                Spacer()
+                Button("maintenance.odometer.calibrate") { showsCalibration = true }
+                    .buttonStyle(.softSecondary)
+            }
+        }
+    }
+
+    private var truckReadingLine: String {
+        guard let truckOdometer else { return String(localized: "maintenance.odometer.unset") }
+        let system = appState.settings.measurementSystem
+        let reading = USMoneyFormat.number(MeasurementUnits.displayDistance(truckOdometer.reading, system: system))
+        let day = MaintenanceDates.localized(
+            millis: truckOdometer.calibratedAt,
+            locale: AppLocale.locale,
+            calendar: week.calendar
+        )
+        return String(localized: "maintenance.odometer.reading \(reading) \(day)")
+    }
+
+    private var prefilledOdometer: String {
+        guard let reading = truckOdometer?.reading else { return "" }
+        let shown = MeasurementUnits.displayDistance(reading, system: appState.settings.measurementSystem)
+        return UnitEntry.fieldText(shown)
+    }
+
+    private func urgencyColor(_ urgency: MaintenanceUrgency) -> Color {
+        switch urgency {
+        case .onTrack: return Color.forestPrimary
+        case .soon: return Color.forestWarning
+        case .due: return Color.forestError
+        }
     }
 
     private func completedCard(_ task: MaintenanceTask) -> some View {
@@ -302,7 +449,7 @@ struct MaintenanceListView: View {
                     Text(task.title)
                         .font(.appBody)
                         .foregroundStyle(Color.forestText)
-                    Text(task.startDate)
+                    Text(completedDate(task, calendar: week.calendar))
                         .font(.appCaption)
                         .foregroundStyle(Color.forestTextSecondary)
                 }
@@ -341,9 +488,14 @@ struct MaintenanceListView: View {
                                 .foregroundStyle(Color.forestPrimary)
                         }
                     }
-                    Text(visit.serviceDate)
+                    Text(localizedDay(visit.serviceDate, calendar: week.calendar))
                         .font(.appCaption)
                         .foregroundStyle(Color.forestTextSecondary)
+                    if let miles = visit.odometer {
+                        Text(odometerReading(miles))
+                            .font(.appCaption)
+                            .foregroundStyle(Color.forestTextSecondary)
+                    }
                     if visit.lines.count > 1 || !visit.shopName.isEmpty {
                         ForEach(visit.lines) { line in
                             HStack {
@@ -402,9 +554,22 @@ struct MaintenanceListView: View {
             pendingDeletion = MaintenanceDeletion(kind: kind, perform: action)
         } label: {
             Image(systemName: "trash")
-                .foregroundStyle(Color.forestTextSecondary)
+                .foregroundStyle(Color.forestError)
         }
         .accessibilityLabel("action.delete")
+    }
+
+    private var rawEstimates: [Double] {
+        appState.catalog.maintenance
+            .filter { !$0.isCompleted && $0.reminderType == .miles }
+            .map { task in
+                MaintenanceMileage.progress(
+                    task: task,
+                    loads: mileageLoads,
+                    today: Date(),
+                    week: week
+                ).estimatedOdometer ?? 0
+            }
     }
 
     private var todayISO: String {
@@ -549,12 +714,19 @@ struct MaintenanceReceiptIngest {
 
     private static func lines(_ parsed: ServiceReceiptParse) -> [MaintenanceArchiveLineDraft] {
         if !parsed.lineItems.isEmpty {
-            return parsed.lineItems.map {
+            var rows = parsed.lineItems.map {
                 MaintenanceArchiveLineDraft(
                     description: $0.description,
                     amount: MaintenanceArchiveDraft.formatAmount($0.amount)
                 )
             }
+            if let fees = MaintenanceSpend.uncountedFees(items: parsed.lineItems, total: parsed.amount) {
+                rows.append(MaintenanceArchiveLineDraft(
+                    description: String(localized: "maintenance.taxLine"),
+                    amount: MaintenanceArchiveDraft.formatAmount(fees)
+                ))
+            }
+            return rows
         }
         return [
             MaintenanceArchiveLineDraft(
@@ -577,8 +749,45 @@ struct ReceiptPath: Identifiable {
     var id: String { path }
 }
 
-private func serviceDate(_ iso: String) -> String {
-    String(localized: "maintenance.serviceDate \(iso)")
+private func serviceDate(_ iso: String, calendar: Calendar) -> String {
+    String(localized: "maintenance.serviceDate \(localizedDay(iso, calendar: calendar))")
+}
+
+private func dueDateLine(_ iso: String, calendar: Calendar) -> String {
+    String(localized: "maintenance.targetDate \(localizedDay(iso, calendar: calendar))")
+}
+
+private func localizedDay(_ iso: String, calendar: Calendar) -> String {
+    MaintenanceDates.localized(iso, locale: AppLocale.locale, calendar: calendar)
+}
+
+private func completedDate(_ task: MaintenanceTask, calendar: Calendar) -> String {
+    let day: String
+    if let millis = task.completedAt {
+        day = MaintenanceDates.localized(millis: millis, locale: AppLocale.locale, calendar: calendar)
+    } else {
+        day = localizedDay(task.startDate, calendar: calendar)
+    }
+    return String(localized: "maintenance.completedOn \(day)")
+}
+
+private func odometerReading(_ miles: Double) -> String {
+    let shown = USMoneyFormat.number(miles)
+    return String(localized: "maintenance.visit.odometer \(shown)")
+}
+
+private func summaryLine(money: String, miles: String, perMile: String, system: MeasurementSystem) -> String {
+    switch system {
+    case .miles:
+        return String(localized: "maintenance.summary.line \(money) \(miles) \(perMile)")
+    case .kilometers:
+        return String(localized: "maintenance.summary.line.km \(money) \(miles) \(perMile)")
+    }
+}
+
+private enum MaintenancePage: Hashable {
+    case reminders
+    case history
 }
 
 private func odometerLine(_ item: MaintenanceProgress, system: MeasurementSystem) -> String {

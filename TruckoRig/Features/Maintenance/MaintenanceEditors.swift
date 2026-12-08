@@ -3,26 +3,47 @@ import UIKit
 
 /// Shown when a ТО reminder exists and notification permission was refused.
 struct MaintenanceNotificationDeniedCard: View {
+    @AppStorage("truckorig.maintenance.notifyBannerCollapsed") private var collapsed = false
+
     var body: some View {
         SoftCard {
-            Text("maintenance.notify.denied.title")
-                .font(.appHeadline)
-                .foregroundStyle(Color.forestText)
-            Text("maintenance.notify.denied.body")
-                .font(.appCaption)
-                .foregroundStyle(Color.forestTextSecondary)
-            Button("maintenance.notify.settings") {
-                guard let url = URL(string: UIApplication.openSettingsURLString) else { return }
-                UIApplication.shared.open(url)
+            HStack(alignment: .firstTextBaseline) {
+                Image(systemName: "exclamationmark.triangle.fill")
+                    .foregroundStyle(Color.forestWarning)
+                Text("maintenance.notify.denied.title")
+                    .font(.appHeadline)
+                    .foregroundStyle(Color.forestText)
+                Spacer()
+                Button {
+                    collapsed.toggle()
+                } label: {
+                    Image(systemName: collapsed ? "chevron.down" : "chevron.up")
+                        .foregroundStyle(Color.forestTextSecondary)
+                }
+                .accessibilityLabel("maintenance.banner.toggle")
             }
-            .buttonStyle(.softSecondary)
+            if !collapsed {
+                Text("maintenance.notify.denied.body")
+                    .font(.appCaption)
+                    .foregroundStyle(Color.forestTextSecondary)
+                Button("maintenance.notify.settings") {
+                    guard let url = URL(string: UIApplication.openSettingsURLString) else { return }
+                    UIApplication.shared.open(url)
+                }
+                .buttonStyle(.softSecondary)
+            }
         }
+        .overlay(
+            RoundedRectangle(cornerRadius: Spacing.cardRadius, style: .continuous)
+                .strokeBorder(Color.forestWarning, lineWidth: 1)
+        )
     }
 }
 
 /// New or existing mileage or date reminder. Validation matches `MaintenanceTaskDraft`.
 struct MaintenanceTaskEditor: View {
     var existing: MaintenanceTask?
+    var suggestedOdometer: Double?
     var onSave: (MaintenanceTask) throws -> Void
 
     @Environment(\.dismiss) private var dismiss
@@ -103,7 +124,14 @@ struct MaintenanceTaskEditor: View {
     }
 
     private func fillExisting() {
-        guard let existing else { return }
+        guard let existing else {
+            if let suggestedOdometer {
+                odometer = UnitEntry.fieldText(
+                    MeasurementUnits.displayDistance(suggestedOdometer, system: system)
+                )
+            }
+            return
+        }
         let calendar = appState.settings.truckingWeek.calendar
         title = existing.title
         reminderType = existing.reminderType
@@ -193,6 +221,12 @@ struct MaintenanceArchiveEditor: View {
                     text: $draft.serviceName,
                     placeholder: "maintenance.shop.hint"
                 )
+                SoftTextField(
+                    title: UnitCopy.maintenanceOdometer(system),
+                    text: $draft.odometer,
+                    keyboard: .decimalPad,
+                    errorMessage: odometerError
+                )
                 DatePicker("maintenance.when", selection: $serviceDate, displayedComponents: .date)
                 ForEach($draft.lines) { $line in
                     lineFields($line)
@@ -203,7 +237,11 @@ struct MaintenanceArchiveEditor: View {
                 Text(linesTotal(draftTotal))
                     .font(.appHeadline)
                     .foregroundStyle(Color.forestError)
-                if let errorKey {
+                if let errorKey, (
+                    errorKey == "maintenance.error.lines"
+                        || errorKey == "maintenance.error.save"
+                        || errorKey == "maintenance.error.photo"
+                ) {
                     Text(LocalizedStringKey(errorKey))
                         .font(.appCaption)
                         .foregroundStyle(Color.forestError)
@@ -214,6 +252,11 @@ struct MaintenanceArchiveEditor: View {
             .onAppear {
                 let calendar = appState.settings.truckingWeek.calendar
                 serviceDate = MaintenanceMileage.parseDay(draft.serviceDate, calendar: calendar) ?? Date()
+                if let miles = existing?.odometer {
+                    draft.odometer = UnitEntry.fieldText(
+                        MeasurementUnits.displayDistance(miles, system: system)
+                    )
+                }
             }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -277,15 +320,42 @@ struct MaintenanceArchiveEditor: View {
         }
     }
 
+    private var system: MeasurementSystem { appState.settings.measurementSystem }
+
+    private var odometerError: String? {
+        guard draft.validationError() == .invalidOdometer else { return nil }
+        switch system {
+        case .miles:
+            return String(localized: "maintenance.error.odometer")
+        case .kilometers:
+            return String(localized: "maintenance.error.odometer.kilometers")
+        }
+    }
+
     private func lineFields(_ line: Binding<MaintenanceArchiveLineDraft>) -> some View {
-        VStack(alignment: .leading) {
-            SoftTextField(title: "maintenance.line.name", text: line.description)
-            SoftTextField(title: "maintenance.line.price", text: line.amount, keyboard: .decimalPad)
+        let failure = draft.failure(for: line.wrappedValue)
+        return VStack(alignment: .leading) {
+            SoftTextField(
+                title: "maintenance.line.name",
+                text: line.description,
+                errorMessage: failure == .emptyDescription
+                    ? String(localized: "maintenance.error.description")
+                    : nil
+            )
+            SoftTextField(
+                title: "maintenance.line.price",
+                text: line.amount,
+                keyboard: .decimalPad,
+                errorMessage: failure == .invalidAmount
+                    ? String(localized: "maintenance.error.amount")
+                    : nil
+            )
             if draft.lines.count > 1 {
                 Button("action.delete", role: .destructive) {
                     draft.lines.removeAll { $0.id == line.wrappedValue.id }
                 }
                 .font(.appCaption)
+                .foregroundStyle(Color.forestError)
             }
         }
     }
@@ -308,6 +378,7 @@ struct MaintenanceArchiveEditor: View {
         isSaving = true
         let calendar = appState.settings.truckingWeek.calendar
         draft.serviceDate = MaintenanceMileage.isoDay(serviceDate, calendar: calendar)
+        draft.odometer = UnitEntry.storageDistanceText(draft.odometer, system: system)
         if let failure = draft.validationError() {
             isSaving = false
             errorKey = failure.catalogKey
@@ -345,6 +416,7 @@ extension MaintenanceArchiveDraft.Failure {
         case .emptyLines: return "maintenance.error.lines"
         case .emptyDescription: return "maintenance.error.description"
         case .invalidAmount: return "maintenance.error.amount"
+        case .invalidOdometer: return "maintenance.error.odometer"
         }
     }
 }
@@ -358,9 +430,7 @@ struct ReceiptViewer: View {
         NavigationStack {
             Group {
                 if let image = store.receiptImage(relativePath: relativePath) {
-                    Image(uiImage: image)
-                        .resizable()
-                        .scaledToFit()
+                    ReceiptZoom(image: image)
                         .accessibilityLabel("maintenance.receipt.photo")
                 } else {
                     Text("maintenance.error.save")
@@ -547,5 +617,115 @@ struct MaintenanceDoneSheet: View {
             onDone(miles)
         }
         dismiss()
+    }
+}
+
+/// Pinch and pan for a receipt. The close button stays in the navigation bar.
+struct ReceiptZoom: UIViewRepresentable {
+    var image: UIImage
+
+    func makeUIView(context: Context) -> ReceiptZoomView {
+        ReceiptZoomView(image: image)
+    }
+
+    func updateUIView(_ view: ReceiptZoomView, context: Context) {
+        view.imageView.image = image
+    }
+}
+
+final class ReceiptZoomView: UIScrollView, UIScrollViewDelegate {
+    let imageView = UIImageView()
+
+    init(image: UIImage) {
+        super.init(frame: .zero)
+        delegate = self
+        minimumZoomScale = 1
+        maximumZoomScale = 5
+        bouncesZoom = true
+        showsHorizontalScrollIndicator = false
+        showsVerticalScrollIndicator = false
+        backgroundColor = .clear
+        imageView.image = image
+        imageView.contentMode = .scaleAspectFit
+        addSubview(imageView)
+    }
+
+    required init?(coder: NSCoder) { nil }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        if zoomScale <= 1 {
+            imageView.frame = bounds
+            contentSize = bounds.size
+        }
+    }
+
+    func viewForZooming(in scrollView: UIScrollView) -> UIView? { imageView }
+}
+
+/// One dash reading. Every miles reminder picks up the deadhead from this offset.
+struct MaintenanceCalibrationSheet: View {
+    var estimates: [Double]
+    var onSave: (TruckOdometerState) throws -> Void
+
+    @Environment(AppState.self) private var appState
+    @Environment(\.dismiss) private var dismiss
+    @State private var reading = ""
+    @State private var errorKey: String?
+    @State private var isSaving = false
+
+    private var system: MeasurementSystem { appState.settings.measurementSystem }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Text("maintenance.odometer.calibrateHint")
+                    .font(.appBody)
+                    .foregroundStyle(Color.forestText)
+                SoftTextField(
+                    title: UnitCopy.maintenanceOdometer(system),
+                    text: $reading,
+                    keyboard: .decimalPad
+                )
+                if let errorKey {
+                    Text(LocalizedStringKey(errorKey))
+                        .font(.appCaption)
+                        .foregroundStyle(Color.forestError)
+                }
+            }
+            .navigationTitle("maintenance.odometer.calibrate")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("action.cancel") { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("action.save") { save() }
+                        .disabled(isSaving)
+                }
+            }
+        }
+    }
+
+    private func save() {
+        if isSaving { return }
+        let stored = UnitEntry.commitDistance(text: reading, originalMiles: nil, system: system)
+        guard let stored, stored >= 0 else {
+            errorKey = UnitCopy.maintenanceOdometerError(system)
+            return
+        }
+        isSaving = true
+        let state = TruckOdometerCalibration.calibrate(
+            dashMiles: stored,
+            appEstimates: estimates,
+            nowMillis: Int64(Date().timeIntervalSince1970 * 1000)
+        )
+        do {
+            try onSave(state)
+            dismiss()
+        } catch {
+            isSaving = false
+            errorKey = "maintenance.error.save"
+        }
     }
 }
