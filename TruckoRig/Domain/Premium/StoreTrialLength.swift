@@ -42,9 +42,9 @@ public struct StoreTrialLength: Equatable, Sendable {
         }
     }
 
-    /// 7-day free trial on `premium_monthly_subscription` (decision 29.11.2026).
-    public static let monthlyFallback = StoreTrialLength(value: 7, unit: .day)
-    /// 14-day free trial on `premium_yearly_subscription` (decision 29.11.2026).
+    /// 14-day free trial on both plans (owner decision 8.12.2026).
+    public static let monthlyFallback = StoreTrialLength(value: 14, unit: .day)
+    /// 14-day free trial on `premium_yearly_subscription`. Same length as monthly.
     public static let annualFallback = StoreTrialLength(value: 14, unit: .day)
 
     public static func fallback(for plan: PremiumPlan) -> StoreTrialLength {

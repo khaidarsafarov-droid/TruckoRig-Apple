@@ -121,6 +121,9 @@ final class PremiumController {
             markOfferHandled()
         } else {
             trialStart = FirstLaunchStore().ensure()
+            #if !SIDELOAD
+            subscriptionActive = store.cachedEntitled()
+            #endif
         }
     }
 
@@ -230,8 +233,16 @@ final class PremiumController {
 
     func refresh() async {
         let loaded = (try? await gateway.loadCatalog()) ?? catalog
-        let entitlement = try? await gateway.currentEntitlement()
-        await apply(entitlement: entitlement, catalog: loaded, now: now())
+        do {
+            let entitlement = try await gateway.currentEntitlement()
+            await apply(entitlement: entitlement, catalog: loaded, now: now())
+        } catch {
+            // The store did not answer. Keep the last confirmed entitlement.
+            subscriptionActive = store.cachedEntitled()
+            didRefresh = true
+            lastCheck = now()
+            revision += 1
+        }
     }
 
     /// Launch and every return to the foreground. Catches refunds and expiries on the next resume.
@@ -260,6 +271,7 @@ final class PremiumController {
             ?? entitlement?.displayPrice
         if let entitlement, entitlement.isActive {
             subscriptionActive = true
+            store.setCachedEntitled(true)
             activePlan = entitlement.plan
             markOfferHandled()
             let trialEnd = StoreKitTrialEnd.date(from: entitlement.facts)
@@ -271,6 +283,7 @@ final class PremiumController {
             }
         } else {
             subscriptionActive = false
+            store.setCachedEntitled(false)
             activePlan = nil
             await cancelPendingReminder()
             store.clearActiveTrial()
@@ -292,6 +305,8 @@ final class PremiumController {
             case .unavailable:
                 purchaseError = String(localized: "premium.purchase.unavailable", locale: localeProvider())
             }
+        } catch is CancellationError {
+            return
         } catch {
             purchaseError = String(localized: "premium.purchase.unavailable", locale: localeProvider())
         }
@@ -302,6 +317,8 @@ final class PremiumController {
         do {
             try await gateway.restore()
             await refresh()
+        } catch is CancellationError {
+            return
         } catch {
             purchaseError = String(localized: "premium.purchase.unavailable", locale: localeProvider())
         }
@@ -351,7 +368,7 @@ final class PremiumController {
                     title: String(localized: "premium.reminder.title", locale: locale),
                     body: PremiumCopy.reminderBody(
                         trialEnd: end,
-                        price: state.formattedPrice,
+                        price: activePlan.flatMap { catalog.displayPrice(for: $0) } ?? state.formattedPrice,
                         plan: activePlan,
                         locale: locale
                     ),

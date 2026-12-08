@@ -89,7 +89,7 @@ public struct TrialReminderDecision: Equatable, Sendable {
 }
 
 /// Two days before the store trial ends, while Premium is still active.
-/// A 14-day offer reminds on day 12; a 7-day offer reminds on day 5.
+/// Both plans are 14 days, so the reminder is day 12.
 public enum TrialReminderPolicy {
     public static let lead: TimeInterval = 2 * 24 * 60 * 60
 

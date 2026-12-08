@@ -33,7 +33,7 @@ struct PremiumCatalog: Equatable, Sendable {
         }
     }
 
-    /// Trial length to print for a plan: StoreKit's when known, else 7 days (month) / 14 days (year).
+    /// Trial length to print for a plan: StoreKit's when known, else 14 days on both plans.
     func trialLength(for plan: PremiumPlan) -> StoreTrialLength {
         switch plan {
         case .monthly: return StoreTrialLength.resolved(monthlyTrial, plan: .monthly)
