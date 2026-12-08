@@ -613,6 +613,22 @@ final class AppState {
         reloadJournal(.profile)
     }
 
+    /// Same write as `saveProfile`, with the SQLCipher call off the main actor.
+    @discardableResult
+    func saveProfileOffMain(_ profile: DriverProfile) async -> Bool {
+        profile.updatedAt = Date()
+        let database = persistence.database
+        do {
+            try await Task.detached(priority: .userInitiated) {
+                try database.save(profile)
+            }.value
+        } catch {
+            return false
+        }
+        reloadJournal(.profile)
+        return true
+    }
+
     /// Exactly one profile row; created lazily on first launch.
     /// Copies equipment, deadhead and dispute flags that older restores kept only in the backup book.
     private func hydrateImportedLoadFields() {

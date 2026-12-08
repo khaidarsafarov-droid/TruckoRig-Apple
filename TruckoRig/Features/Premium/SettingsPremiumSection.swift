@@ -128,11 +128,11 @@ struct PremiumPaywallSheet: View {
     var body: some View {
         let premium = appState.premium
         PaywallView(
-            priceText: premium.displayPrice,
+            priceText: premium.displayPrice ?? TelegramOnboardingFlow.monthlyFallback,
             includesFreeMonth: premium.includesFreeMonth,
-            isLoading: !premium.didRefresh,
+            isLoading: false,
             entry: entry,
-            annualPriceText: premium.annualDisplayPrice,
+            annualPriceText: premium.annualDisplayPrice ?? TelegramOnboardingFlow.yearlyFallback,
             annualIncludesFreeMonth: premium.includesFreeMonth(for: .annual),
             annualSavingsPercent: premium.annualSavingsPercent,
             annualPerMonthText: premium.annualPerMonthDisplayPrice,

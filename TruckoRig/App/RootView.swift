@@ -99,7 +99,12 @@ struct RootView: View {
                     appState.icloud.start()
                     Task { await appState.premium.refreshIfStale() }
                 } else if phase == .background {
-                    appState.lock.lockIfEnabled(appState.settings.appLockEnabled)
+                    if appState.settings.appLockEnabled, !AppLock.isAvailable {
+                        appState.settings.appLockEnabled = false
+                        appState.lock.clear()
+                    } else {
+                        appState.lock.lockIfEnabled(appState.settings.appLockEnabled)
+                    }
                     TelegramBackgroundRegistrar.submit()
                     ICloudBackgroundRegistrar.submit()
                     appState.icloud.syncOnBackground()

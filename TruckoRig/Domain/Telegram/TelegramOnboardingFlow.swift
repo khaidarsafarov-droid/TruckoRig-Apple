@@ -22,10 +22,15 @@ public enum TelegramOnboardingFlow {
         return premiumUnlocked ? .token : .premium
     }
 
+    /// List prices shown until StoreKit returns the live offer. Always include the period.
+    public static let monthlyFallback = "$4.99"
+    public static let yearlyFallback = "$49.99"
+
     /// Price line under the Premium note. The free trial is named only when the store offer
-    /// really starts with one. Nil while the store has not returned a price.
-    public static func priceNote(displayPrice: String?, includesFreeTrial: Bool) -> TelegramOnboardingPriceNote? {
-        guard let price = displayPrice?.trimmingCharacters(in: .whitespaces), !price.isEmpty else { return nil }
+    /// really starts with one. A missing store price falls back to the monthly list price.
+    public static func priceNote(displayPrice: String?, includesFreeTrial: Bool) -> TelegramOnboardingPriceNote {
+        let trimmed = displayPrice?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        let price = trimmed.isEmpty ? monthlyFallback : trimmed
         return includesFreeTrial ? .trial(price: price) : .price(price)
     }
 }
