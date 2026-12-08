@@ -29,6 +29,72 @@ public enum DieselPurchaseMath {
         if gap <= 0 { return 0 }
         return gap * gallons
     }
+
+    /// What the diesel editor writes. A blank pump price is filled from gallons and the receipt
+    /// total. A typed total is kept even when it is not exactly gallons times the pump price.
+    public static func commit(
+        gallons: Double,
+        pricePerGallon: Double,
+        discountPricePerGallon: Double,
+        totalCost: Double
+    ) -> Result<DieselFillDraft, DieselFormError> {
+        let price = pricePerGallon > 0
+            ? pricePerGallon
+            : (gallons > 0 && totalCost > 0 ? totalCost / gallons : 0)
+        let discountText = discountPricePerGallon > 0
+            ? DieselReceiptExtractor.formatField(discountPricePerGallon)
+            : ""
+        let priceText = price > 0 ? DieselReceiptExtractor.formatField(price) : ""
+        let gallonsText = gallons > 0 ? DieselReceiptExtractor.formatField(gallons) : ""
+        if let failure = DieselFormValidation.validate(
+            gallonsText: gallonsText,
+            priceText: priceText,
+            discountText: discountText
+        ) {
+            return .failure(failure)
+        }
+        let discount = discountPricePerGallon > 0 ? discountPricePerGallon : nil
+        let paid: Double
+        if totalCost > 0 {
+            paid = totalCost
+        } else if let computed = paidTotal(
+            gallons: gallons,
+            pricePerGallon: price,
+            discountPricePerGallon: discount
+        ) {
+            paid = computed
+        } else {
+            return .failure(.amount)
+        }
+        return .success(
+            DieselFillDraft(
+                gallons: gallons,
+                pricePerGallon: price,
+                discountPricePerGallon: discount,
+                totalCost: paid
+            )
+        )
+    }
+}
+
+/// Gallons, the price actually stored, and the receipt total for one fill.
+public struct DieselFillDraft: Equatable, Sendable {
+    public var gallons: Double
+    public var pricePerGallon: Double
+    public var discountPricePerGallon: Double?
+    public var totalCost: Double
+
+    public init(
+        gallons: Double,
+        pricePerGallon: Double,
+        discountPricePerGallon: Double?,
+        totalCost: Double
+    ) {
+        self.gallons = gallons
+        self.pricePerGallon = pricePerGallon
+        self.discountPricePerGallon = discountPricePerGallon
+        self.totalCost = totalCost
+    }
 }
 
 /// What the diesel form rejects before it writes a row. Strings live in the UI layer.

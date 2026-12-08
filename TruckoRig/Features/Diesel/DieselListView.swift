@@ -492,47 +492,49 @@ struct DieselEditorView: View {
     }
 
     private func save() {
-        let discountText = discountPrice > 0 ? DieselReceiptExtractor.formatField(discountPrice) : ""
-        let priceText = pricePerGallon > 0 ? DieselReceiptExtractor.formatField(pricePerGallon) : ""
-        if let failure = DieselFormValidation.validate(
-            gallonsText: gallons > 0 ? DieselReceiptExtractor.formatField(gallons) : "",
-            priceText: priceText,
-            discountText: discountText
+        let drafted: DieselFillDraft
+        switch DieselPurchaseMath.commit(
+            gallons: gallons,
+            pricePerGallon: pricePerGallon,
+            discountPricePerGallon: discountPrice,
+            totalCost: totalCost
         ) {
+        case .failure(let failure):
             errorMessage = String(localized: message(for: failure))
             return
+        case .success(let draft):
+            drafted = draft
         }
         let repository = appState.financeRepository()
         let odometer = commitOdometer()
         let normalizedState = state.trimmed.isEmpty ? nil : USStates.normalize(state)
-        let paid = paidTotal ?? totalCost
         let fileName = storedReceipt()
         do {
             if let fill {
                 try repository.update(
                     fill,
-                    gallons: gallons,
-                    totalCost: paid,
-                    pricePerGallon: pricePerGallon,
+                    gallons: drafted.gallons,
+                    totalCost: drafted.totalCost,
+                    pricePerGallon: drafted.pricePerGallon,
                     location: location,
                     state: normalizedState,
                     date: date,
                     odometer: odometer,
-                    discountPricePerGallon: discountPrice > 0 ? discountPrice : nil,
+                    discountPricePerGallon: drafted.discountPricePerGallon,
                     rawText: rawText,
                     receiptFileName: fileName,
                     sourceFileName: sourceFileName
                 )
             } else {
                 try repository.addDiesel(
-                    gallons: gallons,
-                    totalCost: paid,
-                    pricePerGallon: pricePerGallon,
+                    gallons: drafted.gallons,
+                    totalCost: drafted.totalCost,
+                    pricePerGallon: drafted.pricePerGallon,
                     location: location,
                     state: normalizedState,
                     date: date,
                     odometer: odometer,
-                    discountPricePerGallon: discountPrice > 0 ? discountPrice : nil,
+                    discountPricePerGallon: drafted.discountPricePerGallon,
                     rawText: rawText,
                     receiptFileName: fileName,
                     sourceFileName: sourceFileName
