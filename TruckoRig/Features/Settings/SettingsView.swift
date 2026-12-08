@@ -563,11 +563,11 @@ private enum BackupConfirm: Identifiable {
 /// Grouped settings rows stay on the Midnight & Gold card instead of the system light fill.
 enum SettingsChrome {
     static func install() {
-        UITableView.appearance().backgroundColor = UIColor.adaptive(
+        UITableView.appearance().backgroundColor = CabinUIColors.adaptive(
             light: ThemePalette.backgroundLight,
             dark: ThemePalette.backgroundDark
         )
-        UITableViewCell.appearance().backgroundColor = UIColor.adaptive(
+        UITableViewCell.appearance().backgroundColor = CabinUIColors.adaptive(
             light: ThemePalette.surfaceLight,
             dark: ThemePalette.surfaceDark
         )
