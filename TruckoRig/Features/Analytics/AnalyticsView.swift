@@ -518,6 +518,9 @@ struct AnalyticsView: View {
     private func share(as format: String) {
         let labels = exportLabels()
         let system = appState.settings.measurementSystem
+        let summary = AnalyticsExportUnits.summary(page.summary, system: system)
+        let finance = AnalyticsExportUnits.finance(page.finance, system: system)
+        let weeks = AnalyticsExportUnits.weeks(page.weeks, system: system)
         let routes = page.routes.map {
             AnalyticsReportRoute(
                 label: $0.label,
@@ -531,22 +534,24 @@ struct AnalyticsView: View {
         let body: String
         if format == "csv" {
             body = AnalyticsReportBuilder.csv(
-                summary: page.summary,
-                finance: page.finance,
-                weeks: page.weeks,
+                summary: summary,
+                finance: finance,
+                weeks: weeks,
                 routes: routes,
                 days: days,
                 labels: labels
             )
         } else {
             body = AnalyticsReportBuilder.readableText(
-                summary: page.summary,
-                finance: page.finance,
-                weeks: page.weeks,
+                summary: summary,
+                finance: finance,
+                weeks: weeks,
                 routes: routes,
                 days: days,
                 labels: labels,
-                distance: { USMoneyFormat.miles($0, system: system) }
+                distance: { shown in
+                    "\(USMoneyFormat.number(shown)) \(system.distanceSymbol)"
+                }
             )
         }
         let name = AnalyticsReportBuilder.fileName(
