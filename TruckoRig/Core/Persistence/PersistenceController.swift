@@ -50,7 +50,7 @@ enum JournalKeyLoss {
 final class PersistenceController {
 
     private(set) var scope: AccountScope
-    let database: AppDatabase
+    private(set) var database: AppDatabase
     /// Set when the on-disk store could not be opened or the SwiftData copy failed.
     private(set) var storeFailure: String?
     /// True when this run uses a throwaway in-memory database: nothing entered is saved.
@@ -96,6 +96,52 @@ final class PersistenceController {
         self.storeFailure = failure
         self.isEphemeral = ephemeral
         self.recoveredFromKeyLoss = recovered
+    }
+
+    /// Opens the file again after a failure that may have been temporary.
+    @discardableResult
+    func retryOpen() -> Bool {
+        guard isEphemeral else { return true }
+        do {
+            let opened = try openFile()
+            database = opened
+            isEphemeral = false
+            storeFailure = nil
+            return true
+        } catch {
+            storeFailure = error.localizedDescription
+            return false
+        }
+    }
+
+    /// Moves the damaged file aside, after the driver confirms, and opens a new journal.
+    /// The old file stays on disk. Loads can come back from iCloud or a backup file.
+    @discardableResult
+    func recoverCorruptStore() -> Bool {
+        guard isEphemeral else { return false }
+        do {
+            let url = try AccountScopedContainer.databaseURL(for: scope)
+            if JournalKeyLoss.journalExists(at: url) {
+                try JournalKeyLoss.moveAside(databaseURL: url)
+            }
+            let opened = try openFile()
+            database = opened
+            isEphemeral = false
+            storeFailure = nil
+            recoveredFromKeyLoss = true
+            return true
+        } catch {
+            storeFailure = error.localizedDescription
+            AppLog.persistence.error("Corrupt journal recovery failed: \(error.localizedDescription, privacy: .public)")
+            return false
+        }
+    }
+
+    private func openFile() throws -> AppDatabase {
+        let url = try AccountScopedContainer.databaseURL(for: scope)
+        let keychain = DatabasePassphraseStore(account: scope.storeKey)
+        let passphrase = try keychain.getOrCreate()
+        return try AppDatabase.open(at: url, passphrase: passphrase)
     }
 
     /// Preview / test store. Does not touch the Keychain or the SwiftData file.

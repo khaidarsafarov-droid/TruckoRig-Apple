@@ -4991,6 +4991,42 @@
         }
       }
     },
+    "error.store.recover": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Start a new journal" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Empezar un diario nuevo" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Начать новый журнал" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Commencer un nouveau journal" } }
+      }
+    },
+    "error.store.recover.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The damaged file is kept next to the new journal. Restore loads from iCloud or a backup file. Notes typed into this temporary journal are not saved." } },
+        "es": { "stringUnit": { "state": "translated", "value": "El archivo dañado se conserva junto al diario nuevo. Restaura los viajes desde iCloud o un archivo de copia. Lo escrito en este diario temporal no se guarda." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Повреждённый файл сохранится рядом с новым журналом. Рейсы можно вернуть из iCloud или файла копии. Записи из временного журнала не сохранятся." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Le fichier endommagé est conservé à côté du nouveau journal. Restaurez les voyages depuis iCloud ou un fichier de sauvegarde. Ce qui a été saisi dans ce journal temporaire n'est pas enregistré." } }
+      }
+    },
+    "error.store.recover.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Replace the damaged journal?" } },
+        "es": { "stringUnit": { "state": "translated", "value": "¿Reemplazar el diario dañado?" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Заменить повреждённый журнал?" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Remplacer le journal endommagé ?" } }
+      }
+    },
+    "error.store.retry": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Try again" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Reintentar" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Повторить" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Réessayer" } }
+      }
+    },
     "error.store.recovered": {
       "extractionState": "manual",
       "localizations": {
