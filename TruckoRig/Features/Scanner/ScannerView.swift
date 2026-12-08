@@ -41,30 +41,15 @@ struct ScannerView: View {
                         self.pending?.category = category
                     },
                     onSave: { Task { await persist(finishAfter: attached) } },
-                    onShare: {
-                        Task {
-                            await persist(finishAfter: false)
-                            shareURL = pending?.fileURL
-                            if shareURL != nil { isSharing = true }
-                        }
-                    },
+                    onShare: { shareCurrent() },
                     onSaveToFiles: {
                         shareURL = pending.fileURL
                         isSharing = true
                         Task { await persist(finishAfter: false) }
                     },
-                    onAddAnother: {
-                        isPresentingScanner = false
-                        Task { @MainActor in isPresentingScanner = true }
-                    },
+                    onAddAnother: { presentScannerAgain() },
                     onLibrary: { showLibrary = true },
-                    onClose: {
-                        if pending?.savedToDatabase == true {
-                            dismiss()
-                        } else {
-                            confirmLeave = true
-                        }
-                    }
+                    onClose: { closeResults() }
                 )
             } else if VNDocumentCameraViewController.isSupported {
                 EmptyStateView(
@@ -152,6 +137,27 @@ struct ScannerView: View {
             actions: { Button("action.ok") {} },
             message: { Text(statusMessage ?? "") }
         )
+    }
+
+    private func shareCurrent() {
+        Task {
+            await persist(finishAfter: false)
+            shareURL = pending?.fileURL
+            if shareURL != nil { isSharing = true }
+        }
+    }
+
+    private func presentScannerAgain() {
+        isPresentingScanner = false
+        Task { @MainActor in isPresentingScanner = true }
+    }
+
+    private func closeResults() {
+        if pending?.savedToDatabase == true {
+            dismiss()
+        } else {
+            confirmLeave = true
+        }
     }
 
     private func accept(_ images: [UIImage]) async {
