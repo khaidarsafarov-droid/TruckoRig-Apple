@@ -43,13 +43,18 @@ struct SettingsJournalExport: View {
                 isCancelled: load.isCancelled
             )
         }
-        let csv = CSVExportParser.csv(from: records)
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent("TruckoRig-loads.csv")
-        do {
-            try csv.write(to: url, atomically: true, encoding: .utf8)
-            shareFile = SharedCSV(url: url)
-        } catch {
-            errorMessage = error.localizedDescription
+        Task {
+            do {
+                let url = try await Task.detached(priority: .userInitiated) {
+                    let csv = CSVExportParser.csv(from: records)
+                    let url = FileManager.default.temporaryDirectory.appendingPathComponent("TruckoRig-loads.csv")
+                    try csv.write(to: url, atomically: true, encoding: .utf8)
+                    return url
+                }.value
+                shareFile = SharedCSV(url: url)
+            } catch {
+                errorMessage = error.localizedDescription
+            }
         }
     }
 }
