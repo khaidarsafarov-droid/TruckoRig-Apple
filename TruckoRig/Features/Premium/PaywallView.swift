@@ -43,7 +43,7 @@ struct PaywallView: View {
     var annualSavingsPercent: Int? = nil
     /// Yearly price ÷ 12, formatted with the product's price style.
     var annualPerMonthText: String? = nil
-    /// StoreKit trial lengths; `nil` uses the fallback (7 days month, 14 days year).
+    /// StoreKit trial lengths; `nil` uses the 14-day fallback on both plans.
     var trialLength: StoreTrialLength? = nil
     var annualTrialLength: StoreTrialLength? = nil
     /// Home-indicator (or test) inset. `nil` reads the safe area.
