@@ -499,6 +499,7 @@ struct MaintenanceListView: View {
 }
 
 /// Copies a receipt into app storage at a display size and reads it.
+@MainActor
 struct MaintenanceReceiptIngest {
     var appState: AppState
 
