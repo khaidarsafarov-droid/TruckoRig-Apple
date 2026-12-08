@@ -17095,6 +17095,168 @@
         "fr": { "stringUnit": { "state": "translated", "value": "Compteur %@" } }
       }
     },
+    "maintenance.byMilesOrDate": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Miles or date" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Millas o fecha" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Мили или дата" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Milles ou date" } }
+      }
+    },
+    "maintenance.category.airDryer": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Air dryer" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Secador de aire" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Осушитель воздуха" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Dessiccateur d'air" } }
+      }
+    },
+    "maintenance.category.dot": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "DOT inspection" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Inspección DOT" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Осмотр DOT" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Inspection DOT" } }
+      }
+    },
+    "maintenance.category.dpf": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "DPF" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Filtro DPF" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Сажевый фильтр" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Filtre DPF" } }
+      }
+    },
+    "maintenance.category.oil": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Oil change" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Cambio de aceite" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Замена масла" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Vidange" } }
+      }
+    },
+    "maintenance.category.pm": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "PM service" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Servicio PM" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Плановое ТО" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Entretien PM" } }
+      }
+    },
+    "maintenance.category.tires": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Tires" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Llantas" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Шины" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Pneus" } }
+      }
+    },
+    "maintenance.export.pdf": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Export PDF" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Exportar PDF" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Экспорт PDF" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Exporter en PDF" } }
+      }
+    },
+    "maintenance.export.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Maintenance history" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Historial de mantenimiento" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "История ТО" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Historique d'entretien" } }
+      }
+    },
+    "maintenance.filter.allCategories": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "All categories" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Todas las categorías" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Все категории" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Toutes les catégories" } }
+      }
+    },
+    "maintenance.filter.allYears": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "All years" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Todos los años" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Все годы" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Toutes les années" } }
+      }
+    },
+    "maintenance.filter.category": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Category" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Categoría" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Категория" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Catégorie" } }
+      }
+    },
+    "maintenance.filter.none": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "No category" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Sin categoría" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Без категории" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Sans catégorie" } }
+      }
+    },
+    "maintenance.filter.year": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Year" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Año" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Год" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Année" } }
+      }
+    },
+    "maintenance.notes": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Notes / warranty" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Notas / garantía" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Заметки / гарантия" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Notes / garantie" } }
+      }
+    },
+    "maintenance.notes.hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Invoice number, warranty" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Número de factura, garantía" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Номер счёта, гарантия" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Numéro de facture, garantie" } }
+      }
+    },
+    "maintenance.search": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Search" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Buscar" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Поиск" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Recherche" } }
+      }
+    },
+    "maintenance.search.hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Shop, job, or note" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Taller, trabajo o nota" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Сервис, работа или заметка" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Atelier, travail ou note" } }
+      }
+    },
     "maintenance.error.save": {
       "extractionState": "manual",
       "localizations": {

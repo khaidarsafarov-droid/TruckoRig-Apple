@@ -4,6 +4,8 @@ import Foundation
 public enum MaintenanceReminderType: String, Codable, Sendable, Equatable {
     case miles = "MILES"
     case date = "DATE"
+    /// Whichever comes first: the mile interval or the due date.
+    case milesOrDate = "MILES_OR_DATE"
 }
 
 /// One ТО reminder. Field names match Android `MaintenanceTask`.
@@ -69,6 +71,10 @@ public struct MaintenanceArchiveEntry: Equatable, Identifiable, Sendable {
     public var createdAt: Int64
     /// Dash reading when the work was done. Nil on rows saved before calibration.
     public var odometer: Double?
+    /// Invoice number, warranty, or anything else the driver wants on the visit.
+    public var notes: String?
+    /// Stable category id such as `oil` or `dot`. Nil when the driver did not pick one.
+    public var category: String?
 
     public init(
         id: String = UUID().uuidString,
@@ -79,7 +85,9 @@ public struct MaintenanceArchiveEntry: Equatable, Identifiable, Sendable {
         photoPath: String? = nil,
         ocrText: String? = nil,
         createdAt: Int64 = 0,
-        odometer: Double? = nil
+        odometer: Double? = nil,
+        notes: String? = nil,
+        category: String? = nil
     ) {
         self.id = id
         self.serviceName = serviceName
@@ -90,6 +98,8 @@ public struct MaintenanceArchiveEntry: Equatable, Identifiable, Sendable {
         self.ocrText = ocrText
         self.createdAt = createdAt
         self.odometer = odometer
+        self.notes = notes
+        self.category = category
     }
 }
 
@@ -139,6 +149,8 @@ public struct MaintenanceVisit: Equatable, Sendable {
     public var total: Double { lines.reduce(MoneyCents.zero) { $0 + $1.amount }.dollars }
     public var ids: [String] { lines.map(\.id) }
     public var odometer: Double? { lines.compactMap(\.odometer).first }
+    public var notes: String? { lines.compactMap(\.notes).first { !$0.isEmpty } }
+    public var category: String? { lines.compactMap(\.category).first { !$0.isEmpty } }
 
     public init(
         shopName: String,

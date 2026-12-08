@@ -21,6 +21,11 @@ struct MaintenanceListView: View {
     @State private var page = MaintenancePage.reminders
     @State private var truckOdometer: TruckOdometerState?
     @State private var showsCalibration = false
+    @State private var historyText = ""
+    @State private var historyYear: Int?
+    @State private var historyCategory: String?
+    @State private var maintenanceDay = Date()
+    @State private var sharePDF: ExportedBackup?
 
     private var week: TruckingWeek { appState.settings.truckingWeek }
 
@@ -32,7 +37,7 @@ struct MaintenanceListView: View {
                 MaintenanceMileage.progress(
                     task: task,
                     loads: loads,
-                    today: Date(),
+                    today: maintenanceDay,
                     week: week,
                     untrackedMiles: TruckOdometerCalibration.untrackedMiles(
                         taskStart: task.startDate,
@@ -47,8 +52,15 @@ struct MaintenanceListView: View {
         MaintenanceSpend.summary(
             entries: appState.catalog.maintenanceArchive,
             loads: mileageLoads,
-            today: Date(),
+            today: maintenanceDay,
             calendar: week.calendar
+        )
+    }
+
+    private var filteredVisits: [MaintenanceVisit] {
+        MaintenanceHistory.matching(
+            visits,
+            query: MaintenanceHistoryQuery(text: historyText, year: historyYear, categoryID: historyCategory)
         )
     }
 
@@ -95,6 +107,15 @@ struct MaintenanceListView: View {
         }
         .forestBackground()
         .navigationTitle("screen.maintenance")
+        .task(id: maintenanceDay) {
+            let calendar = week.calendar
+            let next = calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: Date())) ?? Date()
+            let delay = next.timeIntervalSinceNow
+            if delay > 1 {
+                try? await Task.sleep(nanoseconds: UInt64(delay * 1_000_000_000))
+            }
+            maintenanceDay = Date()
+        }
         .onAppear {
             truckOdometer = try? appState.persistence.database.truckOdometer()
             openSharedOrPendingReceipt()
@@ -159,6 +180,9 @@ struct MaintenanceListView: View {
                 truckOdometer = state
             }
         }
+        .sheet(item: $sharePDF) { exported in
+            ShareSheet(items: [exported.url])
+        }
         .alert("maintenance.error.photo", isPresented: $photoError) {
             Button("action.ok") {}
         }
@@ -218,20 +242,27 @@ struct MaintenanceListView: View {
             Text("maintenance.archive.hint")
                 .font(.appCaption)
                 .foregroundStyle(Color.forestTextSecondary)
+            historyFilters
+            HStack {
+                Spacer()
+                Button("maintenance.export.pdf") { exportHistory() }
+                    .buttonStyle(.softSecondary)
+                    .disabled(filteredVisits.isEmpty)
+            }
             if isReadingReceipt {
                 ProgressView()
                 Text("maintenance.ocr")
                     .font(.appCaption)
                     .foregroundStyle(Color.forestTextSecondary)
             }
-            if visits.isEmpty {
+            if filteredVisits.isEmpty {
                 empty("maintenance.empty.archive", action: "maintenance.empty.addVisit") {
                     editingVisit = nil
                     archiveSeed = MaintenanceArchiveDraft(serviceDate: todayISO, odometer: prefilledOdometer)
                     showsArchiveEditor = true
                 }
             } else {
-                ForEach(visits, id: \.ids) { visit in
+                ForEach(filteredVisits, id: \.ids) { visit in
                     visitCard(visit)
                 }
             }
@@ -250,6 +281,46 @@ struct MaintenanceListView: View {
                     .foregroundStyle(Color.forestPrimary)
             }
             .accessibilityLabel(title)
+        }
+    }
+
+    private var historyFilters: some View {
+        VStack(alignment: .leading, spacing: Spacing.tight) {
+            SoftTextField(title: "maintenance.search", text: $historyText, placeholder: "maintenance.search.hint")
+            HStack {
+                Menu {
+                    Button("maintenance.filter.allYears") { historyYear = nil }
+                    ForEach(MaintenanceHistory.years(in: visits), id: \.self) { year in
+                        Button(String(year)) { historyYear = year }
+                    }
+                } label: {
+                    Text(historyYear.map(String.init) ?? String(localized: "maintenance.filter.year"))
+                        .font(.appCaption)
+                }
+                Menu {
+                    Button("maintenance.filter.allCategories") { historyCategory = nil }
+                    ForEach(MaintenanceHistory.categories) { category in
+                        Button(categoryTitle(category.id)) { historyCategory = category.id }
+                    }
+                } label: {
+                    Text(historyCategory.map(categoryTitle) ?? String(localized: "maintenance.filter.category"))
+                        .font(.appCaption)
+                }
+            }
+        }
+    }
+
+    private func exportHistory() {
+        let data = MaintenanceHistoryPDF.data(
+            visits: filteredVisits,
+            title: String(localized: "maintenance.export.title")
+        )
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("maintenance-history.pdf")
+        do {
+            try data.write(to: url, options: .atomic)
+            sharePDF = ExportedBackup(url: url)
+        } catch {
+            photoError = true
         }
     }
 
@@ -291,7 +362,7 @@ struct MaintenanceListView: View {
             Text(serviceDate(item.task.startDate, calendar: week.calendar))
                 .font(.appCaption)
                 .foregroundStyle(Color.forestTextSecondary)
-            if item.task.reminderType == .date, let due = item.task.dueDate {
+            if item.task.reminderType != .miles, let due = item.task.dueDate {
                 Text(dueDateLine(due, calendar: week.calendar))
                     .font(.appCaption)
                     .foregroundStyle(Color.forestTextSecondary)
@@ -300,6 +371,9 @@ struct MaintenanceListView: View {
             case .miles:
                 milesBody(item, urgency: urgency)
             case .date:
+                dateBody(item)
+            case .milesOrDate:
+                milesBody(item, urgency: urgency)
                 dateBody(item)
             }
             HStack {
@@ -496,6 +570,11 @@ struct MaintenanceListView: View {
                             .font(.appCaption)
                             .foregroundStyle(Color.forestTextSecondary)
                     }
+                    if let notes = visit.notes, !notes.isEmpty {
+                        Text(notes)
+                            .font(.appCaption)
+                            .foregroundStyle(Color.forestTextSecondary)
+                    }
                     if visit.lines.count > 1 || !visit.shopName.isEmpty {
                         ForEach(visit.lines) { line in
                             HStack {
@@ -566,7 +645,7 @@ struct MaintenanceListView: View {
                 MaintenanceMileage.progress(
                     task: task,
                     loads: mileageLoads,
-                    today: Date(),
+                    today: maintenanceDay,
                     week: week
                 ).estimatedOdometer ?? 0
             }
@@ -664,8 +743,19 @@ struct MaintenanceListView: View {
 }
 
 /// Copies a receipt into app storage at a display size and reads it.
+protocol ReceiptTextRecognizing {
+    func recognize(in image: UIImage) async -> String?
+}
+
+struct LiveReceiptRecognizer: ReceiptTextRecognizing {
+    func recognize(in image: UIImage) async -> String? {
+        await OCRService.recognizeText(in: image)?.text
+    }
+}
+
 struct MaintenanceReceiptIngest {
     var appState: AppState
+    var recognizer: any ReceiptTextRecognizing = LiveReceiptRecognizer()
 
     struct Result {
         var draft: MaintenanceArchiveDraft
@@ -694,11 +784,11 @@ struct MaintenanceReceiptIngest {
             let empty = ServiceReceiptParser.parse("", defaultDate: todayISO)
             return Result(draft: Self.draft(from: empty, path: path, text: nil), ocrFailed: true)
         }
-        let recognition = await OCRService.recognizeText(in: image)
-        let parsed = ServiceReceiptParser.parse(recognition?.text ?? "", defaultDate: todayISO)
+        let text = await recognizer.recognize(in: image)
+        let parsed = ServiceReceiptParser.parse(text ?? "", defaultDate: todayISO)
         return Result(
-            draft: Self.draft(from: parsed, path: path, text: recognition?.text),
-            ocrFailed: recognition == nil
+            draft: Self.draft(from: parsed, path: path, text: text),
+            ocrFailed: text == nil
         )
     }
 
@@ -747,6 +837,18 @@ struct MaintenanceReceiptIngest {
 struct ReceiptPath: Identifiable {
     var path: String
     var id: String { path }
+}
+
+func categoryTitle(_ id: String) -> String {
+    switch id {
+    case "oil": return String(localized: "maintenance.category.oil")
+    case "pm": return String(localized: "maintenance.category.pm")
+    case "tires": return String(localized: "maintenance.category.tires")
+    case "airDryer": return String(localized: "maintenance.category.airDryer")
+    case "dot": return String(localized: "maintenance.category.dot")
+    case "dpf": return String(localized: "maintenance.category.dpf")
+    default: return id
+    }
 }
 
 private func serviceDate(_ iso: String, calendar: Calendar) -> String {

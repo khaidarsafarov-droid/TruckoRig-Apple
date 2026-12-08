@@ -397,6 +397,51 @@ final class MaintenanceLogicTests: XCTestCase {
         XCTAssertEqual(rolled, 0, accuracy: 0.01)
     }
 
+    func testMilesOrDateIsDueWhenEitherSideArrives() {
+        let task = MaintenanceTask(
+            title: "PM",
+            startDate: "2026-01-01",
+            reminderType: .milesOrDate,
+            intervalMiles: 35_000,
+            odometerAtStart: 100_000,
+            dueDate: "2026-07-01",
+            repeatIntervalDays: 180
+        )
+        let progress = MaintenanceMileage.progress(task: task, loads: [], today: today, week: week)
+        XCTAssertTrue(progress.isDue)
+        XCTAssertEqual(progress.milesRemaining ?? 0, 35_000, accuracy: 0.01)
+        let outcome = MaintenanceCompletion.afterDone(
+            task: task,
+            estimatedOdometer: 100_000,
+            todayISO: "2026-07-28",
+            nowMillis: 5,
+            calendar: week.calendar
+        )
+        XCTAssertTrue(outcome.rolledForward)
+        XCTAssertEqual(outcome.task.odometerAtStart ?? 0, 100_000, accuracy: 0.01)
+        XCTAssertGreaterThan(outcome.task.dueDate ?? "", "2026-07-28")
+    }
+
+    func testHistorySearchYearAndPDF() {
+        let visits = MaintenanceVisits.group([
+            line("1", "Oil filter", 40, 1, date: "2026-02-01"),
+            line("2", "Steer tires", 800, 2, date: "2025-05-01"),
+        ])
+        let oil = MaintenanceHistory.matching(
+            visits,
+            query: MaintenanceHistoryQuery(text: "oil", year: 2026, categoryID: "oil")
+        )
+        XCTAssertEqual(oil.count, 1)
+        XCTAssertEqual(MaintenanceHistory.years(in: visits), [2026, 2025])
+        XCTAssertEqual(MaintenancePresets.all.count, 6)
+        XCTAssertEqual(MaintenancePresets.all.first { $0.id == "pm" }?.reminderType, .milesOrDate)
+        let pdf = MaintenanceHistoryPDF.data(visits: visits, title: "Maintenance")
+        let text = String(decoding: pdf, as: UTF8.self)
+        XCTAssertTrue(text.hasPrefix("%PDF"))
+        XCTAssertTrue(text.contains("Oil filter"))
+        XCTAssertTrue(text.contains("%%EOF"))
+    }
+
     func testEditedVisitKeepsLineIds() {
         let draft = MaintenanceArchiveDraft.fromVisit(MaintenanceVisit(
             shopName: "Shop",

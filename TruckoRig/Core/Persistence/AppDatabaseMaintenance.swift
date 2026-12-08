@@ -40,16 +40,16 @@ extension AppDatabase {
         try execute(db, """
         INSERT INTO maintenance_archive (
             id, serviceName, serviceDate, description, amountCents, photoPath, ocrText, createdAt,
-            odometerMiles
-        ) VALUES (\(marks(9)))
+            odometerMiles, notes, category
+        ) VALUES (\(marks(11)))
         ON CONFLICT(id) DO UPDATE SET
             serviceName = excluded.serviceName, serviceDate = excluded.serviceDate,
             description = excluded.description, amountCents = excluded.amountCents,
             photoPath = excluded.photoPath, ocrText = excluded.ocrText, createdAt = excluded.createdAt,
-            odometerMiles = excluded.odometerMiles
+            odometerMiles = excluded.odometerMiles, notes = excluded.notes, category = excluded.category
         """, [
             entry.id, entry.serviceName, entry.serviceDate, entry.description, entry.amount.cents,
-            entry.photoPath, entry.ocrText, entry.createdAt, entry.odometer,
+            entry.photoPath, entry.ocrText, entry.createdAt, entry.odometer, entry.notes, entry.category,
         ])
     }
 
@@ -84,8 +84,25 @@ extension AppDatabase {
             photoPath: string(row, "photoPath"),
             ocrText: string(row, "ocrText"),
             createdAt: int64(row, "createdAt") ?? 0,
-            odometer: double(row, "odometerMiles")
+            odometer: double(row, "odometerMiles"),
+            notes: string(row, "notes"),
+            category: string(row, "category")
         )
+    }
+
+    static func fetchMaintenanceArchive(
+        _ db: Database,
+        serviceDatePrefix prefix: String
+    ) throws -> [MaintenanceArchiveEntry] {
+        try Row.fetchAll(
+            db,
+            sql: """
+            SELECT * FROM maintenance_archive
+            WHERE serviceDate LIKE ?
+            ORDER BY serviceDate DESC, createdAt DESC
+            """,
+            arguments: [prefix + "%"]
+        ).map(maintenanceArchive(from:))
     }
 
     static func fetchTruckOdometer(_ db: Database) throws -> TruckOdometerState? {

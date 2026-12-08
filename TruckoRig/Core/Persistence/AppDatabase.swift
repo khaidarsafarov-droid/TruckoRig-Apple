@@ -287,6 +287,12 @@ final class AppDatabase {
                 table.column("calibratedAt", .integer).notNull()
             }
         }
+        migrator.registerMigration("v11_maintenance_notes") { db in
+            try db.alter(table: "maintenance_archive") { table in
+                table.add(column: "notes", .text)
+                table.add(column: "category", .text)
+            }
+        }
         try migrator.migrate(queue)
     }
 
@@ -575,18 +581,20 @@ final class AppDatabase {
 
     /// Deletes archive rows and returns receipt paths that no remaining row still uses.
     func deleteArchives(ids: [String]) throws -> [String] {
-        try queue.write { db in
-            let paths = try ids.compactMap { id -> String? in
-                try String.fetchOne(
-                    db,
-                    sql: "SELECT photoPath FROM maintenance_archive WHERE id = ?",
-                    arguments: [id]
-                )
-            }
-            for id in ids {
-                try db.execute(sql: "DELETE FROM maintenance_archive WHERE id = ?", arguments: [id])
-            }
-            return try paths.filter { path in
+        guard !ids.isEmpty else { return [] }
+        return try queue.write { db in
+            let placeholders = Array(repeating: "?", count: ids.count).joined(separator: ", ")
+            let rows = try Row.fetchAll(
+                db,
+                sql: "SELECT photoPath FROM maintenance_archive WHERE id IN (\(placeholders))",
+                arguments: StatementArguments(ids)
+            )
+            let paths = rows.compactMap { Self.string($0, "photoPath") }
+            try db.execute(
+                sql: "DELETE FROM maintenance_archive WHERE id IN (\(placeholders))",
+                arguments: StatementArguments(ids)
+            )
+            return try Set(paths).filter { path in
                 guard !path.isEmpty else { return false }
                 let stillUsed = try Int.fetchOne(
                     db,
@@ -596,6 +604,11 @@ final class AppDatabase {
                 return stillUsed == 0
             }
         }
+    }
+
+    /// Year (or any date prefix) filter in SQL, instead of reading every visit into memory.
+    func maintenanceArchive(serviceDatePrefix prefix: String) throws -> [MaintenanceArchiveEntry] {
+        try queue.read { try Self.fetchMaintenanceArchive($0, serviceDatePrefix: prefix) }
     }
 
     func save(_ photo: Photo) throws {

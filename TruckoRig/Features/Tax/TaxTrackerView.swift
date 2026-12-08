@@ -471,8 +471,8 @@ struct TaxTrackerView: View {
 
     private func workbookInput() -> AccountantWorkbookInput {
         let prefix = String(format: "%04d-", year)
-        let maintenance = appState.catalog.maintenanceArchive
-            .filter { $0.serviceDate.hasPrefix(prefix) }
+        let queried = try? appState.persistence.database.maintenanceArchive(serviceDatePrefix: prefix)
+        let maintenance = (queried ?? appState.catalog.maintenanceArchive.filter { $0.serviceDate.hasPrefix(prefix) })
             .sorted { $0.serviceDate < $1.serviceDate }
             .map { entry in
                 AccountantWorkbookMaintenance(

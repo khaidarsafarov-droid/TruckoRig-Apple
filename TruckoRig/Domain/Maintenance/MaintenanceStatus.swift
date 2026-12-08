@@ -15,11 +15,16 @@ public enum MaintenanceStatus {
 
     public static func urgency(for progress: MaintenanceProgress) -> MaintenanceUrgency {
         if progress.isDue { return .due }
+        let milesSoon = (progress.milesRemaining ?? .greatestFiniteMagnitude) <= soonMiles
+            && progress.milesRemaining != nil
+        let daysSoon = (progress.daysRemaining ?? .max) > 0 && (progress.daysRemaining ?? 0) <= soonDays
         switch progress.task.reminderType {
         case .miles:
-            if let left = progress.milesRemaining, left <= soonMiles { return .soon }
+            if milesSoon { return .soon }
         case .date:
-            if let days = progress.daysRemaining, days > 0, days <= soonDays { return .soon }
+            if daysSoon { return .soon }
+        case .milesOrDate:
+            if milesSoon || daysSoon { return .soon }
         }
         return .onTrack
     }

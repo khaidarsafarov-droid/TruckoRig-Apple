@@ -138,7 +138,7 @@ public enum MaintenanceMileage {
         untrackedMiles: Double = 0
     ) -> MaintenanceProgress {
         switch task.reminderType {
-        case .miles:
+        case .miles, .milesOrDate:
             let base = max(0, Int64((task.odometerAtStart ?? 0).rounded(.toNearestOrAwayFromZero)))
             let interval = max(0, Int64((task.intervalMiles ?? 0).rounded(.toNearestOrAwayFromZero)))
             let snap = calculate(
@@ -150,14 +150,25 @@ public enum MaintenanceMileage {
                 week: week,
                 untrackedMiles: max(0, Int64(untrackedMiles.rounded(.toNearestOrAwayFromZero)))
             )
+            let daysLeft: Int64?
+            let dateDue: Bool
+            if task.reminderType == .milesOrDate {
+                let due = task.dueDate.flatMap { parseDay(String($0.prefix(10)), calendar: week.calendar) }
+                let todayDay = week.calendar.startOfDay(for: today)
+                daysLeft = due.map { Int64(dayDistance(from: todayDay, to: $0, calendar: week.calendar)) }
+                dateDue = due.map { todayDay >= $0 } ?? false
+            } else {
+                daysLeft = nil
+                dateDue = false
+            }
             return MaintenanceProgress(
                 task: task,
                 milesDrivenSinceStart: Double(snap.milesSinceService),
                 estimatedOdometer: Double(snap.currentOdometer),
                 targetOdometer: Double(snap.targetOdometer),
                 milesRemaining: Double(max(0, snap.remainingMiles)),
-                daysRemaining: nil,
-                isDue: snap.isUrgent,
+                daysRemaining: daysLeft,
+                isDue: snap.isUrgent || dateDue,
                 loadsCounted: snap.loadCount,
                 progressFraction: snap.progressFraction
             )

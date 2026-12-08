@@ -75,6 +75,29 @@ public enum MaintenanceReminderSchedule {
                     quietEndHour: quietEndHour,
                     markWhenQueued: true
                 )
+            case .milesOrDate:
+                let progress = progressByID[task.id]
+                let milesDue = (progress?.milesRemaining ?? 1) <= 0 && task.notifiedAt == nil
+                if milesDue {
+                    return fire(
+                        task: task,
+                        at: now.addingTimeInterval(immediateLead),
+                        now: now,
+                        calendar: calendar,
+                        quietEnabled: quietEnabled,
+                        quietStartHour: quietStartHour,
+                        quietEndHour: quietEndHour,
+                        markWhenQueued: true
+                    )
+                }
+                return dateFire(
+                    task: task,
+                    now: now,
+                    calendar: calendar,
+                    quietEnabled: quietEnabled,
+                    quietStartHour: quietStartHour,
+                    quietEndHour: quietEndHour
+                )
             }
         }
     }

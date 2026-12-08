@@ -24,6 +24,8 @@ public enum MaintenanceCompletion {
             return (task.intervalMiles ?? 0) > 0
         case .date:
             return (task.repeatIntervalDays ?? 0) > 0
+        case .milesOrDate:
+            return (task.intervalMiles ?? 0) > 0 || (task.repeatIntervalDays ?? 0) > 0
         }
     }
 
@@ -85,6 +87,29 @@ public enum MaintenanceCompletion {
             rolled.isCompleted = false
             rolled.completedAt = nil
             rolled.updatedAt = nowMillis
+            return Outcome(task: rolled, rolledForward: true)
+        case .milesOrDate:
+            var rolled = task
+            rolled.startDate = today
+            rolled.notifiedAt = nil
+            rolled.isCompleted = false
+            rolled.completedAt = nil
+            rolled.updatedAt = nowMillis
+            if (task.intervalMiles ?? 0) > 0 {
+                let fallback = (task.odometerAtStart ?? 0) + (task.intervalMiles ?? 0)
+                rolled.odometerAtStart = estimatedOdometer ?? fallback
+            }
+            if (task.repeatIntervalDays ?? 0) > 0 {
+                let due = String((task.dueDate ?? today).prefix(10))
+                rolled.dueDate = nextDueISO(
+                    currentDue: due,
+                    intervalDays: task.repeatIntervalDays ?? 1,
+                    todayISO: today,
+                    calendar: calendar
+                )
+            } else {
+                rolled.dueDate = nil
+            }
             return Outcome(task: rolled, rolledForward: true)
         }
     }

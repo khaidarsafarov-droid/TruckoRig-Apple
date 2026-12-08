@@ -70,19 +70,31 @@ struct MaintenanceTaskEditor: View {
                     placeholder: "maintenance.field.titleHint"
                 )
                 DatePicker("maintenance.field.date", selection: $start, displayedComponents: .date)
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 8) {
+                        ForEach(MaintenancePresets.all) { preset in
+                            Button(preset.title(languageCode: presetLanguage)) {
+                                apply(preset)
+                            }
+                            .buttonStyle(.softSecondary)
+                        }
+                    }
+                }
                 Picker("maintenance.add.task", selection: $reminderType) {
                     Text(UnitCopy.maintenanceBasis(system))
                         .tag(MaintenanceReminderType.miles)
                     Text("maintenance.byDate").tag(MaintenanceReminderType.date)
+                    Text("maintenance.byMilesOrDate").tag(MaintenanceReminderType.milesOrDate)
                 }
                 .pickerStyle(.segmented)
-                if reminderType == .miles {
+                if reminderType != .date {
                     SoftTextField(
                         title: UnitCopy.maintenanceInterval(system),
                         text: $interval,
                         keyboard: .decimalPad
                     )
-                } else {
+                }
+                if reminderType != .miles {
                     DatePicker("maintenance.dueDate", selection: $due, displayedComponents: .date)
                     SoftTextField(
                         title: "maintenance.field.repeat",
@@ -123,6 +135,23 @@ struct MaintenanceTaskEditor: View {
             : UnitCopy.maintenanceOdometer(system)
     }
 
+    private var presetLanguage: String {
+        AppLocale.resolvedCode(for: appState.settings.language)
+    }
+
+    private func apply(_ preset: MaintenancePreset) {
+        title = preset.title(languageCode: presetLanguage)
+        reminderType = preset.reminderType
+        if let miles = preset.intervalMiles {
+            interval = UnitEntry.fieldText(MeasurementUnits.displayDistance(miles, system: system))
+        }
+        if let days = preset.repeatIntervalDays {
+            repeatDays = String(days)
+            let calendar = appState.settings.truckingWeek.calendar
+            due = calendar.date(byAdding: .day, value: days, to: start) ?? due
+        }
+    }
+
     private func fillExisting() {
         guard let existing else {
             if let suggestedOdometer {
@@ -160,8 +189,8 @@ struct MaintenanceTaskEditor: View {
             reminderType: reminderType,
             intervalMiles: UnitEntry.storageDistanceText(interval, system: system),
             odometerAtStart: UnitEntry.storageDistanceText(odometer, system: system),
-            dueDate: reminderType == .date ? MaintenanceMileage.isoDay(due, calendar: calendar) : "",
-            repeatDays: reminderType == .date ? repeatDays : ""
+            dueDate: reminderType == .miles ? "" : MaintenanceMileage.isoDay(due, calendar: calendar),
+            repeatDays: reminderType == .miles ? "" : repeatDays
         )
         switch draft.validated(nowMillis: Int64(Date().timeIntervalSince1970 * 1000)) {
         case .success(let task):
@@ -228,6 +257,17 @@ struct MaintenanceArchiveEditor: View {
                     errorMessage: odometerError
                 )
                 DatePicker("maintenance.when", selection: $serviceDate, displayedComponents: .date)
+                Picker("maintenance.filter.category", selection: $draft.category) {
+                    Text("maintenance.filter.none").tag("")
+                    ForEach(MaintenanceHistory.categories) { category in
+                        Text(categoryTitle(category.id)).tag(category.id)
+                    }
+                }
+                SoftTextField(
+                    title: "maintenance.notes",
+                    text: $draft.notes,
+                    placeholder: "maintenance.notes.hint"
+                )
                 ForEach($draft.lines) { $line in
                     lineFields($line)
                 }
@@ -600,7 +640,7 @@ struct MaintenanceDoneSheet: View {
         let trimmed = odometer.trimmingCharacters(in: .whitespacesAndNewlines)
         let miles: Double?
         if trimmed.isEmpty {
-            miles = request.task.reminderType == .miles ? request.suggestedMiles : nil
+            miles = request.task.reminderType == .date ? nil : request.suggestedMiles
         } else if let stored = UnitEntry.commitDistance(
             text: trimmed,
             originalMiles: request.suggestedMiles,

@@ -57,6 +57,30 @@ public struct MaintenanceTaskDraft: Equatable, Sendable {
                 createdAt: nowMillis,
                 updatedAt: nowMillis
             ))
+        case .milesOrDate:
+            guard let interval = DecimalInput.parse(intervalMiles), interval > 0 else {
+                return .failure(.invalidInterval)
+            }
+            guard case .value(let odometer) = readOdometer() else {
+                return .failure(.invalidOdometer)
+            }
+            if dueDate.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                return .failure(.invalidDueDate)
+            }
+            guard case .success(let days) = Self.parseRepeatDays(repeatDays) else {
+                return .failure(.invalidRepeat)
+            }
+            return .success(MaintenanceTask(
+                title: title,
+                startDate: startDate,
+                reminderType: .milesOrDate,
+                intervalMiles: interval,
+                odometerAtStart: odometer,
+                dueDate: dueDate,
+                repeatIntervalDays: days,
+                createdAt: nowMillis,
+                updatedAt: nowMillis
+            ))
         case .date:
             if dueDate.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                 return .failure(.invalidDueDate)
@@ -153,6 +177,8 @@ public struct MaintenanceArchiveDraft: Equatable, Sendable {
     public var ocrText: String?
     /// Blank means the visit has no dash reading.
     public var odometer: String
+    public var notes: String
+    public var category: String
 
     public init(
         serviceName: String = "",
@@ -160,7 +186,9 @@ public struct MaintenanceArchiveDraft: Equatable, Sendable {
         lines: [MaintenanceArchiveLineDraft] = [MaintenanceArchiveLineDraft()],
         photoPath: String? = nil,
         ocrText: String? = nil,
-        odometer: String = ""
+        odometer: String = "",
+        notes: String = "",
+        category: String = ""
     ) {
         self.serviceName = serviceName
         self.serviceDate = serviceDate
@@ -168,6 +196,8 @@ public struct MaintenanceArchiveDraft: Equatable, Sendable {
         self.photoPath = photoPath
         self.ocrText = ocrText
         self.odometer = odometer
+        self.notes = notes
+        self.category = category
     }
 
     public enum Failure: String, Equatable, Sendable {
@@ -207,6 +237,8 @@ public struct MaintenanceArchiveDraft: Equatable, Sendable {
     public func toEntries(createdAt: Int64) -> [MaintenanceArchiveEntry] {
         guard validationError() == nil else { return [] }
         let reading = storedOdometer()
+        let note = Self.blankToNil(notes)
+        let tag = Self.blankToNil(category)
         return filledLines().map { line in
             MaintenanceArchiveEntry(
                 id: line.existingID ?? UUID().uuidString,
@@ -217,9 +249,16 @@ public struct MaintenanceArchiveDraft: Equatable, Sendable {
                 photoPath: photoPath,
                 ocrText: ocrText,
                 createdAt: createdAt,
-                odometer: reading
+                odometer: reading,
+                notes: note,
+                category: tag
             )
         }
+    }
+
+    private static func blankToNil(_ text: String) -> String? {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        return trimmed.isEmpty ? nil : trimmed
     }
 
     private enum OdometerRead {
@@ -264,7 +303,9 @@ public struct MaintenanceArchiveDraft: Equatable, Sendable {
             lines: lines.isEmpty ? [MaintenanceArchiveLineDraft()] : lines,
             photoPath: visit.photoPath,
             ocrText: visit.lines.first?.ocrText,
-            odometer: reading
+            odometer: reading,
+            notes: visit.notes ?? "",
+            category: visit.category ?? ""
         )
     }
 }
