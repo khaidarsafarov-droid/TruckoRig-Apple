@@ -124,6 +124,7 @@ public enum WeeklyGoalInput {
     }
 
     public static func parseGoalAmount(_ value: String) -> Double? {
+        if value.contains("..") || value.contains(",,") { return nil }
         guard let parsed = DecimalInput.parse(value), parsed > 0 else { return nil }
         return parsed
     }
