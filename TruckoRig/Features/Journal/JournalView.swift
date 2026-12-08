@@ -611,11 +611,24 @@ struct JournalView: View {
     private func deletePending() {
         guard let load = viewModel.loadPendingDeletion else { return }
         viewModel.loadPendingDeletion = nil
-        let repository = appState.loadRepository()
-        do {
-            try repository.delete(load, mediaStore: MediaStore(scope: appState.persistence.scope))
-        } catch {
-            viewModel.errorMessage = error.localizedDescription
+        let database = appState.persistence.database
+        let store = MediaStore(scope: appState.persistence.scope)
+        Task {
+            do {
+                _ = try await Task.detached(priority: .userInitiated) {
+                    let removed = try database.delete(load)
+                    for photo in removed.photos {
+                        store.delete(fileName: photo.fileName, filePath: photo.filePath, kind: .photo)
+                    }
+                    for scan in removed.scans {
+                        store.delete(fileName: scan.fileName, filePath: scan.filePath, kind: .scan)
+                    }
+                }.value
+                PickupAlarmCenter.cancel(loadID: load.id)
+                appState.reloadJournal([.loads, .photos, .scans])
+            } catch {
+                viewModel.errorMessage = error.localizedDescription
+            }
         }
     }
 }
