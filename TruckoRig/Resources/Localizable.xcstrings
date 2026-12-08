@@ -10320,31 +10320,31 @@
         }
       }
     },
-    "settings.backup.counts %lld %lld %lld %lld": {
+    "settings.backup.preview %lld %lld %lld": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld loads, %lld fuel stops, %lld maintenance records, %lld receipt files. This replaces the journal on this phone."
+            "value": "This file has %lld loads, %lld paychecks, and %lld fuel entries. Restoring replaces the journal on this phone. Photos and scans linked to removed loads will be deleted."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld viajes, %lld cargas de combustible, %lld registros de mantenimiento, %lld recibos. Esto reemplaza el diario de este teléfono."
+            "value": "Este archivo tiene %lld cargas, %lld pagos y %lld registros de combustible. Restaurar reemplaza el diario en este teléfono. Se eliminarán las fotos y los escaneos vinculados a cargas quitadas."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld грузов, %lld заправок, %lld записей ТО, %lld чеков. Это заменит журнал на этом телефоне."
+            "value": "В файле %lld грузов, %lld зарплат и %lld записей о топливе. Восстановление заменит журнал на этом телефоне. Фото и сканы, привязанные к удалённым грузам, будут удалены."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld voyages, %lld pleins, %lld entretiens, %lld reçus. Cela remplace le journal de ce téléphone."
+            "value": "Ce fichier contient %lld chargements, %lld chèques de paie et %lld relevés de carburant. La restauration remplace le journal sur ce téléphone. Les photos et numérisations liées aux chargements retirés seront supprimées."
           }
         }
       }

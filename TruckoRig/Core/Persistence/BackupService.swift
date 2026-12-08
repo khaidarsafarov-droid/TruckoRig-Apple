@@ -23,6 +23,7 @@ enum BackupService {
         var originDevice: String?
         var originPlatform: String?
         var loadCount: Int
+        var paycheckCount: Int
         var dieselCount: Int
         var maintenanceCount: Int
         var receiptCount: Int
@@ -114,6 +115,7 @@ enum BackupService {
             originDevice: backup.originDevice,
             originPlatform: backup.originPlatform,
             loadCount: backup.loads.count,
+            paycheckCount: backup.paychecks.count,
             dieselCount: backup.diesel.count,
             maintenanceCount: backup.maintenanceArchive.count + backup.maintenanceTasks.count,
             receiptCount: receiptCount

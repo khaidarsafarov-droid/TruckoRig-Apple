@@ -12,13 +12,6 @@ struct SettingsView: View {
     @State private var exportLoadCount = 0
     @State private var isExporting = false
     @State private var isImporting = false
-    @State private var confirmRestore: BackupConfirm?
-    @State private var pendingJSON: String?
-    @State private var restoreSummary = ""
-    @State private var isRestoring = false
-    @State private var pendingExportedAt: Int64 = 0
-    @State private var pendingUnbound = false
-    @State private var pendingForeign = false
     @State private var statusMessage: String?
     @State private var errorMessage: String?
 
@@ -353,7 +346,9 @@ struct SettingsView: View {
             }
         }
         .overlay {
-            if isRestoring {
+            if case .prompting(let prompt) = appState.fileRestore.phase {
+                BackupRestoreDialog(prompt: prompt, session: appState.fileRestore, context: restoreContext)
+            } else if case .running = appState.fileRestore.phase {
                 ProgressView()
                     .controlSize(.large)
                     .tint(Color.brandGold)
@@ -361,42 +356,6 @@ struct SettingsView: View {
                     .background(Color.forestBackground.opacity(0.72))
             }
         }
-        .alert(
-            restoreAlertTitle,
-            isPresented: Binding(
-                get: { confirmRestore != nil },
-                set: { if !$0 { confirmRestore = nil } }
-            ),
-            presenting: confirmRestore,
-            actions: { confirm in
-                switch confirm {
-                case .replace:
-                    Button("settings.backup.restoreAction") { commitPendingRestore() }
-                    Button("action.cancel", role: .cancel) { pendingJSON = nil }
-                case .unbound:
-                    Button("settings.backup.unboundAction") { continueAfterUnbound() }
-                    Button("action.cancel", role: .cancel) { pendingJSON = nil }
-                case .foreignAccount:
-                    Button("settings.backup.foreignAction") { continueAfterForeign() }
-                    Button("action.cancel", role: .cancel) { pendingJSON = nil }
-                case .localNewer:
-                    Button("settings.backup.restoreAction") { commitPendingRestore() }
-                    Button("action.cancel", role: .cancel) { pendingJSON = nil }
-                }
-            },
-            message: { confirm in
-                switch confirm {
-                case .replace:
-                    Text(restoreSummary.isEmpty ? String(localized: "settings.backup.restoreBody") : restoreSummary)
-                case .unbound:
-                    Text("settings.backup.unbound")
-                case .foreignAccount:
-                    Text("settings.backup.foreignAccount")
-                case .localNewer:
-                    Text("settings.backup.localNewer")
-                }
-            }
-        )
         .alert(
             "error.title",
             isPresented: .isPresented($errorMessage),
@@ -408,6 +367,24 @@ struct SettingsView: View {
             isPresented: .isPresented($statusMessage),
             actions: { Button("action.ok") {} },
             message: { Text(statusMessage ?? "") }
+        )
+        .alert(
+            "settings.backup.done",
+            isPresented: Binding(
+                get: { appState.fileRestore.statusMessage != nil },
+                set: { if !$0 { appState.fileRestore.statusMessage = nil } }
+            ),
+            actions: { Button("action.ok") {} },
+            message: { Text(appState.fileRestore.statusMessage ?? "") }
+        )
+        .alert(
+            "error.title",
+            isPresented: Binding(
+                get: { appState.fileRestore.errorMessage != nil },
+                set: { if !$0 { appState.fileRestore.errorMessage = nil } }
+            ),
+            actions: { Button("action.ok") {} },
+            message: { Text(appState.fileRestore.errorMessage ?? "") }
         )
     }
 
@@ -459,134 +436,29 @@ struct SettingsView: View {
         }
     }
 
-    private func inspectImport(_ url: URL) {
-        do {
-            let data = try BackupService.read(url: url)
-            let preview = try BackupService.preview(data: data)
-            pendingJSON = preview.json
-            pendingExportedAt = preview.exportedAt
-            pendingUnbound = preview.unbound
-            pendingForeign = preview.accountMismatch
-            let loads = preview.loadCount
-            let fuel = preview.dieselCount
-            let maintenance = preview.maintenanceCount
-            let receipts = preview.receiptCount
-            restoreSummary = String(
-                localized: "settings.backup.counts \(loads) \(fuel) \(maintenance) \(receipts)"
-            )
-            if preview.unbound {
-                confirmRestore = .unbound
-                return
-            }
-            if preview.accountMismatch {
-                confirmRestore = .foreignAccount
-                return
-            }
-            if try BackupService.shouldWarnBeforeRestore(
-                in: appState.persistence.database,
-                backupExportedAt: preview.exportedAt
-            ) {
-                confirmRestore = .localNewer
-                return
-            }
-            confirmRestore = .replace
-        } catch let error as BackupService.Failure {
-            errorMessage = BackupService.userMessage(for: error)
-        } catch {
-            errorMessage = error.localizedDescription
-        }
-    }
-
-    private func continueAfterForeign() {
-        do {
-            if try BackupService.shouldWarnBeforeRestore(
-                in: appState.persistence.database,
-                backupExportedAt: pendingExportedAt
-            ) {
-                confirmRestore = .localNewer
-                return
-            }
-            try commitRestore(allowUnbound: false, allowForeign: true)
-        } catch let error as BackupService.Failure {
-            errorMessage = BackupService.userMessage(for: error)
-        } catch {
-            errorMessage = error.localizedDescription
-        }
-    }
-
-    private func continueAfterUnbound() {
-        do {
-            if try BackupService.shouldWarnBeforeRestore(
-                in: appState.persistence.database,
-                backupExportedAt: pendingExportedAt
-            ) {
-                confirmRestore = .localNewer
-                return
-            }
-            try commitRestore(allowUnbound: true, allowForeign: pendingForeign)
-        } catch let error as BackupService.Failure {
-            errorMessage = BackupService.userMessage(for: error)
-        } catch {
-            errorMessage = error.localizedDescription
-        }
-    }
-
-    private var restoreAlertTitle: LocalizedStringKey {
-        confirmRestore == .unbound ? "settings.backup.unboundTitle" : "settings.backup.restoreTitle"
-    }
-
-    private func commitPendingRestore() {
-        isRestoring = true
-        let allowUnbound = pendingUnbound
-        let allowForeign = pendingForeign
-        Task {
-            await Task.yield()
-            do {
-                try commitRestore(allowUnbound: allowUnbound, allowForeign: allowForeign)
-            } catch let error as BackupService.Failure {
-                errorMessage = BackupService.userMessage(for: error)
-            } catch {
-                errorMessage = error.localizedDescription
-            }
-            isRestoring = false
-        }
-    }
-
-    private func commitRestore(allowUnbound: Bool, allowForeign: Bool) throws {
-        guard let json = pendingJSON else { return }
-        let report = try BackupService.restoreBackupJSON(
-            json,
-            into: appState.persistence.database,
+    private var restoreContext: BackupRestoreSession.Context {
+        BackupRestoreSession.Context(
+            database: appState.persistence.database,
             settings: appState.settings,
             identity: BackupIdentityStore.standard(),
             media: MediaStore(scope: appState.persistence.scope),
-            allowUnboundAccount: allowUnbound,
-            allowForeignAccount: allowForeign
+            onReport: { report in
+                if let started = report.trialStartedAt {
+                    appState.premium.adoptEarlierTrialStart(millis: started)
+                }
+                appState.reloadJournal()
+            }
         )
-        pendingJSON = nil
-        pendingUnbound = false
-        pendingForeign = false
-        if let started = report.trialStartedAt { appState.premium.adoptEarlierTrialStart(millis: started) }
-        appState.reloadJournal()
-        statusMessage = String(
-            localized: "settings.backup.success \(report.loads) \(report.paychecks) \(report.diesel)"
-        )
+    }
+
+    private func inspectImport(_ url: URL) {
+        appState.fileRestore.stage(url: url, database: appState.persistence.database)
     }
 
     private static func isCancellation(_ error: Error) -> Bool {
         let ns = error as NSError
         return ns.domain == NSCocoaErrorDomain && ns.code == NSUserCancelledError
     }
-}
-
-/// Which restore confirmation is on screen.
-private enum BackupConfirm: Identifiable {
-    case replace
-    case unbound
-    case foreignAccount
-    case localNewer
-
-    var id: Self { self }
 }
 
 /// Grouped settings rows stay on the Midnight & Gold card instead of the system light fill.
