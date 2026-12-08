@@ -29,7 +29,7 @@ public enum StateOutlineStyle {
     public static let neutral = "FDE047"
     public static let noData = "E2E8F0"
     public static let border = "000000"
-    public static let selected = "78838F"
+    public static let selected = "D6BC85"
     public static let strokeNormal = 2.0
     public static let strokeSelected = 5.0
 }
