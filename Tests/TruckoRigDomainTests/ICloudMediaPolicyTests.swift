@@ -159,7 +159,10 @@ final class ICloudMediaPolicyTests: XCTestCase {
 
         let nested = ICloudMediaPolicy.canonicalRelativePath(kind: "photo", fileName: "../secret.jpg")
         XCTAssertEqual(nested, "photos/secret.jpg")
-        XCTAssertNil(ICloudMediaPolicy.canonicalRelativePath(kind: "receipt", fileName: "a.jpg"))
+        XCTAssertEqual(
+            ICloudMediaPolicy.canonicalRelativePath(kind: "receipt", fileName: "a.jpg"),
+            "receipts/a.jpg"
+        )
         XCTAssertEqual(ICloudMediaPolicy.contentHash(Array("a".utf8)), "ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb")
     }
 

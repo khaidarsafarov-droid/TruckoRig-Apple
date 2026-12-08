@@ -10320,6 +10320,44 @@
         }
       }
     },
+    "settings.backup.counts %lld %lld %lld %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld loads, %lld fuel stops, %lld maintenance records, %lld receipt files. This replaces the journal on this phone."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld viajes, %lld cargas de combustible, %lld registros de mantenimiento, %lld recibos. Esto reemplaza el diario de este teléfono."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld грузов, %lld заправок, %lld записей ТО, %lld чеков. Это заменит журнал на этом телефоне."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld voyages, %lld pleins, %lld entretiens, %lld reçus. Cela remplace le journal de ce téléphone."
+          }
+        }
+      }
+    },
+    "settings.backup.unboundTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "This file has no account" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Este archivo no tiene cuenta" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "В файле нет аккаунта" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Ce fichier n'a pas de compte" } }
+      }
+    },
     "settings.backup.restoreTitle": {
       "extractionState": "manual",
       "localizations": {

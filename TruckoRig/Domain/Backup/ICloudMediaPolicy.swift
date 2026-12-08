@@ -16,6 +16,7 @@ public enum ICloudMediaPolicy {
     public static let backgroundTaskIdentifier = "com.truckorig.icloud-media"
     public static let photoDirectory = "photos"
     public static let scanDirectory = "scans"
+    public static let receiptDirectory = "receipts"
     /// Off until the driver turns it on. A missing preference is not a choice.
     public static let mediaEnabledByDefault = false
     public static let wifiOnlyByDefault = true
@@ -34,6 +35,7 @@ public enum ICloudMediaPolicy {
     public enum Kind {
         public static let photo = "photo"
         public static let scan = "scan"
+        public static let receipt = "receipt"
     }
 
     public struct Item: Equatable, Sendable {
@@ -196,6 +198,7 @@ public enum ICloudMediaPolicy {
         switch kind {
         case Kind.photo: folder = photoDirectory
         case Kind.scan: folder = scanDirectory
+        case Kind.receipt: folder = receiptDirectory
         default: return nil
         }
         guard let base = sanitizedBase(fileName) else { return nil }
