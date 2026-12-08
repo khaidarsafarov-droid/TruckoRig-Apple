@@ -107,6 +107,11 @@ final class AnalyticsCalculatorTests: XCTestCase {
         let days = AnalyticsCalculator.dailyDistribution(loads: loads, calendar: calendar)
 
         XCTAssertEqual(days.map(\.label), ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"])
+        let russian = Locale(identifier: "ru_RU")
+        var russianCalendar = Calendar(identifier: .gregorian)
+        russianCalendar.locale = russian
+        russianCalendar.firstWeekday = 1
+        XCTAssertEqual(AnalyticsCalculator.weekdayLabels(locale: russian), russianCalendar.shortWeekdaySymbols)
         XCTAssertEqual(days[0].gross, 100, accuracy: 0.001)
         XCTAssertEqual(days[1].gross, 2500, accuracy: 0.001)
         XCTAssertEqual(days[2].gross, 0, accuracy: 0.001)

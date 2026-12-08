@@ -180,6 +180,22 @@ final class Stage6ParityTests: XCTestCase {
     }
 
     func testFederalTaxAndQuarterlyDate() {
+        XCTAssertEqual(TaxEstimate.federalTax(0), 0, accuracy: 0.001)
+        XCTAssertEqual(TaxEstimate.federalTax(-1), 0, accuracy: 0.001)
+        // First bracket is 10% through $11,600. The next dollar is 12%.
+        XCTAssertEqual(TaxEstimate.federalTax(11_600), 1_160, accuracy: 0.001)
+        XCTAssertEqual(TaxEstimate.federalTax(11_601), 1_160.12, accuracy: 0.001)
+        let zero = TaxEstimate.make(
+            grossIncome: 0,
+            dieselDeductions: 0,
+            perDiemDays: 0,
+            today: makeDate(2026, 3, 1),
+            calendar: calendar
+        )
+        XCTAssertEqual(zero.taxableIncome, 0, accuracy: 0.001)
+        XCTAssertEqual(zero.selfEmploymentTax, 0, accuracy: 0.001)
+        XCTAssertEqual(zero.federalTax, 0, accuracy: 0.001)
+        XCTAssertEqual(zero.totalOwed, 0, accuracy: 0.001)
         XCTAssertEqual(TaxEstimate.federalTax(20_000), 2_168, accuracy: 0.001)
         XCTAssertEqual(10_000 * 0.153 * 0.9235, TaxEstimate.make(
             grossIncome: 10_000,

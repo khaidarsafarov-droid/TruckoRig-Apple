@@ -386,7 +386,11 @@ public enum AccountantWorkbook {
             case .diesel: return input.diesel.isEmpty
             case .perDiem: return input.perDiemDates.isEmpty
             case .maintenance: return input.maintenance.isEmpty
-            case .all: return true
+            case .all:
+                return input.loads.isEmpty
+                    && input.diesel.isEmpty
+                    && input.perDiemDates.isEmpty
+                    && input.maintenance.isEmpty
             }
         }
     }

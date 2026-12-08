@@ -78,7 +78,11 @@ final class AnalyticsViewModel {
                 range: range
             ),
             routes: AnalyticsCalculator.topRoutes(loads: ranged, limit: 5),
-            daily: AnalyticsCalculator.dailyDistribution(loads: ranged, calendar: calendar),
+            daily: AnalyticsCalculator.dailyDistribution(
+                loads: ranged,
+                calendar: calendar,
+                locale: AppLocale.locale
+            ),
             weeks: weeks,
             bounds: bounds
         )
