@@ -15,6 +15,7 @@ struct OnboardingView: View {
     @State private var tokenSaved = false
     @State private var showPaywall = false
     @State private var isFinishing = false
+    @State private var saveError: String?
     @FocusState private var focus: String?
 
     private var canContinueName: Bool {
@@ -59,6 +60,12 @@ struct OnboardingView: View {
                 }
             }
             .allowsHitTesting(!isFinishing)
+            .alert(
+                "error.title",
+                isPresented: .isPresented($saveError),
+                actions: { Button("action.ok") {} },
+                message: { Text(saveError ?? "") }
+            )
         }
     }
 
@@ -256,8 +263,13 @@ struct OnboardingView: View {
             profile.name = name
         }
         Task {
-            if await appState.saveProfileOffMain(profile) {
+            let saved = await appState.saveProfileOffMain(profile)
+            if saved || name == nil {
+                // Skip still enters the journal when the empty profile cannot be written,
+                // so the driver can reach Settings and the store banner.
                 appState.settings.onboardingComplete = true
+            } else {
+                saveError = String(localized: "onboard.saveFailed")
             }
             isFinishing = false
         }
