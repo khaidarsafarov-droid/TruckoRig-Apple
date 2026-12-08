@@ -233,8 +233,16 @@ final class PremiumController {
 
     func refresh() async {
         let loaded = (try? await gateway.loadCatalog()) ?? catalog
-        let entitlement = try? await gateway.currentEntitlement()
-        await apply(entitlement: entitlement, catalog: loaded, now: now())
+        do {
+            let entitlement = try await gateway.currentEntitlement()
+            await apply(entitlement: entitlement, catalog: loaded, now: now())
+        } catch {
+            // The store did not answer. Keep the last confirmed entitlement.
+            subscriptionActive = store.cachedEntitled()
+            didRefresh = true
+            lastCheck = now()
+            revision += 1
+        }
     }
 
     /// Launch and every return to the foreground. Catches refunds and expiries on the next resume.
@@ -273,14 +281,12 @@ final class PremiumController {
                 await cancelPendingReminder()
                 store.clearActiveTrial()
             }
-        } else if entitlement != nil {
+        } else {
             subscriptionActive = false
             store.setCachedEntitled(false)
             activePlan = nil
             await cancelPendingReminder()
             store.clearActiveTrial()
-        } else {
-            subscriptionActive = store.cachedEntitled()
         }
         revision += 1
         await syncReminder(now: now)
