@@ -42,6 +42,7 @@ struct GoalHeroCard: View {
                     .buttonStyle(.plain)
                     .font(.appCaption)
                     .foregroundStyle(Color.forestText)
+                    .frame(minHeight: 48, alignment: .leading)
                     .accessibilityHint(Text("goal.edit"))
                     if premium, let verdict = verdictText {
                         Text(verdict)
@@ -184,6 +185,7 @@ struct GoalBasisHeader: View {
             Text("goal.basis.afterDiesel").tag(GoalViewMode.afterDiesel)
         }
         .pickerStyle(.segmented)
+        .frame(minHeight: 48)
         Text(earnedLabel)
             .font(.appCaption)
             .foregroundStyle(Color.forestTextSecondary)
@@ -225,6 +227,7 @@ struct GoalBasisFooter: View {
             .buttonStyle(.plain)
             .font(.appCaption)
             .foregroundStyle(Color.forestText)
+            .frame(minHeight: 48, alignment: .leading)
         }
     }
 

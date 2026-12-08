@@ -9,6 +9,7 @@ struct GoalPremiumTeaser<Content: View>: View {
 
     var body: some View {
         ZStack {
+            Color.clear.frame(minHeight: 220)
             content
                 .blur(radius: 10)
                 .allowsHitTesting(false)
