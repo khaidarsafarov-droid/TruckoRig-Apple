@@ -5,6 +5,10 @@ final class StoreTrialLengthTests: XCTestCase {
     func testFallbacksMatchTheOwnersDecision() {
         XCTAssertEqual(StoreTrialLength.fallback(for: .monthly).days, 14)
         XCTAssertEqual(StoreTrialLength.fallback(for: .annual).days, 14)
+        XCTAssertEqual(
+            StoreTrialLength.fallback(for: .monthly),
+            StoreTrialLength.fallback(for: .annual)
+        )
         XCTAssertNil(StoreTrialLength.fallback(for: .monthly).months)
     }
 
