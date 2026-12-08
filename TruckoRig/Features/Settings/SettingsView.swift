@@ -296,7 +296,7 @@ struct SettingsView: View {
                 .accessibilityIdentifier("settingsShareApp")
             }
 
-            DeleteAllDataSection()
+            DeleteAllDataSection(onExportBackup: { exportBackup() })
 
             Section("settings.about") {
                 LabeledContent("settings.about.version", value: Self.appVersion)
@@ -323,6 +323,8 @@ struct SettingsView: View {
         .navigationTitle("screen.settings")
         .scrollContentBackground(.hidden)
         .forestBackground()
+        .onAppear { SettingsChrome.install() }
+        .onDisappear { SettingsChrome.remove() }
         .fileExporter(
             isPresented: $isExporting,
             document: exportDocument,
@@ -421,21 +423,28 @@ struct SettingsView: View {
     }
 
     private func exportBackup() {
-        do {
-            let file = try BackupService.exportFile(
-                from: appState.persistence.database,
-                settings: appState.settings,
-                identity: BackupIdentityStore.standard(),
-                trialStartedAt: appState.premium.trialStartMillis
-            )
-            exportDocument = BackupJSONDocument(data: file.data)
-            exportLoadCount = file.loadCount
-            exportName = file.fileName.hasSuffix(".json") ? String(file.fileName.dropLast(5)) : file.fileName
-            isExporting = true
-        } catch let error as BackupService.Failure {
-            errorMessage = BackupService.userMessage(for: error)
-        } catch {
-            errorMessage = error.localizedDescription
+        let database = appState.persistence.database
+        let settings = appState.settings
+        let trial = appState.premium.trialStartMillis
+        Task {
+            do {
+                let file = try await Task.detached(priority: .userInitiated) {
+                    try BackupService.exportFile(
+                        from: database,
+                        settings: settings,
+                        identity: BackupIdentityStore.standard(),
+                        trialStartedAt: trial
+                    )
+                }.value
+                exportDocument = BackupJSONDocument(data: file.data)
+                exportLoadCount = file.loadCount
+                exportName = file.fileName.hasSuffix(".json") ? String(file.fileName.dropLast(5)) : file.fileName
+                isExporting = true
+            } catch let error as BackupService.Failure {
+                errorMessage = BackupService.userMessage(for: error)
+            } catch {
+                errorMessage = error.localizedDescription
+            }
         }
     }
 
@@ -549,6 +558,25 @@ private enum BackupConfirm: Identifiable {
     case localNewer
 
     var id: Self { self }
+}
+
+/// Grouped settings rows stay on the Midnight & Gold card instead of the system light fill.
+enum SettingsChrome {
+    static func install() {
+        UITableView.appearance().backgroundColor = CabinUIColors.adaptive(
+            light: ThemePalette.backgroundLight,
+            dark: ThemePalette.backgroundDark
+        )
+        UITableViewCell.appearance().backgroundColor = CabinUIColors.adaptive(
+            light: ThemePalette.surfaceLight,
+            dark: ThemePalette.surfaceDark
+        )
+    }
+
+    static func remove() {
+        UITableView.appearance().backgroundColor = nil
+        UITableViewCell.appearance().backgroundColor = nil
+    }
 }
 
 /// JSON document handed to the Files exporter. The suggested name supplies the `.json` extension.
