@@ -342,7 +342,7 @@ struct AnalyticsView: View {
                                     Capsule()
                                         .fill(
                                             LinearGradient(
-                                                colors: [Color.widgetIndigo, Color.widgetIndigo.opacity(0.45)],
+                                                colors: [Color.brandGold, Color.brandGold.opacity(0.45)],
                                                 startPoint: .leading,
                                                 endPoint: .trailing
                                             )
@@ -383,7 +383,7 @@ struct AnalyticsView: View {
                     )
                     .foregroundStyle(
                         LinearGradient(
-                            colors: [Color.widgetIndigo.opacity(0.28), Color.widgetIndigo.opacity(0.02)],
+                            colors: [Color.brandGold.opacity(0.45), Color.brandGold.opacity(0.05)],
                             startPoint: .top,
                             endPoint: .bottom
                         )
@@ -392,13 +392,13 @@ struct AnalyticsView: View {
                         x: .value("week", item.offset),
                         y: .value("gross", point.gross)
                     )
-                    .foregroundStyle(Color.widgetIndigo)
+                    .foregroundStyle(Color.brandGold)
                     .lineStyle(StrokeStyle(lineWidth: 2))
                     PointMark(
                         x: .value("week", item.offset),
                         y: .value("gross", point.gross)
                     )
-                    .foregroundStyle(Color.widgetIndigo)
+                    .foregroundStyle(Color.brandGold)
                     .symbolSize(24)
                 }
                 .chartXAxis {

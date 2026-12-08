@@ -133,13 +133,24 @@ public enum AnalyticsCalculator {
             .map { $0 }
     }
 
-    /// English weekday abbreviations, Sunday = index 0. Android hard-codes the same labels.
+    /// English weekday abbreviations, Sunday = index 0. Kept for callers that have no locale.
     public static let weekdayLabels = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
+
+    /// Sunday-first short names in `locale`. A US locale stays Sun–Sat; Russian uses вс, пн, …
+    public static func weekdayLabels(locale: Locale) -> [String] {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.locale = locale
+        calendar.firstWeekday = 1
+        let symbols = calendar.shortWeekdaySymbols
+        guard symbols.count == 7 else { return weekdayLabels }
+        return symbols
+    }
 
     /// Gross by weekday for the reporting week, rotated to the configured week start.
     public static func dailyDistribution(
         loads: [LoadSummary],
-        calendar: TruckingWeek = TruckingWeek()
+        calendar: TruckingWeek = TruckingWeek(),
+        locale: Locale = Locale(identifier: "en_US")
     ) -> [WeekdayGross] {
         var gross = Array(repeating: 0.0, count: 7)
         var counts = Array(repeating: 0, count: 7)
@@ -156,7 +167,7 @@ public enum AnalyticsCalculator {
             let index = (start + offset) % 7
             return WeekdayGross(
                 weekday: index + 1,
-                label: weekdayLabels[index],
+                label: weekdayLabels(locale: locale)[index],
                 gross: GoalMoneyMath.roundMoney(gross[index]),
                 loadCount: counts[index]
             )

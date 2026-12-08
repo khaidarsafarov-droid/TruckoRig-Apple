@@ -134,6 +134,9 @@ enum PeriodReportShare {
         switch prepared {
         case .pdf(let report, let statement, let fileStem, let subject):
             let url = directory.appendingPathComponent("\(fileStem).pdf")
+            if FileManager.default.fileExists(atPath: url.path) {
+                try? FileManager.default.removeItem(at: url)
+            }
             try PeriodReportPDF.data(for: report, statement: statement).write(to: url, options: .atomic)
             return PeriodReportActivity(items: [PeriodReportActivityItem(file: url, subject: subject)])
         case .text(let text, let subject):

@@ -161,7 +161,12 @@ struct TaxTrackerView: View {
                 Button {
                     openSendSheet()
                 } label: {
-                    Label("tax.send", systemImage: "square.and.arrow.up")
+                    if isExporting {
+                        ProgressView()
+                            .tint(Color.brandGold)
+                    } else {
+                        Label("tax.send", systemImage: "square.and.arrow.up")
+                    }
                 }
                 .disabled(isExporting)
                 .accessibilityLabel("tax.send")
@@ -456,6 +461,9 @@ struct TaxTrackerView: View {
         let name = AccountantWorkbook.fileName(year: year, sections: sections, calendar: calendar)
         let url = FileManager.default.temporaryDirectory.appendingPathComponent(name)
         do {
+            if FileManager.default.fileExists(atPath: url.path) {
+                try FileManager.default.removeItem(at: url)
+            }
             try bytes.write(to: url, options: .atomic)
             exportMessage = String(localized: "tax.export.success \(name)")
             isExporting = false
