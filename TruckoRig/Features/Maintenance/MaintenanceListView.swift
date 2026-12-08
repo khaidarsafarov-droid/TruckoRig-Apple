@@ -423,6 +423,7 @@ struct MaintenanceListView: View {
             .tint(urgencyColor(urgency))
     }
 
+    @ViewBuilder
     private func dateBody(_ item: MaintenanceProgress) -> some View {
         let urgency = MaintenanceStatus.urgency(for: item)
         Text(dateStatus(item))
@@ -742,7 +743,6 @@ struct MaintenanceListView: View {
 
 }
 
-/// Copies a receipt into app storage at a display size and reads it.
 protocol ReceiptTextRecognizing {
     func recognize(in image: UIImage) async -> String?
 }
@@ -753,6 +753,8 @@ struct LiveReceiptRecognizer: ReceiptTextRecognizing {
     }
 }
 
+/// Copies a receipt into app storage at a display size and reads it.
+@MainActor
 struct MaintenanceReceiptIngest {
     var appState: AppState
     var recognizer: any ReceiptTextRecognizing = LiveReceiptRecognizer()

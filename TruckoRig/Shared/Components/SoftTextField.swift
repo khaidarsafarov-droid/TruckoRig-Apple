@@ -35,10 +35,10 @@ struct SoftTextField: View {
 
             Group {
                 if isSecure {
-                    SecureField(text: $text, prompt: fieldPrompt)
+                    SecureField("", text: $text, prompt: fieldPrompt)
                         .modifier(FieldIdentifier(id: fieldID))
                 } else {
-                    TextField(text: $text, prompt: fieldPrompt)
+                    TextField("", text: $text, prompt: fieldPrompt)
                         .modifier(FieldIdentifier(id: fieldID))
                 }
             }
