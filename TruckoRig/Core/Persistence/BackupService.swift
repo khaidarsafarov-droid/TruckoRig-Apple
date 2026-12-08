@@ -139,7 +139,8 @@ enum BackupService {
 
     /// Full replace of the journal. Schema v1 leaves maintenance in place. Photos and scans
     /// linked to a removed load are deleted; other media on this phone stays.
-    /// Week reindexing touches the main-actor journal cache, so restore runs there too.
+    /// Settings and the identity book change only after the journal write commits. Week numbers
+    /// for a new week start are written in that same replace.
     @MainActor
     @discardableResult
     static func restoreBackupJSON(
@@ -161,7 +162,6 @@ enum BackupService {
         } else if !active.isEmpty && account != active && !allowForeignAccount {
             throw Failure.wrongAccount
         }
-        let previousWeek = settings.weekStart
         let plan = BackupJournalMapper.importBackup(backup, settings: settings, identity: identity)
         let removed = try database.applyBackupJournal(plan)
         for photo in removed.photos {
@@ -170,9 +170,7 @@ enum BackupService {
         for scan in removed.scans {
             media.delete(fileName: scan.fileName, filePath: scan.filePath, kind: .scan)
         }
-        if settings.weekStart != previousWeek {
-            try WeekReindexer.reindex(in: database, week: settings.truckingWeek)
-        }
+        BackupJournalMapper.commitSideEffects(plan, settings: settings, identity: identity)
         if let profile = try database.fetchGraph().profile {
             profile.weeklyGoal = settings.weeklyGoal
             try database.save(profile)
