@@ -349,6 +349,7 @@ struct MaintenanceListView: View {
             .tint(urgencyColor(urgency))
     }
 
+    @ViewBuilder
     private func dateBody(_ item: MaintenanceProgress) -> some View {
         let urgency = MaintenanceStatus.urgency(for: item)
         Text(dateStatus(item))
