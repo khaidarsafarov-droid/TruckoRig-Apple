@@ -27,6 +27,7 @@ enum MapsRuntimeKey {
 struct GoogleHeatmapMap: UIViewRepresentable {
     var polygons: [PaintedStatePolygon]
     var zoom: Float
+    var isDark: Bool
     var onSelect: (String) -> Void
 
     func makeCoordinator() -> Coordinator {
@@ -34,7 +35,7 @@ struct GoogleHeatmapMap: UIViewRepresentable {
     }
 
     func makeUIView(context: Context) -> HeatmapMapContainer {
-        let container = HeatmapMapContainer(zoom: zoom)
+        let container = HeatmapMapContainer(zoom: zoom, isDark: isDark)
         context.coordinator.mapView = container.mapView
         container.mapView.delegate = context.coordinator
         return container
@@ -42,7 +43,15 @@ struct GoogleHeatmapMap: UIViewRepresentable {
 
     func updateUIView(_ container: HeatmapMapContainer, context: Context) {
         context.coordinator.onSelect = onSelect
+        container.applyDarkStyle(isDark)
         context.coordinator.apply(polygons, on: container.mapView)
+    }
+
+    static func dismantleUIView(_ container: HeatmapMapContainer, coordinator: Coordinator) {
+        container.mapView.clear()
+        container.mapView.delegate = nil
+        coordinator.mapView = nil
+        coordinator.dropOverlays()
     }
 
     final class Coordinator: NSObject, GMSMapViewDelegate {
@@ -56,6 +65,12 @@ struct GoogleHeatmapMap: UIViewRepresentable {
 
         init(onSelect: @escaping (String) -> Void) {
             self.onSelect = onSelect
+        }
+
+        func dropOverlays() {
+            overlays.removeAll()
+            styles.removeAll()
+            shapeKey = ""
         }
 
         func apply(_ polygons: [PaintedStatePolygon], on mapView: GMSMapView) {
@@ -144,8 +159,9 @@ struct GoogleHeatmapMap: UIViewRepresentable {
 /// Map plus the zoom buttons Android gets from `isZoomControlsEnabled`.
 final class HeatmapMapContainer: UIView {
     let mapView: GMSMapView
+    private var isDark: Bool
 
-    init(zoom: Float) {
+    init(zoom: Float, isDark: Bool) {
         let options = GMSMapViewOptions()
         options.camera = GMSCameraPosition(
             latitude: MapCamera.latitude,
@@ -154,6 +170,7 @@ final class HeatmapMapContainer: UIView {
         )
         let mapView = GMSMapView(options: options)
         self.mapView = mapView
+        self.isDark = isDark
         super.init(frame: .zero)
         mapView.settings.zoomGestures = true
         mapView.settings.scrollGestures = true
@@ -162,9 +179,7 @@ final class HeatmapMapContainer: UIView {
         mapView.settings.compassButton = true
         mapView.settings.myLocationButton = false
         mapView.isMyLocationEnabled = false
-        if let style = try? GMSMapStyle(jsonString: Self.mapStyle) {
-            mapView.mapStyle = style
-        }
+        applyStyle(isDark)
         mapView.translatesAutoresizingMaskIntoConstraints = false
         addSubview(mapView)
 
@@ -187,6 +202,19 @@ final class HeatmapMapContainer: UIView {
     }
 
     required init?(coder: NSCoder) { nil }
+
+    func applyDarkStyle(_ isDark: Bool) {
+        guard isDark != self.isDark else { return }
+        self.isDark = isDark
+        applyStyle(isDark)
+    }
+
+    private func applyStyle(_ isDark: Bool) {
+        let json = isDark ? Self.darkMapStyle : Self.mapStyle
+        if let style = try? GMSMapStyle(jsonString: json) {
+            mapView.mapStyle = style
+        }
+    }
 
     private func zoomButton(title: String, label: String, delta: Float) -> UIButton {
         let button = MapZoomButton(type: .system)
@@ -212,6 +240,18 @@ final class HeatmapMapContainer: UIView {
       {"featureType":"transit","stylers":[{"visibility":"off"}]},
       {"featureType":"water","elementType":"geometry.fill","stylers":[{"color":"#d3d3d3"}]},
       {"featureType":"landscape","elementType":"geometry.fill","stylers":[{"color":"#f5f5f5"}]}
+    ]
+    """
+
+    /// Midnight cabin: land `#1f2a37`, water `#0f172a`, matching the Android dark map.
+    private static let darkMapStyle = """
+    [
+      {"featureType":"poi","elementType":"labels","stylers":[{"visibility":"off"}]},
+      {"featureType":"transit","stylers":[{"visibility":"off"}]},
+      {"featureType":"water","elementType":"geometry.fill","stylers":[{"color":"#0f172a"}]},
+      {"featureType":"landscape","elementType":"geometry.fill","stylers":[{"color":"#1f2a37"}]},
+      {"elementType":"labels.text.fill","stylers":[{"color":"#cbd5e1"}]},
+      {"elementType":"labels.text.stroke","stylers":[{"color":"#0f172a"}]}
     ]
     """
 }
