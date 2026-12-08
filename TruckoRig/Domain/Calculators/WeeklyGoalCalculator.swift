@@ -10,9 +10,9 @@ public struct WeeklyGoalCalculator: Sendable {
         self.labels = WeekLabelFormatter(week: week, locale: locale)
     }
 
-    /// - Parameter sqlGross: Room's week aggregate, when the caller has one. Android takes
-    ///   `max(sqlGross, loadGross)` because the SQL sum misses `weekNumber = 0` rows that the
-    ///   in-memory filter still includes. Pass `nil` when there is no separate SQL snapshot.
+    /// - Parameter sqlGross: Kept so callers can still pass a SQL snapshot. It is not used.
+    ///   A stale aggregate used to win via `max(sql, loads)` after a delete, a TONU cut, or a
+    ///   finish date moved to another week. The loads in hand are the only gross.
     public func calculate(
         target: Double,
         loads: [LoadSummary],
@@ -22,8 +22,8 @@ public struct WeeklyGoalCalculator: Sendable {
     ) -> WeeklyGoalProgress {
         let totals = LoadTotals.of(loads)
         let loadGross = MoneyCents.fromDollars(totals.totalRate)
-        let sql = MoneyCents.fromDollars(sqlGross ?? 0)
-        let current = max(sql, loadGross)
+        _ = sqlGross
+        let current = loadGross
         let goal = MoneyCents.fromDollars(target)
         let isCurrentWeek = ref == week.currentWeek(now: now)
         let daysActive = week.daysActive(in: ref, now: now)

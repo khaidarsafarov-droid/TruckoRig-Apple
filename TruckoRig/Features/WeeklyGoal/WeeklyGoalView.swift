@@ -83,10 +83,14 @@ struct WeeklyGoalView: View {
                 draft: $model.goalDraft,
                 errorKey: $model.goalError,
                 suggestions: suggestedGoals,
-                fixedCostsDraft: $fixedCostsDraft
-            ) { newGoal in
+                fixedCostsDraft: $fixedCostsDraft,
+                fixedCostsLocked: !goalUnlocked,
+                onUnlockFixedCosts: { showPaywall = true }
+            ) { newGoal, costs in
                 appState.setWeeklyGoal(newGoal)
-                fixedCosts = WeeklyGoalInput.parseGoalAmount(fixedCostsDraft) ?? 0
+                if goalUnlocked {
+                    fixedCosts = costs
+                }
                 // Re-plans the Thursday / Saturday reminders with the new goal and switch.
                 WidgetBridge.publishWeek(
                     loads: appState.catalog.loads,
@@ -173,9 +177,11 @@ struct WeeklyGoalView: View {
     private var weekSwitcher: some View {
         HStack {
             Button {
+                expandedDay = nil
                 viewModel.step(-1, in: calendar)
             } label: {
                 Image(systemName: "chevron.left")
+                    .frame(minWidth: 48, minHeight: 48)
             }
             .accessibilityLabel("goal.previousWeek")
 
@@ -185,7 +191,10 @@ struct WeeklyGoalView: View {
                 Text(progress.weekLabel)
                     .font(.appHeadline)
                 if !viewModel.isCurrentWeek(in: calendar) {
-                    Button("goal.backToCurrent") { viewModel.resetToCurrentWeek() }
+                    Button("goal.backToCurrent") {
+                        expandedDay = nil
+                        viewModel.resetToCurrentWeek()
+                    }
                         .font(.appCaption)
                 }
             }
@@ -193,9 +202,11 @@ struct WeeklyGoalView: View {
             Spacer()
 
             Button {
+                expandedDay = nil
                 viewModel.step(1, in: calendar)
             } label: {
                 Image(systemName: "chevron.right")
+                    .frame(minWidth: 48, minHeight: 48)
             }
             .accessibilityLabel("goal.nextWeek")
             .disabled(viewModel.isCurrentWeek(in: calendar))
@@ -369,8 +380,12 @@ struct WeeklyGoalView: View {
                     .font(.appCaption)
                     .foregroundStyle(Color.forestTextSecondary)
             }
+            Image(systemName: expandedDay == row.date ? "chevron.up" : "chevron.down")
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(Color.forestTextSecondary)
+                .accessibilityHidden(true)
         }
-        .padding(.vertical, 4)
+        .frame(minHeight: 48)
         .contentShape(Rectangle())
     }
 
@@ -398,8 +413,12 @@ struct WeeklyGoalView: View {
                     .font(.appCaption)
                     .foregroundStyle(Color.forestTextSecondary)
             }
+            Image(systemName: expandedDay == row.date ? "chevron.up" : "chevron.down")
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(Color.forestTextSecondary)
+                .accessibilityHidden(true)
         }
-        .padding(.vertical, 4)
+        .frame(minHeight: 48)
         .contentShape(Rectangle())
     }
 
@@ -651,7 +670,9 @@ struct GoalEditorView: View {
     @Binding var errorKey: String?
     var suggestions: [Double]
     @Binding var fixedCostsDraft: String
-    let onSave: (Double) -> Void
+    var fixedCostsLocked = false
+    var onUnlockFixedCosts: () -> Void = {}
+    let onSave: (Double, Double) -> Void
 
     @Environment(\.dismiss) private var dismiss
     @State private var detent: PresentationDetent = .medium
@@ -684,14 +705,27 @@ struct GoalEditorView: View {
                         }
                     }
                 }
-                SoftTextField(title: "goal.fixedCosts", text: $fixedCostsDraft, keyboard: .decimalPad)
-                    .keyboardFocus(KeyboardField.goalFixedCosts, in: focusBinding)
-                Text("goal.fixedCosts.hint")
-                    .font(.appCaption)
-                    .foregroundStyle(Color.forestTextSecondary)
+                if fixedCostsLocked {
+                    Button {
+                        dismiss()
+                        onUnlockFixedCosts()
+                    } label: {
+                        Label("goal.fixedCosts", systemImage: "lock.fill")
+                            .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
+                    }
+                    .buttonStyle(.plain)
+                    .foregroundStyle(Color.brandGoldInk)
+                } else {
+                    SoftTextField(title: "goal.fixedCosts", text: $fixedCostsDraft, keyboard: .decimalPad)
+                        .keyboardFocus(KeyboardField.goalFixedCosts, in: focusBinding)
+                    Text("goal.fixedCosts.hint")
+                        .font(.appCaption)
+                        .foregroundStyle(Color.forestTextSecondary)
+                }
                 Toggle("goal.nudges.toggle", isOn: $nudgesOn)
                     .tint(Color.brandGold)
                     .foregroundStyle(Color.forestText)
+                    .frame(minHeight: 48)
                 Text("goal.nudges.hint")
                     .font(.appCaption)
                     .foregroundStyle(Color.forestTextSecondary)
@@ -742,7 +776,21 @@ struct GoalEditorView: View {
             errorKey = "goal.error.amount"
             return
         }
-        onSave(amount)
+        let costs: Double
+        if fixedCostsLocked {
+            costs = 0
+        } else {
+            let trimmed = fixedCostsDraft.trimmingCharacters(in: .whitespacesAndNewlines)
+            if trimmed.isEmpty {
+                costs = 0
+            } else if let parsed = WeeklyGoalInput.parseGoalAmount(trimmed) {
+                costs = parsed
+            } else {
+                errorKey = "goal.error.amount"
+                return
+            }
+        }
+        onSave(amount, costs)
         dismiss()
     }
 }

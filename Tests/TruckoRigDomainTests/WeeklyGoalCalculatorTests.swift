@@ -171,7 +171,7 @@ final class WeeklyGoalCalculatorTests: XCTestCase {
         XCTAssertEqual(progress.totalActiveDays, 3, accuracy: 0.001)
     }
 
-    func testGrossPrefersTheLargerOfSqlAndInMemoryLoads() {
+    func testGrossUsesLoadsEvenWhenSqlSnapshotIsHigher() {
         let day = makeDate(2026, 6, 10, 12, 0)
         let ref = week.week(for: day)
         let load = LoadSummary(totalRate: 2500, totalMiles: 800, filedOn: day, storedDurationDays: 1)
@@ -189,8 +189,8 @@ final class WeeklyGoalCalculatorTests: XCTestCase {
         XCTAssertEqual(under.actualDailyYield, 2500, accuracy: 0.001)
 
         let over = calculator.calculate(target: 5000, loads: [load], for: ref, sqlGross: 3000, now: makeDate(2026, 10, 21))
-        XCTAssertEqual(over.currentGross, 3000, accuracy: 0.001)
-        XCTAssertEqual(over.actualDailyYield, 3000, accuracy: 0.001)
+        XCTAssertEqual(over.currentGross, 2500, accuracy: 0.001)
+        XCTAssertEqual(over.actualDailyYield, 2500, accuracy: 0.001)
     }
 
     func testOnRoadDaysStopAtTodayAndDoNotDoubleCountASharedDay() {
@@ -211,6 +211,9 @@ final class WeeklyGoalCalculatorTests: XCTestCase {
         XCTAssertEqual(SuggestedWeeklyGoals.chip(11_500), "$11,500")
         XCTAssertEqual(WeeklyGoalInput.parseGoalAmount("2,500.50"), 2500.50)
         XCTAssertNil(WeeklyGoalInput.parseGoalAmount("abc"))
+        XCTAssertNil(WeeklyGoalInput.parseGoalAmount("0"))
+        XCTAssertNil(WeeklyGoalInput.parseGoalAmount("-10"))
+        XCTAssertNil(WeeklyGoalInput.parseGoalAmount("12..5"))
 
         let start = week.startDate(of: week.week(for: wednesday))!
         let rows = WeeklyDayPlan.rows(
