@@ -79,6 +79,42 @@ final class TelegramTests: XCTestCase {
         XCTAssertNil(TelegramStart.payload("/start"))
         XCTAssertFalse(TelegramStart.shouldPair(text: "/start", isCallback: true, chatType: "private"))
         XCTAssertFalse(TelegramStart.shouldPair(text: "/start", isCallback: false, chatType: "group"))
+        XCTAssertTrue(
+            TelegramStart.authorizesPairing(
+                text: "/start ABCD2345",
+                isCallback: false,
+                chatType: "private",
+                storedCode: "ABCD2345",
+                windowOpen: false
+            )
+        )
+        XCTAssertFalse(
+            TelegramStart.authorizesPairing(
+                text: "/start",
+                isCallback: false,
+                chatType: "private",
+                storedCode: "ABCD2345",
+                windowOpen: false
+            )
+        )
+        XCTAssertTrue(
+            TelegramStart.authorizesPairing(
+                text: "/start",
+                isCallback: false,
+                chatType: "private",
+                storedCode: "ABCD2345",
+                windowOpen: true
+            )
+        )
+        XCTAssertFalse(
+            TelegramStart.authorizesPairing(
+                text: "/start WRONG",
+                isCallback: false,
+                chatType: "private",
+                storedCode: "ABCD2345",
+                windowOpen: true
+            )
+        )
         XCTAssertTrue(TelegramPairingCode.matches(stored: "ABCD2345", candidate: " abcd2345 "))
         XCTAssertFalse(TelegramPairingCode.matches(stored: "ABCD2345", candidate: "nope"))
         XCTAssertEqual(TelegramPairingCode.make(bytes: [0, 1, 2]).count, 8)
@@ -180,13 +216,45 @@ final class TelegramTests: XCTestCase {
         let second = TelegramRouter.steps(for: update, context: hinted)
         XCTAssertFalse(second.contains { if case .plain = $0 { return true }; return false })
 
-        let start = message(12, chat: "42", text: "/start")
-        let paired = TelegramRouter.steps(for: start, context: TelegramRouterContext())
-        XCTAssertTrue(paired.contains(.pair(42)))
-        XCTAssertTrue(paired.contains(.send(chatId: "42", text: TelegramCopy.text("sync_welcome", .en))))
+        let bare = message(12, chat: "42", text: "/start")
+        let refused = TelegramRouter.steps(
+            for: bare,
+            context: TelegramRouterContext(pairingCode: "ABCD2345")
+        )
+        XCTAssertFalse(refused.contains(.pair(42)))
+
+        let wrong = TelegramRouter.steps(
+            for: message(12, chat: "42", text: "/start NOPE"),
+            context: TelegramRouterContext(pairingCode: "ABCD2345")
+        )
+        XCTAssertFalse(wrong.contains(.pair(42)))
+
+        let coded = TelegramRouter.steps(
+            for: message(12, chat: "42", text: "/start abcd2345"),
+            context: TelegramRouterContext(pairingCode: "ABCD2345")
+        )
+        XCTAssertTrue(coded.contains(.pair(42)))
+        XCTAssertTrue(coded.contains(.consumeCode("abcd2345")))
+        XCTAssertTrue(coded.contains(.send(chatId: "42", text: TelegramCopy.text("sync_welcome", .en))))
+
+        let window = TelegramRouter.steps(
+            for: bare,
+            context: TelegramRouterContext(pairingCode: "ABCD2345", pairingWindowOpen: true)
+        )
+        XCTAssertTrue(window.contains(.pair(42)))
+
         hinted.boundChatId = 42
         let foreign = TelegramRouter.steps(for: message(13, chat: "99", text: "/help"), context: hinted)
-        XCTAssertEqual(foreign, [.plain(chatId: "99", text: TelegramCopy.text("sync_chat_not_authorized", .en))])
+        XCTAssertEqual(
+            foreign,
+            [
+                .markHint("99"),
+                .plain(chatId: "99", text: TelegramCopy.text("sync_chat_not_authorized", .en)),
+            ]
+        )
+        hinted.hintedChatIds.insert("99")
+        let silent = TelegramRouter.steps(for: message(14, chat: "99", text: "/help"), context: hinted)
+        XCTAssertFalse(silent.contains { if case .plain = $0 { return true }; return false })
     }
 
     func testCommandsUseTheAndroidCopy() {

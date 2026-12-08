@@ -16,6 +16,10 @@ public struct TelegramRouterContext: Equatable, Sendable {
     public var weekGross: Double
     public var weekMiles: Double
     public var measurementSystem: MeasurementSystem
+    /// Code currently shown on the pairing screen. Empty until the app has minted one.
+    public var pairingCode: String
+    /// True for a few minutes after the driver taps “Open the bot”, so a bare `/start` can still pair.
+    public var pairingWindowOpen: Bool
 
     public init(
         boundChatId: Int64? = nil,
@@ -32,7 +36,9 @@ public struct TelegramRouterContext: Equatable, Sendable {
         weekLoads: Int = 0,
         weekGross: Double = 0,
         weekMiles: Double = 0,
-        measurementSystem: MeasurementSystem = .miles
+        measurementSystem: MeasurementSystem = .miles,
+        pairingCode: String = "",
+        pairingWindowOpen: Bool = false
     ) {
         self.boundChatId = boundChatId
         self.hintedChatIds = hintedChatIds
@@ -49,6 +55,8 @@ public struct TelegramRouterContext: Equatable, Sendable {
         self.weekGross = weekGross
         self.weekMiles = weekMiles
         self.measurementSystem = measurementSystem
+        self.pairingCode = pairingCode
+        self.pairingWindowOpen = pairingWindowOpen
     }
 }
 
@@ -100,7 +108,9 @@ public enum TelegramRouter {
             if let callback = update.callbackQueryId {
                 steps.append(.answer(callbackId: callback, text: TelegramCopy.text("sync_chat_not_authorized", language)))
             }
-            if let chat = Int64(update.chatId), context.boundChatId != nil, context.boundChatId != chat {
+            if let chat = Int64(update.chatId), context.boundChatId != nil, context.boundChatId != chat,
+               !context.hintedChatIds.contains(update.chatId) {
+                steps.append(.markHint(update.chatId))
                 steps.append(.plain(chatId: update.chatId, text: TelegramCopy.text("sync_chat_not_authorized", language)))
             }
             return steps
@@ -280,7 +290,13 @@ public enum TelegramRouter {
         if let bound = context.boundChatId {
             return bound == chat ? .accepted : .foreign
         }
-        if TelegramStart.shouldPair(text: update.text, isCallback: update.isCallbackQuery, chatType: update.chatType) {
+        if TelegramStart.authorizesPairing(
+            text: update.text,
+            isCallback: update.isCallbackQuery,
+            chatType: update.chatType,
+            storedCode: context.pairingCode,
+            windowOpen: context.pairingWindowOpen
+        ) {
             return .justPaired
         }
         return .unpaired

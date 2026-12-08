@@ -128,7 +128,8 @@ public enum TelegramCopy {
         "sync_review_flag_stop_order": "Stops are not in time order. Check the stop list.",
         "sync_receipt_need_choice": "Choose load, diesel, DEF, or paycheck.",
         "sync_receipt_load_parse_failed": "Could not build a load from this file. Send a rate confirmation or text with Rate / Miles / addresses.",
-        "sync_receipt_empty_ocr": "Could not read text from the file. Send a clearer photo or PDF.",
+        // swiftlint:disable:next line_length
+        "sync_receipt_empty_ocr": "Could not read text from the file. Send a clearer photo, or copy the text. PDF and DOCX are not imported.",
         "sync_receipt_extract_failed": "Could not download the file: %1$s",
         "sync_parse_failed": "❓ Could not recognize as load, paycheck, or diesel. Send text with Trip ID / Grand Total / fuel Total. /help — tips.",
         "sync_ocr_disabled": "📷 OCR disabled. Copy and send load, settlement, or receipt text.",
@@ -238,7 +239,8 @@ public enum TelegramCopy {
         "sync_load_undo_none": "В этом чате нет груза, который можно удалить.",
         "sync_load_rate_updated": "Ставка обновлена для %1$s\n%2$s",
         "sync_load_rate_bad": "Напишите /rate и сумму, например /rate 2500",
-        "sync_rate_parts_ask": "Итог в документе: $%1$s.\nLinehaul + fuel + accessorials дают $%2$s.\nСохранить итог из документа? Или нажмите «Напишу сам» и пришлите нужную сумму.",
+        // swiftlint:disable:next line_length
+        "sync_rate_parts_ask": "Итог в документе: $%1$s.\nЛиния + топливо + доп. сборы дают $%2$s.\nСохранить итог из документа? Или нажмите «Напишу сам» и пришлите нужную сумму.",
         "sync_teach_start": "Пришлите текст rate confirmation. Потом пришлите номер груза и итог так, как они напечатаны. Я запомню эти подписи.",
         "sync_teach_ask_trip": "Пришлите номер груза точно как в тексте.",
         "sync_teach_ask_rate": "Пришлите итоговую ставку точно как в тексте, например 2500.00.",
@@ -279,7 +281,8 @@ public enum TelegramCopy {
         "sync_review_flag_stop_order": "Стопы не по порядку времени. Проверьте список.",
         "sync_receipt_need_choice": "Выберите груз, дизель, DEF или зарплату.",
         "sync_receipt_load_parse_failed": "Не удалось собрать груз из файла. Пришлите rate confirmation или текст с Rate / Miles / адресами.",
-        "sync_receipt_empty_ocr": "Не удалось прочитать текст из файла. Пришлите более чёткое фото или PDF.",
+        // swiftlint:disable:next line_length
+        "sync_receipt_empty_ocr": "Не удалось прочитать текст из файла. Пришлите более чёткое фото или скопируйте текст. PDF и DOCX не импортируются.",
         "sync_receipt_extract_failed": "Не скачал файл: %1$s",
         "sync_parse_failed": "❓ Не удалось распознать как груз, зарплату или дизель. Отправьте текст с Trip ID " +
             "/ Grand Total / fuel Total. /help — подсказка.",
@@ -378,7 +381,8 @@ public enum TelegramCopy {
         "sync_load_undo_none": "Cette conversation n'a pas de voyage à retirer.",
         "sync_load_rate_updated": "Taux mis à jour pour %1$s\n%2$s",
         "sync_load_rate_bad": "Envoyez /rate et le montant, par exemple /rate 2500",
-        "sync_rate_parts_ask": "Le total du document est $%1$s.\nLinehaul + fuel + accessorials donnent $%2$s.\nEnregistrer le total du document? Ou touchez « Je vais l'écrire » et envoyez le montant voulu.",
+        // swiftlint:disable:next line_length
+        "sync_rate_parts_ask": "Le total du document est $%1$s.\nLigne + carburant + frais annexes donnent $%2$s.\nEnregistrer le total du document? Ou touchez « Je vais l'écrire » et envoyez le montant voulu.",
         "sync_teach_start": "Envoyez le texte de la rate confirmation. Ensuite, envoyez le numéro de voyage et le total tels qu'ils sont imprimés. Je retiendrai ces libellés.",
         "sync_teach_ask_trip": "Envoyez le numéro de voyage exactement comme il apparaît.",
         "sync_teach_ask_rate": "Envoyez le taux total exactement comme il apparaît, par exemple 2500.00.",
@@ -420,7 +424,8 @@ public enum TelegramCopy {
         "sync_review_flag_stop_order": "Les arrêts ne sont pas dans l’ordre chronologique. Vérifiez la liste.",
         "sync_receipt_need_choice": "Choisissez voyage, diesel, DEF ou paie.",
         "sync_receipt_load_parse_failed": "Impossible de construire un voyage à partir de ce fichier. Envoyez une rate confirmation ou un texte avec Rate / Miles / adresses.",
-        "sync_receipt_empty_ocr": "Impossible de lire le texte du fichier. Envoyez une photo plus nette ou un PDF.",
+        // swiftlint:disable:next line_length
+        "sync_receipt_empty_ocr": "Impossible de lire le texte du fichier. Envoyez une photo plus nette ou copiez le texte. Les PDF et DOCX ne sont pas importés.",
         "sync_receipt_extract_failed": "Impossible de télécharger le fichier : %1$s",
         "sync_parse_failed": "❓ Impossible de reconnaître un voyage, une paie ou du diesel. Envoyez un texte avec Trip ID / Grand Total / fuel Total. /help — aide.",
         "sync_ocr_disabled": "📷 OCR désactivé. Copiez et envoyez le texte du voyage, du relevé ou du reçu.",

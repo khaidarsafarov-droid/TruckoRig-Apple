@@ -157,11 +157,29 @@ public enum TelegramStart {
         return rest.isEmpty ? nil : rest
     }
 
-    /// A private `/start` pairs the chat. Group chats and button taps do not.
+    /// A private `/start` is a pairing attempt. Group chats and button taps are not.
+    /// Pairing itself still needs the code or an open window — see `authorizesPairing`.
     public static func shouldPair(text: String, isCallback: Bool, chatType: String) -> Bool {
         if isCallback { return false }
         let isPrivate = chatType == "private" || chatType.isEmpty
         return isPrivate && isStart(text)
+    }
+
+    /// Bind the chat only when the `/start` payload matches the code shown in the app,
+    /// or when the driver just tapped “Open the bot” and sent a bare `/start` inside that window.
+    /// A stranger who finds the bot and taps Start does not get the journal.
+    public static func authorizesPairing(
+        text: String,
+        isCallback: Bool,
+        chatType: String,
+        storedCode: String,
+        windowOpen: Bool
+    ) -> Bool {
+        guard shouldPair(text: text, isCallback: isCallback, chatType: chatType) else { return false }
+        if let payload = payload(text) {
+            return TelegramPairingCode.matches(stored: storedCode, candidate: payload)
+        }
+        return windowOpen
     }
 }
 

@@ -69,6 +69,34 @@ final class TelegramPrefs {
         set { defaults.set(newValue, forKey: key("pair")) }
     }
 
+    /// When the driver last tapped “Open the bot”. A bare `/start` pairs only inside `pairingWindow`.
+    var pairingOpenedAt: Date? {
+        get {
+            let millis = storedMillis(key("pair-opened"))
+            guard millis > 0 else { return nil }
+            return Date(timeIntervalSince1970: TimeInterval(millis) / 1000)
+        }
+        set {
+            if let newValue {
+                let millis = Int64(newValue.timeIntervalSince1970 * 1000)
+                defaults.set(NSNumber(value: millis), forKey: key("pair-opened"))
+            } else {
+                defaults.removeObject(forKey: key("pair-opened"))
+            }
+        }
+    }
+
+    static let pairingWindow: TimeInterval = 10 * 60
+
+    func pairingWindowOpen(now: Date = Date()) -> Bool {
+        guard let opened = pairingOpenedAt else { return false }
+        return now.timeIntervalSince(opened) >= 0 && now.timeIntervalSince(opened) < Self.pairingWindow
+    }
+
+    func notePairingOpened(now: Date = Date()) {
+        pairingOpenedAt = now
+    }
+
     var offset: Int64 {
         get { (defaults.object(forKey: key("offset")) as? NSNumber)?.int64Value ?? 0 }
         set { defaults.set(NSNumber(value: newValue), forKey: key("offset")) }
