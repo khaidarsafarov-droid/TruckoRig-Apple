@@ -14,6 +14,8 @@ final class AppLock {
 
     private(set) var isLocked: Bool
     private(set) var isAuthenticating = false
+    /// The device passcode was removed after the lock was turned on. The app clears the setting.
+    var onPasscodeUnavailable: (() -> Void)?
 
     init(enabled: Bool) {
         isLocked = enabled
@@ -38,9 +40,25 @@ final class AppLock {
 
     func unlock(reason: String) async {
         guard isLocked, !isAuthenticating else { return }
+        if passcodeMissing() {
+            isLocked = false
+            onPasscodeUnavailable?()
+            return
+        }
         if await authenticate(reason: reason) {
             isLocked = false
         }
+    }
+
+    /// True when the device can no longer open the lock, including a passcode that was turned off.
+    private func passcodeMissing() -> Bool {
+        var error: NSError?
+        let context = LAContext()
+        if context.canEvaluatePolicy(.deviceOwnerAuthentication, error: &error) {
+            return false
+        }
+        if error?.code == LAError.passcodeNotSet.rawValue { return true }
+        return !Self.isAvailable
     }
 
     /// Turning the lock off must not leave the screen locked.
