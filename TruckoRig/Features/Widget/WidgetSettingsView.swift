@@ -6,6 +6,7 @@ import WidgetKit
 struct WidgetSettingsView: View {
 
     @State private var appearance = WidgetAppearance.load()
+    @State private var snapshot = WidgetBridge.load() ?? .placeholder
 
     var body: some View {
         Form {
@@ -15,7 +16,7 @@ struct WidgetSettingsView: View {
                     .foregroundStyle(Color.forestTextSecondary)
             }
             Section("widget.configure.preview") {
-                WeeklyGoalWidgetView(snapshot: .placeholder, appearance: appearance, familyOverride: previewFamily)
+                WeeklyGoalWidgetView(snapshot: snapshot, appearance: appearance, familyOverride: previewFamily)
                     .preferredColorScheme(previewScheme)
                     .frame(height: previewFamily == .systemSmall ? 158 : 158)
                     .frame(maxWidth: previewFamily == .systemSmall ? 158 : .infinity)
@@ -65,6 +66,9 @@ struct WidgetSettingsView: View {
             ToolbarItem(placement: .confirmationAction) {
                 Button("widget.configure.save") { save() }
             }
+        }
+        .onAppear {
+            snapshot = WidgetBridge.load() ?? snapshot
         }
         .onChange(of: appearance) { _, updated in
             updated.save()
