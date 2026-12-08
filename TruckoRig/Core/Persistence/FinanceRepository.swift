@@ -153,12 +153,7 @@ struct FinanceRepository {
 
     /// Adds imported fills. Pass the week's current rows to replace them, or an empty list to keep them.
     func importDiesel(removing existing: [Diesel], fills: [Diesel]) throws {
-        for fill in existing {
-            try database.delete(fill)
-        }
-        for fill in fills {
-            try database.save(fill)
-        }
+        try database.replaceDiesel(removing: existing, with: fills)
         saved(.diesel)
     }
 

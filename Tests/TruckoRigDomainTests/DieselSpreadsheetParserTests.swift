@@ -157,6 +157,28 @@ final class DieselSpreadsheetParserTests: XCTestCase {
         XCTAssertEqual(result.fills[0].totalAmount, 150, accuracy: 0.01)
     }
 
+    func testADatedRowThatMentionsTotalIsKept() throws {
+        let rows = [
+            ["Date", "Location", "Gallons", "Amount"],
+            ["2026-08-18", "Total Fuel, Dallas TX", "40.0", "150.00"],
+            ["", "Total", "", ""],
+        ]
+        let result = try DieselSpreadsheetParser.parse(
+            rows: rows,
+            fileName: "fills.csv",
+            week: week,
+            metricFallback: false
+        )
+        XCTAssertEqual(result.fills.count, 1)
+        XCTAssertEqual(result.fills[0].location, "Total Fuel, Dallas TX")
+    }
+
+    func testCSVKeepsAQuotedComma() {
+        let table = DieselSpreadsheetParser.csvTable("Date,Location\n2026-08-18,\"Pilot, NC\"\n")
+        XCTAssertEqual(table.count, 2)
+        XCTAssertEqual(table[1][1], "Pilot, NC")
+    }
+
     func testTransactionDateStaysOnTheSheetDay() {
         let date = DieselSpreadsheetParser.transactionDate(
             "2026-10-04",

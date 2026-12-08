@@ -86,6 +86,11 @@ final class Stage6ParityTests: XCTestCase {
         XCTAssertEqual(DieselJournalFilter.reportingWeek(of: lone, among: rows, week: week), week.week(for: lone.recordedAt))
         let sliced = DieselJournalFilter.forWeek(rows, weekNumber: anchor.weekNumber, year: anchor.year, week: week)
         XCTAssertEqual(sliced.map(\.id).sorted(), ["a", "b"])
+        let saturday = DieselJournalRow(id: "sat", recordedAt: makeDate(2026, 3, 7), sourceFileName: "span.xlsx")
+        let monday = DieselJournalRow(id: "mon", recordedAt: makeDate(2026, 3, 9), sourceFileName: "span.xlsx")
+        let saturdayWeek = DieselJournalFilter.reportingWeek(of: saturday, among: [saturday, monday], week: week)
+        let mondayWeek = DieselJournalFilter.reportingWeek(of: monday, among: [saturday, monday], week: week)
+        XCTAssertNotEqual(saturdayWeek, mondayWeek)
     }
 
     func testReceiptKindPrefersTheSpecificMarker() {
