@@ -644,7 +644,7 @@ final class TelegramEngine {
 
     /// One announcement per expired draft. Repeated taps, and a second sync pass that sees the same draft, stay quiet.
     private func announceExpiredReceipt(_ token: String, _ chatId: String, savedAtMillis: Int64) async -> Bool {
-        guard prefs.claimExpiredReceiptNotice(chatId, savedAtMillis: savedAtMillis) else { return false }
+        guard prefs.claimExpiredReceiptNotice(chatId: chatId, savedAtMillis: savedAtMillis) else { return false }
         return await reply(token, chatId, TelegramCopy.text("sync_receipt_expired", language), removeKeyboard: true)
     }
 
