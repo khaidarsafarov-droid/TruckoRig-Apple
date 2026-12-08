@@ -201,6 +201,21 @@ final class Stage6ParityTests: XCTestCase {
         XCTAssertEqual(zero.selfEmploymentTax, 0, accuracy: 0.001)
         XCTAssertEqual(zero.federalTax, 0, accuracy: 0.001)
         XCTAssertEqual(zero.totalOwed, 0, accuracy: 0.001)
+        let deducted = TaxEstimate.make(
+            grossIncome: 10_000,
+            dieselDeductions: 1_000,
+            perDiemDays: 0,
+            maintenanceDeductions: 350,
+            otherDeductions: 18,
+            today: makeDate(2026, 3, 1),
+            calendar: calendar
+        )
+        XCTAssertEqual(deducted.taxableIncome, 8_632, accuracy: 0.001)
+        let lateDecember = makeDate(2025, 12, 31)
+        let reporting = TruckingWeek(weekStart: .sunday, timeZone: testTimeZone)
+        XCTAssertEqual(reporting.week(for: lateDecember).year, 2026)
+        XCTAssertTrue(TaxYearFilter.includes(date: lateDecember, year: 2025, calendar: calendar))
+        XCTAssertFalse(TaxYearFilter.includes(date: lateDecember, year: 2026, calendar: calendar))
         XCTAssertEqual(TaxEstimate.federalTax(20_000), 2_168, accuracy: 0.001)
         XCTAssertEqual(10_000 * 0.153 * 0.9235, TaxEstimate.make(
             grossIncome: 10_000,

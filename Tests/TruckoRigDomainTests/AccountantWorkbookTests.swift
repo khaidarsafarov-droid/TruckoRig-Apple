@@ -8,7 +8,7 @@ final class AccountantWorkbookTests: XCTestCase {
     func testAllSectionsUnzipToSheetsHeadersAndValues() throws {
         let files = try unzip(AccountantWorkbook.data(input: sampleInput(), sections: [.all]))
         let names = try sheetNames(in: files)
-        XCTAssertEqual(names, ["Сводка", "Грузы", "Дизель", "Суточные", "ТО"])
+        XCTAssertEqual(names, ["Сводка", "Грузы", "Дизель", "Суточные", "ТО", "Прочие"])
 
         let summary = try rows(named: "Сводка", names: names, files: files)
         XCTAssertEqual(summary[0], ["TruckoRig — отчёт для бухгалтера", ""])
@@ -23,6 +23,8 @@ final class AccountantWorkbookTests: XCTestCase {
         XCTAssertTrue(summary.contains(["Суточные всего, USD", "160.00"]))
         XCTAssertTrue(summary.contains(["Записей ТО", "1"]))
         XCTAssertTrue(summary.contains(["ТО всего, USD", "350.00"]))
+        XCTAssertTrue(summary.contains(["Прочих расходов", "1"]))
+        XCTAssertTrue(summary.contains(["Прочие расходы всего, USD", "18.00"]))
         XCTAssertEqual(summary.last?.first, "Подсказка")
 
         let loads = try rows(named: "Грузы", names: names, files: files)
@@ -75,14 +77,15 @@ final class AccountantWorkbookTests: XCTestCase {
     func testEnglishAndSpanishCaptionsFollowAppLanguage() throws {
         let english = try unzip(AccountantWorkbook.data(input: sampleInput(), sections: [.all], language: .english))
         let spanish = try unzip(AccountantWorkbook.data(input: sampleInput(), sections: [.all], language: .spanish))
-        XCTAssertEqual(try sheetNames(in: english), ["Summary", "Loads", "Diesel", "Per diem", "Maintenance"])
-        XCTAssertEqual(try sheetNames(in: spanish), ["Resumen", "Cargas", "Diésel", "Viáticos", "Mantenimiento"])
+        XCTAssertEqual(try sheetNames(in: english), ["Summary", "Loads", "Diesel", "Per diem", "Maintenance", "Other"])
+        XCTAssertEqual(try sheetNames(in: spanish), ["Resumen", "Cargas", "Diésel", "Viáticos", "Mantenimiento", "Otros"])
         for language in AccountantWorkbookLanguage.allCases {
             let copy = AccountantWorkbookCopy.resolve(language)
             XCTAssertEqual(copy.loadsHeader.count, AccountantWorkbookCopy.russian.loadsHeader.count)
             XCTAssertEqual(copy.dieselHeader.count, AccountantWorkbookCopy.russian.dieselHeader.count)
             XCTAssertEqual(copy.perDiemHeader.count, AccountantWorkbookCopy.russian.perDiemHeader.count)
             XCTAssertEqual(copy.maintenanceHeader.count, AccountantWorkbookCopy.russian.maintenanceHeader.count)
+            XCTAssertEqual(copy.expensesHeader.count, AccountantWorkbookCopy.russian.expensesHeader.count)
         }
         XCTAssertFalse(AccountantWorkbookCopy.english.hint.contains("Каждый"))
     }
@@ -104,8 +107,8 @@ final class AccountantWorkbookTests: XCTestCase {
         let french = try unzip(AccountantWorkbook.data(input: sampleInput(), sections: [.all], language: .french))
         let russianNames = try sheetNames(in: russian)
         let frenchNames = try sheetNames(in: french)
-        XCTAssertEqual(russianNames, ["Сводка", "Грузы", "Дизель", "Суточные", "ТО"])
-        XCTAssertEqual(frenchNames, ["Sommaire", "Voyages", "Diesel", "Indemnité", "Entretien"])
+        XCTAssertEqual(russianNames, ["Сводка", "Грузы", "Дизель", "Суточные", "ТО", "Прочие"])
+        XCTAssertEqual(frenchNames, ["Sommaire", "Voyages", "Diesel", "Indemnité", "Entretien", "Autres"])
 
         let russianLoads = try rows(named: "Грузы", names: russianNames, files: russian)
         let frenchLoads = try rows(named: "Voyages", names: frenchNames, files: french)
@@ -158,7 +161,7 @@ final class AccountantWorkbookTests: XCTestCase {
         let kilometerNames = try sheetNames(in: kilometers)
         let frenchNames = try sheetNames(in: french)
         XCTAssertEqual(kilometerNames, mileNames)
-        XCTAssertEqual(frenchNames, ["Sommaire", "Voyages", "Diesel", "Indemnité", "Entretien"])
+        XCTAssertEqual(frenchNames, ["Sommaire", "Voyages", "Diesel", "Indemnité", "Entretien", "Autres"])
 
         let mileLoads = try rows(named: "Грузы", names: mileNames, files: miles)
         let kilometerLoads = try rows(named: "Грузы", names: kilometerNames, files: kilometers)
@@ -268,7 +271,7 @@ final class AccountantWorkbookTests: XCTestCase {
         XCTAssertEqual(maintenance[2][2].kind, .blank)
         assertNumber(maintenance[2][3], value: "350.00", format: "#,##0.00", formats: formats)
 
-        for name in ["Сводка", "Грузы", "Дизель", "Суточные", "ТО"] {
+        for name in ["Сводка", "Грузы", "Дизель", "Суточные", "ТО", "Прочие"] {
             let rows = try typedRows(named: name, names: names, files: files)
             for row in rows {
                 for cell in row where cell.kind == .number {
@@ -507,6 +510,13 @@ final class AccountantWorkbookTests: XCTestCase {
                     serviceName: "Oil change",
                     description: "Full service",
                     amount: MoneyCents.fromDollars(350)
+                ),
+            ],
+            expenses: [
+                AccountantWorkbookExpense(
+                    date: "2026-04-02",
+                    description: "Parking",
+                    amount: MoneyCents.fromDollars(18)
                 ),
             ],
             grossIncome: 50_000

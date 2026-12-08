@@ -79,22 +79,33 @@ public enum AccountantExportSection: String, CaseIterable, Sendable {
     case diesel
     case perDiem
     case maintenance
+    case expenses
     case all
 
     public static func resolve(_ sections: Set<AccountantExportSection>) -> Set<AccountantExportSection> {
         if sections.contains(.all) || sections.isEmpty {
-            return [.loads, .diesel, .perDiem, .maintenance]
+            return [.loads, .diesel, .perDiem, .maintenance, .expenses]
         }
         return sections.subtracting([.all])
     }
 }
 
 /// Quarterly estimate from paycheck gross, diesel and per diem. A guide, not tax advice.
+/// A fill belongs to the calendar year of its date. A late-December purchase whose
+/// reporting week rolls into January stays in the year it was bought.
+public enum TaxYearFilter {
+    public static func includes(date: Date, year: Int, calendar: Calendar) -> Bool {
+        calendar.component(.year, from: date) == year
+    }
+}
+
 public struct TaxEstimate: Equatable, Sendable {
     public var grossIncome: Double
     public var dieselDeductions: Double
     public var perDiemDays: Int
     public var perDiemAmount: Double
+    public var maintenanceDeductions: Double
+    public var otherDeductions: Double
     public var taxableIncome: Double
     public var selfEmploymentTax: Double
     public var federalTax: Double
@@ -106,11 +117,15 @@ public struct TaxEstimate: Equatable, Sendable {
         grossIncome: Double,
         dieselDeductions: Double,
         perDiemDays: Int,
+        maintenanceDeductions: Double = 0,
+        otherDeductions: Double = 0,
         today: Date,
         calendar: Calendar
     ) -> TaxEstimate {
         let perDiemAmount = PerDiemCalculator.deductibleAmount(dayCount: perDiemDays)
-        let taxable = max(0, grossIncome - dieselDeductions - perDiemAmount)
+        let maintenance = max(0, maintenanceDeductions)
+        let other = max(0, otherDeductions)
+        let taxable = max(0, grossIncome - dieselDeductions - perDiemAmount - maintenance - other)
         let selfEmployment = taxable * 0.153 * 0.9235
         let federal = federalTax(taxable)
         let quarter = nextQuarter(today: today, calendar: calendar)
@@ -119,6 +134,8 @@ public struct TaxEstimate: Equatable, Sendable {
             dieselDeductions: dieselDeductions,
             perDiemDays: perDiemDays,
             perDiemAmount: perDiemAmount,
+            maintenanceDeductions: maintenance,
+            otherDeductions: other,
             taxableIncome: taxable,
             selfEmploymentTax: selfEmployment,
             federalTax: federal,
