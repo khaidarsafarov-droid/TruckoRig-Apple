@@ -113,7 +113,7 @@ struct GalleryView: View {
             guard filter == .byLoad, loadFilterID == nil else { return true }
             return item.loadID != nil
         }
-        GalleryLoadGroup.make(
+        return GalleryLoadGroup.make(
             items: items,
             loads: appState.catalog.loads,
             onlyLoadID: filter == .byLoad ? loadFilterID : nil
