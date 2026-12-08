@@ -54,30 +54,38 @@ final class AddLoadViewModel {
         errorMessage = nil
         additionalParsed = []
         highlightMissing = false
-
-        let results = AmazonRelayParser.parseAll(relayText, reference: now)
-        guard let first = results.first else {
-            fillFromPartial(now: now)
-            return
+        let text = relayText
+        Task {
+            let prepared = await Task.detached(priority: .userInitiated) {
+                ParserInput.prepare(text)
+            }.value
+            let results = await Task.detached(priority: .userInitiated) {
+                AmazonRelayParser.parseAll(prepared, reference: now)
+            }.value
+            guard let first = results.first else {
+                await fillFromPartial(text: prepared, now: now)
+                return
+            }
+            draft = LoadDraft(parsed: first.load, fallbackDate: now)
+            additionalParsed = results.dropFirst().map(\.load)
+            parseMessage = additionalParsed.isEmpty
+                ? String(localized: "relay.parsed.one \(first.tripId)")
+                : String(localized: "relay.parsed.many \(results.count)")
         }
-
-        draft = LoadDraft(parsed: first.load, fallbackDate: now)
-        additionalParsed = results.dropFirst().map(\.load)
-        parseMessage = additionalParsed.isEmpty
-            ? String(localized: "relay.parsed.one \(first.tripId)")
-            : String(localized: "relay.parsed.many \(results.count)")
     }
 
     /// Text that is a load but lacks a required piece (no rate yet, no address): fill every field that was found,
     /// leave the rest empty for the driver, and say what is missing instead of rejecting the paste.
     /// Uses the same merge as Android: Relay draft first, then chat, ranked, stop-block and generic readings.
-    private func fillFromPartial(now: Date) {
-        let fields = LoadFieldsExtractor.extract(relayText, reference: now)
+    private func fillFromPartial(text: String, now: Date) async {
+        let fields = await Task.detached(priority: .userInitiated) {
+            LoadFieldsExtractor.extract(text, reference: now)
+        }.value
         guard !fields.isEmpty else {
-            errorMessage = AmazonRelayParser.diagnose(relayText).localizedMessage
+            errorMessage = AmazonRelayParser.diagnose(text).localizedMessage
             return
         }
-        let partial = fields.parsedLoad(raw: relayText)
+        let partial = fields.parsedLoad(raw: text)
         draft = LoadDraft(parsed: partial, fallbackDate: now)
         highlightMissing = true
         var missing: [String] = []

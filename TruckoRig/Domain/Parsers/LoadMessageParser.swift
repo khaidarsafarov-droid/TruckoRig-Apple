@@ -22,6 +22,14 @@ public enum LoadMessageParser {
     static let inlineMilesPattern = Rx(#"([\d.,]+)\s*mi\b"#)
     static let tripBlockSplitPattern = Rx(#"^Trip\s*ID"#, options: [.caseInsensitive, .anchorsMatchLines])
 
+    /// BOM, Canadian/euro money, and kilometres, before the Relay patterns run.
+    private static func prepared(_ rawMessage: String) -> String {
+        ParserInput.prepare(
+            rawMessage.replacingOccurrences(of: "\r\n", with: "\n")
+                .trimmingCharacters(in: .whitespacesAndNewlines)
+        )
+    }
+
     /// Parses every trip in `rawMessage`.
     ///
     /// - Parameter reference: When the message was written. Relay omits years, so this anchors
@@ -31,10 +39,7 @@ public enum LoadMessageParser {
         reference: Date = Date(),
         timeZone: TimeZone = .current
     ) -> [ParsedLoad] {
-        let normalized = StyledTextNormalizer.normalize(
-            rawMessage.replacingOccurrences(of: "\r\n", with: "\n")
-                .trimmingCharacters(in: .whitespacesAndNewlines)
-        )
+        let normalized = StyledTextNormalizer.normalize(prepared(rawMessage))
         guard MessageClassifier.isLoadLike(normalized) else { return [] }
 
         let history = ChatHistoryDates(text: normalized, timeZone: timeZone)
@@ -53,10 +58,7 @@ public enum LoadMessageParser {
         reference: Date = Date(),
         timeZone: TimeZone = .current
     ) -> [ParsedLoad] {
-        let normalized = StyledTextNormalizer.normalize(
-            rawMessage.replacingOccurrences(of: "\r\n", with: "\n")
-                .trimmingCharacters(in: .whitespacesAndNewlines)
-        )
+        let normalized = StyledTextNormalizer.normalize(prepared(rawMessage))
         guard MessageClassifier.isLoadLike(normalized) else { return [] }
         let history = ChatHistoryDates(text: normalized, timeZone: timeZone)
         let times = RelayTimeParser(timeZone: timeZone)

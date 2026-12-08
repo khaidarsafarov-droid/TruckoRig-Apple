@@ -26,6 +26,19 @@ final class AmazonRelayParserTests: XCTestCase {
         XCTAssertEqual(result.ratePerMile, 2.94, accuracy: 0.001)
     }
 
+    func testPreparedCanadianDollarsAndKilometres() throws {
+        let text = """
+        Trip ID: T-116KYL6KW
+        Total Rate: C$2,500.00
+        Distance: 1,609 km
+        Pu-address: SWF2, Garner, NC
+        Del-address: TOL3, Perrysburg, OH
+        """
+        let result = try AmazonRelayParser.parse(text, reference: reference, timeZone: testTimeZone).get()
+        XCTAssertEqual(result.totalRate, 2500, accuracy: 0.01)
+        XCTAssertEqual(result.totalMiles, 1000, accuracy: 0.01)
+    }
+
     func testUnicodeTripIdWinsOverPickupNumber() throws {
         let text = """
         𝗧𝗿𝗶𝗽 𝗜𝗗:  T-116P1ZLK1  PU# 1162L65P5 Note: Empty trailer
