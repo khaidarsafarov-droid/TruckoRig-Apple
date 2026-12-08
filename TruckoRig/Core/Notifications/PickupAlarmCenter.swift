@@ -11,19 +11,26 @@ enum PickupAlarmCenter {
         let center = UNUserNotificationCenter.current()
         let identifier = identifier(for: load.id)
         center.removePendingNotificationRequests(withIdentifiers: [identifier])
-        guard !load.isCancelled, let when = load.firstPickupAt, when.timeIntervalSinceNow > 60 else { return }
+        guard !load.isCancelled, let when = load.firstPickupAt else { return }
         if UITestLaunch.suppressesSystemPrompts { return }
+        let immediate = when.timeIntervalSinceNow <= 60
         Task {
             guard await authorized(center) else { return }
             let content = UNMutableNotificationContent()
             content.title = String(localized: "load.alarm.pickup.title")
             content.body = String(localized: "load.alarm.pickup.body \(load.tripId)")
             content.sound = .default
-            let components = Calendar.current.dateComponents(
-                [.year, .month, .day, .hour, .minute],
-                from: when
-            )
-            let trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: false)
+            content.interruptionLevel = .timeSensitive
+            let trigger: UNNotificationTrigger
+            if immediate {
+                trigger = UNTimeIntervalNotificationTrigger(timeInterval: 1, repeats: false)
+            } else {
+                let components = Calendar.current.dateComponents(
+                    [.year, .month, .day, .hour, .minute],
+                    from: when
+                )
+                trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: false)
+            }
             try? await center.add(UNNotificationRequest(identifier: identifier, content: content, trigger: trigger))
         }
     }

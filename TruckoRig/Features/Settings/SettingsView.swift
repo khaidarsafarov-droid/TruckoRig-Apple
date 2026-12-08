@@ -34,9 +34,20 @@ struct SettingsView: View {
     }
 
     private var quietRange: String {
-        let start = String(format: "%02d:00", settings.quietStartHour)
-        let end = String(format: "%02d:00", settings.quietEndHour)
+        let start = quietClock(settings.quietStartHour)
+        let end = quietClock(settings.quietEndHour)
         return String(localized: "settings.quiet.range \(start) \(end)")
+    }
+
+    /// 12-hour in a US locale, 24-hour where the locale says so. Not a fixed `%02d:00`.
+    private func quietClock(_ hour: Int) -> String {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = .current
+        let date = calendar.date(from: DateComponents(timeZone: .current, hour: hour, minute: 0)) ?? Date()
+        return date.formatted(
+            Date.FormatStyle(date: .omitted, time: .shortened)
+                .locale(AppLocale.locale)
+        )
     }
 
     private func quietHour(_ title: LocalizedStringKey, hour: Binding<Int>) -> some View {
@@ -44,7 +55,7 @@ struct SettingsView: View {
             HStack {
                 Text(title)
                 Spacer()
-                Text(String(format: "%02d:00", hour.wrappedValue))
+                Text(quietClock(hour.wrappedValue))
                     .foregroundStyle(Color.forestPrimary)
                     .monospacedDigit()
             }
