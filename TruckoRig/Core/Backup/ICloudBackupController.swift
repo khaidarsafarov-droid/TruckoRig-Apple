@@ -280,6 +280,8 @@ final class ICloudBackupController {
 
     /// Journal first, then photos and scans. A missing file is skipped.
     func restoreConfirmed() async throws -> ICloudRestoreOutcome {
+        debounceTask?.cancel()
+        generation += 1
         busy = true
         defer {
             busy = false

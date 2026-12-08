@@ -22,6 +22,10 @@ enum BackupService {
         var accountMismatch: Bool
         var originDevice: String?
         var originPlatform: String?
+        var loadCount: Int
+        var dieselCount: Int
+        var maintenanceCount: Int
+        var receiptCount: Int
     }
 
     struct Report: Equatable {
@@ -100,13 +104,19 @@ enum BackupService {
         let account = backup.accountId?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         let active = activeAccountId.trimmingCharacters(in: .whitespacesAndNewlines)
         let mismatch = !account.isEmpty && !active.isEmpty && account != active
+        let receiptCount = (backup.miscExpenses ?? []).filter { !($0.receiptPhotoPath ?? "").isEmpty }.count
+            + backup.maintenanceArchive.filter { !($0.photoPath ?? "").isEmpty }.count
         return Preview(
             json: json,
             exportedAt: backup.exportedAt,
             unbound: account.isEmpty,
             accountMismatch: mismatch,
             originDevice: backup.originDevice,
-            originPlatform: backup.originPlatform
+            originPlatform: backup.originPlatform,
+            loadCount: backup.loads.count,
+            dieselCount: backup.diesel.count,
+            maintenanceCount: backup.maintenanceArchive.count + backup.maintenanceTasks.count,
+            receiptCount: receiptCount
         )
     }
 

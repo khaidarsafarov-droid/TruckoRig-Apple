@@ -14,6 +14,8 @@ struct SettingsView: View {
     @State private var isImporting = false
     @State private var confirmRestore: BackupConfirm?
     @State private var pendingJSON: String?
+    @State private var restoreSummary = ""
+    @State private var isRestoring = false
     @State private var pendingExportedAt: Int64 = 0
     @State private var pendingUnbound = false
     @State private var pendingForeign = false
@@ -257,7 +259,7 @@ struct SettingsView: View {
                     .foregroundStyle(Color.forestTextSecondary)
                 Button("settings.backup.export") { exportBackup() }
                 SettingsJournalExport()
-                Button("settings.backup.import") { confirmRestore = .replace }
+                Button("settings.backup.import") { isImporting = true }
                 Text("settings.backup.restoreHint")
                     .font(.appCaption)
                     .foregroundStyle(Color.forestTextSecondary)
@@ -350,8 +352,17 @@ struct SettingsView: View {
                 if !Self.isCancellation(error) { errorMessage = error.localizedDescription }
             }
         }
+        .overlay {
+            if isRestoring {
+                ProgressView()
+                    .controlSize(.large)
+                    .tint(Color.brandGold)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .background(Color.forestBackground.opacity(0.72))
+            }
+        }
         .alert(
-            "settings.backup.restoreTitle",
+            restoreAlertTitle,
             isPresented: Binding(
                 get: { confirmRestore != nil },
                 set: { if !$0 { confirmRestore = nil } }
@@ -360,8 +371,8 @@ struct SettingsView: View {
             actions: { confirm in
                 switch confirm {
                 case .replace:
-                    Button("settings.backup.restoreAction") { isImporting = true }
-                    Button("action.cancel", role: .cancel) {}
+                    Button("settings.backup.restoreAction") { commitPendingRestore() }
+                    Button("action.cancel", role: .cancel) { pendingJSON = nil }
                 case .unbound:
                     Button("settings.backup.unboundAction") { continueAfterUnbound() }
                     Button("action.cancel", role: .cancel) { pendingJSON = nil }
@@ -376,7 +387,7 @@ struct SettingsView: View {
             message: { confirm in
                 switch confirm {
                 case .replace:
-                    Text("settings.backup.restoreBody")
+                    Text(restoreSummary.isEmpty ? String(localized: "settings.backup.restoreBody") : restoreSummary)
                 case .unbound:
                     Text("settings.backup.unbound")
                 case .foreignAccount:
@@ -456,6 +467,13 @@ struct SettingsView: View {
             pendingExportedAt = preview.exportedAt
             pendingUnbound = preview.unbound
             pendingForeign = preview.accountMismatch
+            let loads = preview.loadCount
+            let fuel = preview.dieselCount
+            let maintenance = preview.maintenanceCount
+            let receipts = preview.receiptCount
+            restoreSummary = String(
+                localized: "settings.backup.counts \(loads) \(fuel) \(maintenance) \(receipts)"
+            )
             if preview.unbound {
                 confirmRestore = .unbound
                 return
@@ -471,7 +489,7 @@ struct SettingsView: View {
                 confirmRestore = .localNewer
                 return
             }
-            try commitRestore(allowUnbound: false, allowForeign: false)
+            confirmRestore = .replace
         } catch let error as BackupService.Failure {
             errorMessage = BackupService.userMessage(for: error)
         } catch {
@@ -513,13 +531,24 @@ struct SettingsView: View {
         }
     }
 
+    private var restoreAlertTitle: LocalizedStringKey {
+        confirmRestore == .unbound ? "settings.backup.unboundTitle" : "settings.backup.restoreTitle"
+    }
+
     private func commitPendingRestore() {
-        do {
-            try commitRestore(allowUnbound: pendingUnbound, allowForeign: pendingForeign)
-        } catch let error as BackupService.Failure {
-            errorMessage = BackupService.userMessage(for: error)
-        } catch {
-            errorMessage = error.localizedDescription
+        isRestoring = true
+        let allowUnbound = pendingUnbound
+        let allowForeign = pendingForeign
+        Task {
+            await Task.yield()
+            do {
+                try commitRestore(allowUnbound: allowUnbound, allowForeign: allowForeign)
+            } catch let error as BackupService.Failure {
+                errorMessage = BackupService.userMessage(for: error)
+            } catch {
+                errorMessage = error.localizedDescription
+            }
+            isRestoring = false
         }
     }
 
