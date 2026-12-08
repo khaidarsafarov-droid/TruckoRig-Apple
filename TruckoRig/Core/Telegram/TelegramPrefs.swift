@@ -14,6 +14,16 @@ struct TelegramReceiptDraft: Codable, Equatable {
     var fileName: String?
 }
 
+/// What a receipt-draft lookup found for one chat. A missing row is not an expired one:
+/// saying so is what repeated «Черновик чека истёк» after a load was confirmed.
+enum TelegramReceiptLookup: Equatable {
+    case ready(TelegramReceiptDraft)
+    /// The saved draft was older than 30 minutes. The row is already removed.
+    case expired(savedAtMillis: Int64)
+    /// Nothing is waiting: never saved, already confirmed, or already reported expired.
+    case missing
+}
+
 struct TelegramTeachDraft: Codable, Equatable {
     var phase: String
     var body: String
@@ -29,8 +39,14 @@ struct TelegramStash: Codable, Equatable {
 
 /// Everything except the bot token. The token stays in the Keychain.
 final class TelegramPrefs {
+    /// Android `TelegramReceiptConfirmStore.TTL_MS`: a receipt draft older than this is expired.
+    static let receiptTTLMillis: Int64 = 30 * 60 * 1000
+    /// Android `TelegramHandledUpdateLedger` keeps the last `Byte.MAX_VALUE` update ids.
+    static let handledUpdateLimit = 127
+
     private let defaults: UserDefaults
     private let prefix: String
+    private let stateLock = NSLock()
 
     init(scope: AccountScope = .local, defaults: UserDefaults = .standard) {
         self.defaults = defaults
@@ -120,8 +136,83 @@ final class TelegramPrefs {
         return active
     }
 
-    func receipt(_ chatId: String) -> TelegramReceiptDraft? { decode(key("pending-receipt.\(chatId)")) }
-    func setReceipt(_ chatId: String, _ draft: TelegramReceiptDraft?) { encode(key("pending-receipt.\(chatId)"), draft) }
+    /// The stored row, including one that has aged out. Routing uses this so a late tap still
+    /// reaches the handler; only `lookupReceipt` decides expired versus missing.
+    func receipt(_ chatId: String) -> TelegramReceiptDraft? {
+        stateLock.lock()
+        defer { stateLock.unlock() }
+        return decode(receiptKey(chatId))
+    }
+
+    func setReceipt(_ chatId: String, _ draft: TelegramReceiptDraft?, now: Date = Date()) {
+        stateLock.lock()
+        defer { stateLock.unlock() }
+        guard let draft else {
+            clearReceiptUnlocked(chatId)
+            return
+        }
+        encode(receiptKey(chatId), draft)
+        defaults.set(NSNumber(value: Self.millis(now)), forKey: receiptTimeKey(chatId))
+        defaults.removeObject(forKey: expiredNoticeKey(chatId))
+    }
+
+    /// Distinguishes a draft that aged out from one that is simply gone.
+    func lookupReceipt(_ chatId: String, now: Date = Date()) -> TelegramReceiptLookup {
+        stateLock.lock()
+        defer { stateLock.unlock() }
+        let savedAt = storedMillis(receiptTimeKey(chatId))
+        let draft: TelegramReceiptDraft? = decode(receiptKey(chatId))
+        let agedOut = savedAt != 0 && Self.millis(now) - savedAt > Self.receiptTTLMillis
+        if agedOut {
+            clearReceiptUnlocked(chatId)
+            return .expired(savedAtMillis: savedAt)
+        }
+        if let draft { return .ready(draft) }
+        return .missing
+    }
+
+    /// True the first time this chat's expired draft (identified by `savedAtMillis`) should be announced.
+    func claimExpiredReceiptNotice(chatId: String, savedAtMillis: Int64) -> Bool {
+        if savedAtMillis <= 0 { return false }
+        stateLock.lock()
+        defer { stateLock.unlock() }
+        let name = expiredNoticeKey(chatId)
+        let already = storedMillis(name) == savedAtMillis
+        if !already { defaults.set(NSNumber(value: savedAtMillis), forKey: name) }
+        return !already
+    }
+
+    /// Moves the draft's clock back past the TTL. Tests use this instead of waiting 30 minutes.
+    func expireReceiptDraft(_ chatId: String, now: Date = Date()) {
+        stateLock.lock()
+        defer { stateLock.unlock() }
+        let savedAt = storedMillis(receiptTimeKey(chatId))
+        let basis = savedAt > 0 ? savedAt : Self.millis(now)
+        let expiredAt = basis - (Self.receiptTTLMillis * 2)
+        defaults.set(NSNumber(value: expiredAt), forKey: receiptTimeKey(chatId))
+    }
+
+    /// Update ids that already produced their reply. A later sync pass that receives the same
+    /// getUpdates row (offset not confirmed yet, or two pollers) must not handle it again.
+    func isUpdateHandled(_ updateId: Int64) -> Bool {
+        if updateId <= 0 { return false }
+        stateLock.lock()
+        defer { stateLock.unlock() }
+        return handledUpdateIds().contains(updateId)
+    }
+
+    func markUpdateHandled(_ updateId: Int64) {
+        if updateId <= 0 { return }
+        stateLock.lock()
+        defer { stateLock.unlock() }
+        var ids = handledUpdateIds()
+        if ids.contains(updateId) { return }
+        ids.append(updateId)
+        if ids.count > Self.handledUpdateLimit {
+            ids = Array(ids.suffix(Self.handledUpdateLimit))
+        }
+        defaults.set(ids.map(String.init).joined(separator: ","), forKey: key("handled-updates"))
+    }
 
     func partialLoad(_ chatId: String) -> TelegramPartialDraft? { decode(key("partial-load.\(chatId)")) }
     func setPartialLoad(_ chatId: String, _ draft: TelegramPartialDraft?) {
@@ -179,6 +270,29 @@ final class TelegramPrefs {
     }
 
     private func key(_ name: String) -> String { prefix + name }
+
+    private func receiptKey(_ chatId: String) -> String { key("pending-receipt.\(chatId)") }
+    private func receiptTimeKey(_ chatId: String) -> String { key("pending-receipt-at.\(chatId)") }
+    private func expiredNoticeKey(_ chatId: String) -> String { key("expired-notice.\(chatId)") }
+
+    private func clearReceiptUnlocked(_ chatId: String) {
+        defaults.removeObject(forKey: receiptKey(chatId))
+        defaults.removeObject(forKey: receiptTimeKey(chatId))
+    }
+
+    private func storedMillis(_ name: String) -> Int64 {
+        (defaults.object(forKey: name) as? NSNumber)?.int64Value ?? 0
+    }
+
+    private func handledUpdateIds() -> [Int64] {
+        let raw = defaults.string(forKey: key("handled-updates")) ?? ""
+        if raw.isEmpty { return [] }
+        return raw.split(separator: ",").compactMap { Int64($0) }
+    }
+
+    private static func millis(_ date: Date) -> Int64 {
+        Int64(date.timeIntervalSince1970 * 1000)
+    }
 
     private func decode<T: Decodable>(_ name: String) -> T? {
         guard let data = defaults.data(forKey: name) else { return nil }

@@ -61,6 +61,13 @@ final class TelegramEngine {
         var stopped = false
         for update in batch.updates {
             if update.updateId + 1 <= next { continue }
+            // The offset was not confirmed yet, but this update already produced its reply.
+            if prefs.isUpdateHandled(update.updateId) {
+                next = update.updateId + 1
+                prefs.offset = next
+                prefs.setPoison(update.updateId, 0)
+                continue
+            }
             processed += 1
             let failed = await handle(update, token: token)
             if failed {
@@ -81,6 +88,9 @@ final class TelegramEngine {
                 next = update.updateId + 1
                 prefs.offset = next
                 prefs.setPoison(update.updateId, 0)
+                // A failed send stays unmarked so the poison retry can run. A success is remembered
+                // so a second sync pass does not repeat the reply.
+                prefs.markUpdateHandled(update.updateId)
             }
         }
         if !stopped {
@@ -390,9 +400,10 @@ final class TelegramEngine {
 
     /// «Да» saves the load as read; «Править» asks for the doubtful rate again (or points to the app for dates).
     private func loadReview(_ token: String, _ chatId: String, _ data: String) async -> Bool {
-        guard let review = prefs.loadReview(chatId) else {
-            return await reply(token, chatId, TelegramCopy.text("sync_receipt_expired", language), removeKeyboard: true)
-        }
+        // The receipt-expired line is only for a receipt draft that aged out. A load review that
+        // was just saved, or was never opened, is not that draft. Saying so after «Да» repeated
+        // the message on every extra tap and every extra sync pass.
+        guard let review = prefs.loadReview(chatId) else { return false }
         if data == TelegramLoadReview.yes {
             let reference = review.date.map { Date(timeIntervalSince1970: TimeInterval($0)) } ?? Date()
             var loads = [review.draft.load]
@@ -631,14 +642,27 @@ final class TelegramEngine {
         return await reply(token, chatId, TelegramCopy.text(move.messageKey, language), removeKeyboard: true)
     }
 
+    /// One announcement per expired draft. Repeated taps, and a second sync pass that sees the same draft, stay quiet.
+    private func announceExpiredReceipt(_ token: String, _ chatId: String, savedAtMillis: Int64) async -> Bool {
+        guard prefs.claimExpiredReceiptNotice(chatId: chatId, savedAtMillis: savedAtMillis) else { return false }
+        return await reply(token, chatId, TelegramCopy.text("sync_receipt_expired", language), removeKeyboard: true)
+    }
+
     private func receipt(_ token: String, _ chatId: String, _ data: String) async -> Bool {
         if TelegramLoadReview.isCallback(data) { return await loadReview(token, chatId, data) }
         if data == TelegramReceiptData.cancel {
             prefs.setReceipt(chatId, nil)
             return await reply(token, chatId, TelegramCopy.text("sync_receipt_cancelled", language), removeKeyboard: true)
         }
-        guard var draft = prefs.receipt(chatId) else {
-            return await reply(token, chatId, TelegramCopy.text("sync_receipt_expired", language), removeKeyboard: true)
+        var draft: TelegramReceiptDraft
+        switch prefs.lookupReceipt(chatId) {
+        case .ready(let ready):
+            draft = ready
+        case .expired(let savedAtMillis):
+            return await announceExpiredReceipt(token, chatId, savedAtMillis: savedAtMillis)
+        case .missing:
+            // A button with no draft is not a new load and not an expiry.
+            return false
         }
         if data == TelegramReceiptData.typeAmount {
             draft.awaitingTyped = true
