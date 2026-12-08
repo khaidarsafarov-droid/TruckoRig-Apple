@@ -72,8 +72,7 @@ final class Stop: Identifiable {
     }
 
     var cityState: String {
-        let parts = [city, state].filter { !$0.isEmpty }
-        return parts.isEmpty ? fullAddress : parts.joined(separator: ", ")
+        StopDraft.placeLine(city: city, state: state, fullAddress: fullAddress)
     }
 
     var draft: StopDraft {

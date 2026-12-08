@@ -3,7 +3,13 @@ import SwiftUI
 /// Full trip card: route, money, stops, penalties and attached media.
 struct LoadDetailView: View {
 
-    let load: Load
+    private let loadID: UUID
+    private let fallback: Load
+
+    init(load: Load) {
+        loadID = load.id
+        fallback = load
+    }
 
     @Environment(AppState.self) private var appState
     @Environment(\.dismiss) private var dismiss
@@ -14,6 +20,11 @@ struct LoadDetailView: View {
     @State private var errorMessage: String?
     @State private var isCancelSheetShown = false
     @State private var isConfirmingRestore = false
+
+    /// The catalog instance, so a reload of photos and scans does not leave a stale copy on screen.
+    private var load: Load {
+        appState.catalog.loads.first { $0.id == loadID } ?? fallback
+    }
 
     private var band: RPMBand {
         RPMCalculator.band(for: load.ratePerMile, thresholds: appState.settings.rpmThresholds)
@@ -195,7 +206,7 @@ struct LoadDetailView: View {
                                 .foregroundStyle(Color.forestTextSecondary)
                         }
                         if let scheduled = stop.scheduledTime {
-                            Text(DateUtils.dateTime(scheduled))
+                            Text(stopClock(scheduled, zone: stop.timezone))
                                 .font(.appCaption)
                                 .foregroundStyle(Color.forestTextSecondary)
                         }
@@ -331,6 +342,12 @@ struct LoadDetailView: View {
         } catch {
             errorMessage = error.localizedDescription
         }
+    }
+
+    private func stopClock(_ date: Date, zone: String?) -> String {
+        let clock = DateUtils.dateTime(date)
+        guard let label = USTimeZoneLabel.shortLabel(zone) else { return clock }
+        return "\(clock) \(label)"
     }
 
     private func delete() {

@@ -52,7 +52,7 @@ struct SoftTextField: View {
             .background(Color.forestSurfaceMuted, in: RoundedRectangle(cornerRadius: Spacing.controlRadius, style: .continuous))
             .overlay(
                 RoundedRectangle(cornerRadius: Spacing.controlRadius, style: .continuous)
-                    .strokeBorder(borderColor, lineWidth: showsFocusRing || errorMessage != nil ? 1.5 : 0)
+                    .strokeBorder(borderColor, lineWidth: showsFocusRing || errorMessage != nil ? 1.5 : 1)
             )
             .animation(.easeOut(duration: 0.15), value: showsFocusRing)
 
@@ -90,7 +90,7 @@ struct SoftTextField: View {
 
     private var borderColor: Color {
         if errorMessage != nil { return .forestError }
-        return showsFocusRing ? .forestPrimary : .clear
+        return showsFocusRing ? .forestPrimary : Color.forestTextSecondary.opacity(0.45)
     }
 }
 

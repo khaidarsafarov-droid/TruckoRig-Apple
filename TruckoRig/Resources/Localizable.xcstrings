@@ -27132,19 +27132,19 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Añadir deadhead"
+            "value": "Añadir en vacío"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Добавить deadhead"
+            "value": "Добавить порожний"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ajouter le deadhead"
+            "value": "Ajouter le trajet à vide"
           }
         }
       }

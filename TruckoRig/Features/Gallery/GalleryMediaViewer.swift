@@ -264,7 +264,11 @@ private struct GalleryZoomPage: View {
                     .scaleEffect(scale)
             } else {
                 Text(item.fileName)
+                    .font(.appCaption)
                     .foregroundStyle(Color.white)
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+                    .padding(.horizontal, Spacing.standard)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)

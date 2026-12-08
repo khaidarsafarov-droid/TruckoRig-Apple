@@ -59,10 +59,38 @@ public struct StopDraft: Equatable, Hashable, Sendable, Identifiable {
         self.timezone = timezone
     }
 
-    /// `"City, ST"`, falling back to the full address when the split failed.
+    /// One place line. A city that already ends with the state is not written twice,
+    /// and `City, ST ZIP` replaces the shorter `City, ST` instead of sitting under it.
     public var cityState: String {
-        let parts = [city, state].filter { !$0.isEmpty }
-        return parts.isEmpty ? fullAddress : parts.joined(separator: ", ")
+        Self.placeLine(city: city, state: state, fullAddress: fullAddress)
+    }
+
+    public static func placeLine(city: String, state: String, fullAddress: String) -> String {
+        let cityTrim = city.trimmingCharacters(in: .whitespacesAndNewlines)
+        let stateTrim = state.trimmingCharacters(in: .whitespacesAndNewlines)
+        let address = fullAddress.trimmingCharacters(in: .whitespacesAndNewlines)
+        let line: String
+        if cityTrim.isEmpty && stateTrim.isEmpty {
+            line = ""
+        } else if stateTrim.isEmpty || Self.cityAlreadyShows(stateTrim, in: cityTrim) {
+            line = cityTrim.isEmpty ? stateTrim : cityTrim
+        } else if cityTrim.isEmpty {
+            line = stateTrim
+        } else {
+            line = "\(cityTrim), \(stateTrim)"
+        }
+        if address.isEmpty { return line }
+        if line.isEmpty || address.hasPrefix(line) { return address }
+        if line.hasPrefix(address) { return line }
+        return line
+    }
+
+    private static func cityAlreadyShows(_ state: String, in city: String) -> Bool {
+        let upperCity = city.uppercased()
+        let upperState = state.uppercased()
+        return upperCity == upperState
+            || upperCity.hasSuffix(", \(upperState)")
+            || upperCity.hasSuffix(" \(upperState)")
     }
 
     public static func == (lhs: StopDraft, rhs: StopDraft) -> Bool {
@@ -95,5 +123,31 @@ public struct StopDraft: Equatable, Hashable, Sendable, Identifiable {
         hasher.combine(scheduledTime)
         hasher.combine(localDay)
         hasher.combine(timezone)
+    }
+}
+
+/// Printed stop zones, shortened to ET / CT / MT / PT.
+public enum USTimeZoneLabel {
+    public static func shortLabel(_ raw: String?) -> String? {
+        guard let raw else { return nil }
+        let token = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !token.isEmpty else { return nil }
+        let upper = token.uppercased().replacingOccurrences(of: " ", with: "")
+        switch upper {
+        case "ET", "EST", "EDT", "AMERICA/NEW_YORK", "AMERICA/DETROIT", "AMERICA/INDIANA/INDIANAPOLIS":
+            return "ET"
+        case "CT", "CST", "CDT", "AMERICA/CHICAGO":
+            return "CT"
+        case "MT", "MST", "MDT", "AMERICA/DENVER", "AMERICA/PHOENIX", "AMERICA/BOISE":
+            return "MT"
+        case "PT", "PST", "PDT", "AMERICA/LOS_ANGELES":
+            return "PT"
+        default:
+            if upper.contains("NEW_YORK") || upper.contains("EASTERN") { return "ET" }
+            if upper.contains("CHICAGO") || upper.contains("CENTRAL") { return "CT" }
+            if upper.contains("DENVER") || upper.contains("MOUNTAIN") || upper.contains("PHOENIX") { return "MT" }
+            if upper.contains("LOS_ANGELES") || upper.contains("PACIFIC") { return "PT" }
+            return nil
+        }
     }
 }
