@@ -17,6 +17,7 @@ struct ScannerView: View {
     @State private var isProcessing = false
     @State private var isPresentingScanner = false
     @State private var showLibrary = false
+    @State private var confirmLeave = false
     @State private var errorMessage: String?
     @State private var statusMessage: String?
     @State private var shareURL: URL?
@@ -40,21 +41,15 @@ struct ScannerView: View {
                         self.pending?.category = category
                     },
                     onSave: { Task { await persist(finishAfter: attached) } },
-                    onShare: {
-                        shareURL = pending.fileURL
-                        isSharing = true
-                    },
+                    onShare: { shareCurrent() },
                     onSaveToFiles: {
                         shareURL = pending.fileURL
                         isSharing = true
                         Task { await persist(finishAfter: false) }
                     },
-                    onAddAnother: { isPresentingScanner = true },
+                    onAddAnother: { presentScannerAgain() },
                     onLibrary: { showLibrary = true },
-                    onClose: {
-                        discardUnsaved()
-                        dismiss()
-                    }
+                    onClose: { closeResults() }
                 )
             } else if VNDocumentCameraViewController.isSupported {
                 EmptyStateView(
@@ -128,12 +123,41 @@ struct ScannerView: View {
             actions: { Button("action.ok") {} },
             message: { Text(errorMessage ?? "") }
         )
+        .confirmationDialog("scanner.results", isPresented: $confirmLeave, titleVisibility: .visible) {
+            Button("scanner.saveApp") { Task { await persist(finishAfter: true) } }
+            Button("action.delete", role: .destructive) {
+                discardUnsaved()
+                dismiss()
+            }
+            Button("action.cancel", role: .cancel) {}
+        }
         .alert(
             "scanner.saved",
             isPresented: .isPresented($statusMessage),
             actions: { Button("action.ok") {} },
             message: { Text(statusMessage ?? "") }
         )
+    }
+
+    private func shareCurrent() {
+        Task {
+            await persist(finishAfter: false)
+            shareURL = pending?.fileURL
+            if shareURL != nil { isSharing = true }
+        }
+    }
+
+    private func presentScannerAgain() {
+        isPresentingScanner = false
+        Task { @MainActor in isPresentingScanner = true }
+    }
+
+    private func closeResults() {
+        if pending?.savedToDatabase == true {
+            dismiss()
+        } else {
+            confirmLeave = true
+        }
     }
 
     private func accept(_ images: [UIImage]) async {
@@ -237,9 +261,12 @@ struct ScannerView: View {
             loadId: loadId,
             category: pending.category.rawValue
         )
+        let fileURL = pending.fileURL
         let data: Data
         do {
-            data = try Data(contentsOf: pending.fileURL)
+            data = try await Task.detached(priority: .userInitiated) {
+                try Data(contentsOf: fileURL)
+            }.value
             _ = try appState.mediaRepository().saveScan(fields: fields, pdf: data, load: load)
         } catch {
             errorMessage = String(localized: "scanner.errorKeep")

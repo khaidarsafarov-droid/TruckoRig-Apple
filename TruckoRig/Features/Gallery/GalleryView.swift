@@ -42,8 +42,20 @@ struct GalleryView: View {
 
                 filters
                 if section == .scans {
-                    TextField("attach.search", text: $scanQuery)
-                        .font(.appBody)
+                    HStack {
+                        TextField("attach.search", text: $scanQuery)
+                            .font(.appBody)
+                        if !scanQuery.isEmpty {
+                            Button {
+                                scanQuery = ""
+                            } label: {
+                                Image(systemName: "xmark.circle.fill")
+                            }
+                            .buttonStyle(.plain)
+                            .foregroundStyle(Color.forestTextSecondary)
+                            .accessibilityLabel("action.clear")
+                        }
+                    }
                 }
                 if groups.isEmpty {
                     EmptyStateView(
@@ -97,8 +109,12 @@ struct GalleryView: View {
     }
 
     private var groups: [GalleryLoadGroup] {
-        GalleryLoadGroup.make(
-            items: filteredItems,
+        let items = filteredItems.filter { item in
+            guard filter == .byLoad, loadFilterID == nil else { return true }
+            return item.loadID != nil
+        }
+        return GalleryLoadGroup.make(
+            items: items,
             loads: appState.catalog.loads,
             onlyLoadID: filter == .byLoad ? loadFilterID : nil
         )
