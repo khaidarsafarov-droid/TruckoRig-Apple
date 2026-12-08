@@ -290,6 +290,9 @@ public enum BackupDataCodec {
             fields.append(("odometerAtStart", BackupJSON.renderDouble(odometer)))
         }
         if let dueDate = task.dueDate { fields.append(("dueDate", BackupJSON.escape(dueDate))) }
+        if let repeatIntervalDays = task.repeatIntervalDays {
+            fields.append(("repeatIntervalDays", String(repeatIntervalDays)))
+        }
         fields.append(("isCompleted", bool(task.isCompleted)))
         if let completedAt = task.completedAt { fields.append(("completedAt", String(completedAt))) }
         if let notifiedAt = task.notifiedAt { fields.append(("notifiedAt", String(notifiedAt))) }
@@ -537,6 +540,7 @@ public enum BackupDataCodec {
             intervalMiles: double(row["intervalMiles"]),
             odometerAtStart: double(row["odometerAtStart"]),
             dueDate: string(row["dueDate"]),
+            repeatIntervalDays: int(row["repeatIntervalDays"]),
             isCompleted: boolValue(row["isCompleted"]) ?? false,
             completedAt: int64(row["completedAt"]),
             notifiedAt: int64(row["notifiedAt"]),

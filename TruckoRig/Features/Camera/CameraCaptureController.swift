@@ -17,11 +17,14 @@ struct CameraCaptureController: UIViewControllerRepresentable {
     var flash: CameraFlashMode
     var captureID: Int
     var onImage: (UIImage) -> Void
+    /// When set, the JPEG bytes are delivered without building a full-size `UIImage`.
+    var onPhotoData: ((Data) -> Void)? = nil
     var onFailure: () -> Void
 
     func makeUIViewController(context: Context) -> CameraPreviewController {
         let controller = CameraPreviewController()
         controller.onImage = onImage
+        controller.onPhotoData = onPhotoData
         controller.onFailure = onFailure
         return controller
     }
@@ -29,6 +32,7 @@ struct CameraCaptureController: UIViewControllerRepresentable {
     func updateUIViewController(_ controller: CameraPreviewController, context: Context) {
         controller.flash = flash
         controller.onImage = onImage
+        controller.onPhotoData = onPhotoData
         controller.onFailure = onFailure
         if context.coordinator.lastCaptureID != captureID {
             context.coordinator.lastCaptureID = captureID
@@ -50,6 +54,7 @@ final class CameraPreviewController: UIViewController, AVCapturePhotoCaptureDele
 
     var flash: CameraFlashMode = .off
     var onImage: ((UIImage) -> Void)?
+    var onPhotoData: ((Data) -> Void)?
     var onFailure: (() -> Void)?
 
     private let session = AVCaptureSession()
@@ -93,7 +98,15 @@ final class CameraPreviewController: UIViewController, AVCapturePhotoCaptureDele
         didFinishProcessingPhoto photo: AVCapturePhoto,
         error: Error?
     ) {
-        guard error == nil, let data = photo.fileDataRepresentation(), let image = UIImage(data: data) else {
+        guard error == nil, let data = photo.fileDataRepresentation() else {
+            DispatchQueue.main.async { self.onFailure?() }
+            return
+        }
+        if let onPhotoData {
+            DispatchQueue.main.async { onPhotoData(data) }
+            return
+        }
+        guard let image = UIImage(data: data) else {
             DispatchQueue.main.async { self.onFailure?() }
             return
         }

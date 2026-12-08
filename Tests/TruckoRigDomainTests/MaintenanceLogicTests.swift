@@ -204,6 +204,139 @@ final class MaintenanceLogicTests: XCTestCase {
         var miles = bad
         miles.title = "Oil"
         XCTAssertEqual(miles.validated(nowMillis: 1), .failure(.invalidInterval))
+
+        var dated = MaintenanceTaskDraft(
+            title: "Inspection",
+            startDate: "2026-07-24",
+            reminderType: .date,
+            odometerAtStart: "",
+            dueDate: "2026-08-24",
+            repeatDays: ""
+        )
+        guard case .success(let oneShot) = dated.validated(nowMillis: 1) else {
+            return XCTFail("blank repeat and blank odometer should save")
+        }
+        XCTAssertNil(oneShot.repeatIntervalDays)
+        XCTAssertNil(oneShot.odometerAtStart)
+        dated.repeatDays = "0"
+        XCTAssertEqual(dated.validated(nowMillis: 1), .failure(.invalidRepeat))
+        dated.repeatDays = "3651"
+        XCTAssertEqual(dated.validated(nowMillis: 1), .failure(.invalidRepeat))
+        dated.repeatDays = "180"
+        dated.odometerAtStart = "-1"
+        XCTAssertEqual(dated.validated(nowMillis: 1), .failure(.invalidOdometer))
+    }
+
+    func testDoneRollsTheSameRowTheNotificationUses() {
+        let oil = MaintenanceTask(
+            id: "oil",
+            title: "Oil",
+            startDate: "2026-01-01",
+            reminderType: .miles,
+            intervalMiles: 5_000,
+            odometerAtStart: 100_000,
+            notifiedAt: 9,
+            createdAt: 1
+        )
+        let screen = MaintenanceCompletion.afterDone(
+            task: oil,
+            estimatedOdometer: 104_200,
+            todayISO: "2026-10-28",
+            nowMillis: 50,
+            calendar: week.calendar
+        )
+        let notification = MaintenanceCompletion.afterDone(
+            task: oil,
+            estimatedOdometer: 104_200,
+            todayISO: "2026-10-28",
+            nowMillis: 50,
+            calendar: week.calendar
+        )
+        XCTAssertEqual(screen, notification)
+        XCTAssertTrue(screen.rolledForward)
+        XCTAssertEqual(screen.task.id, "oil")
+        XCTAssertFalse(screen.task.isCompleted)
+        XCTAssertNil(screen.task.notifiedAt)
+        XCTAssertEqual(screen.task.odometerAtStart ?? 0, 104_200, accuracy: 0.01)
+        XCTAssertEqual(screen.task.startDate, "2026-10-28")
+
+        let closed = MaintenanceCompletion.afterDone(
+            task: MaintenanceTask(
+                id: "dot",
+                title: "DOT",
+                startDate: "2026-01-01",
+                reminderType: .date,
+                dueDate: "2026-08-01"
+            ),
+            estimatedOdometer: nil,
+            todayISO: "2026-10-28",
+            nowMillis: 50,
+            calendar: week.calendar
+        )
+        XCTAssertFalse(closed.rolledForward)
+        XCTAssertTrue(closed.task.isCompleted)
+        XCTAssertEqual(closed.task.completedAt, 50)
+    }
+
+    func testFingerprintIncludesOdometerAndEditClearsTheNotifiedStamp() {
+        var task = milesTask(interval: 5_000, odometer: 100_000, start: "2026-01-01")
+        task.id = "oil"
+        task.notifiedAt = 12
+        var edited = task
+        edited.odometerAtStart = 101_000
+        XCTAssertNotEqual(MaintenanceCompletion.fingerprint(task), MaintenanceCompletion.fingerprint(edited))
+        let applied = MaintenanceCompletion.applyingEdit(existing: task, validated: edited)
+        XCTAssertEqual(applied.id, "oil")
+        XCTAssertNil(applied.notifiedAt)
+        XCTAssertEqual(applied.createdAt, task.createdAt)
+
+        let same = MaintenanceCompletion.applyingEdit(existing: task, validated: task)
+        XCTAssertEqual(same.notifiedAt, 12)
+    }
+
+    func testRepeatSkipsCyclesThatAreAlreadyPast() {
+        let next = MaintenanceCompletion.nextDueISO(
+            currentDue: "2026-01-01",
+            intervalDays: 30,
+            todayISO: "2026-03-15",
+            calendar: week.calendar
+        )
+        XCTAssertGreaterThan(next, "2026-03-15")
+        let inferred = MaintenanceCompletion.inferredRepeatDays(
+            start: "2026-01-01",
+            due: "2026-04-01",
+            calendar: week.calendar
+        )
+        XCTAssertEqual(inferred, 90)
+        XCTAssertNil(
+            MaintenanceCompletion.inferredRepeatDays(
+                start: "2026-01-01",
+                due: "2026-01-01",
+                calendar: week.calendar
+            )
+        )
+    }
+
+    func testEditedVisitKeepsLineIds() {
+        let draft = MaintenanceArchiveDraft.fromVisit(MaintenanceVisit(
+            shopName: "Shop",
+            serviceDate: "2026-08-01",
+            photoPath: "receipts/a.jpg",
+            createdAt: 5,
+            lines: [
+                MaintenanceArchiveEntry(
+                    id: "line-1",
+                    serviceName: "Shop",
+                    serviceDate: "2026-08-01",
+                    description: "Oil",
+                    amount: MoneyCents.fromDollars(40),
+                    createdAt: 5
+                ),
+            ]
+        ))
+        let entries = draft.toEntries(createdAt: 5)
+        XCTAssertEqual(entries.map(\.id), ["line-1"])
+        XCTAssertEqual(entries[0].amount.cents, 4_000)
     }
 
     func testLegacyStubBecomesAMilesTaskAndAnArchiveLine() {

@@ -16845,6 +16845,105 @@
         }
       }
     },
+    "maintenance.action.edit": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Edit" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Editar" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Изменить" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Modifier" } }
+      }
+    },
+    "maintenance.done.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Confirm the odometer. A repeating reminder moves to the next cycle." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Confirme el odómetro. Un recordatorio repetido pasa al siguiente ciclo." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Подтвердите одометр. Повторяющееся напоминание перейдёт на следующий цикл." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Confirmez le compteur. Un rappel répété passe au cycle suivant." } }
+      }
+    },
+    "maintenance.done.log": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Log this visit" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Registrar esta visita" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Записать расход в историю" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Enregistrer cette visite" } }
+      }
+    },
+    "maintenance.done.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Mark done" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Marcar hecho" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Отметить выполненным" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Marquer fait" } }
+      }
+    },
+    "maintenance.edit.task": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Edit reminder" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Editar recordatorio" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Изменить напоминание" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Modifier le rappel" } }
+      }
+    },
+    "maintenance.edit.visit": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Edit visit" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Editar visita" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Изменить визит" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Modifier la visite" } }
+      }
+    },
+    "maintenance.error.photo": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Could not read the receipt photo." } },
+        "es": { "stringUnit": { "state": "translated", "value": "No se pudo leer la foto del recibo." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Не удалось прочитать фото чека." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Impossible de lire la photo du reçu." } }
+      }
+    },
+    "maintenance.error.repeat": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "From 1 to 3650 days, or leave blank" } },
+        "es": { "stringUnit": { "state": "translated", "value": "De 1 a 3650 días, o déjelo vacío" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "От 1 до 3650 дней или оставьте пустым" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "De 1 à 3650 jours, ou laissez vide" } }
+      }
+    },
+    "maintenance.field.repeat": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Repeat every (days)" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Repetir cada (días)" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Повторять каждые (дней)" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Répéter tous les (jours)" } }
+      }
+    },
+    "maintenance.field.repeatHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Empty means one time" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Vacío significa una vez" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Пусто — один раз" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Vide signifie une seule fois" } }
+      }
+    },
+    "maintenance.odometer.optional": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Current odometer (optional)" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Odómetro actual (opcional)" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Сейчас на одометре (необязательно)" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Compteur actuel (facultatif)" } }
+      }
+    },
     "maintenance.error.save": {
       "extractionState": "manual",
       "localizations": {

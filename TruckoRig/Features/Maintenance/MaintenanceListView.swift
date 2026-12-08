@@ -9,13 +9,15 @@ struct MaintenanceListView: View {
 
     @State private var showsTaskEditor = false
     @State private var showsArchiveEditor = false
-    @State private var showsSourcePicker = false
-    @State private var showsCamera = false
-    @State private var showsLibrary = false
+    @State private var editingTask: MaintenanceTask?
+    @State private var editingVisit: MaintenanceVisit?
+    @State private var doneRequest: MaintenanceDoneRequest?
+    @State private var visitAfterDone: MaintenanceArchiveDraft?
     @State private var viewingReceipt: ReceiptPath?
     @State private var pendingDeletion: MaintenanceDeletion?
-    @State private var isProcessingPhoto = false
-    @State private var photoFailed = false
+    @State private var isReadingReceipt = false
+    @State private var photoError = false
+    @State private var didRestorePending = false
     @State private var archiveSeed = MaintenanceArchiveDraft(serviceDate: "")
 
     private var week: TruckingWeek { appState.settings.truckingWeek }
@@ -73,44 +75,56 @@ struct MaintenanceListView: View {
         }
         .forestBackground()
         .navigationTitle("screen.maintenance")
-        .onAppear {
-            guard let image = appState.pendingMaintenanceImage else { return }
-            appState.pendingMaintenanceImage = nil
-            acceptReceipt(image: image, original: image.jpegData(compressionQuality: 0.92))
-        }
-        .sheet(isPresented: $showsTaskEditor) {
-            MaintenanceTaskEditor { task in
-                try appState.financeRepository().addTask(task)
+        .onAppear(perform: openSharedOrPendingReceipt)
+        .sheet(isPresented: $showsTaskEditor, onDismiss: { editingTask = nil }) {
+            MaintenanceTaskEditor(existing: editingTask) { task in
+                try MaintenanceReminderCenter.save(task, previous: editingTask, in: appState)
             }
         }
-        .sheet(isPresented: $showsArchiveEditor) {
-            MaintenanceArchiveEditor(draft: archiveSeed) { entries in
-                try appState.financeRepository().addArchive(entries)
-            } onScan: {
-                showsSourcePicker = true
-            }
+        .sheet(isPresented: $showsArchiveEditor, onDismiss: { editingVisit = nil }) {
+            MaintenanceArchiveEditor(
+                existing: editingVisit,
+                draft: archiveSeed,
+                onSave: { entries in
+                    let previous = editingVisit?.ids ?? []
+                    let kept = Set(entries.map(\.id))
+                    let removed = previous.filter { !kept.contains($0) }
+                    try appState.financeRepository().saveVisit(
+                        entries,
+                        removing: removed,
+                        store: MediaStore(scope: appState.persistence.scope)
+                    )
+                    PendingReceiptStore.clear()
+                },
+                onCancel: { path in
+                    discardUnsavedPhoto(path)
+                },
+                onPhotoFailed: { photoError = true }
+            )
         }
-        .confirmationDialog("maintenance.scan.title", isPresented: $showsSourcePicker, titleVisibility: .visible) {
-            Button("maintenance.camera") { showsCamera = true }
-            Button("maintenance.gallery") { showsLibrary = true }
-            Button("action.cancel", role: .cancel) {}
-        } message: {
-            Text("maintenance.scan.hint")
-        }
-        .sheet(isPresented: $showsCamera) {
-            ReceiptCameraSheet { image in
-                acceptReceipt(image: image, original: image.jpegData(compressionQuality: 0.92))
-            }
-        }
-        .sheet(isPresented: $showsLibrary) {
-            ReceiptLibraryPicker { data, image in
-                acceptReceipt(image: image, original: data)
+        .sheet(item: $doneRequest, onDismiss: { openVisitAfterDone() }) { request in
+            MaintenanceDoneSheet(request: request) { miles in
+                MaintenanceReminderCenter.complete(
+                    request.task,
+                    in: appState,
+                    confirmedOdometer: miles
+                )
+            } onLogVisit: { miles in
+                MaintenanceReminderCenter.complete(
+                    request.task,
+                    in: appState,
+                    confirmedOdometer: miles
+                )
+                visitAfterDone = MaintenanceArchiveDraft(
+                    serviceDate: todayISO,
+                    lines: [MaintenanceArchiveLineDraft(description: request.task.title)]
+                )
             }
         }
         .sheet(item: $viewingReceipt) { receipt in
             ReceiptViewer(relativePath: receipt.path, store: MediaStore(scope: appState.persistence.scope))
         }
-        .alert("maintenance.error.save", isPresented: $photoFailed) {
+        .alert("maintenance.error.photo", isPresented: $photoError) {
             Button("action.ok") {}
         }
         .alert(
@@ -130,7 +144,10 @@ struct MaintenanceListView: View {
 
     private var taskSection: some View {
         VStack(alignment: .leading, spacing: Spacing.tight) {
-            header("maintenance.active") { showsTaskEditor = true }
+            header("maintenance.active") {
+                editingTask = nil
+                showsTaskEditor = true
+            }
             if appState.maintenanceAlertsDenied && !progress.isEmpty {
                 MaintenanceNotificationDeniedCard()
             }
@@ -156,13 +173,14 @@ struct MaintenanceListView: View {
     private var archiveSection: some View {
         VStack(alignment: .leading, spacing: Spacing.tight) {
             header("maintenance.archive.section") {
+                editingVisit = nil
                 archiveSeed = MaintenanceArchiveDraft(serviceDate: todayISO)
                 showsArchiveEditor = true
             }
             Text("maintenance.archive.hint")
                 .font(.appCaption)
                 .foregroundStyle(Color.forestTextSecondary)
-            if isProcessingPhoto {
+            if isReadingReceipt {
                 ProgressView()
                 Text("maintenance.ocr")
                     .font(.appCaption)
@@ -228,10 +246,14 @@ struct MaintenanceListView: View {
             }
             HStack {
                 Button("maintenance.mark.done") {
-                    MaintenanceReminderCenter.complete(item.task, in: appState)
+                    doneRequest = MaintenanceDoneRequest(
+                        task: item.task,
+                        suggestedMiles: item.estimatedOdometer ?? item.task.odometerAtStart
+                    )
                 }
                 .buttonStyle(.softSecondary)
                 Spacer()
+                editButton { beginEdit(item.task) }
                 deleteButton(.task) { try? appState.financeRepository().delete(item.task) }
             }
         }
@@ -285,6 +307,7 @@ struct MaintenanceListView: View {
                         .foregroundStyle(Color.forestTextSecondary)
                 }
                 Spacer()
+                editButton { beginEdit(task) }
                 deleteButton(.task) { try? appState.financeRepository().delete(task) }
             }
         }
@@ -343,6 +366,7 @@ struct MaintenanceListView: View {
                         .foregroundStyle(Color.forestError)
                 }
                 Spacer(minLength: 0)
+                editButton { beginEdit(visit) }
                 deleteButton(.visit) {
                     try? appState.financeRepository().deleteVisit(
                         ids: visit.ids,
@@ -351,6 +375,25 @@ struct MaintenanceListView: View {
                 }
             }
         }
+    }
+
+    private func editButton(_ action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: "pencil")
+                .foregroundStyle(Color.forestPrimary)
+        }
+        .accessibilityLabel("maintenance.action.edit")
+    }
+
+    private func beginEdit(_ task: MaintenanceTask) {
+        editingTask = task
+        showsTaskEditor = true
+    }
+
+    private func beginEdit(_ visit: MaintenanceVisit) {
+        editingVisit = visit
+        archiveSeed = MaintenanceArchiveDraft.fromVisit(visit)
+        showsArchiveEditor = true
     }
 
     /// Nothing is deleted until the driver confirms (Android audit A5).
@@ -373,39 +416,138 @@ struct MaintenanceListView: View {
         return visit.lines.first?.description ?? ""
     }
 
-    private func acceptReceipt(image: UIImage, original: Data?) {
-        isProcessingPhoto = true
+    private func openVisitAfterDone() {
+        guard let seed = visitAfterDone else { return }
+        visitAfterDone = nil
+        editingVisit = nil
+        archiveSeed = seed
+        showsArchiveEditor = true
+    }
+
+    private func openSharedOrPendingReceipt() {
+        if let image = appState.pendingMaintenanceImage {
+            didRestorePending = true
+            appState.pendingMaintenanceImage = nil
+            guard let data = image.jpegData(compressionQuality: 0.85) else {
+                photoError = true
+                return
+            }
+            isReadingReceipt = true
+            let ingest = MaintenanceReceiptIngest(appState: appState)
+            Task {
+                if let result = await ingest.ingest(
+                    data: data,
+                    replacing: nil,
+                    editingVisit: nil,
+                    todayISO: todayISO
+                ) {
+                    editingVisit = nil
+                    archiveSeed = result.draft
+                    if result.ocrFailed { photoError = true }
+                    showsArchiveEditor = true
+                } else {
+                    photoError = true
+                }
+                isReadingReceipt = false
+            }
+            return
+        }
+        Task { await restorePendingReceipt() }
+    }
+
+    private func restorePendingReceipt() async {
+        guard !didRestorePending else { return }
+        didRestorePending = true
+        guard let pending = PendingReceiptStore.load() else { return }
         let store = MediaStore(scope: appState.persistence.scope)
-        let bytes = original ?? image.jpegData(compressionQuality: 0.92)
-        guard let bytes, UIImage(data: bytes) != nil else {
-            isProcessingPhoto = false
-            photoFailed = true
+        if appState.catalog.maintenanceArchive.contains(where: { $0.photoPath == pending.path }) {
+            PendingReceiptStore.clear()
             return
         }
-        let name = "receipt_\(Int64(Date().timeIntervalSince1970 * 1000)).jpg"
-        guard let path = try? store.writeReceipt(data: bytes, fileName: name),
-              let saved = store.receiptImage(relativePath: path)
+        guard let file = store.receiptFile(relativePath: pending.path),
+              let data = try? Data(contentsOf: file),
+              let jpeg = ReceiptImagePrep.jpegData(from: data),
+              let image = UIImage(data: jpeg)
         else {
-            isProcessingPhoto = false
-            photoFailed = true
+            PendingReceiptStore.clear()
             return
         }
-        Task {
-            let recognition = await OCRService.recognizeText(in: saved)
-            let parsed = ServiceReceiptParser.parse(recognition?.text ?? "", defaultDate: todayISO)
-            archiveSeed = MaintenanceArchiveDraft(
-                serviceName: parsed.serviceName ?? "",
-                serviceDate: parsed.date ?? todayISO,
-                lines: receiptLines(parsed),
-                photoPath: path,
-                ocrText: recognition?.text
-            )
-            isProcessingPhoto = false
-            showsArchiveEditor = true
+        try? jpeg.write(to: file, options: .atomic)
+        if let created = pending.createdAt {
+            editingVisit = visits.first { $0.createdAt == created && Set($0.ids) == Set(pending.visitIDs) }
+        }
+        isReadingReceipt = true
+        let recognition = await OCRService.recognizeText(in: image)
+        if recognition == nil { photoError = true }
+        let parsed = ServiceReceiptParser.parse(recognition?.text ?? "", defaultDate: todayISO)
+        archiveSeed = MaintenanceReceiptIngest.draft(from: parsed, path: pending.path, text: recognition?.text)
+        isReadingReceipt = false
+        showsArchiveEditor = true
+    }
+
+    private func discardUnsavedPhoto(_ path: String?) {
+        guard let path, !path.isEmpty, path != editingVisit?.photoPath else { return }
+        let used = appState.catalog.maintenanceArchive.contains { $0.photoPath == path }
+        if !used {
+            MediaStore(scope: appState.persistence.scope).deleteReceipt(relativePath: path)
+        }
+        if PendingReceiptStore.load()?.path == path {
+            PendingReceiptStore.clear()
         }
     }
 
-    private func receiptLines(_ parsed: ServiceReceiptParse) -> [MaintenanceArchiveLineDraft] {
+}
+
+/// Copies a receipt into app storage at a display size and reads it.
+struct MaintenanceReceiptIngest {
+    var appState: AppState
+
+    struct Result {
+        var draft: MaintenanceArchiveDraft
+        var ocrFailed: Bool
+    }
+
+    func ingest(
+        data: Data,
+        replacing: String?,
+        editingVisit: MaintenanceVisit?,
+        todayISO: String
+    ) async -> Result? {
+        let store = MediaStore(scope: appState.persistence.scope)
+        guard let jpeg = ReceiptImagePrep.jpegData(from: data) else { return nil }
+        let name = "receipt_\(Int64(Date().timeIntervalSince1970 * 1000)).jpg"
+        guard let path = try? store.writeReceipt(data: jpeg, fileName: name) else { return nil }
+        if let replacing, replacing != path {
+            discard(replacing, keeping: editingVisit?.photoPath, store: store)
+        }
+        PendingReceiptStore.save(PendingMaintenanceReceipt(
+            path: path,
+            visitIDs: editingVisit?.ids ?? [],
+            createdAt: editingVisit?.createdAt
+        ))
+        guard let image = UIImage(data: jpeg) else {
+            let empty = ServiceReceiptParser.parse("", defaultDate: todayISO)
+            return Result(draft: Self.draft(from: empty, path: path, text: nil), ocrFailed: true)
+        }
+        let recognition = await OCRService.recognizeText(in: image)
+        let parsed = ServiceReceiptParser.parse(recognition?.text ?? "", defaultDate: todayISO)
+        return Result(
+            draft: Self.draft(from: parsed, path: path, text: recognition?.text),
+            ocrFailed: recognition == nil
+        )
+    }
+
+    static func draft(from parsed: ServiceReceiptParse, path: String, text: String?) -> MaintenanceArchiveDraft {
+        MaintenanceArchiveDraft(
+            serviceName: parsed.serviceName ?? "",
+            serviceDate: parsed.date ?? "",
+            lines: lines(parsed),
+            photoPath: path,
+            ocrText: text
+        )
+    }
+
+    private static func lines(_ parsed: ServiceReceiptParse) -> [MaintenanceArchiveLineDraft] {
         if !parsed.lineItems.isEmpty {
             return parsed.lineItems.map {
                 MaintenanceArchiveLineDraft(
@@ -420,6 +562,13 @@ struct MaintenanceListView: View {
                 amount: MaintenanceArchiveDraft.formatAmount(parsed.amount ?? 0)
             ),
         ]
+    }
+
+    private func discard(_ path: String, keeping savedPath: String?, store: MediaStore) {
+        guard path != savedPath else { return }
+        let used = appState.catalog.maintenanceArchive.contains { $0.photoPath == path }
+        if !used { store.deleteReceipt(relativePath: path) }
+        if PendingReceiptStore.load()?.path == path { PendingReceiptStore.clear() }
     }
 }
 

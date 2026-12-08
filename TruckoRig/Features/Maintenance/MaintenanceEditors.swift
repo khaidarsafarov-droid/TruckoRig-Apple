@@ -20,8 +20,9 @@ struct MaintenanceNotificationDeniedCard: View {
     }
 }
 
-/// New mileage or date reminder. Validation matches `MaintenanceTaskDraft`.
+/// New or existing mileage or date reminder. Validation matches `MaintenanceTaskDraft`.
 struct MaintenanceTaskEditor: View {
+    var existing: MaintenanceTask?
     var onSave: (MaintenanceTask) throws -> Void
 
     @Environment(\.dismiss) private var dismiss
@@ -33,7 +34,9 @@ struct MaintenanceTaskEditor: View {
     @State private var reminderType = MaintenanceReminderType.miles
     @State private var interval = ""
     @State private var odometer = ""
+    @State private var repeatDays = ""
     @State private var errorKey: String?
+    @State private var isSaving = false
 
     private var system: MeasurementSystem { appState.settings.measurementSystem }
 
@@ -60,9 +63,15 @@ struct MaintenanceTaskEditor: View {
                     )
                 } else {
                     DatePicker("maintenance.dueDate", selection: $due, displayedComponents: .date)
+                    SoftTextField(
+                        title: "maintenance.field.repeat",
+                        text: $repeatDays,
+                        placeholder: "maintenance.field.repeatHint",
+                        keyboard: .numberPad
+                    )
                 }
                 SoftTextField(
-                    title: UnitCopy.maintenanceOdometer(system),
+                    title: odometerTitle,
                     text: $odometer,
                     keyboard: .decimalPad
                 )
@@ -72,20 +81,50 @@ struct MaintenanceTaskEditor: View {
                         .foregroundStyle(Color.forestError)
                 }
             }
-            .navigationTitle("maintenance.add.task")
+            .navigationTitle(existing == nil ? "maintenance.add.task" : "maintenance.edit.task")
             .navigationBarTitleDisplayMode(.inline)
+            .onAppear(perform: fillExisting)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("action.cancel") { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("action.save") { save() }
+                        .disabled(isSaving)
                 }
             }
         }
     }
 
+    private var odometerTitle: LocalizedStringKey {
+        reminderType == .date
+            ? "maintenance.odometer.optional"
+            : UnitCopy.maintenanceOdometer(system)
+    }
+
+    private func fillExisting() {
+        guard let existing else { return }
+        let calendar = appState.settings.truckingWeek.calendar
+        title = existing.title
+        reminderType = existing.reminderType
+        start = MaintenanceMileage.parseDay(existing.startDate, calendar: calendar) ?? Date()
+        if let dueText = existing.dueDate {
+            due = MaintenanceMileage.parseDay(dueText, calendar: calendar) ?? due
+        }
+        if let miles = existing.intervalMiles {
+            interval = UnitEntry.fieldText(MeasurementUnits.displayDistance(miles, system: system))
+        }
+        if let reading = existing.odometerAtStart {
+            odometer = UnitEntry.fieldText(MeasurementUnits.displayDistance(reading, system: system))
+        }
+        if let days = existing.repeatIntervalDays, days > 0 {
+            repeatDays = String(days)
+        }
+    }
+
     private func save() {
+        if isSaving { return }
+        isSaving = true
         let calendar = appState.settings.truckingWeek.calendar
         let draft = MaintenanceTaskDraft(
             title: title,
@@ -93,7 +132,8 @@ struct MaintenanceTaskEditor: View {
             reminderType: reminderType,
             intervalMiles: UnitEntry.storageDistanceText(interval, system: system),
             odometerAtStart: UnitEntry.storageDistanceText(odometer, system: system),
-            dueDate: reminderType == .date ? MaintenanceMileage.isoDay(due, calendar: calendar) : ""
+            dueDate: reminderType == .date ? MaintenanceMileage.isoDay(due, calendar: calendar) : "",
+            repeatDays: reminderType == .date ? repeatDays : ""
         )
         switch draft.validated(nowMillis: Int64(Date().timeIntervalSince1970 * 1000)) {
         case .success(let task):
@@ -101,9 +141,11 @@ struct MaintenanceTaskEditor: View {
                 try onSave(task)
                 dismiss()
             } catch {
+                isSaving = false
                 errorKey = "maintenance.error.save"
             }
         case .failure(let failure):
+            isSaving = false
             errorKey = failure.catalogKey(system: system)
         }
     }
@@ -111,15 +153,22 @@ struct MaintenanceTaskEditor: View {
 
 /// Completed service lines, entered by hand or filled from a receipt scan.
 struct MaintenanceArchiveEditor: View {
+    var existing: MaintenanceVisit?
     @State var draft: MaintenanceArchiveDraft
     var onSave: ([MaintenanceArchiveEntry]) throws -> Void
-    var onScan: () -> Void
+    var onCancel: (String?) -> Void
+    var onPhotoFailed: () -> Void
 
     @Environment(\.dismiss) private var dismiss
     @Environment(AppState.self) private var appState
 
     @State private var serviceDate = Date()
     @State private var errorKey: String?
+    @State private var isSaving = false
+    @State private var isProcessingPhoto = false
+    @State private var showsSourcePicker = false
+    @State private var showsCamera = false
+    @State private var showsLibrary = false
 
     var body: some View {
         NavigationStack {
@@ -131,10 +180,14 @@ struct MaintenanceArchiveEditor: View {
                         .font(.appCaption)
                         .foregroundStyle(Color.forestTextSecondary)
                 }
-                Button(scanTitle) {
-                    dismiss()
-                    onScan()
+                if isProcessingPhoto {
+                    ProgressView()
+                    Text("maintenance.ocr")
+                        .font(.appCaption)
+                        .foregroundStyle(Color.forestTextSecondary)
                 }
+                Button(scanTitle) { showsSourcePicker = true }
+                    .disabled(isProcessingPhoto || isSaving)
                 SoftTextField(
                     title: "maintenance.shop",
                     text: $draft.serviceName,
@@ -164,12 +217,63 @@ struct MaintenanceArchiveEditor: View {
             }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("action.cancel") { dismiss() }
+                    Button("action.cancel") {
+                        onCancel(draft.photoPath)
+                        dismiss()
+                    }
+                    .disabled(isSaving)
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("action.save") { save() }
+                        .disabled(isSaving || isProcessingPhoto)
                 }
             }
+            .confirmationDialog("maintenance.scan.title", isPresented: $showsSourcePicker, titleVisibility: .visible) {
+                Button("maintenance.camera") { showsCamera = true }
+                Button("maintenance.gallery") { showsLibrary = true }
+                Button("action.cancel", role: .cancel) {}
+            } message: {
+                Text("maintenance.scan.hint")
+            }
+            .sheet(isPresented: $showsCamera) {
+                ReceiptCameraSheet { data in
+                    accept(data)
+                }
+            }
+            .sheet(isPresented: $showsLibrary) {
+                ReceiptLibraryPicker { data, _ in
+                    accept(data)
+                }
+            }
+        }
+    }
+
+    private func accept(_ data: Data) {
+        let replacing = draft.photoPath
+        let visit = existing
+        let calendar = appState.settings.truckingWeek.calendar
+        let today = MaintenanceMileage.isoDay(Date(), calendar: calendar)
+        let ingest = MaintenanceReceiptIngest(appState: appState)
+        isProcessingPhoto = true
+        errorKey = nil
+        Task {
+            if let updated = await ingest.ingest(
+                data: data,
+                replacing: replacing,
+                editingVisit: visit,
+                todayISO: today
+            ) {
+                draft = updated.draft
+                serviceDate = MaintenanceMileage.parseDay(updated.draft.serviceDate, calendar: calendar) ?? serviceDate
+                if updated.ocrFailed {
+                    errorKey = "maintenance.error.photo"
+                    onPhotoFailed()
+                }
+            } else {
+                errorKey = "maintenance.error.photo"
+                onPhotoFailed()
+            }
+            isProcessingPhoto = false
         }
     }
 
@@ -191,7 +295,8 @@ struct MaintenanceArchiveEditor: View {
     }
 
     private var archiveTitle: LocalizedStringKey {
-        draft.photoPath == nil ? "maintenance.add.archive" : "maintenance.receipt.review"
+        if existing != nil { return "maintenance.edit.visit" }
+        return draft.photoPath == nil ? "maintenance.add.archive" : "maintenance.receipt.review"
     }
 
     private var draftTotal: Double {
@@ -199,17 +304,22 @@ struct MaintenanceArchiveEditor: View {
     }
 
     private func save() {
+        if isSaving || isProcessingPhoto { return }
+        isSaving = true
         let calendar = appState.settings.truckingWeek.calendar
         draft.serviceDate = MaintenanceMileage.isoDay(serviceDate, calendar: calendar)
         if let failure = draft.validationError() {
+            isSaving = false
             errorKey = failure.catalogKey
             return
         }
-        let entries = draft.toEntries(createdAt: Int64(Date().timeIntervalSince1970 * 1000))
+        let createdAt = existing?.createdAt ?? Int64(Date().timeIntervalSince1970 * 1000)
+        let entries = draft.toEntries(createdAt: createdAt)
         do {
             try onSave(entries)
             dismiss()
         } catch {
+            isSaving = false
             errorKey = "maintenance.error.save"
         }
     }
@@ -224,6 +334,7 @@ extension MaintenanceTaskDraft.Failure {
         case .invalidOdometer:
             return UnitCopy.maintenanceOdometerError(system)
         case .invalidDueDate: return "maintenance.error.due"
+        case .invalidRepeat: return "maintenance.error.repeat"
         }
     }
 }
@@ -259,6 +370,7 @@ struct ReceiptViewer: View {
             .forestBackground()
             .navigationTitle("maintenance.receipt.photo")
             .navigationBarTitleDisplayMode(.inline)
+            .toolbarBackground(.visible, for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("action.cancel") { dismiss() }
@@ -269,7 +381,7 @@ struct ReceiptViewer: View {
 }
 
 struct ReceiptCameraSheet: View {
-    var onImage: (UIImage) -> Void
+    var onData: (Data) -> Void
     @Environment(\.dismiss) private var dismiss
     @State private var captureID = 0
 
@@ -280,8 +392,9 @@ struct ReceiptCameraSheet: View {
                     CameraCaptureController(
                         flash: .off,
                         captureID: captureID,
-                        onImage: { image in
-                            onImage(image)
+                        onImage: { _ in },
+                        onPhotoData: { data in
+                            onData(data)
                             dismiss()
                         },
                         onFailure: {}
@@ -353,5 +466,86 @@ struct ReceiptLibraryPicker: UIViewControllerRepresentable {
         func imagePickerControllerDidCancel(_ picker: UIImagePickerController) {
             dismiss()
         }
+    }
+}
+
+/// Confirms the odometer, then either rolls the reminder or also opens a visit.
+struct MaintenanceDoneRequest: Identifiable, Equatable {
+    var task: MaintenanceTask
+    var suggestedMiles: Double?
+    var id: String { task.id }
+}
+
+struct MaintenanceDoneSheet: View {
+    var request: MaintenanceDoneRequest
+    var onDone: (Double?) -> Void
+    var onLogVisit: (Double?) -> Void
+
+    @Environment(AppState.self) private var appState
+    @Environment(\.dismiss) private var dismiss
+
+    @State private var odometer = ""
+    @State private var errorKey: String?
+
+    private var system: MeasurementSystem { appState.settings.measurementSystem }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Text("maintenance.done.body")
+                    .font(.appBody)
+                    .foregroundStyle(Color.forestText)
+                SoftTextField(title: odometerTitle, text: $odometer, keyboard: .decimalPad)
+                if let errorKey {
+                    Text(LocalizedStringKey(errorKey))
+                        .font(.appCaption)
+                        .foregroundStyle(Color.forestError)
+                }
+                SoftButton(title: "maintenance.done.log") { commit(log: true) }
+                SoftButton(title: "maintenance.mark.done", role: .secondary) { commit(log: false) }
+            }
+            .navigationTitle("maintenance.done.title")
+            .navigationBarTitleDisplayMode(.inline)
+            .onAppear(perform: fill)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("action.cancel") { dismiss() }
+                }
+            }
+        }
+    }
+
+    private var odometerTitle: LocalizedStringKey {
+        request.task.reminderType == .date
+            ? "maintenance.odometer.optional"
+            : UnitCopy.maintenanceOdometer(system)
+    }
+
+    private func fill() {
+        guard let miles = request.suggestedMiles else { return }
+        odometer = UnitEntry.fieldText(MeasurementUnits.displayDistance(miles, system: system))
+    }
+
+    private func commit(log: Bool) {
+        let trimmed = odometer.trimmingCharacters(in: .whitespacesAndNewlines)
+        let miles: Double?
+        if trimmed.isEmpty {
+            miles = request.task.reminderType == .miles ? request.suggestedMiles : nil
+        } else if let stored = UnitEntry.commitDistance(
+            text: trimmed,
+            originalMiles: request.suggestedMiles,
+            system: system
+        ), stored >= 0 {
+            miles = stored
+        } else {
+            errorKey = UnitCopy.maintenanceOdometerError(system)
+            return
+        }
+        if log {
+            onLogVisit(miles)
+        } else {
+            onDone(miles)
+        }
+        dismiss()
     }
 }

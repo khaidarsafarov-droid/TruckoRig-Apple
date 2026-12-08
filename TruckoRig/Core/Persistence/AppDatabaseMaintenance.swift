@@ -20,17 +20,18 @@ extension AppDatabase {
         try execute(db, """
         INSERT INTO maintenance_task (
             id, title, startDate, reminderType, intervalMiles, odometerAtStart, dueDate,
-            isCompleted, completedAt, notifiedAt, createdAt, updatedAt
-        ) VALUES (\(marks(12)))
+            repeatIntervalDays, isCompleted, completedAt, notifiedAt, createdAt, updatedAt
+        ) VALUES (\(marks(13)))
         ON CONFLICT(id) DO UPDATE SET
             title = excluded.title, startDate = excluded.startDate, reminderType = excluded.reminderType,
             intervalMiles = excluded.intervalMiles, odometerAtStart = excluded.odometerAtStart,
-            dueDate = excluded.dueDate, isCompleted = excluded.isCompleted, completedAt = excluded.completedAt,
+            dueDate = excluded.dueDate, repeatIntervalDays = excluded.repeatIntervalDays,
+            isCompleted = excluded.isCompleted, completedAt = excluded.completedAt,
             notifiedAt = excluded.notifiedAt, createdAt = excluded.createdAt, updatedAt = excluded.updatedAt
         """, [
             task.id, task.title, task.startDate, task.reminderType.rawValue, task.intervalMiles,
-            task.odometerAtStart, task.dueDate, task.isCompleted ? 1 : 0, task.completedAt,
-            task.notifiedAt, task.createdAt, task.updatedAt,
+            task.odometerAtStart, task.dueDate, task.repeatIntervalDays, task.isCompleted ? 1 : 0,
+            task.completedAt, task.notifiedAt, task.createdAt, task.updatedAt,
         ])
     }
 
@@ -61,6 +62,7 @@ extension AppDatabase {
             intervalMiles: double(row, "intervalMiles"),
             odometerAtStart: double(row, "odometerAtStart"),
             dueDate: string(row, "dueDate"),
+            repeatIntervalDays: int(row, "repeatIntervalDays"),
             isCompleted: bool(row, "isCompleted"),
             completedAt: int64(row, "completedAt"),
             notifiedAt: int64(row, "notifiedAt"),

@@ -160,23 +160,59 @@ enum MaintenanceReminderCenter {
         appState.reloadJournal(.maintenance)
     }
 
-    /// Marks the service done and, when it repeats, files the next occurrence.
-    static func complete(_ task: MaintenanceTask, in appState: AppState, now: Date = Date()) {
-        let next = MaintenanceReminderSchedule.nextTask(
-            after: task,
-            now: now,
-            calendar: appState.settings.truckingWeek.calendar
+    /// Screen Done and the notification action. Repeating reminders roll forward in place.
+    ///
+    /// `confirmedOdometer` is the reading the driver just accepted. The notification action
+    /// leaves it nil and uses the journal estimate, which is the same roll the screen uses
+    /// when the driver keeps the suggested number.
+    static func complete(
+        _ task: MaintenanceTask,
+        in appState: AppState,
+        now: Date = Date(),
+        confirmedOdometer: Double? = nil
+    ) {
+        let week = appState.settings.truckingWeek
+        let loads = appState.catalog.loads.map { load in
+            MaintenanceMileage.LoadInput(
+                tripId: load.tripId,
+                id: load.id.uuidString,
+                miles: load.totalMiles,
+                date: MaintenanceMileage.isoDay(load.date, calendar: week.calendar),
+                actualFinishDate: load.actualFinishDate.map {
+                    MaintenanceMileage.isoDay($0, calendar: week.calendar)
+                },
+                lastDeliveryAt: load.lastDeliveryAt
+            )
+        }
+        let progress = MaintenanceMileage.progress(task: task, loads: loads, today: now, week: week)
+        var outcome = MaintenanceCompletion.afterDone(
+            task: task,
+            estimatedOdometer: confirmedOdometer ?? progress.estimatedOdometer,
+            todayISO: MaintenanceMileage.isoDay(now, calendar: week.calendar),
+            nowMillis: Int64(now.timeIntervalSince1970 * 1000),
+            calendar: week.calendar
         )
+        if let confirmedOdometer {
+            outcome.task.odometerAtStart = confirmedOdometer
+        }
         MaintenanceSnoozeStore.clear(task.id)
-        let repository = appState.financeRepository()
         do {
-            try repository.complete(task, now: now)
-            if let next {
-                try repository.addTask(next)
-            }
+            try appState.financeRepository().addTask(outcome.task)
         } catch {
             appState.noteJournalFailure(error)
         }
+    }
+
+    /// Saves a new or edited reminder. An edited definition clears snooze and the notified stamp.
+    static func save(_ task: MaintenanceTask, previous: MaintenanceTask?, in appState: AppState) throws {
+        var stored = task
+        if let previous {
+            stored = MaintenanceCompletion.applyingEdit(existing: previous, validated: task)
+            if MaintenanceCompletion.fingerprint(previous) != MaintenanceCompletion.fingerprint(stored) {
+                MaintenanceSnoozeStore.clear(stored.id)
+            }
+        }
+        try appState.financeRepository().addTask(stored)
     }
 
     /// Delivers the same alert again tomorrow. Quiet hours still shift the fire time.

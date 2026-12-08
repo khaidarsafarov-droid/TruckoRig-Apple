@@ -233,6 +233,17 @@ struct FinanceRepository {
         saved(.maintenance)
     }
 
+    /// Inserts or updates visit lines and deletes the ones the editor removed.
+    /// Receipt files go away only when no remaining line still points at them.
+    func saveVisit(_ entries: [MaintenanceArchiveEntry], removing ids: [String], store: MediaStore) throws {
+        guard !entries.isEmpty || !ids.isEmpty else { return }
+        let unused = try database.saveArchives(entries, removing: ids)
+        for path in unused {
+            store.deleteReceipt(relativePath: path)
+        }
+        saved(.maintenance)
+    }
+
     func deleteVisit(ids: [String], store: MediaStore) throws {
         let paths = try database.deleteArchives(ids: ids)
         for path in paths {

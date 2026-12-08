@@ -102,14 +102,18 @@ final class MaintenanceReminderScheduleTests: XCTestCase {
         XCTAssertEqual(nextMiles?.intervalMiles, 5_000)
         XCTAssertEqual(nextMiles?.notifiedAt, nil)
         XCTAssertEqual(nextMiles?.isCompleted, false)
-        XCTAssertNotEqual(nextMiles?.id, oil.id)
+        XCTAssertEqual(nextMiles?.id, oil.id)
+        XCTAssertEqual(nextMiles?.startDate, "2026-10-28")
 
         let dated = dateTask(due: "2026-11-27")
         var spanned = dated
         spanned.startDate = "2026-10-28"
+        spanned.repeatIntervalDays = 30
         let nextDate = MaintenanceReminderSchedule.nextTask(after: spanned, now: now, calendar: calendar)
-        XCTAssertEqual(nextDate?.startDate, "2026-11-27")
+        XCTAssertEqual(nextDate?.id, spanned.id)
+        XCTAssertEqual(nextDate?.startDate, "2026-10-28")
         XCTAssertEqual(nextDate?.dueDate, "2026-12-27")
+        XCTAssertEqual(nextDate?.isCompleted, false)
 
         let oneShot = dateTask(due: "2026-10-28")
         XCTAssertNil(MaintenanceReminderSchedule.nextTask(after: oneShot, now: now, calendar: calendar))

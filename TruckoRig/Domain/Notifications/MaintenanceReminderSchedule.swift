@@ -78,43 +78,24 @@ public enum MaintenanceReminderSchedule {
         }
     }
 
-    /// The following oil change or dated service. A date with no gap between start and due does not repeat.
+    /// The same reminder after Done, or nil when the reminder closed.
+    ///
+    /// Miles and repeating date reminders stay on the same row. A date reminder repeats only
+    /// when `repeatIntervalDays` is set. The screen and the notification action both use this.
     public static func nextTask(
         after task: MaintenanceTask,
         now: Date,
-        calendar: Calendar
+        calendar: Calendar,
+        estimatedOdometer: Double? = nil
     ) -> MaintenanceTask? {
-        let nowMillis = Int64(now.timeIntervalSince1970 * 1000)
-        switch task.reminderType {
-        case .miles:
-            guard let interval = task.intervalMiles, interval > 0 else { return nil }
-            let base = task.odometerAtStart ?? 0
-            return MaintenanceTask(
-                title: task.title,
-                startDate: MaintenanceMileage.isoDay(now, calendar: calendar),
-                reminderType: .miles,
-                intervalMiles: interval,
-                odometerAtStart: base + interval,
-                createdAt: nowMillis,
-                updatedAt: nowMillis
-            )
-        case .date:
-            guard let dueText = task.dueDate,
-                  let start = MaintenanceMileage.parseDay(task.startDate, calendar: calendar),
-                  let due = MaintenanceMileage.parseDay(dueText, calendar: calendar)
-            else { return nil }
-            let span = calendar.dateComponents([.day], from: start, to: due).day ?? 0
-            guard span > 0, let nextDue = calendar.date(byAdding: .day, value: span, to: due) else { return nil }
-            return MaintenanceTask(
-                title: task.title,
-                startDate: MaintenanceMileage.isoDay(due, calendar: calendar),
-                reminderType: .date,
-                odometerAtStart: task.odometerAtStart,
-                dueDate: MaintenanceMileage.isoDay(nextDue, calendar: calendar),
-                createdAt: nowMillis,
-                updatedAt: nowMillis
-            )
-        }
+        let outcome = MaintenanceCompletion.afterDone(
+            task: task,
+            estimatedOdometer: estimatedOdometer,
+            todayISO: MaintenanceMileage.isoDay(now, calendar: calendar),
+            nowMillis: Int64(now.timeIntervalSince1970 * 1000),
+            calendar: calendar
+        )
+        return outcome.rolledForward ? outcome.task : nil
     }
 
     private static func dateFire(

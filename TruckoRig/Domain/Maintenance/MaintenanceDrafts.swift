@@ -8,6 +8,8 @@ public struct MaintenanceTaskDraft: Equatable, Sendable {
     public var intervalMiles: String
     public var odometerAtStart: String
     public var dueDate: String
+    /// Empty means a one-time date reminder. Miles reminders ignore the field.
+    public var repeatDays: String
 
     public init(
         title: String = "",
@@ -15,7 +17,8 @@ public struct MaintenanceTaskDraft: Equatable, Sendable {
         reminderType: MaintenanceReminderType = .miles,
         intervalMiles: String = "",
         odometerAtStart: String = "",
-        dueDate: String
+        dueDate: String,
+        repeatDays: String = ""
     ) {
         self.title = title
         self.startDate = startDate
@@ -23,6 +26,7 @@ public struct MaintenanceTaskDraft: Equatable, Sendable {
         self.intervalMiles = intervalMiles
         self.odometerAtStart = odometerAtStart
         self.dueDate = dueDate
+        self.repeatDays = repeatDays
     }
 
     public enum Failure: String, Equatable, Sendable, Error {
@@ -30,6 +34,7 @@ public struct MaintenanceTaskDraft: Equatable, Sendable {
         case invalidInterval
         case invalidOdometer
         case invalidDueDate
+        case invalidRepeat
     }
 
     public func validated(nowMillis: Int64) -> Result<MaintenanceTask, Failure> {
@@ -40,7 +45,7 @@ public struct MaintenanceTaskDraft: Equatable, Sendable {
             guard let interval = DecimalInput.parse(intervalMiles), interval > 0 else {
                 return .failure(.invalidInterval)
             }
-            guard let odometer = DecimalInput.parse(odometerAtStart), odometer >= 0 else {
+            guard case .value(let odometer) = readOdometer() else {
                 return .failure(.invalidOdometer)
             }
             return .success(MaintenanceTask(
@@ -56,17 +61,58 @@ public struct MaintenanceTaskDraft: Equatable, Sendable {
             if dueDate.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                 return .failure(.invalidDueDate)
             }
-            let odometer = DecimalInput.parse(odometerAtStart)
+            let odometer: Double?
+            switch readOdometer() {
+            case .missing:
+                odometer = nil
+            case .value(let reading):
+                odometer = reading
+            case .invalid:
+                return .failure(.invalidOdometer)
+            }
+            let repeatResult = Self.parseRepeatDays(repeatDays)
+            guard case .success(let days) = repeatResult else {
+                return .failure(.invalidRepeat)
+            }
             return .success(MaintenanceTask(
                 title: title,
                 startDate: startDate,
                 reminderType: .date,
                 odometerAtStart: odometer,
                 dueDate: dueDate,
+                repeatIntervalDays: days,
                 createdAt: nowMillis,
                 updatedAt: nowMillis
             ))
         }
+    }
+
+    /// Blank is a one-time reminder. `0` and anything outside 1...3650 is an error.
+    public static func parseRepeatDays(_ text: String) -> Result<Int?, Failure> {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        if trimmed.isEmpty { return .success(nil) }
+        guard let value = DecimalInput.parse(trimmed),
+              value == value.rounded(.toNearestOrAwayFromZero),
+              value >= 1,
+              value <= 3_650
+        else {
+            return .failure(.invalidRepeat)
+        }
+        return .success(Int(value))
+    }
+
+    private enum OdometerRead {
+        case missing
+        case value(Double)
+        case invalid
+    }
+
+    /// Blank is missing. A negative number or junk text is invalid. Zero is a real reading.
+    private func readOdometer() -> OdometerRead {
+        let trimmed = odometerAtStart.trimmingCharacters(in: .whitespacesAndNewlines)
+        if trimmed.isEmpty { return .missing }
+        guard let value = DecimalInput.parse(trimmed), value >= 0 else { return .invalid }
+        return .value(value)
     }
 }
 
@@ -76,11 +122,19 @@ public struct MaintenanceArchiveLineDraft: Equatable, Sendable, Identifiable {
     public var id: UUID
     public var description: String
     public var amount: String
+    /// Saved archive row this editor line should update. Nil inserts a new row.
+    public var existingID: String?
 
-    public init(description: String = "", amount: String = "", id: UUID = UUID()) {
+    public init(
+        description: String = "",
+        amount: String = "",
+        existingID: String? = nil,
+        id: UUID = UUID()
+    ) {
         self.id = id
         self.description = description
         self.amount = amount
+        self.existingID = existingID
     }
 
     public static func == (lhs: MaintenanceArchiveLineDraft, rhs: MaintenanceArchiveLineDraft) -> Bool {
@@ -139,6 +193,7 @@ public struct MaintenanceArchiveDraft: Equatable, Sendable {
         guard validationError() == nil else { return [] }
         return filledLines().map { line in
             MaintenanceArchiveEntry(
+                id: line.existingID ?? UUID().uuidString,
                 serviceName: serviceName.trimmingCharacters(in: .whitespacesAndNewlines),
                 serviceDate: serviceDate,
                 description: line.description.trimmingCharacters(in: .whitespacesAndNewlines),
@@ -152,6 +207,28 @@ public struct MaintenanceArchiveDraft: Equatable, Sendable {
 
     public static func formatAmount(_ value: Double) -> String {
         value > 0 ? String(format: "%.2f", locale: Locale(identifier: "en_US"), value) : ""
+    }
+
+    /// Keeps a stored zero instead of a blank field, so an edited free line still saves.
+    public static func formatStoredAmount(_ value: Double) -> String {
+        String(format: "%.2f", locale: Locale(identifier: "en_US_POSIX"), value)
+    }
+
+    public static func fromVisit(_ visit: MaintenanceVisit) -> MaintenanceArchiveDraft {
+        let lines = visit.lines.map { line in
+            MaintenanceArchiveLineDraft(
+                description: line.description,
+                amount: formatStoredAmount(line.amount.dollars),
+                existingID: line.id
+            )
+        }
+        return MaintenanceArchiveDraft(
+            serviceName: visit.shopName,
+            serviceDate: visit.serviceDate,
+            lines: lines.isEmpty ? [MaintenanceArchiveLineDraft()] : lines,
+            photoPath: visit.photoPath,
+            ocrText: visit.lines.first?.ocrText
+        )
     }
 }
 

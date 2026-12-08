@@ -561,6 +561,7 @@ enum BackupJournalMapper {
             intervalMiles: task.intervalMiles,
             odometerAtStart: task.odometerAtStart,
             dueDate: task.dueDate,
+            repeatIntervalDays: task.reminderType == .date ? (task.repeatIntervalDays ?? 0) : nil,
             isCompleted: task.isCompleted,
             completedAt: task.completedAt,
             notifiedAt: task.notifiedAt,
@@ -571,14 +572,32 @@ enum BackupJournalMapper {
 
     private static func importTask(_ task: BackupMaintenanceTask, book: inout BackupIdentityBook) -> MaintenanceTask {
         let id = maintenanceID(task.id, book: &book)
+        let type = MaintenanceReminderType(rawValue: task.reminderType) ?? .date
+        let days: Int?
+        if type == .date {
+            if let stored = task.repeatIntervalDays {
+                days = stored > 0 ? stored : nil
+            } else {
+                var calendar = Calendar(identifier: .gregorian)
+                calendar.timeZone = TimeZone.current
+                days = MaintenanceCompletion.inferredRepeatDays(
+                    start: task.startDate,
+                    due: task.dueDate,
+                    calendar: calendar
+                )
+            }
+        } else {
+            days = nil
+        }
         return MaintenanceTask(
             id: id,
             title: task.title,
             startDate: task.startDate,
-            reminderType: MaintenanceReminderType(rawValue: task.reminderType) ?? .date,
+            reminderType: type,
             intervalMiles: task.intervalMiles,
             odometerAtStart: task.odometerAtStart,
             dueDate: task.dueDate,
+            repeatIntervalDays: days,
             isCompleted: task.isCompleted,
             completedAt: task.completedAt,
             notifiedAt: task.notifiedAt,

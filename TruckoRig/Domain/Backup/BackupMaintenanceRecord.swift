@@ -8,6 +8,8 @@ public struct BackupMaintenanceTask: Equatable, Sendable {
     public var intervalMiles: Double?
     public var odometerAtStart: Double?
     public var dueDate: String?
+    /// Nil when an older file omitted the key. `0` is an explicit one-time date reminder.
+    public var repeatIntervalDays: Int?
     public var isCompleted: Bool
     public var completedAt: Int64?
     public var notifiedAt: Int64?
@@ -22,6 +24,7 @@ public struct BackupMaintenanceTask: Equatable, Sendable {
         intervalMiles: Double? = nil,
         odometerAtStart: Double? = nil,
         dueDate: String? = nil,
+        repeatIntervalDays: Int? = nil,
         isCompleted: Bool = false,
         completedAt: Int64? = nil,
         notifiedAt: Int64? = nil,
@@ -35,6 +38,7 @@ public struct BackupMaintenanceTask: Equatable, Sendable {
         self.intervalMiles = intervalMiles
         self.odometerAtStart = odometerAtStart
         self.dueDate = dueDate
+        self.repeatIntervalDays = repeatIntervalDays
         self.isCompleted = isCompleted
         self.completedAt = completedAt
         self.notifiedAt = notifiedAt

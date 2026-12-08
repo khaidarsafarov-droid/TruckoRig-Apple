@@ -18,6 +18,8 @@ public struct MaintenanceTask: Equatable, Identifiable, Sendable {
     public var intervalMiles: Double?
     public var odometerAtStart: Double?
     public var dueDate: String?
+    /// Days between date reminders. Nil or 0 is a one-time date reminder. Miles reminders ignore it.
+    public var repeatIntervalDays: Int?
     public var isCompleted: Bool
     public var completedAt: Int64?
     public var notifiedAt: Int64?
@@ -32,6 +34,7 @@ public struct MaintenanceTask: Equatable, Identifiable, Sendable {
         intervalMiles: Double? = nil,
         odometerAtStart: Double? = nil,
         dueDate: String? = nil,
+        repeatIntervalDays: Int? = nil,
         isCompleted: Bool = false,
         completedAt: Int64? = nil,
         notifiedAt: Int64? = nil,
@@ -45,6 +48,7 @@ public struct MaintenanceTask: Equatable, Identifiable, Sendable {
         self.intervalMiles = intervalMiles
         self.odometerAtStart = odometerAtStart
         self.dueDate = dueDate
+        self.repeatIntervalDays = repeatIntervalDays
         self.isCompleted = isCompleted
         self.completedAt = completedAt
         self.notifiedAt = notifiedAt

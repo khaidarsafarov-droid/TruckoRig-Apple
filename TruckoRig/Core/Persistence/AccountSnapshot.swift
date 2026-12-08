@@ -144,6 +144,9 @@ struct MaintenanceDTO: Equatable {
     var intervalMiles: Double?
     var odometerAtStart: Double?
     var dueDate: String?
+    var repeatIntervalDays: Int?
+    /// False when an older snapshot omitted the key, so a date gap can be kept as the repeat.
+    var repeatWasSpecified: Bool
     var isCompleted: Bool
     var completedAt: Int64?
     var notifiedAt: Int64?
@@ -161,6 +164,8 @@ struct MaintenanceDTO: Equatable {
         intervalMiles = task.intervalMiles
         odometerAtStart = task.odometerAtStart
         dueDate = task.dueDate
+        repeatIntervalDays = task.repeatIntervalDays
+        repeatWasSpecified = true
         isCompleted = task.isCompleted
         completedAt = task.completedAt
         notifiedAt = task.notifiedAt
@@ -171,14 +176,28 @@ struct MaintenanceDTO: Equatable {
     }
 
     func makeTask() -> MaintenanceTask {
-        MaintenanceTask(
+        let type = MaintenanceReminderType(rawValue: reminderType) ?? .date
+        let days: Int?
+        if type == .date {
+            if repeatWasSpecified {
+                days = (repeatIntervalDays ?? 0) > 0 ? repeatIntervalDays : nil
+            } else {
+                var calendar = Calendar(identifier: .gregorian)
+                calendar.timeZone = TimeZone.current
+                days = MaintenanceCompletion.inferredRepeatDays(start: startDate, due: dueDate, calendar: calendar)
+            }
+        } else {
+            days = nil
+        }
+        return MaintenanceTask(
             id: id,
             title: title,
             startDate: startDate,
-            reminderType: MaintenanceReminderType(rawValue: reminderType) ?? .date,
+            reminderType: type,
             intervalMiles: intervalMiles,
             odometerAtStart: odometerAtStart,
             dueDate: dueDate,
+            repeatIntervalDays: days,
             isCompleted: isCompleted,
             completedAt: completedAt,
             notifiedAt: notifiedAt,
@@ -273,6 +292,7 @@ extension AccountSnapshot: Codable {
 extension MaintenanceDTO: Codable {
     private enum CodingKeys: String, CodingKey {
         case id, title, startDate, reminderType, intervalMiles, odometerAtStart, dueDate
+        case repeatIntervalDays
         case isCompleted, completedAt, notifiedAt, createdAt, updatedAt, isDeleted
         case dueOdometer, completedDate, cost, notes, isArchived
     }
@@ -288,6 +308,13 @@ extension MaintenanceDTO: Codable {
             intervalMiles = try container.decodeIfPresent(Double.self, forKey: .intervalMiles)
             odometerAtStart = try container.decodeIfPresent(Double.self, forKey: .odometerAtStart)
             dueDate = try container.decodeIfPresent(String.self, forKey: .dueDate)
+            if container.contains(.repeatIntervalDays) {
+                repeatIntervalDays = try container.decodeIfPresent(Int.self, forKey: .repeatIntervalDays)
+                repeatWasSpecified = true
+            } else {
+                repeatIntervalDays = nil
+                repeatWasSpecified = false
+            }
             isCompleted = try container.decodeIfPresent(Bool.self, forKey: .isCompleted) ?? false
             completedAt = try container.decodeIfPresent(Int64.self, forKey: .completedAt)
             notifiedAt = try container.decodeIfPresent(Int64.self, forKey: .notifiedAt)
@@ -327,6 +354,9 @@ extension MaintenanceDTO: Codable {
         try container.encodeIfPresent(intervalMiles, forKey: .intervalMiles)
         try container.encodeIfPresent(odometerAtStart, forKey: .odometerAtStart)
         try container.encodeIfPresent(dueDate, forKey: .dueDate)
+        if reminderType == MaintenanceReminderType.date.rawValue && repeatWasSpecified {
+            try container.encode(repeatIntervalDays ?? 0, forKey: .repeatIntervalDays)
+        }
         try container.encode(isCompleted, forKey: .isCompleted)
         try container.encodeIfPresent(completedAt, forKey: .completedAt)
         try container.encodeIfPresent(notifiedAt, forKey: .notifiedAt)

@@ -246,6 +246,36 @@ final class AppDatabase {
                 table.add(column: "experienceYears", .integer)
             }
         }
+        // Date reminders used to repeat from the start-to-due gap. Keep that gap so existing
+        // cycles are not turned into one-time reminders. New one-time rows leave the column null.
+        migrator.registerMigration("v9_maintenance_repeat") { db in
+            try db.alter(table: "maintenance_task") { table in
+                table.add(column: "repeatIntervalDays", .integer)
+            }
+            let rows = try Row.fetchAll(
+                db,
+                sql: """
+                SELECT id, startDate, dueDate FROM maintenance_task
+                WHERE reminderType = 'DATE' AND repeatIntervalDays IS NULL
+                """
+            )
+            var calendar = Calendar(identifier: .gregorian)
+            calendar.timeZone = TimeZone.current
+            for row in rows {
+                guard let id = Self.string(row, "id"),
+                      let start = Self.string(row, "startDate"),
+                      let days = MaintenanceCompletion.inferredRepeatDays(
+                        start: start,
+                        due: Self.string(row, "dueDate"),
+                        calendar: calendar
+                      )
+                else { continue }
+                try db.execute(
+                    sql: "UPDATE maintenance_task SET repeatIntervalDays = ? WHERE id = ?",
+                    arguments: [days, id]
+                )
+            }
+        }
         try migrator.migrate(queue)
     }
 
@@ -485,6 +515,43 @@ final class AppDatabase {
 
     func save(_ entry: MaintenanceArchiveEntry) throws {
         try queue.write { try Self.upsert($0, entry) }
+    }
+
+    /// Replaces visit rows in one write. Returns receipt paths no remaining row still uses.
+    func saveArchives(_ entries: [MaintenanceArchiveEntry], removing ids: [String]) throws -> [String] {
+        try queue.write { db in
+            let touched = Array(Set(ids + entries.map(\.id))).sorted()
+            var before: [String] = []
+            if !touched.isEmpty {
+                let placeholders = Array(repeating: "?", count: touched.count).joined(separator: ", ")
+                let rows = try Row.fetchAll(
+                    db,
+                    sql: "SELECT photoPath FROM maintenance_archive WHERE id IN (\(placeholders))",
+                    arguments: StatementArguments(touched)
+                )
+                before = rows.compactMap { Self.string($0, "photoPath") }.filter { !$0.isEmpty }
+            }
+            if !ids.isEmpty {
+                let placeholders = Array(repeating: "?", count: ids.count).joined(separator: ", ")
+                try db.execute(
+                    sql: "DELETE FROM maintenance_archive WHERE id IN (\(placeholders))",
+                    arguments: StatementArguments(ids)
+                )
+            }
+            for entry in entries {
+                try Self.upsert(db, entry)
+            }
+            var unused: [String] = []
+            for path in Set(before) {
+                let still = try Int.fetchOne(
+                    db,
+                    sql: "SELECT COUNT(*) FROM maintenance_archive WHERE photoPath = ?",
+                    arguments: [path]
+                ) ?? 0
+                if still == 0 { unused.append(path) }
+            }
+            return unused
+        }
     }
 
     /// Deletes archive rows and returns receipt paths that no remaining row still uses.
