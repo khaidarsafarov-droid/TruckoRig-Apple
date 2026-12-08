@@ -171,6 +171,7 @@ final class TelegramCoordinator {
         guard let username, !username.isEmpty else { return nil }
         let code = prefs.ensurePairingCode()
         pairingCode = code
+        prefs.notePairingOpened()
         return URL(string: "https://t.me/\(username)?start=\(code)")
     }
 
@@ -229,10 +230,17 @@ final class TelegramCoordinator {
     }
 
     private func refreshLocal() {
-        hasToken = (try? tokens.read()) != nil
-        paired = prefs.chatId != nil
-        pairingCode = paired ? "" : prefs.ensurePairingCode()
-        listening = poll != nil
+        let tokens = tokens
+        Task { @MainActor [weak self] in
+            let hasToken = await Task.detached(priority: .userInitiated) {
+                (try? tokens.read()) != nil
+            }.value
+            guard let self else { return }
+            self.hasToken = hasToken
+            self.paired = self.prefs.chatId != nil
+            self.pairingCode = self.paired ? "" : self.prefs.ensurePairingCode()
+            self.listening = self.poll != nil
+        }
     }
 }
 

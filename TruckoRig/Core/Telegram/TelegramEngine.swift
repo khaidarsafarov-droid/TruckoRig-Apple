@@ -249,7 +249,9 @@ final class TelegramEngine {
             weekLoads: weekLoads.count,
             weekGross: weekLoads.reduce(0) { $0 + $1.totalRate },
             weekMiles: weekLoads.reduce(0) { $0 + $1.totalMiles },
-            measurementSystem: settings.measurementSystem
+            measurementSystem: settings.measurementSystem,
+            pairingCode: prefs.pairingCode,
+            pairingWindowOpen: prefs.pairingWindowOpen()
         )
     }
 
@@ -491,9 +493,11 @@ final class TelegramEngine {
             TelegramCopy.text("sync_import_found", language, String(loads.count)),
             TelegramCopy.text("sync_import_added", language, String(outcome.imported.count)),
             TelegramCopy.text("sync_import_skipped", language, String(outcome.duplicates.count)),
+            outcome.duplicates.isEmpty ? "" : TelegramCopy.text("sync_import_reason_duplicate", language),
             TelegramCopy.text("sync_import_failed", language, String(outcome.rejected.count)),
+            outcome.rejected.isEmpty ? "" : TelegramCopy.text("sync_import_reason_invalid", language),
             TelegramCopy.text("sync_import_duration", language, String(elapsed)),
-        ].joined(separator: "\n")
+        ].filter { !$0.isEmpty }.joined(separator: "\n")
     }
 
     private func restoreReply(_ text: String, date: Int64?) -> String {
@@ -768,8 +772,9 @@ final class TelegramEngine {
         do {
             data = try await session.download(token: token, fileId: fetch.fileId)
         } catch {
-            let message = TelegramCopy.text("sync_receipt_extract_failed", language, TelegramRedactor.redact(error.localizedDescription))
-            return await reply(token, fetch.chatId, message, removeKeyboard: true)
+            // A download or network failure is infrastructure, not a parse miss. Leave the update
+            // unmarked so the poll retries it, then dead-letters with sync_update_skipped_error.
+            return true
         }
         if fetch.bulk || TelegramFiles.isHTML(fetch.fileName, mime: fetch.mime) || TelegramFiles.isJSON(fetch.fileName, mime: fetch.mime) || TelegramFiles.isExportText(name: fetch.fileName, mime: fetch.mime) {
             let text = String(decoding: data, as: UTF8.self)
