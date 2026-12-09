@@ -27,6 +27,9 @@ final class PaywallFeatureListTests: XCTestCase {
         for (locale, headline) in Self.shortHeadline {
             XCTAssertEqual(Self.text("premium.short.headline", locale: locale), headline, locale)
         }
+        for locale in ["en", "ru", "es", "fr"] {
+            XCTAssertEqual(Self.text("premium.title", locale: locale), "TruckoRig Premium", locale)
+        }
         XCTAssertEqual(
             Self.text("premium.full.subhead.14", locale: "en"),
             "Test it on 2 full settlement weeks."
