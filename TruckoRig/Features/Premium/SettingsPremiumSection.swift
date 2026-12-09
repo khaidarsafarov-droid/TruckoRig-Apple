@@ -42,22 +42,9 @@ struct SettingsPremiumSection: View {
     var body: some View {
         let premium = appState.premium
         VStack(alignment: .leading, spacing: 12) {
-            HStack {
-                Text("premium.title")
-                    .font(.appHeadline)
-                    .foregroundStyle(Color.heroText)
-                Spacer(minLength: 8)
-                if let days = premium.trialDaysLeft {
-                    // Passive badge during the 14-day in-app trial. Not a prompt.
-                    Text(String(localized: "premium.trial.badge \(days)"))
-                        .font(.appCaptionMedium)
-                        .foregroundStyle(Color.brandGold)
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 4)
-                        .overlay(Capsule().strokeBorder(Color.brandGold.opacity(0.6), lineWidth: 1))
-                        .accessibilityIdentifier("truckorig.premium.trialBadge")
-                }
-            }
+            Text("premium.title")
+                .font(.appHeadline)
+                .foregroundStyle(Color.heroText)
             if premium.subscriptionActive {
                 Text("premium.active")
                     .font(.appBody)
@@ -85,6 +72,12 @@ struct SettingsPremiumSection: View {
                     .font(.appBody)
                     .foregroundStyle(Color.heroText)
                     .fixedSize(horizontal: false, vertical: true)
+                if let offer = storeTrialOffer(premium) {
+                    Text(offer)
+                        .font(.appCaption)
+                        .foregroundStyle(Color.heroTextMuted)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 SubscriptionLegalNotice(
                     priceText: premium.displayPrice,
                     includesFreeMonth: premium.includesFreeMonth,
@@ -117,6 +110,13 @@ struct SettingsPremiumSection: View {
             PremiumPaywallSheet(onClose: { showPaywall = false })
                 .environment(appState)
         }
+    }
+
+    /// Store introductory offer. Shown only with a live StoreKit price, never a hardcoded one.
+    private func storeTrialOffer(_ premium: PremiumController) -> String? {
+        guard premium.includesFreeMonth, let price = premium.displayPrice else { return nil }
+        let days = premium.trialLength(for: .monthly).days
+        return String(localized: "premium.free.storeTrial \(days) \(price)")
     }
 }
 

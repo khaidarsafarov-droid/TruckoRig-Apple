@@ -109,11 +109,12 @@ struct OnboardingView: View {
                 .foregroundStyle(Color.forestText)
             let note = TelegramOnboardingFlow.priceNote(
                 displayPrice: appState.premium.displayPrice,
-                includesFreeTrial: appState.premium.includesFreeMonth
+                includesFreeTrial: appState.premium.includesFreeMonth,
+                trialDays: appState.premium.trialLength(for: .monthly).days
             )
             switch note {
-            case .trial(let price):
-                Text("onboard.telegram.premiumTrial \(price)")
+            case .trial(let days, let price):
+                Text("onboard.telegram.premiumTrial \(days) \(price)")
                     .font(.appCaption)
                     .foregroundStyle(Color.forestTextSecondary)
             case .price(let price):

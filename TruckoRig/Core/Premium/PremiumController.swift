@@ -40,47 +40,10 @@ final class PremiumController {
     private(set) var subscriptionActive = false
     #endif
     private(set) var didRefresh = false
-    /// What the gates check: a real subscription, or the 14-day in-app trial.
-    /// Banners and store-trial reminders look at `subscriptionActive` only.
+    /// What the gates check: an active store subscription, including its introductory free trial.
+    /// A first-launch date left by the old on-device trial does not grant Premium.
     var isActive: Bool {
-        subscriptionActive || isInAppTrial
-    }
-
-    /// First launch (Keychain), the start of the in-app trial. Nil in tests and previews.
-    var trialStart: Date?
-
-    /// Every feature is open for `ReverseTrialPolicy.days` after the first launch.
-    var isInAppTrial: Bool {
-        _ = revision
-        return ReverseTrialPolicy.isOpen(start: trialStart, now: now())
-    }
-
-    /// Passive badge «Premium: осталось N дн.» on the Premium screen.
-    var trialDaysLeft: Int? {
-        _ = revision
-        guard !subscriptionActive else { return nil }
-        let left = ReverseTrialPolicy.daysLeft(start: trialStart, now: now())
-        return left > 0 ? left : nil
-    }
-
-    /// Trial start as epoch millis, for the backup file.
-    var trialStartMillis: Int64? {
-        trialStart.map { Int64(($0.timeIntervalSince1970 * 1000).rounded()) }
-    }
-
-    func adoptEarlierTrialStart(millis: Int64) {
-        guard millis > 0 else { return }
-        adoptEarlierTrialStart(Date(timeIntervalSince1970: TimeInterval(millis) / 1000))
-    }
-
-    /// A restored backup can only move the start earlier, and the Keychain follows.
-    /// Without a recorded start (tests, previews) nothing changes.
-    func adoptEarlierTrialStart(_ candidate: Date?) {
-        guard trialStart != nil else { return }
-        guard let earliest = ReverseTrialPolicy.earliest(trialStart, candidate), earliest != trialStart else { return }
-        trialStart = earliest
-        FirstLaunchStore().lower(to: earliest)
-        revision += 1
+        PremiumPolicy.isPremium(storeSubscriptionActive: subscriptionActive)
     }
 
     private(set) var catalog = PremiumCatalog(displayPrice: nil, includesFreeMonth: true)
@@ -117,14 +80,18 @@ final class PremiumController {
             notifications: SystemTrialNotificationCenter(),
             store: PremiumLocalStore.standard()
         )
+        prepareForLaunch()
+    }
+
+    /// Launch setup that does not ask StoreKit. The old first-launch key is left where it is.
+    func prepareForLaunch() {
         if UITestLaunch.isEnabled {
             markOfferHandled()
-        } else {
-            trialStart = FirstLaunchStore().ensure()
-            #if !SIDELOAD
-            subscriptionActive = store.cachedEntitled()
-            #endif
+            return
         }
+        #if !SIDELOAD
+        subscriptionActive = store.cachedEntitled()
+        #endif
     }
 
     /// Does not start StoreKit. Previews and storage tests use this.
@@ -247,7 +214,7 @@ final class PremiumController {
 
     /// Launch and every return to the foreground. Catches refunds and expiries on the next resume.
     func refreshIfStale() async {
-        revision += 1 // the in-app trial is time-based: recheck it on every return to the app
+        revision += 1 // the store-trial reminder is time-based: recheck the banner on every return
         guard listen != nil else { return }
         guard PremiumPolicy.shouldRefreshOnForeground(now: now(), lastCheck: lastCheck) else { return }
         await refresh()
