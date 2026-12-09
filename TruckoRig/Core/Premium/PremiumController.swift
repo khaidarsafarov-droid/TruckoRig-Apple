@@ -46,8 +46,9 @@ final class PremiumController {
         PremiumPolicy.isPremium(storeSubscriptionActive: subscriptionActive)
     }
 
-    private(set) var catalog = PremiumCatalog(displayPrice: nil, includesFreeMonth: true)
+    private(set) var catalog = PremiumCatalog(displayPrice: nil, includesFreeMonth: false)
     private(set) var purchaseError: String?
+    private(set) var isPurchasing = false
     private(set) var revision = 0
     /// Plan of the active subscription, when StoreKit said which one.
     private(set) var activePlan: PremiumPlan?

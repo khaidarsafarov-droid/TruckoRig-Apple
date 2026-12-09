@@ -34,6 +34,11 @@ final class TrialReminderControllerTests: XCTestCase {
         defaults = nil
     }
 
+    func testTrialOfferStaysOffUntilTheStoreConfirmsIt() async {
+        XCTAssertFalse(controller.includesFreeMonth)
+        XCTAssertFalse(controller.includesFreeMonth(for: .annual))
+    }
+
     func testDoesNotScheduleWithoutPermission() async {
         notifications.permission = .denied
         await controller.apply(
