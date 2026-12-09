@@ -13,6 +13,9 @@ public enum TelegramOnboardingStep: Equatable, Sendable {
 public enum TelegramOnboardingPriceNote: Equatable, Sendable {
     case trial(price: String)
     case price(String)
+    /// StoreKit has not returned a number. The screen uses the no-price disclosure.
+    case trialNoPrice
+    case paidNoPrice
 }
 
 public enum TelegramOnboardingFlow {
@@ -22,15 +25,13 @@ public enum TelegramOnboardingFlow {
         return premiumUnlocked ? .token : .premium
     }
 
-    /// List prices shown until StoreKit returns the live offer. Always include the period.
-    public static let monthlyFallback = "$4.99"
-    public static let yearlyFallback = "$49.99"
-
     /// Price line under the Premium note. The free trial is named only when the store offer
-    /// really starts with one. A missing store price falls back to the monthly list price.
+    /// really starts with one. A missing store price stays numberless.
     public static func priceNote(displayPrice: String?, includesFreeTrial: Bool) -> TelegramOnboardingPriceNote {
         let trimmed = displayPrice?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-        let price = trimmed.isEmpty ? monthlyFallback : trimmed
-        return includesFreeTrial ? .trial(price: price) : .price(price)
+        guard !trimmed.isEmpty else {
+            return includesFreeTrial ? .trialNoPrice : .paidNoPrice
+        }
+        return includesFreeTrial ? .trial(price: trimmed) : .price(trimmed)
     }
 }

@@ -34,6 +34,37 @@ final class TrialReminderControllerTests: XCTestCase {
         defaults = nil
     }
 
+    func testTrialOfferStaysOffUntilTheStoreConfirmsIt() async {
+        XCTAssertFalse(controller.includesFreeMonth)
+        XCTAssertFalse(controller.includesFreeMonth(for: .annual))
+    }
+
+    func testCatalogFailureDropsAStaleTrialFlag() async {
+        let gateway = FakePremiumGateway()
+        gateway.catalog = PremiumCatalog(
+            displayPrice: "€4.99",
+            includesFreeMonth: true,
+            annualDisplayPrice: "€49.99",
+            annualIncludesFreeMonth: true
+        )
+        let local = PremiumController(
+            gateway: gateway,
+            notifications: notifications,
+            store: PremiumLocalStore(defaults: defaults)
+        )
+        await local.refresh()
+        XCTAssertTrue(local.includesFreeMonth)
+        XCTAssertTrue(local.includesFreeMonth(for: .annual))
+        XCTAssertEqual(local.displayPrice, "€4.99")
+
+        gateway.failCatalog = true
+        await local.refresh()
+        XCTAssertFalse(local.includesFreeMonth)
+        XCTAssertFalse(local.includesFreeMonth(for: .annual))
+        XCTAssertEqual(local.displayPrice, "€4.99")
+        XCTAssertEqual(local.annualDisplayPrice, "€49.99")
+    }
+
     func testDoesNotScheduleWithoutPermission() async {
         notifications.permission = .denied
         await controller.apply(
@@ -200,10 +231,16 @@ final class FakeTrialNotifications: TrialNotificationCenter {
     }
 }
 
+private struct CatalogUnavailable: Error {}
+
 @MainActor
 final class FakePremiumGateway: PremiumGateway {
+    var failCatalog = false
+    var catalog = PremiumCatalog(displayPrice: "$2.99", includesFreeMonth: true)
+
     func loadCatalog() async throws -> PremiumCatalog {
-        PremiumCatalog(displayPrice: "$2.99", includesFreeMonth: true)
+        if failCatalog { throw CatalogUnavailable() }
+        return catalog
     }
 
     func currentEntitlement() async throws -> PremiumEntitlement? { nil }

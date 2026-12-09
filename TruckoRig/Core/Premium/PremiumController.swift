@@ -83,7 +83,7 @@ final class PremiumController {
         revision += 1
     }
 
-    private(set) var catalog = PremiumCatalog(displayPrice: nil, includesFreeMonth: true)
+    private(set) var catalog = PremiumCatalog(displayPrice: nil, includesFreeMonth: false)
     private(set) var purchaseError: String?
     private(set) var revision = 0
     /// Plan of the active subscription, when StoreKit said which one.
@@ -232,17 +232,30 @@ final class PremiumController {
     }
 
     func refresh() async {
-        let loaded = (try? await gateway.loadCatalog()) ?? catalog
+        let loaded = await loadCatalogOrDropTrial()
         do {
             let entitlement = try await gateway.currentEntitlement()
             await apply(entitlement: entitlement, catalog: loaded, now: now())
         } catch {
             // The store did not answer. Keep the last confirmed entitlement.
+            // A failed catalog must not keep claiming a free introductory offer.
+            catalog = loaded
             subscriptionActive = store.cachedEntitled()
             didRefresh = true
             lastCheck = now()
             revision += 1
         }
+    }
+
+    /// StoreKit's catalog, or the last prices with the trial flags cleared when the store fails.
+    private func loadCatalogOrDropTrial() async -> PremiumCatalog {
+        if let fresh = try? await gateway.loadCatalog() {
+            return fresh
+        }
+        var kept = catalog
+        kept.includesFreeMonth = false
+        kept.annualIncludesFreeMonth = false
+        return kept
     }
 
     /// Launch and every return to the foreground. Catches refunds and expiries on the next resume.
