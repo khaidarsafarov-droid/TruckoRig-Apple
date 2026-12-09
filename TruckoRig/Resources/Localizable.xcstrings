@@ -19419,6 +19419,15 @@
         }
       }
     },
+    "onboard.saveFailed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The profile could not be saved. Free some space and try again." } },
+        "es": { "stringUnit": { "state": "translated", "value": "No se pudo guardar el perfil. Libera espacio e inténtalo de nuevo." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Не удалось сохранить профиль. Освободите место и попробуйте снова." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Le profil n'a pas pu être enregistré. Libérez de l'espace et réessayez." } }
+      }
+    },
     "onboard.skip": {
       "extractionState": "manual",
       "localizations": {
