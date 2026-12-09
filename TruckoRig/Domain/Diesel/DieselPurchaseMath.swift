@@ -98,7 +98,7 @@ public struct DieselFillDraft: Equatable, Sendable {
 }
 
 /// What the diesel form rejects before it writes a row. Strings live in the UI layer.
-public enum DieselFormError: Equatable, Sendable {
+public enum DieselFormError: Error, Equatable, Sendable {
     case gallons
     case price
     case discountInvalid
