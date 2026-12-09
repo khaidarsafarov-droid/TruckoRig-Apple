@@ -223,6 +223,30 @@ final class AppState {
         await catalog.reloadAsync(from: persistence.database)
     }
 
+    /// Tries the on-disk journal again after a failed open.
+    func retryJournal() {
+        guard persistence.retryOpen() else { return }
+        adoptOpenedJournal()
+    }
+
+    /// Replaces a damaged journal file with a new one. The driver has already confirmed.
+    func recoverCorruptJournal() {
+        guard persistence.recoverCorruptStore() else {
+            if let failure = persistence.storeFailure {
+                journalWriteFailure = failure
+            }
+            return
+        }
+        adoptOpenedJournal()
+    }
+
+    private func adoptOpenedJournal() {
+        catalog.reloadNow(from: persistence.database)
+        icloud.bind(database: persistence.database, settings: settings, scope: persistence.scope)
+        icloud.start()
+        telegram.launch()
+    }
+
     func bootstrap() {
         installNotificationHandling()
         ShareImportNotifier.shared.onImport = { [weak self] in

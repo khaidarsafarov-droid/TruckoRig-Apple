@@ -13,7 +13,9 @@ struct RootView: View {
             .safeAreaInset(edge: .top, spacing: 0) {
                 StoreStatusBanner(
                     isEphemeral: appState.persistence.isEphemeral,
-                    recoveredFromKeyLoss: appState.persistence.recoveredFromKeyLoss
+                    recoveredFromKeyLoss: appState.persistence.recoveredFromKeyLoss,
+                    onRetry: { appState.retryJournal() },
+                    onRecover: { appState.recoverCorruptJournal() }
                 )
             }
             .id(appState.settings.language)
@@ -154,10 +156,35 @@ struct RootView: View {
 struct StoreStatusBanner: View {
     let isEphemeral: Bool
     let recoveredFromKeyLoss: Bool
+    var onRetry: () -> Void = {}
+    var onRecover: () -> Void = {}
+
+    @State private var confirmRecover = false
 
     var body: some View {
         if isEphemeral {
-            banner("error.store.ephemeral", systemImage: "exclamationmark.triangle.fill")
+            VStack(alignment: .leading, spacing: 8) {
+                banner("error.store.ephemeral", systemImage: "exclamationmark.triangle.fill")
+                HStack(spacing: 12) {
+                    Button("error.store.retry", action: onRetry)
+                    Button("error.store.recover") { confirmRecover = true }
+                }
+                .font(.appCaptionMedium)
+                .foregroundStyle(Color.forestText)
+                .padding(.horizontal, 12)
+                .padding(.bottom, 8)
+            }
+            .background(Color.forestWarning.opacity(0.22))
+            .confirmationDialog(
+                "error.store.recover.title",
+                isPresented: $confirmRecover,
+                titleVisibility: .visible
+            ) {
+                Button("error.store.recover", role: .destructive, action: onRecover)
+                Button("action.cancel", role: .cancel) {}
+            } message: {
+                Text("error.store.recover.message")
+            }
         } else if recoveredFromKeyLoss {
             banner("error.store.recovered", systemImage: "icloud.and.arrow.down")
         }
