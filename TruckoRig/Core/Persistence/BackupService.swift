@@ -32,7 +32,7 @@ enum BackupService {
         var loads: Int
         var paychecks: Int
         var diesel: Int
-        /// Trial start carried by the file, if any. The caller keeps the earlier date.
+        /// Old on-device trial start, if the file has one. Callers ignore it.
         var trialStartedAt: Int64?
     }
 
