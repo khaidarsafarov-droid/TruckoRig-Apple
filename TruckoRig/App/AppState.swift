@@ -438,8 +438,22 @@ final class AppState {
                 week: settings.dieselWeek,
                 metricFallback: settings.measurementSystem == .kilometers
                ) {
+                let weekRows = catalog.diesel.map {
+                    DieselJournalRow(
+                        id: $0.id.uuidString,
+                        recordedAt: $0.date,
+                        sourceFileName: $0.sourceFileName
+                    )
+                }
+                let kept = DieselJournalFilter.existingIDs(
+                    weekRows,
+                    weekNumber: parsed.weekNumber,
+                    year: parsed.year,
+                    week: settings.dieselWeek
+                )
+                let existing = catalog.diesel.filter { kept.contains($0.id.uuidString) }
                 pendingRoute = InboundPresentedRoute(
-                    kind: .dieselSheet(DieselImportDraft(spreadsheet: parsed, existing: []))
+                    kind: .dieselSheet(DieselImportDraft(spreadsheet: parsed, existing: existing))
                 )
             } else {
                 present(.dieselReceipt, bytes: bytes, text: text, fileName: fileName)

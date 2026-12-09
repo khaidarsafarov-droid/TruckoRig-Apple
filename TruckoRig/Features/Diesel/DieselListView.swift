@@ -239,13 +239,11 @@ struct DieselListView: View {
                 let weekRows = fills.map {
                     DieselJournalRow(id: $0.id.uuidString, recordedAt: $0.date, sourceFileName: $0.sourceFileName)
                 }
-                let kept = Set(
-                    DieselJournalFilter.forWeek(
-                        weekRows,
-                        weekNumber: parsed.weekNumber,
-                        year: parsed.year,
-                        week: appState.settings.dieselWeek
-                    ).map(\.id)
+                let kept = DieselJournalFilter.existingIDs(
+                    weekRows,
+                    weekNumber: parsed.weekNumber,
+                    year: parsed.year,
+                    week: appState.settings.dieselWeek
                 )
                 importDraft = DieselImportDraft(
                     spreadsheet: parsed,

@@ -120,6 +120,13 @@ final class Stage6ParityTests: XCTestCase {
         let saturdayWeek = DieselJournalFilter.reportingWeek(of: saturday, among: [saturday, monday], week: week)
         let mondayWeek = DieselJournalFilter.reportingWeek(of: monday, among: [saturday, monday], week: week)
         XCTAssertNotEqual(saturdayWeek, mondayWeek)
+        let openIn = DieselJournalFilter.existingIDs(
+            rows,
+            weekNumber: anchor.weekNumber,
+            year: anchor.year,
+            week: week
+        )
+        XCTAssertEqual(openIn, ["a", "b"])
     }
 
     func testReceiptKindPrefersTheSpecificMarker() {
