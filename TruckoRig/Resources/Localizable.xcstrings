@@ -8170,6 +8170,35 @@
         }
       }
     },
+    "premium.purchase.pending": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your subscription is pending approval in the App Store. Access will unlock automatically once approved."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu suscripción espera la aprobación en el App Store. El acceso se desbloqueará automáticamente cuando se apruebe."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подписка ждёт подтверждения в App Store. Доступ откроется автоматически после оплаты."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre abonnement est en attente d'approbation dans l'App Store. L'accès se débloquera automatiquement une fois approuvé."
+          }
+        }
+      }
+    },
     "premium.reminder.body %@ %@": {
       "extractionState": "manual",
       "localizations": {

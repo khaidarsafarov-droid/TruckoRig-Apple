@@ -50,6 +50,24 @@ final class TrialReminderControllerTests: XCTestCase {
         XCTAssertEqual(notifications.authorizationRequests, 0)
     }
 
+    func testPendingPurchaseExplainsTheWait() async {
+        let gateway = FakePremiumGateway()
+        gateway.purchaseOutcome = .pending
+        let store = PremiumLocalStore(defaults: defaults)
+        let local = PremiumController(
+            gateway: gateway,
+            notifications: notifications,
+            store: store
+        )
+        local.localeProvider = { Locale(identifier: "en") }
+        await local.purchase()
+        XCTAssertFalse(local.subscriptionActive)
+        XCTAssertFalse(store.wasOfferHandled())
+        let pending = "Your subscription is pending approval in the App Store. "
+            + "Access will unlock automatically once approved."
+        XCTAssertEqual(local.purchaseError, pending)
+    }
+
     func testDoesNotScheduleWhenThePromptIsDeclined() async {
         notifications.permission = .notDetermined
         notifications.grant = false
@@ -235,13 +253,15 @@ final class FakeTrialNotifications: TrialNotificationCenter {
 
 @MainActor
 final class FakePremiumGateway: PremiumGateway {
+    var purchaseOutcome: PremiumPurchaseOutcome = .cancelled
+
     func loadCatalog() async throws -> PremiumCatalog {
         PremiumCatalog(displayPrice: "$2.99", includesFreeMonth: true)
     }
 
     func currentEntitlement() async throws -> PremiumEntitlement? { nil }
 
-    func purchase() async throws -> PremiumPurchaseOutcome { .cancelled }
+    func purchase() async throws -> PremiumPurchaseOutcome { purchaseOutcome }
 
     func restore() async throws {}
 
