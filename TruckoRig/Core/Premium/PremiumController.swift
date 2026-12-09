@@ -297,9 +297,11 @@ final class PremiumController {
         purchaseError = nil
         do {
             switch try await gateway.purchase(plan: plan) {
-            case .success, .pending:
+            case .success:
                 markOfferHandled()
                 await refresh()
+            case .pending:
+                purchaseError = String(localized: "premium.purchase.pending", locale: localeProvider())
             case .cancelled:
                 break
             case .unavailable:
