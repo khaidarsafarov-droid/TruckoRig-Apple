@@ -37,11 +37,6 @@ final class PremiumController {
     private var refreshTask: Task<Void, Never>?
     private var updatesTask: Task<Void, Never>?
 
-    deinit {
-        refreshTask?.cancel()
-        updatesTask?.cancel()
-    }
-
     #if SIDELOAD
     private(set) var subscriptionActive = true
     #else
