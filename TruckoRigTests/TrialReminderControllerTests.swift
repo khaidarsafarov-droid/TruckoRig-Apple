@@ -45,6 +45,18 @@ final class TrialReminderControllerTests: XCTestCase {
         XCTAssertEqual(notifications.authorizationRequests, 0)
     }
 
+    func testRestoreWithoutASubscriptionSaysSo() async {
+        let local = PremiumController(
+            gateway: FakePremiumGateway(),
+            notifications: notifications,
+            store: PremiumLocalStore(defaults: defaults)
+        )
+        local.localeProvider = { Locale(identifier: "en") }
+        await local.restore()
+        XCTAssertFalse(local.subscriptionActive)
+        XCTAssertEqual(local.purchaseError, "No active subscription found for this Apple ID.")
+    }
+
     func testDoesNotScheduleWhenThePromptIsDeclined() async {
         notifications.permission = .notDetermined
         notifications.grant = false

@@ -317,6 +317,9 @@ final class PremiumController {
         do {
             try await gateway.restore()
             await refresh()
+            if !subscriptionActive {
+                purchaseError = String(localized: "premium.restore.empty", locale: localeProvider())
+            }
         } catch is CancellationError {
             return
         } catch {
