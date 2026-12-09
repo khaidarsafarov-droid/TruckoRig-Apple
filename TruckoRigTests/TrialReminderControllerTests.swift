@@ -166,6 +166,65 @@ final class TrialReminderControllerTests: XCTestCase {
             displayPrice: "$2.99"
         )
     }
+
+    func testSecondPurchaseWhileTheFirstIsOpenIsIgnored() async {
+        let gateway = HoldingPremiumGateway()
+        let local = PremiumController(
+            gateway: gateway,
+            notifications: notifications,
+            store: PremiumLocalStore(defaults: defaults)
+        )
+        let first = Task { await local.purchase() }
+        for _ in 0..<50 where gateway.purchases == 0 {
+            await Task.yield()
+        }
+        await local.purchase()
+        XCTAssertEqual(gateway.purchases, 1)
+        XCTAssertTrue(local.isPurchasing)
+        gateway.release()
+        await first.value
+        XCTAssertFalse(local.isPurchasing)
+    }
+}
+
+/// Purchase stays suspended until `release()`, so a second tap can be observed.
+@MainActor
+final class HoldingPremiumGateway: PremiumGateway {
+    private var resume: (() -> Void)?
+    private(set) var purchases = 0
+
+    func loadCatalog() async throws -> PremiumCatalog {
+        PremiumCatalog(displayPrice: nil, includesFreeMonth: false)
+    }
+
+    func currentEntitlement() async throws -> PremiumEntitlement? { nil }
+
+    func purchase() async throws -> PremiumPurchaseOutcome {
+        try await purchase(plan: .monthly)
+    }
+
+    func purchase(plan: PremiumPlan) async throws -> PremiumPurchaseOutcome {
+        purchases += 1
+        await withCheckedContinuation { continuation in
+            resume = { continuation.resume() }
+        }
+        return .cancelled
+    }
+
+    func release() {
+        resume?()
+        resume = nil
+    }
+
+    func restore() async throws {}
+
+    func showManageSubscriptions() async {}
+
+    func updates() -> AsyncStream<Void> {
+        AsyncStream { continuation in
+            continuation.finish()
+        }
+    }
 }
 
 @MainActor

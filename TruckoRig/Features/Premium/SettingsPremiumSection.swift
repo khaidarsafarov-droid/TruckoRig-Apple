@@ -131,6 +131,7 @@ struct PremiumPaywallSheet: View {
             priceText: premium.displayPrice ?? TelegramOnboardingFlow.monthlyFallback,
             includesFreeMonth: premium.includesFreeMonth,
             isLoading: false,
+            isPurchasing: premium.isPurchasing,
             entry: entry,
             annualPriceText: premium.annualDisplayPrice ?? TelegramOnboardingFlow.yearlyFallback,
             annualIncludesFreeMonth: premium.includesFreeMonth(for: .annual),

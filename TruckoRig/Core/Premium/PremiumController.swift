@@ -85,6 +85,8 @@ final class PremiumController {
 
     private(set) var catalog = PremiumCatalog(displayPrice: nil, includesFreeMonth: true)
     private(set) var purchaseError: String?
+    /// True while a purchase or restore sheet is in flight. A second tap is ignored.
+    private(set) var isPurchasing = false
     private(set) var revision = 0
     /// Plan of the active subscription, when StoreKit said which one.
     private(set) var activePlan: PremiumPlan?
@@ -294,6 +296,9 @@ final class PremiumController {
     }
 
     func purchase(plan: PremiumPlan = .monthly) async {
+        guard !isPurchasing else { return }
+        isPurchasing = true
+        defer { isPurchasing = false }
         purchaseError = nil
         do {
             switch try await gateway.purchase(plan: plan) {
@@ -313,6 +318,9 @@ final class PremiumController {
     }
 
     func restore() async {
+        guard !isPurchasing else { return }
+        isPurchasing = true
+        defer { isPurchasing = false }
         purchaseError = nil
         do {
             try await gateway.restore()

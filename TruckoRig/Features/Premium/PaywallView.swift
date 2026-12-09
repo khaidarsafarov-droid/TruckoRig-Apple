@@ -55,6 +55,8 @@ struct PaywallView: View {
     var onClose: () -> Void
     /// Receives the chosen plan. Falls back to `onSubscribe` (monthly) when not set.
     var onSubscribePlan: ((PremiumPlan) -> Void)? = nil
+    /// True while purchase or restore is already talking to the App Store.
+    var isPurchasing: Bool = false
 
     @State private var observedKeyboard: CGFloat = 0
     @State private var chosenPlan: PremiumPlan?
@@ -235,7 +237,7 @@ struct PaywallView: View {
                 Text(subscribeLabel)
             }
             .buttonStyle(GoldButtonStyle())
-            .disabled(isLoading)
+            .disabled(isLoading || isPurchasing)
             .accessibilityIdentifier("paywall.subscribe")
             .background {
                 GeometryReader { geo in
@@ -257,6 +259,7 @@ struct PaywallView: View {
                     .font(.appBodyMedium)
                     .frame(maxWidth: .infinity, minHeight: 44)
             }
+            .disabled(isPurchasing)
             .accessibilityIdentifier("paywall.restore")
             Color.clear.frame(height: inset)
         }

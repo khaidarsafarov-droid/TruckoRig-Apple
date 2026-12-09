@@ -93,7 +93,9 @@ struct TrialTouchSheet: View {
         planPicker
         Button("premium.touch.value.keep") { purchase(chosenPlan) }
             .buttonStyle(GoldButtonStyle())
-            .disabled(appState.premium.displayPrice(for: chosenPlan) == nil)
+            .disabled(
+                appState.premium.displayPrice(for: chosenPlan) == nil || appState.premium.isPurchasing
+            )
             .accessibilityIdentifier("truckorig.trial.value.keep")
         Button("premium.touch.value.later") { dismiss() }
             .buttonStyle(.softSecondary)
@@ -166,6 +168,7 @@ struct TrialTouchSheet: View {
         if let month = appState.premium.displayPrice(for: .monthly) {
             Button(String(localized: "premium.touch.ended.back \(month)")) { purchase(.monthly) }
                 .buttonStyle(GoldButtonStyle())
+                .disabled(appState.premium.isPurchasing)
                 .accessibilityIdentifier("truckorig.trial.ended.back")
         }
         Button("premium.touch.ended.stay") { dismiss() }
