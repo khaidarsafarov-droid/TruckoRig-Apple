@@ -7,7 +7,7 @@ public enum PaywallPresentation: Equatable, Sendable {
 
     public static func forEntry(_ entry: PaywallEntry) -> PaywallPresentation {
         switch entry {
-        case .general, .trialEnded:
+        case .general:
             return .full
         case .telegram, .map, .analytics, .tax, .scanner, .camera, .export, .goal:
             return .short
@@ -46,7 +46,7 @@ public enum PaywallBullet: String, CaseIterable, Sendable {
             return [.export, .week, .rate, .proof]
         case .goal:
             return [.week, .rate, .export, .proof]
-        case .general, .trialEnded, .telegram, .map, .analytics, .tax, .scanner, .camera:
+        case .general, .telegram, .map, .analytics, .tax, .scanner, .camera:
             return [.rate, .week, .proof, .export]
         }
     }
