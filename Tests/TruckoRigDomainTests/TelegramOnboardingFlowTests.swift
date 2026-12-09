@@ -12,18 +12,18 @@ final class TelegramOnboardingFlowTests: XCTestCase {
 
     func testPriceNote() {
         XCTAssertEqual(
-            TelegramOnboardingFlow.priceNote(displayPrice: nil, includesFreeTrial: true),
+            TelegramOnboardingFlow.priceNote(displayPrice: nil, includesFreeTrial: true, trialDays: 14),
             .trialNoPrice
         )
         XCTAssertEqual(
-            TelegramOnboardingFlow.priceNote(displayPrice: "  ", includesFreeTrial: false),
+            TelegramOnboardingFlow.priceNote(displayPrice: "  ", includesFreeTrial: false, trialDays: 14),
             .paidNoPrice
         )
-        let trial = TelegramOnboardingFlow.priceNote(displayPrice: "$2.99", includesFreeTrial: true)
-        XCTAssertEqual(trial, .trial(price: "$2.99"))
-        let paid = TelegramOnboardingFlow.priceNote(displayPrice: "$2.99", includesFreeTrial: false)
+        let trial = TelegramOnboardingFlow.priceNote(displayPrice: "$2.99", includesFreeTrial: true, trialDays: 0)
+        XCTAssertEqual(trial, .trial(days: 1, price: "$2.99"))
+        let paid = TelegramOnboardingFlow.priceNote(displayPrice: "$2.99", includesFreeTrial: false, trialDays: 14)
         XCTAssertEqual(paid, .price("$2.99"))
-        let euros = TelegramOnboardingFlow.priceNote(displayPrice: "4,99 €", includesFreeTrial: false)
+        let euros = TelegramOnboardingFlow.priceNote(displayPrice: "4,99 €", includesFreeTrial: false, trialDays: 14)
         XCTAssertEqual(euros, .price("4,99 €"))
     }
 }

@@ -56,9 +56,17 @@ public enum PremiumPolicy {
         return percent > 0 ? percent : nil
     }
 
-    /// Ask once, before any purchase. Opening the app does not start the free month.
+    /// Ask once, before any purchase. Opening the app does not start the free trial.
     public static func shouldPromptForSubscription(subscribed: Bool, offerAlreadyHandled: Bool) -> Bool {
         !subscribed && !offerAlreadyHandled
+    }
+
+    /// Feature gates. Premium is an active store subscription, and that includes the store's
+    /// introductory free trial. `firstLaunchAt` is the old on-device trial key: it stays on the
+    /// phone and is ignored, so a driver still inside those 14 days is on the free plan.
+    public static func isPremium(storeSubscriptionActive: Bool, firstLaunchAt: Date? = nil) -> Bool {
+        _ = firstLaunchAt
+        return storeSubscriptionActive
     }
 
     /// Opening or resuming the app asks StoreKit again when the last answer is older than this.

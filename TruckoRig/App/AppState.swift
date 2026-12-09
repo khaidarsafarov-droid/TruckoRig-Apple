@@ -90,8 +90,6 @@ final class AppState {
 
     /// Loads just imported from the share sheet. The journal draws a gold stroke until this clears.
     var highlightedLoadIDs: Set<UUID> = []
-    /// The trial touch on screen now (shown once each, see `ReverseTrialPolicy`).
-    var pendingTrialTouch: TrialTouch?
 
     /// True after the driver refuses the alert that a ТО reminder asked for.
     var maintenanceAlertsDenied = false
@@ -176,10 +174,6 @@ final class AppState {
         }
         icloud.onJournalRestored = { [weak self] in
             self?.reloadJournal()
-        }
-        icloud.trialStartedAtMillis = { [weak controller] in controller?.trialStartMillis }
-        icloud.onTrialStartRestored = { [weak controller] millis in
-            controller?.adoptEarlierTrialStart(millis: millis)
         }
         journalSaves.deliver = { [weak self] tables in
             self?.reloadJournal(tables)
@@ -507,38 +501,6 @@ final class AppState {
         case .trial, .maintenance:
             break
         }
-    }
-
-    /// Checks whether one of the three trial touches is due after this action, and queues it.
-    /// It counts as shown once its sheet appears (`markTrialTouchShown`), so it never repeats.
-    func noteTrialTrigger(_ trigger: TrialTrigger, now: Date = Date()) {
-        guard pendingTrialTouch == nil, premium.didRefresh, settings.onboardingComplete,
-              !persistence.isEphemeral else { return }
-        let store = UpsellStore(scope: persistence.scope)
-        guard let touch = ReverseTrialPolicy.dueTouch(
-            start: premium.trialStart,
-            now: now,
-            subscribed: premium.subscriptionActive,
-            shown: store.shownTouches,
-            trigger: trigger
-        ) else { return }
-        pendingTrialTouch = touch
-    }
-
-    func markTrialTouchShown(_ touch: TrialTouch) {
-        UpsellStore(scope: persistence.scope).markShown(touch.key)
-    }
-
-    /// Journal numbers since the trial started, for the touch texts.
-    func trialValueReport() -> TrialValueReport {
-        let start = premium.trialStart ?? .distantPast
-        let loads = catalog.loads.filter { $0.date >= start && !$0.isCancelled }
-        return TrialValueReport(
-            loads: loads.count,
-            gross: loads.reduce(0) { $0 + $1.totalRate },
-            diesel: catalog.diesel.filter { $0.date >= start }.reduce(0) { $0 + $1.totalCost },
-            miles: loads.reduce(0) { $0 + $1.totalMiles }
-        )
     }
 
     /// Settings → Delete all data (Android `AccountDeletionService`, G4-13).

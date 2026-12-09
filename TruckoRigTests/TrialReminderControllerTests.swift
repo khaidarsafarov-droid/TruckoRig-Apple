@@ -134,6 +134,34 @@ final class TrialReminderControllerTests: XCTestCase {
         XCTAssertEqual(notifications.added.count, 1)
     }
 
+    func testFreshInstallWithNoSubscriptionIsNotPremium() async {
+        let key = "truckorig.premium.firstLaunchAt"
+        let prior = UserDefaults.standard.object(forKey: key)
+        UserDefaults.standard.set(Date().timeIntervalSince1970, forKey: key)
+        defer {
+            if let prior {
+                UserDefaults.standard.set(prior, forKey: key)
+            } else {
+                UserDefaults.standard.removeObject(forKey: key)
+            }
+        }
+        let fresh = PremiumController(
+            gateway: FakePremiumGateway(),
+            notifications: FakeTrialNotifications(),
+            store: PremiumLocalStore(defaults: defaults)
+        )
+        fresh.prepareForLaunch()
+        XCTAssertFalse(fresh.subscriptionActive)
+        XCTAssertFalse(fresh.isActive)
+        await fresh.apply(
+            entitlement: nil,
+            catalog: PremiumCatalog(displayPrice: nil, includesFreeMonth: true),
+            now: Date()
+        )
+        XCTAssertFalse(fresh.isActive)
+        XCTAssertFalse(fresh.subscriptionActive)
+    }
+
     func testFirstRunIsShownOnce() async {
         await controller.apply(
             entitlement: nil,
