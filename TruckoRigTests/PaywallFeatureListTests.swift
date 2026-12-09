@@ -27,6 +27,9 @@ final class PaywallFeatureListTests: XCTestCase {
         for (locale, headline) in Self.shortHeadline {
             XCTAssertEqual(Self.text("premium.short.headline", locale: locale), headline, locale)
         }
+        for locale in ["en", "ru", "es", "fr"] {
+            XCTAssertEqual(Self.text("premium.title", locale: locale), "TruckoRig Premium", locale)
+        }
         XCTAssertEqual(
             Self.text("premium.full.subhead.14", locale: "en"),
             "Test it on 2 full settlement weeks."
@@ -38,7 +41,16 @@ final class PaywallFeatureListTests: XCTestCase {
         let remind = Self.text("premium.timeline.remind.body", locale: "en")
         XCTAssertTrue(remind.localizedCaseInsensitiveContains("remind"))
         let end = Self.text("premium.timeline.end.body", locale: "en")
-        XCTAssertTrue(end.contains("$0"))
+        XCTAssertEqual(end, "Your plan starts, or cancel at no charge")
+        XCTAssertFalse(end.contains("$"))
+        XCTAssertEqual(
+            Self.text("premium.timeline.end.body", locale: "ru"),
+            "Начнётся подписка, или отмените без списания"
+        )
+        XCTAssertEqual(
+            Self.text("premium.timeline.end.body", locale: "fr"),
+            "Votre abonnement commence, ou annulez sans frais"
+        )
         XCTAssertFalse(end.localizedCaseInsensitiveContains("pdf"))
 
         for bullet in PaywallBullet.allCases {

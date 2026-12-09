@@ -34,6 +34,35 @@ final class Stage6ParityTests: XCTestCase {
         XCTAssertNil(DieselPurchaseMath.paidTotal(gallons: 0, pricePerGallon: 4, discountPricePerGallon: nil))
     }
 
+    func testDieselCommitAcceptsGallonsAndTotalWithoutAPumpPrice() {
+        let drafted = DieselPurchaseMath.commit(
+            gallons: 100,
+            pricePerGallon: 0,
+            discountPricePerGallon: 0,
+            totalCost: 389.9
+        )
+        guard case .success(let fill) = drafted else {
+            return XCTFail("expected a saved fill")
+        }
+        XCTAssertEqual(fill.totalCost, 389.9, accuracy: 0.001)
+        XCTAssertEqual(fill.pricePerGallon, 3.899, accuracy: 0.001)
+        XCTAssertNil(fill.discountPricePerGallon)
+    }
+
+    func testDieselCommitKeepsAHandEditedReceiptTotal() {
+        let drafted = DieselPurchaseMath.commit(
+            gallons: 100,
+            pricePerGallon: 3.899,
+            discountPricePerGallon: 0,
+            totalCost: 390
+        )
+        guard case .success(let fill) = drafted else {
+            return XCTFail("expected a saved fill")
+        }
+        XCTAssertEqual(fill.pricePerGallon, 3.899, accuracy: 0.001)
+        XCTAssertEqual(fill.totalCost, 390, accuracy: 0.001)
+    }
+
     func testDieselFormRejectsDiscountAboveList() {
         XCTAssertEqual(DieselFormValidation.validate(gallonsText: "", priceText: "4", discountText: ""), .gallons)
         XCTAssertEqual(DieselFormValidation.validate(gallonsText: "10", priceText: "", discountText: ""), .price)
@@ -91,6 +120,13 @@ final class Stage6ParityTests: XCTestCase {
         let saturdayWeek = DieselJournalFilter.reportingWeek(of: saturday, among: [saturday, monday], week: week)
         let mondayWeek = DieselJournalFilter.reportingWeek(of: monday, among: [saturday, monday], week: week)
         XCTAssertNotEqual(saturdayWeek, mondayWeek)
+        let openIn = DieselJournalFilter.existingIDs(
+            rows,
+            weekNumber: anchor.weekNumber,
+            year: anchor.year,
+            week: week
+        )
+        XCTAssertEqual(openIn, ["a", "b"])
     }
 
     func testReceiptKindPrefersTheSpecificMarker() {
@@ -201,6 +237,21 @@ final class Stage6ParityTests: XCTestCase {
         XCTAssertEqual(zero.selfEmploymentTax, 0, accuracy: 0.001)
         XCTAssertEqual(zero.federalTax, 0, accuracy: 0.001)
         XCTAssertEqual(zero.totalOwed, 0, accuracy: 0.001)
+        let deducted = TaxEstimate.make(
+            grossIncome: 10_000,
+            dieselDeductions: 1_000,
+            perDiemDays: 0,
+            maintenanceDeductions: 350,
+            otherDeductions: 18,
+            today: makeDate(2026, 3, 1),
+            calendar: calendar
+        )
+        XCTAssertEqual(deducted.taxableIncome, 8_632, accuracy: 0.001)
+        let yearEndFill = makeDate(2025, 12, 31)
+        let reporting = TruckingWeek(weekStart: .sunday, timeZone: testTimeZone)
+        XCTAssertEqual(reporting.week(for: yearEndFill).year, 2026)
+        XCTAssertTrue(TaxYearFilter.includes(date: yearEndFill, year: 2025, calendar: calendar))
+        XCTAssertFalse(TaxYearFilter.includes(date: yearEndFill, year: 2026, calendar: calendar))
         XCTAssertEqual(TaxEstimate.federalTax(20_000), 2_168, accuracy: 0.001)
         XCTAssertEqual(10_000 * 0.153 * 0.9235, TaxEstimate.make(
             grossIncome: 10_000,

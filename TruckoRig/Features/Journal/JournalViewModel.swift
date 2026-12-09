@@ -71,7 +71,13 @@ final class JournalViewModel {
         }
     }
 
-    var searchText = ""
+    var searchText = "" {
+        didSet { scheduleSearch() }
+    }
+    /// The query the list actually filters on. Typing waits briefly so each letter does not
+    /// rebuild every load's dates on the main thread.
+    private(set) var appliedQuery = ""
+    private var searchTask: Task<Void, Never>?
     var filter: Filter = .all {
         didSet {
             if oldValue == .thisMonth, filter != .thisMonth { selectedMonth = nil }
@@ -119,6 +125,9 @@ final class JournalViewModel {
             reportingWeek: WeekRef(weekNumber: load.weekNumber, year: load.year)
         ) else { return false }
 
+        let trimmedQuery = appliedQuery.trimmingCharacters(in: .whitespacesAndNewlines)
+        if trimmedQuery.isEmpty { return true }
+
         let calendar = week.calendar
         let days = JournalPeriodFilter.activeDays(from: load.date, through: finish, calendar: calendar)
         let isoDates = days.map { MaintenanceMileage.isoDay($0, calendar: calendar) }
@@ -138,12 +147,26 @@ final class JournalViewModel {
             [stop.city, stop.state, stop.cityState, stop.fullAddress, stop.facility ?? ""]
         }
         return JournalSearch.matches(
-            query: searchText,
+            query: trimmedQuery,
             tripId: load.tripId,
             places: places,
             isoDates: isoDates,
             displayDates: displayDates
         )
+    }
+
+    private func scheduleSearch() {
+        let trimmed = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+        searchTask?.cancel()
+        if trimmed.isEmpty {
+            appliedQuery = ""
+            return
+        }
+        searchTask = Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 200_000_000)
+            guard !Task.isCancelled else { return }
+            appliedQuery = trimmed
+        }
     }
 
     /// Totals across everything currently visible, for the header summary.

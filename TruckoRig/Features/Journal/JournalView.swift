@@ -90,6 +90,7 @@ struct JournalView: View {
     }
 
     private var journalList: some View {
+        let grouped = sections
         @Bindable var model = viewModel
 
         return ScrollViewReader { proxy in
@@ -155,7 +156,7 @@ struct JournalView: View {
                 .listRowSeparator(.hidden)
                 .listRowBackground(Color.clear)
 
-            ForEach(sections) { section in
+            ForEach(grouped) { section in
                 Section {
                     ForEach(section.loads) { load in
                         loadLink(load)
@@ -182,7 +183,7 @@ struct JournalView: View {
 
             if loads.isEmpty {
                 emptyState
-            } else if sections.isEmpty {
+            } else if grouped.isEmpty {
                 noResultsState
             }
         }

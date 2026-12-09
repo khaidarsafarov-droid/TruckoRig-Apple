@@ -46,8 +46,9 @@ final class PremiumController {
         PremiumPolicy.isPremium(storeSubscriptionActive: subscriptionActive)
     }
 
-    private(set) var catalog = PremiumCatalog(displayPrice: nil, includesFreeMonth: true)
+    private(set) var catalog = PremiumCatalog(displayPrice: nil, includesFreeMonth: false)
     private(set) var purchaseError: String?
+    private(set) var isPurchasing = false
     private(set) var revision = 0
     /// Plan of the active subscription, when StoreKit said which one.
     private(set) var activePlan: PremiumPlan?
@@ -264,9 +265,11 @@ final class PremiumController {
         purchaseError = nil
         do {
             switch try await gateway.purchase(plan: plan) {
-            case .success, .pending:
+            case .success:
                 markOfferHandled()
                 await refresh()
+            case .pending:
+                purchaseError = String(localized: "premium.purchase.pending", locale: localeProvider())
             case .cancelled:
                 break
             case .unavailable:

@@ -155,6 +155,7 @@ struct MiscExpenseEditor: View {
     @State private var receiptFileName: String?
     @State private var pendingImage: UIImage?
     @State private var errorMessage: String?
+    @State private var isSaving = false
 
     init(expense: MiscExpense?, photo: UIImage? = nil) {
         self.expense = expense
@@ -200,6 +201,7 @@ struct MiscExpenseEditor: View {
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("action.save") { save() }
+                        .disabled(isSaving)
                 }
                 ToolbarItem(placement: .cancellationAction) {
                     Button("action.cancel") { dismiss() }
@@ -209,6 +211,9 @@ struct MiscExpenseEditor: View {
     }
 
     private func save() {
+        guard !isSaving else { return }
+        isSaving = true
+        defer { isSaving = false }
         let iso = {
             let parts = Calendar.current.dateComponents([.year, .month, .day], from: date)
             return String(format: "%04d-%02d-%02d", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)

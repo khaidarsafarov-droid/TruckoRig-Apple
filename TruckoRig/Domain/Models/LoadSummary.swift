@@ -27,6 +27,8 @@ public struct LoadSummary: Equatable, Identifiable, Sendable {
     public var destinationLabel: String
     /// Broker cancelled the load: `totalRate` is the TONU pay and loaded miles are 0.
     public var isCancelled: Bool
+    /// Journal reporting week (delivery week). Nil on older projections that only have pickup dates.
+    public var reportingWeek: WeekRef?
 
     public init(
         id: UUID = UUID(),
@@ -45,7 +47,8 @@ public struct LoadSummary: Equatable, Identifiable, Sendable {
         destinationState: String = "",
         originLabel: String = "",
         destinationLabel: String = "",
-        isCancelled: Bool = false
+        isCancelled: Bool = false,
+        reportingWeek: WeekRef? = nil
     ) {
         self.id = id
         self.tripId = tripId
@@ -64,6 +67,7 @@ public struct LoadSummary: Equatable, Identifiable, Sendable {
         self.originLabel = originLabel
         self.destinationLabel = destinationLabel
         self.isCancelled = isCancelled
+        self.reportingWeek = reportingWeek
     }
 
     /// Date the analytics charts file the load under.

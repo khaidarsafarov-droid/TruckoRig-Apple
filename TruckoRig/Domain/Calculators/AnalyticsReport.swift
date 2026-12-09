@@ -127,6 +127,43 @@ public struct AnalyticsReportDay: Equatable, Sendable {
     }
 }
 
+/// Converts stored miles, gallons and unit rates into the system the export headers name.
+public enum AnalyticsExportUnits {
+    public static func summary(_ summary: AnalyticsSummary, system: MeasurementSystem) -> AnalyticsSummary {
+        AnalyticsSummary(
+            totalLoads: summary.totalLoads,
+            totalGross: summary.totalGross,
+            totalMiles: MeasurementUnits.displayDistance(summary.totalMiles, system: system),
+            avgRpm: MeasurementUnits.displayPerDistance(summary.avgRpm, system: system),
+            avgPerLoad: summary.avgPerLoad,
+            bestWeek: summary.bestWeek.map { week($0, system: system) }
+        )
+    }
+
+    public static func finance(_ finance: PeriodFinance, system: MeasurementSystem) -> PeriodFinance {
+        PeriodFinance(
+            paycheckTotal: finance.paycheckTotal,
+            dieselTotal: finance.dieselTotal,
+            dieselGallons: MeasurementUnits.displayVolume(finance.dieselGallons, system: system),
+            dieselSavings: finance.dieselSavings
+        )
+    }
+
+    public static func weeks(_ weeks: [WeeklyPoint], system: MeasurementSystem) -> [WeeklyPoint] {
+        weeks.map { week($0, system: system) }
+    }
+
+    private static func week(_ point: WeeklyPoint, system: MeasurementSystem) -> WeeklyPoint {
+        WeeklyPoint(
+            week: point.week,
+            label: point.label,
+            gross: point.gross,
+            miles: MeasurementUnits.displayDistance(point.miles, system: system),
+            loadCount: point.loadCount
+        )
+    }
+}
+
 /// Text and CSV bodies for the analytics share sheet (Android `AnalyticsReportBuilder`).
 public enum AnalyticsReportBuilder {
     public static func readableText(
