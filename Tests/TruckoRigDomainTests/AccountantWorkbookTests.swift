@@ -77,8 +77,14 @@ final class AccountantWorkbookTests: XCTestCase {
     func testEnglishAndSpanishCaptionsFollowAppLanguage() throws {
         let english = try unzip(AccountantWorkbook.data(input: sampleInput(), sections: [.all], language: .english))
         let spanish = try unzip(AccountantWorkbook.data(input: sampleInput(), sections: [.all], language: .spanish))
-        XCTAssertEqual(try sheetNames(in: english), ["Summary", "Loads", "Diesel", "Per diem", "Maintenance", "Other"])
-        XCTAssertEqual(try sheetNames(in: spanish), ["Resumen", "Cargas", "Diésel", "Viáticos", "Mantenimiento", "Otros"])
+        XCTAssertEqual(
+            try sheetNames(in: english),
+            ["Summary", "Loads", "Diesel", "Per diem", "Maintenance", "Other"]
+        )
+        XCTAssertEqual(
+            try sheetNames(in: spanish),
+            ["Resumen", "Cargas", "Diésel", "Viáticos", "Mantenimiento", "Otros"]
+        )
         for language in AccountantWorkbookLanguage.allCases {
             let copy = AccountantWorkbookCopy.resolve(language)
             XCTAssertEqual(copy.loadsHeader.count, AccountantWorkbookCopy.russian.loadsHeader.count)

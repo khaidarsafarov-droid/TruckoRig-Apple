@@ -211,11 +211,11 @@ final class Stage6ParityTests: XCTestCase {
             calendar: calendar
         )
         XCTAssertEqual(deducted.taxableIncome, 8_632, accuracy: 0.001)
-        let lateDecember = makeDate(2025, 12, 31)
+        let yearEndFill = makeDate(2025, 12, 31)
         let reporting = TruckingWeek(weekStart: .sunday, timeZone: testTimeZone)
-        XCTAssertEqual(reporting.week(for: lateDecember).year, 2026)
-        XCTAssertTrue(TaxYearFilter.includes(date: lateDecember, year: 2025, calendar: calendar))
-        XCTAssertFalse(TaxYearFilter.includes(date: lateDecember, year: 2026, calendar: calendar))
+        XCTAssertEqual(reporting.week(for: yearEndFill).year, 2026)
+        XCTAssertTrue(TaxYearFilter.includes(date: yearEndFill, year: 2025, calendar: calendar))
+        XCTAssertFalse(TaxYearFilter.includes(date: yearEndFill, year: 2026, calendar: calendar))
         XCTAssertEqual(TaxEstimate.federalTax(20_000), 2_168, accuracy: 0.001)
         XCTAssertEqual(10_000 * 0.153 * 0.9235, TaxEstimate.make(
             grossIncome: 10_000,
