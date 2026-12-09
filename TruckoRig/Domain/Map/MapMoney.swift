@@ -39,6 +39,9 @@ func sumMoney(_ amounts: [MapMoney]) -> MapMoney {
 
 func halfAwayFromZero(_ value: Double) -> Int64 {
     guard value.isFinite else { return 0 }
+    let scaled = abs(value)
+    // Well below Int64.max. Double(Int64.max) rounds to 2^63 and can still trap.
+    guard scaled < 1e14 else { return 0 }
     if value >= 0 { return Int64(floor(value + 0.5)) }
     return Int64(ceil(value - 0.5))
 }

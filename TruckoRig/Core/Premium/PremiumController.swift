@@ -46,7 +46,7 @@ final class PremiumController {
         PremiumPolicy.isPremium(storeSubscriptionActive: subscriptionActive)
     }
 
-    private(set) var catalog = PremiumCatalog(displayPrice: nil, includesFreeMonth: true)
+    private(set) var catalog = PremiumCatalog(displayPrice: nil, includesFreeMonth: false)
     private(set) var purchaseError: String?
     /// True while a purchase or restore sheet is in flight. A second tap is ignored.
     private(set) var isPurchasing = false
@@ -269,9 +269,11 @@ final class PremiumController {
         purchaseError = nil
         do {
             switch try await gateway.purchase(plan: plan) {
-            case .success, .pending:
+            case .success:
                 markOfferHandled()
                 await refresh()
+            case .pending:
+                purchaseError = String(localized: "premium.purchase.pending", locale: localeProvider())
             case .cancelled:
                 break
             case .unavailable:

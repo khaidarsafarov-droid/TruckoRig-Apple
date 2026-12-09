@@ -71,6 +71,9 @@ final class AppState {
     let lock: AppLock
     let link = DeviceLink()
 
+    /// File restore preview. Outlives the settings screen across rotation and backgrounding.
+    let fileRestore = BackupRestoreSession()
+
     var selectedTab: MainTab = .journal
 
     /// Screen a widget deep link asked to open. Cleared when the cover dismisses.
@@ -96,6 +99,8 @@ final class AppState {
 
     /// A journal read or maintenance save that did not stick. Settings shows this.
     var journalWriteFailure: String?
+    /// A shared document stayed in the inbox because the journal could not store it.
+    var shareImportFailure: String?
 
     func noteJournalFailure(_ error: Error) {
         journalWriteFailure = error.localizedDescription
@@ -172,6 +177,9 @@ final class AppState {
         telegram.onJournalChanged = { [weak self] tables in
             self?.reloadJournal(tables)
         }
+        lock.onPasscodeUnavailable = { [weak self] in
+            self?.settings.appLockEnabled = false
+        }
         icloud.onJournalRestored = { [weak self] in
             self?.reloadJournal()
         }
@@ -187,16 +195,59 @@ final class AppState {
 
     /// Opens nothing. Fills the catalog once, after the store is already open.
     func prepareJournal() {
-        ensureProfileExists()
-        hydrateImportedLoadFields()
+        if let failure = JournalLaunchWork.prepare(
+            database: persistence.database,
+            inheritedName: LocalStoreMigration.inheritedDisplayName,
+            language: settings.language,
+            weeklyGoal: settings.weeklyGoal
+        ) {
+            journalWriteFailure = failure
+        }
         catalog.reloadNow(from: persistence.database)
     }
 
-    /// Same as `prepareJournal`, but the first full read runs off the main actor.
+    /// Same as `prepareJournal`, but profile setup and the first full read run off the main actor.
     func prepareJournalAsync() async {
-        ensureProfileExists()
-        hydrateImportedLoadFields()
+        let database = persistence.database
+        let inheritedName = LocalStoreMigration.inheritedDisplayName
+        let language = settings.language
+        let weeklyGoal = settings.weeklyGoal
+        let failure = await Task.detached(priority: .userInitiated) {
+            JournalLaunchWork.prepare(
+                database: database,
+                inheritedName: inheritedName,
+                language: language,
+                weeklyGoal: weeklyGoal
+            )
+        }.value
+        if let failure {
+            journalWriteFailure = failure
+        }
         await catalog.reloadAsync(from: persistence.database)
+    }
+
+    /// Tries the on-disk journal again after a failed open.
+    func retryJournal() {
+        guard persistence.retryOpen() else { return }
+        adoptOpenedJournal()
+    }
+
+    /// Replaces a damaged journal file with a new one. The driver has already confirmed.
+    func recoverCorruptJournal() {
+        guard persistence.recoverCorruptStore() else {
+            if let failure = persistence.storeFailure {
+                journalWriteFailure = failure
+            }
+            return
+        }
+        adoptOpenedJournal()
+    }
+
+    private func adoptOpenedJournal() {
+        catalog.reloadNow(from: persistence.database)
+        icloud.bind(database: persistence.database, settings: settings, scope: persistence.scope)
+        icloud.start()
+        telegram.launch()
     }
 
     func bootstrap() {
@@ -268,13 +319,16 @@ final class AppState {
         // The share inbox is emptied after an import. Into a journal that saves nothing, that
         // would lose the shared loads, so they wait until the real journal opens.
         guard !persistence.isEphemeral else { return }
-        ShareImportProcessor.receive(
+        let outcome = ShareImportProcessor.receive(
             loads: catalog.loads,
             repository: loadRepository(),
             media: mediaRepository(),
             highlight: { [weak self] ids in self?.highlightedLoadIDs = ids },
             showJournal: { [weak self] in self?.selectedTab = .journal }
         )
+        if outcome.failed {
+            shareImportFailure = String(localized: "share.import.kept")
+        }
         presentTypedHandoff()
     }
 
@@ -438,8 +492,22 @@ final class AppState {
                 week: settings.dieselWeek,
                 metricFallback: settings.measurementSystem == .kilometers
                ) {
+                let weekRows = catalog.diesel.map {
+                    DieselJournalRow(
+                        id: $0.id.uuidString,
+                        recordedAt: $0.date,
+                        sourceFileName: $0.sourceFileName
+                    )
+                }
+                let kept = DieselJournalFilter.existingIDs(
+                    weekRows,
+                    weekNumber: parsed.weekNumber,
+                    year: parsed.year,
+                    week: settings.dieselWeek
+                )
+                let existing = catalog.diesel.filter { kept.contains($0.id.uuidString) }
                 pendingRoute = InboundPresentedRoute(
-                    kind: .dieselSheet(DieselImportDraft(spreadsheet: parsed, existing: []))
+                    kind: .dieselSheet(DieselImportDraft(spreadsheet: parsed, existing: existing))
                 )
             } else {
                 present(.dieselReceipt, bytes: bytes, text: text, fileName: fileName)
@@ -591,17 +659,67 @@ final class AppState {
         return true
     }
 
-    /// Exactly one profile row; created lazily on first launch.
-    /// Copies equipment, deadhead and dispute flags that older restores kept only in the backup book.
-    private func hydrateImportedLoadFields() {
-        let book = BackupIdentityStore.standard().load()
-        guard !book.loadExtras.isEmpty else { return }
-        let loads: [Load]
+    /// Saves one row. A failure is logged and shown in Settings instead of being dropped.
+    private func persist(_ profile: DriverProfile) {
         do {
-            loads = try persistence.database.loads()
+            try persistence.database.save(profile)
         } catch {
             noteJournalFailure(error)
-            return
+        }
+    }
+
+}
+
+/// Profile row and imported load fields, safe to run off the main actor during launch.
+enum JournalLaunchWork {
+    static func prepare(
+        database: AppDatabase,
+        inheritedName: String?,
+        language: AppLanguage,
+        weeklyGoal: Double
+    ) -> String? {
+        if let failure = ensureProfile(
+            database: database,
+            inheritedName: inheritedName,
+            language: language,
+            weeklyGoal: weeklyGoal
+        ) {
+            return failure
+        }
+        return hydrate(database: database)
+    }
+
+    private static func ensureProfile(
+        database: AppDatabase,
+        inheritedName: String?,
+        language: AppLanguage,
+        weeklyGoal: Double
+    ) -> String? {
+        do {
+            if try database.fetchSlice(.profile).profile != nil { return nil }
+            let profile = DriverProfile(
+                name: inheritedName,
+                preferredLanguage: language,
+                weeklyGoal: weeklyGoal
+            )
+            try database.save(profile)
+            return nil
+        } catch {
+            AppLog.persistence.error("Journal write failed: \(error.localizedDescription, privacy: .public)")
+            return error.localizedDescription
+        }
+    }
+
+    /// Copies equipment, deadhead and dispute flags that older restores kept only in the backup book.
+    private static func hydrate(database: AppDatabase) -> String? {
+        let book = BackupIdentityStore.standard().load()
+        guard !book.loadExtras.isEmpty else { return nil }
+        let loads: [Load]
+        do {
+            loads = try database.loads()
+        } catch {
+            AppLog.persistence.error("Journal write failed: \(error.localizedDescription, privacy: .public)")
+            return error.localizedDescription
         }
         for load in loads {
             guard let extra = book.loadExtras[load.id.uuidString] else { continue }
@@ -623,40 +741,14 @@ final class AppState {
                 changed = true
             }
             if changed {
-                persist(load)
+                do {
+                    try database.save(load)
+                } catch {
+                    AppLog.persistence.error("Journal write failed: \(error.localizedDescription, privacy: .public)")
+                    return error.localizedDescription
+                }
             }
         }
-    }
-
-    private func ensureProfileExists() {
-        do {
-            if try persistence.database.fetchSlice(.profile).profile != nil { return }
-        } catch {
-            noteJournalFailure(error)
-            return
-        }
-        let profile = DriverProfile(
-            name: LocalStoreMigration.inheritedDisplayName,
-            preferredLanguage: settings.language,
-            weeklyGoal: settings.weeklyGoal
-        )
-        persist(profile)
-    }
-
-    /// Saves one row. A failure is logged and shown in Settings instead of being dropped.
-    private func persist(_ profile: DriverProfile) {
-        do {
-            try persistence.database.save(profile)
-        } catch {
-            noteJournalFailure(error)
-        }
-    }
-
-    private func persist(_ load: Load) {
-        do {
-            try persistence.database.save(load)
-        } catch {
-            noteJournalFailure(error)
-        }
+        return nil
     }
 }

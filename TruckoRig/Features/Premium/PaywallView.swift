@@ -163,6 +163,10 @@ struct PaywallView: View {
 
     private var hero: some View {
         VStack(alignment: .leading, spacing: 8) {
+            Text("premium.title")
+                .font(.appCaptionMedium)
+                .foregroundStyle(Color.heroTextMuted)
+                .accessibilityIdentifier("paywall.product")
             Text(planFreeMonth ? PaywallHeadline.key(for: entry) : "premium.short.headline")
                 .font(.appTitle)
                 .foregroundStyle(Color.heroText)

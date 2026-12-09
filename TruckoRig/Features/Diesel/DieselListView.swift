@@ -239,13 +239,11 @@ struct DieselListView: View {
                 let weekRows = fills.map {
                     DieselJournalRow(id: $0.id.uuidString, recordedAt: $0.date, sourceFileName: $0.sourceFileName)
                 }
-                let kept = Set(
-                    DieselJournalFilter.forWeek(
-                        weekRows,
-                        weekNumber: parsed.weekNumber,
-                        year: parsed.year,
-                        week: appState.settings.dieselWeek
-                    ).map(\.id)
+                let kept = DieselJournalFilter.existingIDs(
+                    weekRows,
+                    weekNumber: parsed.weekNumber,
+                    year: parsed.year,
+                    week: appState.settings.dieselWeek
                 )
                 importDraft = DieselImportDraft(
                     spreadsheet: parsed,
@@ -358,6 +356,7 @@ struct DieselEditorView: View {
     @State private var pendingImage: UIImage?
     @State private var scanMessage: String?
     @State private var isScanning = false
+    @State private var isSaving = false
     @State private var errorMessage: String?
     @State private var didPresentOdometer = false
 
@@ -468,7 +467,7 @@ struct DieselEditorView: View {
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("action.save") { save() }
-                        .disabled(gallons <= 0 || (pricePerGallon <= 0 && totalCost <= 0))
+                        .disabled(isSaving || gallons <= 0 || (pricePerGallon <= 0 && totalCost <= 0))
                 }
                 ToolbarItem(placement: .cancellationAction) {
                     Button("action.cancel") { close() }
@@ -492,47 +491,52 @@ struct DieselEditorView: View {
     }
 
     private func save() {
-        let discountText = discountPrice > 0 ? DieselReceiptExtractor.formatField(discountPrice) : ""
-        let priceText = pricePerGallon > 0 ? DieselReceiptExtractor.formatField(pricePerGallon) : ""
-        if let failure = DieselFormValidation.validate(
-            gallonsText: gallons > 0 ? DieselReceiptExtractor.formatField(gallons) : "",
-            priceText: priceText,
-            discountText: discountText
+        guard !isSaving else { return }
+        isSaving = true
+        defer { isSaving = false }
+        let drafted: DieselFillDraft
+        switch DieselPurchaseMath.commit(
+            gallons: gallons,
+            pricePerGallon: pricePerGallon,
+            discountPricePerGallon: discountPrice,
+            totalCost: totalCost
         ) {
+        case .failure(let failure):
             errorMessage = String(localized: message(for: failure))
             return
+        case .success(let draft):
+            drafted = draft
         }
         let repository = appState.financeRepository()
         let odometer = commitOdometer()
         let normalizedState = state.trimmed.isEmpty ? nil : USStates.normalize(state)
-        let paid = paidTotal ?? totalCost
         let fileName = storedReceipt()
         do {
             if let fill {
                 try repository.update(
                     fill,
-                    gallons: gallons,
-                    totalCost: paid,
-                    pricePerGallon: pricePerGallon,
+                    gallons: drafted.gallons,
+                    totalCost: drafted.totalCost,
+                    pricePerGallon: drafted.pricePerGallon,
                     location: location,
                     state: normalizedState,
                     date: date,
                     odometer: odometer,
-                    discountPricePerGallon: discountPrice > 0 ? discountPrice : nil,
+                    discountPricePerGallon: drafted.discountPricePerGallon,
                     rawText: rawText,
                     receiptFileName: fileName,
                     sourceFileName: sourceFileName
                 )
             } else {
                 try repository.addDiesel(
-                    gallons: gallons,
-                    totalCost: paid,
-                    pricePerGallon: pricePerGallon,
+                    gallons: drafted.gallons,
+                    totalCost: drafted.totalCost,
+                    pricePerGallon: drafted.pricePerGallon,
                     location: location,
                     state: normalizedState,
                     date: date,
                     odometer: odometer,
-                    discountPricePerGallon: discountPrice > 0 ? discountPrice : nil,
+                    discountPricePerGallon: drafted.discountPricePerGallon,
                     rawText: rawText,
                     receiptFileName: fileName,
                     sourceFileName: sourceFileName

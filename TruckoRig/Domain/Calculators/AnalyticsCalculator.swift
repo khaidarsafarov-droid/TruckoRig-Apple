@@ -65,7 +65,7 @@ public enum AnalyticsCalculator {
         let current = calendar.currentWeek(now: now)
 
         let grouped = Dictionary(grouping: loads) { load -> WeekRef in
-            calendar.week(for: load.firstPickupAt ?? load.lastDeliveryAt ?? now)
+            week(of: load, calendar: calendar, now: now)
         }
 
         return (0..<weeks).reversed().map { offset in
@@ -80,6 +80,13 @@ public enum AnalyticsCalculator {
                 loadCount: totals.loadCount
             )
         }
+    }
+
+    /// The week the journal and the weekly goal already use. Pickup date is only a fallback
+    /// when a summary was built without a stored reporting week.
+    public static func week(of load: LoadSummary, calendar: TruckingWeek, now: Date = Date()) -> WeekRef {
+        if let reportingWeek = load.reportingWeek { return reportingWeek }
+        return calendar.week(for: load.firstPickupAt ?? load.lastDeliveryAt ?? load.chartDate ?? now)
     }
 
     /// Gross by state, highest first.

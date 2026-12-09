@@ -16,6 +16,7 @@ struct TaxTrackerView: View {
     @State private var sendDiesel = true
     @State private var sendPerDiem = true
     @State private var sendMaintenance = true
+    @State private var sendExpenses = true
 
     private var calendar: Calendar { Calendar.current }
     private var reportingWeek: TruckingWeek { appState.settings.truckingWeek }
@@ -35,7 +36,35 @@ struct TaxTrackerView: View {
     }
 
     private var dieselThisYear: [Diesel] {
-        appState.catalog.diesel.filter { reportingWeek.week(for: $0.date).year == year }
+        appState.catalog.diesel.filter { TaxYearFilter.includes(date: $0.date, year: year, calendar: calendar) }
+    }
+
+    private var maintenanceThisYear: Double {
+        let prefix = String(format: "%04d-", year)
+        return appState.catalog.maintenanceArchive
+            .filter { $0.serviceDate.hasPrefix(prefix) }
+            .reduce(0) { $0 + $1.amount.dollars }
+    }
+
+    private var expensesThisYear: Double {
+        expensesThisYearRows.reduce(0) { $0 + $1.amount.dollars }
+    }
+
+    private var expensesThisYearRows: [AccountantWorkbookExpense] {
+        appState.catalog.expenses
+            .filter { TaxYearFilter.includes(date: $0.date, year: year, calendar: calendar) }
+            .sorted { $0.date < $1.date }
+            .map { expense in
+                AccountantWorkbookExpense(
+                    date: DateUtils.isoDay(expense.date),
+                    description: expense.expenseDescription,
+                    amount: MoneyCents.fromDollars(expense.amount)
+                )
+            }
+    }
+
+    private var deductionTotal: Double {
+        estimate.dieselDeductions + estimate.perDiemAmount + estimate.maintenanceDeductions + estimate.otherDeductions
     }
 
     private var paychecksThisYear: [Paycheck] {
@@ -75,6 +104,8 @@ struct TaxTrackerView: View {
             grossIncome: gross,
             dieselDeductions: diesel,
             perDiemDays: effectiveDates.count,
+            maintenanceDeductions: maintenanceThisYear,
+            otherDeductions: expensesThisYear,
             today: Date(),
             calendar: calendar
         )
@@ -126,7 +157,9 @@ struct TaxTrackerView: View {
                     Text("tax.deductions").font(.appHeadline)
                     Text("tax.diesel \(Formatters.moneyPrecise(estimate.dieselDeductions))")
                     Text("tax.perDiem \(estimate.perDiemDays) \(Formatters.moneyPrecise(estimate.perDiemAmount))")
-                    Text("tax.totalDeductions \(Formatters.moneyPrecise(estimate.dieselDeductions + estimate.perDiemAmount))")
+                    Text("tax.maintenance \(Formatters.moneyPrecise(estimate.maintenanceDeductions))")
+                    Text("tax.expenses \(Formatters.moneyPrecise(estimate.otherDeductions))")
+                    Text("tax.totalDeductions \(Formatters.moneyPrecise(deductionTotal))")
                         .font(.appCaptionMedium)
                 }
                 .font(.appBody)
@@ -339,6 +372,7 @@ struct TaxTrackerView: View {
                         sendDiesel = turnOn
                         sendPerDiem = turnOn
                         sendMaintenance = turnOn
+                        sendExpenses = turnOn
                         syncAllFromParts()
                     }
                     sendCheck("tax.send.loads", checked: sendLoads, enabled: !isExporting) {
@@ -355,6 +389,10 @@ struct TaxTrackerView: View {
                     }
                     sendCheck("tax.send.maintenance", checked: sendMaintenance, enabled: !isExporting) {
                         sendMaintenance.toggle()
+                        syncAllFromParts()
+                    }
+                    sendCheck("tax.send.expenses", checked: sendExpenses, enabled: !isExporting) {
+                        sendExpenses.toggle()
                         syncAllFromParts()
                     }
                     if !canSend {
@@ -402,6 +440,7 @@ struct TaxTrackerView: View {
         if sendDiesel { sections.insert(.diesel) }
         if sendPerDiem { sections.insert(.perDiem) }
         if sendMaintenance { sections.insert(.maintenance) }
+        if sendExpenses { sections.insert(.expenses) }
         return sections
     }
 
@@ -431,7 +470,7 @@ struct TaxTrackerView: View {
     }
 
     private func syncAllFromParts() {
-        sendAll = sendLoads && sendDiesel && sendPerDiem && sendMaintenance
+        sendAll = sendLoads && sendDiesel && sendPerDiem && sendMaintenance && sendExpenses
     }
 
     private func openSendSheet() {
@@ -440,6 +479,7 @@ struct TaxTrackerView: View {
         sendDiesel = true
         sendPerDiem = true
         sendMaintenance = true
+        sendExpenses = true
         exportMessage = nil
         isChoosingExport = true
     }
@@ -496,6 +536,7 @@ struct TaxTrackerView: View {
             diesel: dieselThisYear.map(workbookDiesel),
             perDiemDates: effectiveDates,
             maintenance: maintenance,
+            expenses: expensesThisYearRows,
             grossIncome: estimate.grossIncome
         )
     }

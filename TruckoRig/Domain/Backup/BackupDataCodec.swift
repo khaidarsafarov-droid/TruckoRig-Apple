@@ -67,6 +67,11 @@ public enum BackupDataCodec {
         if (root["kind"] as? String) == ICloudMediaPolicy.manifestKind {
             throw BackupDecodeError.invalidFormat
         }
+        // `{}` and an unrelated object are not a journal. Restoring one would wipe the phone.
+        let formatKeys = ["schemaVersion", "version", "loads", "paychecks", "diesel"]
+        if formatKeys.allSatisfy({ root[$0] == nil }) {
+            throw BackupDecodeError.invalidFormat
+        }
         let schema = BackupSchema.resolve(
             schemaVersion: int(root["schemaVersion"]) ?? 0,
             version: int(root["version"]) ?? 0
