@@ -17,6 +17,17 @@ struct RootView: View {
                 )
             }
             .id(appState.settings.language)
+            .alert(
+                "error.title",
+                isPresented: Binding(
+                    get: { appState.shareImportFailure != nil },
+                    set: { if !$0 { appState.shareImportFailure = nil } }
+                )
+            ) {
+                Button("action.ok") { appState.shareImportFailure = nil }
+            } message: {
+                Text(appState.shareImportFailure ?? "")
+            }
             .onChange(of: lockCoverShown, initial: true) { _, shown in
                 lockWindow.update(shown: shown) {
                     AnyView(

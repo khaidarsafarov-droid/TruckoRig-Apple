@@ -96,6 +96,8 @@ final class AppState {
 
     /// A journal read or maintenance save that did not stick. Settings shows this.
     var journalWriteFailure: String?
+    /// A shared document stayed in the inbox because the journal could not store it.
+    var shareImportFailure: String?
 
     func noteJournalFailure(_ error: Error) {
         journalWriteFailure = error.localizedDescription
@@ -287,13 +289,16 @@ final class AppState {
         // The share inbox is emptied after an import. Into a journal that saves nothing, that
         // would lose the shared loads, so they wait until the real journal opens.
         guard !persistence.isEphemeral else { return }
-        ShareImportProcessor.receive(
+        let outcome = ShareImportProcessor.receive(
             loads: catalog.loads,
             repository: loadRepository(),
             media: mediaRepository(),
             highlight: { [weak self] ids in self?.highlightedLoadIDs = ids },
             showJournal: { [weak self] in self?.selectedTab = .journal }
         )
+        if outcome.failed {
+            shareImportFailure = String(localized: "share.import.kept")
+        }
         presentTypedHandoff()
     }
 

@@ -28163,6 +28163,15 @@
         "ru": { "stringUnit": { "state": "translated", "value": "Разные расходы" } }
       }
     },
+    "share.import.kept": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The shared document could not be saved. It is still waiting and will be tried again." } },
+        "es": { "stringUnit": { "state": "translated", "value": "No se pudo guardar el documento compartido. Sigue en espera y se intentará de nuevo." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Не удалось сохранить документ. Он остался во входящих и будет повторён." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Le document partagé n'a pas pu être enregistré. Il reste en attente et sera réessayé." } }
+      }
+    },
     "share.kind.maintenance": {
       "extractionState": "manual",
       "localizations": {
