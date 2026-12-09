@@ -800,7 +800,8 @@ final class TelegramEngine {
         // Clearing it first drops every later trip if the network fails on the first one.
         for row in rows {
             let text = ingestReply(row.text, date: row.date, fileName: nil)
-            if writeFailed || await deliverIngest(token, chatId, text) { return true }
+            if writeFailed { return true }
+            if await deliverIngest(token, chatId, text) { return true }
             let done = row.updateId
             prefs.setStash(prefs.stash().filter { $0.updateId != done })
         }
