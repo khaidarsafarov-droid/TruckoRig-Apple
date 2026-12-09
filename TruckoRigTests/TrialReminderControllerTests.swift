@@ -240,7 +240,7 @@ final class OrderingPremiumGateway: PremiumGateway {
 
     func updates() -> AsyncStream<Void> {
         let probe = probe
-        AsyncStream { continuation in
+        return AsyncStream<Void> { continuation in
             probe.markListenerIfCatalogPending()
             continuation.finish()
         }
