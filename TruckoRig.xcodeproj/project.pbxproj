@@ -76,12 +76,10 @@
 		F1B2BB637FC0E34C47B8D28C /* WeekReindexer.swift */ = {isa = PBXBuildFile; fileRef = 97345C3015F38C2FED601B83 /* WeekReindexer.swift */; };
 		977D401F0F8FA8D7C9F8E27E /* WidgetBridge.swift */ = {isa = PBXBuildFile; fileRef = E30048804E0843EB21F639BF /* WidgetBridge.swift */; };
 		05FE1F4EE23C614F0660D86C /* WidgetGoalPublish.swift */ = {isa = PBXBuildFile; fileRef = 71A05DAC2FCBC835324F8483 /* WidgetGoalPublish.swift */; };
-		8EB219FB1FD6343B08921545 /* FirstLaunchStore.swift */ = {isa = PBXBuildFile; fileRef = 58101D58AB0AD5E76BADA495 /* FirstLaunchStore.swift */; };
 		C5F261ADC67C57B65C4210FC /* PremiumController.swift */ = {isa = PBXBuildFile; fileRef = 58E3D822C67F417420AB1A00 /* PremiumController.swift */; };
 		1F731BD062337EAC85294CF1 /* PremiumLocalStore.swift */ = {isa = PBXBuildFile; fileRef = 6E2880B814B3D0BE6D75ADAA /* PremiumLocalStore.swift */; };
 		8C9E0FFCDEAB74E4A0F037D0 /* StoreKitPremiumGateway.swift */ = {isa = PBXBuildFile; fileRef = 1B04FD251467F771AED17E12 /* StoreKitPremiumGateway.swift */; };
 		64500F05D825DF95F6C389A4 /* TrialNotificationCenter.swift */ = {isa = PBXBuildFile; fileRef = 9404946154788D50EA73D843 /* TrialNotificationCenter.swift */; };
-		E29F4B01496238A6D32D3C42 /* UpsellStore.swift */ = {isa = PBXBuildFile; fileRef = 461B353A7C1002F6C4899E6E /* UpsellStore.swift */; };
 		40B8026AE855B42133BDD4D7 /* AppLock.swift */ = {isa = PBXBuildFile; fileRef = 865B077243B6E41094E11619 /* AppLock.swift */; };
 		2D2A0B954809028ABFED5374 /* InboundFileCommit.swift */ = {isa = PBXBuildFile; fileRef = 4B500FE43371DD72C769E14E /* InboundFileCommit.swift */; };
 		81F739C8607C6C62816F6B63 /* PayloadSealer.swift */ = {isa = PBXBuildFile; fileRef = 12AFB2387EE88E9C4997CEA7 /* PayloadSealer.swift */; };
@@ -301,7 +299,6 @@
 		2D3672F813B7FB59D8DDFBDE /* PaywallView.swift */ = {isa = PBXBuildFile; fileRef = E6F6385037EBC6925ABF5B23 /* PaywallView.swift */; };
 		9FA7DCF58924CE102D93233A /* SettingsPremiumSection.swift */ = {isa = PBXBuildFile; fileRef = 33C057DFBF51F53B533AA866 /* SettingsPremiumSection.swift */; };
 		53B9404D76B5BAA5EFB4C637 /* SubscriptionLegalNotice.swift */ = {isa = PBXBuildFile; fileRef = D96C4B13AD5DDB79AD6CA0BA /* SubscriptionLegalNotice.swift */; };
-		F2771C5DA35E0E64EB3BE775 /* TrialTouchSheet.swift */ = {isa = PBXBuildFile; fileRef = 5BEC17D2C56A6924C7561444 /* TrialTouchSheet.swift */; };
 		A6BA626E0C65B68CD84F2610 /* PrivacyView.swift */ = {isa = PBXBuildFile; fileRef = 8B4F45F160AE48F03A3BF4B8 /* PrivacyView.swift */; };
 		F8DE66E3C688B334B7EBDE76 /* ProfileView.swift */ = {isa = PBXBuildFile; fileRef = 42D25AE24CEB99D7943D1DDF /* ProfileView.swift */; };
 		0E6682067DBA3801417D8711 /* ScannerView.swift */ = {isa = PBXBuildFile; fileRef = C6D31BCFC3156C00E82B3F68 /* ScannerView.swift */; };
@@ -704,12 +701,10 @@
 		97345C3015F38C2FED601B83 /* WeekReindexer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "WeekReindexer.swift"; sourceTree = "<group>"; };
 		E30048804E0843EB21F639BF /* WidgetBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "WidgetBridge.swift"; sourceTree = "<group>"; };
 		71A05DAC2FCBC835324F8483 /* WidgetGoalPublish.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "WidgetGoalPublish.swift"; sourceTree = "<group>"; };
-		58101D58AB0AD5E76BADA495 /* FirstLaunchStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FirstLaunchStore.swift"; sourceTree = "<group>"; };
 		58E3D822C67F417420AB1A00 /* PremiumController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PremiumController.swift"; sourceTree = "<group>"; };
 		6E2880B814B3D0BE6D75ADAA /* PremiumLocalStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PremiumLocalStore.swift"; sourceTree = "<group>"; };
 		1B04FD251467F771AED17E12 /* StoreKitPremiumGateway.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "StoreKitPremiumGateway.swift"; sourceTree = "<group>"; };
 		9404946154788D50EA73D843 /* TrialNotificationCenter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TrialNotificationCenter.swift"; sourceTree = "<group>"; };
-		461B353A7C1002F6C4899E6E /* UpsellStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UpsellStore.swift"; sourceTree = "<group>"; };
 		865B077243B6E41094E11619 /* AppLock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppLock.swift"; sourceTree = "<group>"; };
 		4B500FE43371DD72C769E14E /* InboundFileCommit.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "InboundFileCommit.swift"; sourceTree = "<group>"; };
 		12AFB2387EE88E9C4997CEA7 /* PayloadSealer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PayloadSealer.swift"; sourceTree = "<group>"; };
@@ -929,7 +924,6 @@
 		E6F6385037EBC6925ABF5B23 /* PaywallView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PaywallView.swift"; sourceTree = "<group>"; };
 		33C057DFBF51F53B533AA866 /* SettingsPremiumSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SettingsPremiumSection.swift"; sourceTree = "<group>"; };
 		D96C4B13AD5DDB79AD6CA0BA /* SubscriptionLegalNotice.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SubscriptionLegalNotice.swift"; sourceTree = "<group>"; };
-		5BEC17D2C56A6924C7561444 /* TrialTouchSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TrialTouchSheet.swift"; sourceTree = "<group>"; };
 		8B4F45F160AE48F03A3BF4B8 /* PrivacyView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PrivacyView.swift"; sourceTree = "<group>"; };
 		42D25AE24CEB99D7943D1DDF /* ProfileView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ProfileView.swift"; sourceTree = "<group>"; };
 		C6D31BCFC3156C00E82B3F68 /* ScannerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ScannerView.swift"; sourceTree = "<group>"; };
@@ -1298,12 +1292,10 @@
 		0455CEDCF317049FA1260C21 /* Premium */ = {
 			isa = PBXGroup;
 			children = (
-				58101D58AB0AD5E76BADA495 /* FirstLaunchStore.swift */,
 				58E3D822C67F417420AB1A00 /* PremiumController.swift */,
 				6E2880B814B3D0BE6D75ADAA /* PremiumLocalStore.swift */,
 				1B04FD251467F771AED17E12 /* StoreKitPremiumGateway.swift */,
 				9404946154788D50EA73D843 /* TrialNotificationCenter.swift */,
-				461B353A7C1002F6C4899E6E /* UpsellStore.swift */,
 			);
 			path = "Premium";
 			sourceTree = "<group>";
@@ -1900,7 +1892,6 @@
 				E6F6385037EBC6925ABF5B23 /* PaywallView.swift */,
 				33C057DFBF51F53B533AA866 /* SettingsPremiumSection.swift */,
 				D96C4B13AD5DDB79AD6CA0BA /* SubscriptionLegalNotice.swift */,
-				5BEC17D2C56A6924C7561444 /* TrialTouchSheet.swift */,
 			);
 			path = "Premium";
 			sourceTree = "<group>";
@@ -2441,12 +2432,10 @@
 				F1B2BB637FC0E34C47B8D28C /* WeekReindexer.swift */,
 				977D401F0F8FA8D7C9F8E27E /* WidgetBridge.swift */,
 				05FE1F4EE23C614F0660D86C /* WidgetGoalPublish.swift */,
-				8EB219FB1FD6343B08921545 /* FirstLaunchStore.swift */,
 				C5F261ADC67C57B65C4210FC /* PremiumController.swift */,
 				1F731BD062337EAC85294CF1 /* PremiumLocalStore.swift */,
 				8C9E0FFCDEAB74E4A0F037D0 /* StoreKitPremiumGateway.swift */,
 				64500F05D825DF95F6C389A4 /* TrialNotificationCenter.swift */,
-				E29F4B01496238A6D32D3C42 /* UpsellStore.swift */,
 				40B8026AE855B42133BDD4D7 /* AppLock.swift */,
 				2D2A0B954809028ABFED5374 /* InboundFileCommit.swift */,
 				81F739C8607C6C62816F6B63 /* PayloadSealer.swift */,
@@ -2666,7 +2655,6 @@
 				2D3672F813B7FB59D8DDFBDE /* PaywallView.swift */,
 				9FA7DCF58924CE102D93233A /* SettingsPremiumSection.swift */,
 				53B9404D76B5BAA5EFB4C637 /* SubscriptionLegalNotice.swift */,
-				F2771C5DA35E0E64EB3BE775 /* TrialTouchSheet.swift */,
 				A6BA626E0C65B68CD84F2610 /* PrivacyView.swift */,
 				F8DE66E3C688B334B7EBDE76 /* ProfileView.swift */,
 				0E6682067DBA3801417D8711 /* ScannerView.swift */,

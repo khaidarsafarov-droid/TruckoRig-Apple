@@ -436,15 +436,13 @@ struct SettingsView: View {
     private func exportBackup() {
         let database = appState.persistence.database
         let settings = appState.settings
-        let trial = appState.premium.trialStartMillis
         Task {
             do {
                 let file = try await Task.detached(priority: .userInitiated) {
                     try BackupService.exportFile(
                         from: database,
                         settings: settings,
-                        identity: BackupIdentityStore.standard(),
-                        trialStartedAt: trial
+                        identity: BackupIdentityStore.standard()
                     )
                 }.value
                 exportDocument = BackupJSONDocument(data: file.data)
@@ -566,7 +564,6 @@ struct SettingsView: View {
         pendingJSON = nil
         pendingUnbound = false
         pendingForeign = false
-        if let started = report.trialStartedAt { appState.premium.adoptEarlierTrialStart(millis: started) }
         appState.reloadJournal()
         statusMessage = String(
             localized: "settings.backup.success \(report.loads) \(report.paychecks) \(report.diesel)"
