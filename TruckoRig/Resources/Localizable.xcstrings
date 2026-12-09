@@ -29475,10 +29475,10 @@
     "premium.timeline.end.body": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Your plan starts, or cancel for $0" } },
-        "ru": { "stringUnit": { "state": "translated", "value": "Начинается план, или отмена за $0" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Empieza tu plan, o cancela por $0" } },
-        "fr": { "stringUnit": { "state": "translated", "value": "Votre forfait commence, ou annulez pour 0 $" } }
+        "en": { "stringUnit": { "state": "translated", "value": "Your plan starts, or cancel at no charge" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Начнётся подписка, или отмените без списания" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Empieza tu plan, o cancela sin cargo" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Votre abonnement commence, ou annulez sans frais" } }
       }
     },
     "premium.privacy.line": {
