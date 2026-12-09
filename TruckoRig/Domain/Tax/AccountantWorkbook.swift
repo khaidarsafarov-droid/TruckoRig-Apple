@@ -62,6 +62,18 @@ public struct AccountantWorkbookDiesel: Equatable, Sendable {
     }
 }
 
+public struct AccountantWorkbookExpense: Equatable, Sendable {
+    public var date: String
+    public var description: String
+    public var amount: MoneyCents
+
+    public init(date: String, description: String, amount: MoneyCents) {
+        self.date = date
+        self.description = description
+        self.amount = amount
+    }
+}
+
 public struct AccountantWorkbookMaintenance: Equatable, Sendable {
     public var serviceDate: String
     public var serviceName: String
@@ -84,6 +96,7 @@ public struct AccountantWorkbookInput: Equatable, Sendable {
     public var diesel: [AccountantWorkbookDiesel]
     public var perDiemDates: Set<String>
     public var maintenance: [AccountantWorkbookMaintenance]
+    public var expenses: [AccountantWorkbookExpense]
     public var grossIncome: Double
 
     public init(
@@ -92,6 +105,7 @@ public struct AccountantWorkbookInput: Equatable, Sendable {
         diesel: [AccountantWorkbookDiesel],
         perDiemDates: Set<String>,
         maintenance: [AccountantWorkbookMaintenance],
+        expenses: [AccountantWorkbookExpense] = [],
         grossIncome: Double
     ) {
         self.year = year
@@ -99,6 +113,7 @@ public struct AccountantWorkbookInput: Equatable, Sendable {
         self.diesel = diesel
         self.perDiemDates = perDiemDates
         self.maintenance = maintenance
+        self.expenses = expenses
         self.grossIncome = grossIncome
     }
 }
@@ -136,6 +151,8 @@ public struct AccountantWorkbookCopy: Equatable, Sendable {
     public var perDiemSum: String
     public var maintenanceCount: String
     public var maintenanceSum: String
+    public var expenseCount: String
+    public var expenseSum: String
     public var hintLabel: String
     public var hint: String
     public var summarySheet: String
@@ -147,6 +164,8 @@ public struct AccountantWorkbookCopy: Equatable, Sendable {
     public var perDiemHeader: [String]
     public var maintenanceSheet: String
     public var maintenanceHeader: [String]
+    public var expensesSheet: String
+    public var expensesHeader: [String]
     public var total: String
     public var perDiemDayOne: String
     public var perDiemDayOther: String
@@ -196,6 +215,8 @@ public struct AccountantWorkbookCopy: Equatable, Sendable {
         perDiemSum: "Суточные всего, USD",
         maintenanceCount: "Записей ТО",
         maintenanceSum: "ТО всего, USD",
+        expenseCount: "Прочих расходов",
+        expenseSum: "Прочие расходы всего, USD",
         hintLabel: "Подсказка",
         hint: "Каждый лист — отдельная таблица. Откройте в Excel / Google Таблицах. Отправьте через Telegram, WhatsApp или почту.",
         summarySheet: "Сводка",
@@ -210,6 +231,8 @@ public struct AccountantWorkbookCopy: Equatable, Sendable {
         perDiemHeader: ["Дата на рейсе", "Ставка, USD", "Сумма, USD"],
         maintenanceSheet: "ТО",
         maintenanceHeader: ["Дата ТО", "Услуга", "Описание", "Сумма, USD"],
+        expensesSheet: "Прочие",
+        expensesHeader: ["Дата", "Описание", "Сумма, USD"],
         total: "ИТОГО",
         perDiemDayOne: "дн.",
         perDiemDayOther: "дн.",
@@ -233,6 +256,8 @@ public struct AccountantWorkbookCopy: Equatable, Sendable {
         perDiemSum: "Indemnité totale, USD",
         maintenanceCount: "Entrées d'entretien",
         maintenanceSum: "Entretien total, USD",
+        expenseCount: "Autres dépenses",
+        expenseSum: "Autres dépenses au total, USD",
         hintLabel: "Note",
         hint: "Chaque feuille est un tableau distinct. Ouvrez-le dans Excel ou Google Sheets. Envoyez-le par Telegram, WhatsApp ou courriel.",
         summarySheet: "Sommaire",
@@ -247,6 +272,8 @@ public struct AccountantWorkbookCopy: Equatable, Sendable {
         perDiemHeader: ["Date en voyage", "Taux, USD", "Montant, USD"],
         maintenanceSheet: "Entretien",
         maintenanceHeader: ["Date d'entretien", "Service", "Description", "Montant, USD"],
+        expensesSheet: "Autres",
+        expensesHeader: ["Date", "Description", "Montant, USD"],
         total: "TOTAL",
         perDiemDayOne: "jour",
         perDiemDayOther: "jours",
@@ -270,6 +297,8 @@ public struct AccountantWorkbookCopy: Equatable, Sendable {
         perDiemSum: "Per diem total, USD",
         maintenanceCount: "Maintenance records",
         maintenanceSum: "Maintenance total, USD",
+        expenseCount: "Other expenses",
+        expenseSum: "Other expenses total, USD",
         hintLabel: "Note",
         hint: "Each sheet is a separate table. Open it in Excel or Google Sheets. "
             + "Send it by Telegram, WhatsApp or email.",
@@ -285,6 +314,8 @@ public struct AccountantWorkbookCopy: Equatable, Sendable {
         perDiemHeader: ["Day on the road", "Rate, USD", "Amount, USD"],
         maintenanceSheet: "Maintenance",
         maintenanceHeader: ["Service date", "Service", "Description", "Amount, USD"],
+        expensesSheet: "Other",
+        expensesHeader: ["Date", "Description", "Amount, USD"],
         total: "TOTAL",
         perDiemDayOne: "day",
         perDiemDayOther: "days",
@@ -308,6 +339,8 @@ public struct AccountantWorkbookCopy: Equatable, Sendable {
         perDiemSum: "Viáticos totales, USD",
         maintenanceCount: "Registros de mantenimiento",
         maintenanceSum: "Mantenimiento total, USD",
+        expenseCount: "Otros gastos",
+        expenseSum: "Otros gastos en total, USD",
         hintLabel: "Nota",
         hint: "Cada hoja es una tabla aparte. Ábrala en Excel o Google Sheets. "
             + "Envíela por Telegram, WhatsApp o correo.",
@@ -323,6 +356,8 @@ public struct AccountantWorkbookCopy: Equatable, Sendable {
         perDiemHeader: ["Día en ruta", "Tarifa, USD", "Monto, USD"],
         maintenanceSheet: "Mantenimiento",
         maintenanceHeader: ["Fecha de servicio", "Servicio", "Descripción", "Monto, USD"],
+        expensesSheet: "Otros",
+        expensesHeader: ["Fecha", "Descripción", "Monto, USD"],
         total: "TOTAL",
         perDiemDayOne: "día",
         perDiemDayOther: "días",
@@ -353,13 +388,14 @@ public enum AccountantWorkbook {
 
     public static func fileLabel(_ sections: Set<AccountantExportSection>) -> String {
         let resolved = resolveSections(sections)
-        if resolved.count >= 4 { return "All" }
+        if resolved == AccountantExportSection.resolve([.all]) { return "All" }
         if resolved.count == 1, let only = resolved.first {
             switch only {
             case .loads: return "Loads"
             case .diesel: return "Diesel"
             case .perDiem: return "PerDiem"
             case .maintenance: return "Maintenance"
+            case .expenses: return "Expenses"
             case .all: return "All"
             }
         }
@@ -386,11 +422,13 @@ public enum AccountantWorkbook {
             case .diesel: return input.diesel.isEmpty
             case .perDiem: return input.perDiemDates.isEmpty
             case .maintenance: return input.maintenance.isEmpty
+            case .expenses: return input.expenses.isEmpty
             case .all:
                 return input.loads.isEmpty
                     && input.diesel.isEmpty
                     && input.perDiemDates.isEmpty
                     && input.maintenance.isEmpty
+                    && input.expenses.isEmpty
             }
         }
     }
@@ -415,6 +453,9 @@ public enum AccountantWorkbook {
         }
         if sections.contains(.maintenance) {
             sheets.append(maintenanceSheet(input, copy: copy))
+        }
+        if sections.contains(.expenses) {
+            sheets.append(expensesSheet(input, copy: copy))
         }
         return sheets
     }
@@ -477,6 +518,11 @@ public enum AccountantWorkbook {
         if sections.contains(.maintenance) {
             rows.append([.text(copy.maintenanceCount), integer(input.maintenance.count)])
             rows.append([.text(copy.maintenanceSum), money(maintenanceTotal)])
+        }
+        if sections.contains(.expenses) {
+            let expenseTotal = input.expenses.reduce(MoneyCents.zero) { $0 + $1.amount }
+            rows.append([.text(copy.expenseCount), integer(input.expenses.count)])
+            rows.append([.text(copy.expenseSum), money(expenseTotal)])
         }
         rows.append([.blank, .blank])
         rows.append([
@@ -563,6 +609,19 @@ public enum AccountantWorkbook {
         return XlsxSheet(
             name: copy.maintenanceSheet,
             rows: [header] + body + [[.text(copy.total), .blank, .blank, money(total)]],
+            headerRow: true
+        )
+    }
+
+    private static func expensesSheet(_ input: AccountantWorkbookInput, copy: AccountantWorkbookCopy) -> XlsxSheet {
+        let header = copy.expensesHeader.map { XlsxCell.text($0) }
+        let body = input.expenses.sorted { $0.date < $1.date }.map { expense -> [XlsxCell] in
+            [isoDate(expense.date), .text(expense.description), money(expense.amount)]
+        }
+        let total = input.expenses.reduce(MoneyCents.zero) { $0 + $1.amount }
+        return XlsxSheet(
+            name: copy.expensesSheet,
+            rows: [header] + body + [[.text(copy.total), .blank, money(total)]],
             headerRow: true
         )
     }

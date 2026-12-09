@@ -20272,6 +20272,24 @@
         }
       }
     },
+    "tax.expenses %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Other expenses: -%@" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Otros gastos: -%@" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Прочие расходы: -%@" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Autres dépenses : -%@" } }
+      }
+    },
+    "tax.maintenance %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Maintenance: -%@" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Mantenimiento: -%@" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "ТО: -%@" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Entretien : -%@" } }
+      }
+    },
     "tax.disclaimer": {
       "extractionState": "manual",
       "localizations": {
@@ -20687,6 +20705,15 @@
         "es": { "stringUnit": { "state": "translated", "value": "Cargas" } },
         "ru": { "stringUnit": { "state": "translated", "value": "Грузы" } },
         "fr": { "stringUnit": { "state": "translated", "value": "Voyages" } }
+      }
+    },
+    "tax.send.expenses": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Other expenses" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Otros gastos" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Прочие расходы" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Autres dépenses" } }
       }
     },
     "tax.send.maintenance": {
