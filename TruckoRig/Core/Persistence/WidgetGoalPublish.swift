@@ -5,7 +5,7 @@ extension WidgetBridge {
     /// Writes the current week's goal numbers for the home-screen widget.
     ///
     /// The SQLCipher key stays in this process. Only the finished numbers are written to the App Group.
-    /// `premium` (subscription or in-app trial) adds the Thursday pace reminder; Saturday's result is free.
+    /// `premium` (an active store subscription) adds the Thursday pace reminder; Saturday's result is free.
     @MainActor
     static func publishWeek(loads: [Load], settings: AppSettings, premium: Bool, now: Date = Date()) {
         let week = settings.truckingWeek

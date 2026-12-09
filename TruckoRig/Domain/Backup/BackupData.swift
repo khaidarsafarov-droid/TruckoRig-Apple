@@ -21,8 +21,8 @@ public struct BackupData: Equatable, Sendable {
     public var originPlatform: String?
     public var miscExpenses: [BackupMiscExpense]?
     public var perDiemOverrides: [BackupPerDiemOverride]?
-    /// iOS only, optional: start of the 14-day in-app trial (epoch millis). On restore the app keeps
-    /// the earlier of this and its own date, so a reinstall plus restore cannot reset the trial.
+    /// iOS only, optional. Old files stored the on-device trial start here. Decode still accepts it
+    /// so a restore does not fail; the app does not grant Premium from it.
     public var trialStartedAt: Int64?
 
     public init(

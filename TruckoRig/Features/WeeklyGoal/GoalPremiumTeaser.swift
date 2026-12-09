@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Free-plan view of the Goal planning tools (Android #577): the real day plan under a blur with
 /// one calm card on top. It never opens anything by itself; the paywall shows only on a tap.
-/// During the subscription or the 14-day in-app trial the caller shows the tools instead.
+/// During an active store subscription the caller shows the tools instead.
 struct GoalPremiumTeaser<Content: View>: View {
     let onOpen: () -> Void
     @ViewBuilder var content: Content
