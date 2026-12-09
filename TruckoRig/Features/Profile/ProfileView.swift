@@ -93,9 +93,6 @@ struct ProfileView: View {
         if appState.premium.subscriptionActive {
             return String(localized: "profile.premium.active")
         }
-        if appState.premium.isInAppTrial {
-            return String(localized: "profile.premium.trial")
-        }
         return String(localized: "profile.premium.inactive")
     }
 
