@@ -128,6 +128,52 @@ final class AnalyticsCalculatorTests: XCTestCase {
         XCTAssertEqual(routes.first?.ratePerMile ?? 0, 2.94, accuracy: 0.001)
     }
 
+    func testWeeklySeriesFilesAStraddleLoadOnTheDeliveryWeek() {
+        let week = TruckingWeek(weekStart: .sunday, timeZone: testTimeZone)
+        let pickup = makeDate(2026, 3, 7)
+        let delivery = makeDate(2026, 3, 9)
+        let pickupWeek = week.week(for: pickup)
+        let deliveryWeek = week.week(for: delivery)
+        XCTAssertNotEqual(pickupWeek, deliveryWeek)
+        let load = LoadSummary(
+            totalRate: 1000,
+            totalMiles: 400,
+            firstPickupAt: pickup,
+            lastDeliveryAt: delivery,
+            reportingWeek: deliveryWeek
+        )
+        let series = AnalyticsCalculator.weeklySeries(
+            loads: [load],
+            weeks: 3,
+            calendar: week,
+            now: makeDate(2026, 3, 11)
+        )
+        XCTAssertEqual(series.first { $0.week == deliveryWeek }?.gross ?? 0, 1000, accuracy: 0.001)
+        XCTAssertEqual(series.first { $0.week == pickupWeek }?.gross ?? -1, 0, accuracy: 0.001)
+    }
+
+    func testMetricExportWritesKilometersAndLiters() {
+        let summary = AnalyticsSummary(
+            totalLoads: 1,
+            totalGross: 200,
+            totalMiles: 100,
+            avgRpm: 2,
+            avgPerLoad: 200,
+            bestWeek: nil
+        )
+        let shown = AnalyticsExportUnits.summary(summary, system: .kilometers)
+        XCTAssertEqual(shown.totalMiles, MeasurementUnits.kilometers(fromMiles: 100), accuracy: 0.001)
+        XCTAssertEqual(shown.avgRpm, MeasurementUnits.perKilometer(fromPerMile: 2), accuracy: 0.001)
+
+        let finance = AnalyticsExportUnits.finance(
+            PeriodFinance(paycheckTotal: 0, dieselTotal: 378.5411784, dieselGallons: 100, dieselSavings: 0),
+            system: .kilometers
+        )
+        XCTAssertEqual(finance.dieselGallons, MeasurementUnits.liters(fromGallons: 100), accuracy: 0.001)
+        let price = finance.avgPricePerGallon ?? 0
+        XCTAssertEqual(price, MeasurementUnits.pricePerLiter(fromPricePerGallon: 3.785411784), accuracy: 0.001)
+    }
+
     func testMilesPerGallonNeedsTwoReadings() {
         XCTAssertEqual(AnalyticsCalculator.milesPerGallon(odometers: [(100_000, 70)]), 0, accuracy: 0.001)
         XCTAssertEqual(AnalyticsCalculator.milesPerGallon(odometers: []), 0, accuracy: 0.001)
