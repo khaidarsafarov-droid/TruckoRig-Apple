@@ -41,6 +41,17 @@ public enum DieselJournalFilter {
         .sorted { $0.recordedAt > $1.recordedAt }
     }
 
+    /// Ids already stored for this spreadsheet week. Open In and the in-app picker share this
+    /// so a second file can replace the week instead of appending a copy of every fill.
+    public static func existingIDs(
+        _ rows: [DieselJournalRow],
+        weekNumber: Int,
+        year: Int,
+        week: TruckingWeek
+    ) -> Set<String> {
+        Set(forWeek(rows, weekNumber: weekNumber, year: year, week: week).map(\.id))
+    }
+
     public static func forDate(_ rows: [DieselJournalRow], iso: String, week: TruckingWeek) -> [DieselJournalRow] {
         rows.filter { isoDay($0.recordedAt, week: week) == iso }
             .sorted { $0.recordedAt > $1.recordedAt }

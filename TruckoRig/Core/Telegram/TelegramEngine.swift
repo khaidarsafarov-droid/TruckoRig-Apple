@@ -796,10 +796,14 @@ final class TelegramEngine {
     private func replay(_ token: String, _ chatId: String) async -> Bool {
         let rows = prefs.stash().filter { $0.chatId == chatId && TelegramRestorable.isData($0.text) }
         guard !rows.isEmpty else { return false }
-        prefs.setStash(prefs.stash().filter { $0.chatId != chatId })
+        // Leave the stash in place until each row is saved and its reply is delivered.
+        // Clearing it first drops every later trip if the network fails on the first one.
         for row in rows {
             let text = ingestReply(row.text, date: row.date, fileName: nil)
+            if writeFailed { return true }
             if await deliverIngest(token, chatId, text) { return true }
+            let done = row.updateId
+            prefs.setStash(prefs.stash().filter { $0.updateId != done })
         }
         return await reply(token, chatId, TelegramCopy.text("sync_unpaired_replayed", language, String(rows.count)), removeKeyboard: true)
     }

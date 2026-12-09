@@ -46,7 +46,7 @@ final class AnalyticsViewModel {
                 now: now
             )
         }
-        let ranged = summaries.filter { contains($0.chartDate, bounds: bounds, calendar: calendar) }
+        let ranged = loadsInWindow(summaries, slots: slots, bounds: bounds, calendar: calendar)
         let start = AnalyticsWindow.date(from: bounds.minDate, calendar: calendar)
         let endDay = AnalyticsWindow.date(from: bounds.maxDate, calendar: calendar)
         let end = endDay.flatMap { calendar.calendar.date(byAdding: .day, value: 1, to: $0) }
@@ -111,7 +111,7 @@ final class AnalyticsViewModel {
     ) -> [WeeklyPoint] {
         let formatter = WeekLabelFormatter(week: calendar, locale: locale)
         let grouped = Dictionary(grouping: loads) { load -> WeekRef in
-            calendar.week(for: load.firstPickupAt ?? load.lastDeliveryAt ?? load.chartDate ?? now)
+            AnalyticsCalculator.week(of: load, calendar: calendar, now: now)
         }
         return slots.map { ref in
             let totals = LoadTotals.of(grouped[ref] ?? [])
@@ -122,6 +122,26 @@ final class AnalyticsViewModel {
                 miles: totals.totalMiles,
                 loadCount: totals.loadCount
             )
+        }
+    }
+
+    /// A selected set of weeks counts the reporting week, so a Saturday pickup that delivers
+    /// Monday sits in the same week as the journal. Date bounds remain the fallback.
+    private func loadsInWindow(
+        _ loads: [LoadSummary],
+        slots: [WeekRef]?,
+        bounds: AnalyticsDateBounds,
+        calendar: TruckingWeek
+    ) -> [LoadSummary] {
+        guard let slots else {
+            return loads.filter { contains($0.chartDate, bounds: bounds, calendar: calendar) }
+        }
+        let allowed = Set(slots)
+        return loads.filter { load in
+            if let week = load.reportingWeek {
+                return allowed.contains(week)
+            }
+            return contains(load.chartDate, bounds: bounds, calendar: calendar)
         }
     }
 

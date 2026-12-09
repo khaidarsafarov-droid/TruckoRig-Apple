@@ -15,6 +15,7 @@ struct OnboardingView: View {
     @State private var tokenSaved = false
     @State private var showPaywall = false
     @State private var isFinishing = false
+    @State private var saveError: String?
     @FocusState private var focus: String?
 
     private var canContinueName: Bool {
@@ -59,6 +60,12 @@ struct OnboardingView: View {
                 }
             }
             .allowsHitTesting(!isFinishing)
+            .alert(
+                "error.title",
+                isPresented: .isPresented($saveError),
+                actions: { Button("action.ok") {} },
+                message: { Text(saveError ?? "") }
+            )
         }
     }
 
@@ -112,19 +119,26 @@ struct OnboardingView: View {
                 includesFreeTrial: appState.premium.includesFreeMonth,
                 trialDays: appState.premium.trialLength(for: .monthly).days
             )
-            switch note {
-            case .trial(let days, let price):
-                Text("onboard.telegram.premiumTrial \(days) \(price)")
-                    .font(.appCaption)
-                    .foregroundStyle(Color.forestTextSecondary)
-            case .price(let price):
-                Text("onboard.telegram.premiumPrice \(price)")
+            Group {
+                switch note {
+                case .trial(let days, let price):
+                    Text("onboard.telegram.premiumTrial \(days) \(price)")
+                case .price(let price):
+                    Text("onboard.telegram.premiumPrice \(price)")
+                case .trialNoPrice:
+                    Text("premium.disclosure.trial.noPrice")
+                case .paidNoPrice:
+                    Text("premium.disclosure.paid.noPrice")
+                }
+            }
+            .font(.appCaption)
+            .foregroundStyle(Color.forestTextSecondary)
+            .fixedSize(horizontal: false, vertical: true)
+            if let annual = appState.premium.annualDisplayPrice {
+                Text("premium.plan.perYear \(annual)")
                     .font(.appCaption)
                     .foregroundStyle(Color.forestTextSecondary)
             }
-            Text("premium.plan.perYear \(appState.premium.annualDisplayPrice ?? TelegramOnboardingFlow.yearlyFallback)")
-                .font(.appCaption)
-                .foregroundStyle(Color.forestTextSecondary)
             SoftButton(title: "onboard.telegram.premiumOpen") { showPaywall = true }
             Button("onboard.telegram.later") { finish(name: enteredName) }
                 .font(.appCaptionMedium)
@@ -257,8 +271,13 @@ struct OnboardingView: View {
             profile.name = name
         }
         Task {
-            if await appState.saveProfileOffMain(profile) {
+            let saved = await appState.saveProfileOffMain(profile)
+            if saved || name == nil {
+                // Skip still enters the journal when the empty profile cannot be written,
+                // so the driver can reach Settings and the store banner.
                 appState.settings.onboardingComplete = true
+            } else {
+                saveError = String(localized: "onboard.saveFailed")
             }
             isFinishing = false
         }

@@ -87,6 +87,7 @@ private struct MapScreenBody: View {
                             system: system,
                             zoom: MapCamera.cardZoom,
                             showsExpand: true,
+                            showsMap: !fullscreen,
                             onSelect: select,
                             onExpand: { fullscreen = true }
                         )
@@ -396,12 +397,16 @@ private struct MapFullscreenCover: View {
 
 /// The map card: polygons, legend, state chips, and the selected-state figures.
 private struct MapHeatmapCard: View {
+    @Environment(\.colorScheme) private var colorScheme
+
     var snapshot: MapSnapshot
     var outlines: [StatePolygon]
     var locale: Locale
     var system: MeasurementSystem = .miles
     var zoom: Float
     var showsExpand: Bool
+    /// False while the full-screen map is up, so only one `GMSMapView` stays alive.
+    var showsMap: Bool = true
     var onSelect: (String) -> Void
     var onExpand: () -> Void
 
@@ -449,8 +454,16 @@ private struct MapHeatmapCard: View {
 
     @ViewBuilder
     private var mapCanvas: some View {
-        if GoogleMapsSession.prepare(apiKey: MapsRuntimeKey.current) {
-            GoogleHeatmapMap(polygons: painted, zoom: zoom, onSelect: onSelect)
+        if showsMap, GoogleMapsSession.prepare(apiKey: MapsRuntimeKey.current) {
+            GoogleHeatmapMap(
+                polygons: painted,
+                zoom: zoom,
+                isDark: colorScheme == .dark,
+                onSelect: onSelect
+            )
+            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+        } else if !showsMap {
+            Color.forestSurfaceMuted
                 .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
         } else {
             ContentUnavailableView {

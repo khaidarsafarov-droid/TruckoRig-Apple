@@ -20,17 +20,17 @@ struct TruckoRigApp: App {
                     RootView()
                         .environment(appState)
                         .tint(.forestPrimary)
-                        .modifier(AppCabinTheme(
-                            mode: appState.settings.themeMode,
-                            oledDark: appState.settings.oledDark,
-                            reduceMotion: appState.settings.reduceMotion
-                        ))
                         .environment(\.locale, locale(for: appState))
                 } else {
                     Color.clear
                         .forestBackground()
                 }
             }
+            .modifier(AppCabinTheme(
+                mode: appState?.settings.themeMode ?? LaunchCabin.themeMode(),
+                oledDark: appState?.settings.oledDark ?? LaunchCabin.oledDark(),
+                reduceMotion: appState?.settings.reduceMotion ?? LaunchCabin.reduceMotion()
+            ))
             .task {
                 guard appState == nil else { return }
                 // Keychain, SQLCipher key derivation and the one-time migration run off the main
@@ -50,5 +50,24 @@ struct TruckoRigApp: App {
     private func locale(for appState: AppState) -> Locale {
         _ = appState.settings.language
         return AppLocale.locale
+    }
+}
+
+/// Saved cabin, read from UserDefaults before the database opens so the first frame is not the light page.
+enum LaunchCabin {
+    private static let prefix = "truckorig.local."
+
+    static func themeMode(defaults: UserDefaults = .standard) -> AppThemeMode {
+        let key = prefix + "app_theme_mode"
+        guard defaults.object(forKey: key) != nil else { return .system }
+        return AppThemeMode.fromOrdinal(defaults.integer(forKey: key))
+    }
+
+    static func oledDark(defaults: UserDefaults = .standard) -> Bool {
+        defaults.bool(forKey: prefix + "oled_dark")
+    }
+
+    static func reduceMotion(defaults: UserDefaults = .standard) -> Bool {
+        defaults.bool(forKey: prefix + "reduce_motion")
     }
 }

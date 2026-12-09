@@ -62,6 +62,8 @@ public struct MoneyCents: Equatable, Sendable, Comparable, Hashable {
         guard value.isFinite else { return .zero }
         let sign: Int64 = value < 0 ? -1 : 1
         let scaled = abs(value) * 100
+        // Well below Int64.max. Double(Int64.max) rounds to 2^63 and can still trap.
+        guard scaled < 1e14 else { return .zero }
         let cents = Int64((scaled + 1e-8).rounded(.toNearestOrAwayFromZero))
         return MoneyCents(cents: sign * cents)
     }
