@@ -16,7 +16,7 @@ struct WeeklyGoalView: View {
     @Environment(\.horizontalSizeClass) private var sizeClass
     @State private var showPaywall = false
 
-    /// Subscription or the 14-day in-app trial (`PremiumController.isActive`, GB-74/GB-76).
+    /// Active store subscription, including its introductory free trial (`PremiumController.isActive`).
     /// Free keeps the goal, ring, amount left and the week numbers; the planning tools are teased.
     private var goalUnlocked: Bool { appState.premium.isActive }
 
