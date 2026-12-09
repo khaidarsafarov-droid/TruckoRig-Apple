@@ -53,9 +53,6 @@ final class ICloudBackupController {
 
     /// Reloads the journal after a confirmed restore.
     var onJournalRestored: (() -> Void)?
-    /// Trial start written into each upload; a restored file passes its own date back.
-    var trialStartedAtMillis: (() -> Int64?)?
-    var onTrialStartRestored: ((Int64) -> Void)?
 
     @ObservationIgnored private let store: ICloudDriveStore
     @ObservationIgnored private let prefs: ICloudBackupPrefs
@@ -274,7 +271,6 @@ final class ICloudBackupController {
         prefs.lastError = nil
         notice = .none
         onJournalRestored?()
-        if let started = report.trialStartedAt { onTrialStartRestored?(started) }
         return report
     }
 
@@ -577,8 +573,7 @@ final class ICloudBackupController {
                identity: BackupIdentityStore.standard(accountId: accountId),
                accountId: accountId,
                originDevice: UIDevice.current.model,
-               originPlatform: ICloudBackupPolicy.originPlatformIOS,
-               trialStartedAt: trialStartedAtMillis?()
+               originPlatform: ICloudBackupPolicy.originPlatformIOS
            ) {
             payload = file.data
             hasContent = true

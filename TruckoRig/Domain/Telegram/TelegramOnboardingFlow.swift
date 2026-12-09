@@ -11,7 +11,8 @@ public enum TelegramOnboardingStep: Equatable, Sendable {
 }
 
 public enum TelegramOnboardingPriceNote: Equatable, Sendable {
-    case trial(price: String)
+    /// Store introductory trial: `days` free, then `price` per month, only after the driver subscribes.
+    case trial(days: Int, price: String)
     case price(String)
 }
 
@@ -26,11 +27,16 @@ public enum TelegramOnboardingFlow {
     public static let monthlyFallback = "$4.99"
     public static let yearlyFallback = "$49.99"
 
-    /// Price line under the Premium note. The free trial is named only when the store offer
-    /// really starts with one. A missing store price falls back to the monthly list price.
-    public static func priceNote(displayPrice: String?, includesFreeTrial: Bool) -> TelegramOnboardingPriceNote {
+    /// Price line under the Premium note. The free days are the store introductory offer and are
+    /// named only when that offer is eligible. A missing store price falls back to the monthly list price.
+    public static func priceNote(
+        displayPrice: String?,
+        includesFreeTrial: Bool,
+        trialDays: Int
+    ) -> TelegramOnboardingPriceNote {
         let trimmed = displayPrice?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         let price = trimmed.isEmpty ? monthlyFallback : trimmed
-        return includesFreeTrial ? .trial(price: price) : .price(price)
+        guard includesFreeTrial else { return .price(price) }
+        return .trial(days: max(trialDays, 1), price: price)
     }
 }

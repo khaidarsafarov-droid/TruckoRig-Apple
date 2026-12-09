@@ -59,6 +59,12 @@ final class BackupDataTests: XCTestCase {
         XCTAssertThrowsError(try BackupDataCodec.decode("not-json")) { error in
             XCTAssertEqual(error as? BackupDecodeError, .corrupted)
         }
+        XCTAssertThrowsError(try BackupDataCodec.decode("{}")) { error in
+            XCTAssertEqual(error as? BackupDecodeError, .invalidFormat)
+        }
+        XCTAssertThrowsError(try BackupDataCodec.decode(#"{"foo":"bar"}"#)) { error in
+            XCTAssertEqual(error as? BackupDecodeError, .invalidFormat)
+        }
         XCTAssertThrowsError(try BackupDataCodec.decode("[]")) { error in
             XCTAssertEqual(error as? BackupDecodeError, .corrupted)
         }

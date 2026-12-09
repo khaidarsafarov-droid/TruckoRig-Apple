@@ -27,25 +27,29 @@ struct AnalyticsView: View {
     }
 
     var body: some View {
+        analytics(page)
+    }
+
+    private func analytics(_ page: AnalyticsPage) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 header
-                summarySection
+                summarySection(page)
                 if horizontalSizeClass == .regular {
                     LazyVGrid(
                         columns: [GridItem(.flexible(), spacing: 16), GridItem(.flexible(), spacing: 16)],
                         spacing: 16
                     ) {
-                        financeCard
-                        routesCard
-                        dailyCard
-                        weeklyCard
+                        financeCard(page)
+                        routesCard(page)
+                        dailyCard(page)
+                        weeklyCard(page)
                     }
                 } else {
-                    financeCard
-                    routesCard
-                    dailyCard
-                    weeklyCard
+                    financeCard(page)
+                    routesCard(page)
+                    dailyCard(page)
+                    weeklyCard(page)
                 }
             }
             .padding(.horizontal, 16)
@@ -54,7 +58,6 @@ struct AnalyticsView: View {
         .forestBackground()
         .premiumGated("premium.locked.analytics", entry: .analytics, blurred: true)
         .onAppear {
-            appState.noteTrialTrigger(.analyticsOpened)
             let parts = appState.catalog.profile?.givenAndFamilyName
             if givenName.isEmpty { givenName = parts?.given ?? "" }
             if familyName.isEmpty { familyName = parts?.family ?? "" }
@@ -152,7 +155,7 @@ struct AnalyticsView: View {
         }
     }
 
-    private var summarySection: some View {
+    private func summarySection(_ page: AnalyticsPage) -> some View {
         let summary = page.summary
         let system = appState.settings.measurementSystem
         let miles = USMoneyFormat.number(MeasurementUnits.displayDistance(summary.totalMiles, system: system))
@@ -243,7 +246,7 @@ struct AnalyticsView: View {
         }
     }
 
-    private var financeCard: some View {
+    private func financeCard(_ page: AnalyticsPage) -> some View {
         let finance = page.finance
         let system = appState.settings.measurementSystem
         return card {
@@ -290,7 +293,7 @@ struct AnalyticsView: View {
         }
     }
 
-    private var routesCard: some View {
+    private func routesCard(_ page: AnalyticsPage) -> some View {
         card {
             Text("analytics.topRoutes")
                 .font(.appHeadline)
@@ -317,7 +320,7 @@ struct AnalyticsView: View {
         }
     }
 
-    private var dailyCard: some View {
+    private func dailyCard(_ page: AnalyticsPage) -> some View {
         let maxGross = page.daily.map(\.gross).max() ?? 0
         return card {
             Text("analytics.daily")
@@ -364,7 +367,7 @@ struct AnalyticsView: View {
         }
     }
 
-    private var weeklyCard: some View {
+    private func weeklyCard(_ page: AnalyticsPage) -> some View {
         let weeks = page.weeks
         return card {
             Text("analytics.grossByWeek")
@@ -518,6 +521,9 @@ struct AnalyticsView: View {
     private func share(as format: String) {
         let labels = exportLabels()
         let system = appState.settings.measurementSystem
+        let summary = AnalyticsExportUnits.summary(page.summary, system: system)
+        let finance = AnalyticsExportUnits.finance(page.finance, system: system)
+        let weeks = AnalyticsExportUnits.weeks(page.weeks, system: system)
         let routes = page.routes.map {
             AnalyticsReportRoute(
                 label: $0.label,
@@ -531,22 +537,24 @@ struct AnalyticsView: View {
         let body: String
         if format == "csv" {
             body = AnalyticsReportBuilder.csv(
-                summary: page.summary,
-                finance: page.finance,
-                weeks: page.weeks,
+                summary: summary,
+                finance: finance,
+                weeks: weeks,
                 routes: routes,
                 days: days,
                 labels: labels
             )
         } else {
             body = AnalyticsReportBuilder.readableText(
-                summary: page.summary,
-                finance: page.finance,
-                weeks: page.weeks,
+                summary: summary,
+                finance: finance,
+                weeks: weeks,
                 routes: routes,
                 days: days,
                 labels: labels,
-                distance: { USMoneyFormat.miles($0, system: system) }
+                distance: { shown in
+                    "\(USMoneyFormat.number(shown)) \(system.distanceSymbol)"
+                }
             )
         }
         let name = AnalyticsReportBuilder.fileName(

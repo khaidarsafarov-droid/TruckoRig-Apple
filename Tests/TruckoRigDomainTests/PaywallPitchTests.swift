@@ -25,7 +25,6 @@ final class PaywallPitchTests: XCTestCase {
 
     func testFullPaywallIsSettingsAndTheFirstShow() {
         XCTAssertEqual(PaywallPresentation.forEntry(.general), .full)
-        XCTAssertEqual(PaywallPresentation.forEntry(.trialEnded), .full)
         XCTAssertEqual(PaywallPresentation.forEntry(.goal), .short)
         XCTAssertEqual(PaywallPresentation.forEntry(.export), .short)
         XCTAssertEqual(PaywallPresentation.forEntry(.scanner), .short)

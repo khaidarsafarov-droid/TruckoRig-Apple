@@ -13,10 +13,23 @@ struct RootView: View {
             .safeAreaInset(edge: .top, spacing: 0) {
                 StoreStatusBanner(
                     isEphemeral: appState.persistence.isEphemeral,
-                    recoveredFromKeyLoss: appState.persistence.recoveredFromKeyLoss
+                    recoveredFromKeyLoss: appState.persistence.recoveredFromKeyLoss,
+                    onRetry: { appState.retryJournal() },
+                    onRecover: { appState.recoverCorruptJournal() }
                 )
             }
             .id(appState.settings.language)
+            .alert(
+                "error.title",
+                isPresented: Binding(
+                    get: { appState.shareImportFailure != nil },
+                    set: { if !$0 { appState.shareImportFailure = nil } }
+                )
+            ) {
+                Button("action.ok") { appState.shareImportFailure = nil }
+            } message: {
+                Text(appState.shareImportFailure ?? "")
+            }
             .onChange(of: lockCoverShown, initial: true) { _, shown in
                 lockWindow.update(shown: shown) {
                     AnyView(
@@ -91,7 +104,6 @@ struct RootView: View {
             .onChange(of: scenePhase) { _, phase in
                 appState.telegram.noteDriverPresence(phase == .active)
                 if phase == .active {
-                    appState.noteTrialTrigger(.appOpened)
                     appState.importSharedLoads()
                     appState.scheduleReminders()
                     TelegramBackgroundRegistrar.submit()
@@ -129,26 +141,6 @@ struct RootView: View {
                 MainTabView()
             }
         }
-        // The three in-app trial touches (ReverseTrialPolicy). No sales push notifications.
-        .sheet(item: Binding(
-            get: { appState.pendingTrialTouch },
-            set: { appState.pendingTrialTouch = $0 }
-        )) { touch in
-            TrialTouchSheet(touch: touch)
-                .environment(appState)
-        }
-        .onChange(of: appState.premium.didRefresh) { _, ready in
-            if ready { appState.noteTrialTrigger(.appOpened) }
-        }
-        .onChange(of: appState.catalog.loads.count) { old, new in
-            // One more load = a save (a launch, import or restore adds many at once).
-            guard new == old + 1 else { return }
-            Task { @MainActor in
-                // Lets the editor sheet finish closing so the touch sheet can present.
-                try? await Task.sleep(nanoseconds: 700_000_000)
-                appState.noteTrialTrigger(.loadSaved)
-            }
-        }
         .modifier(WidgetRouteCover(route: presentation))
     }
 
@@ -164,10 +156,35 @@ struct RootView: View {
 struct StoreStatusBanner: View {
     let isEphemeral: Bool
     let recoveredFromKeyLoss: Bool
+    var onRetry: () -> Void = {}
+    var onRecover: () -> Void = {}
+
+    @State private var confirmRecover = false
 
     var body: some View {
         if isEphemeral {
-            banner("error.store.ephemeral", systemImage: "exclamationmark.triangle.fill")
+            VStack(alignment: .leading, spacing: 8) {
+                banner("error.store.ephemeral", systemImage: "exclamationmark.triangle.fill")
+                HStack(spacing: 12) {
+                    Button("error.store.retry", action: onRetry)
+                    Button("error.store.recover") { confirmRecover = true }
+                }
+                .font(.appCaptionMedium)
+                .foregroundStyle(Color.forestText)
+                .padding(.horizontal, 12)
+                .padding(.bottom, 8)
+            }
+            .background(Color.forestWarning.opacity(0.22))
+            .confirmationDialog(
+                "error.store.recover.title",
+                isPresented: $confirmRecover,
+                titleVisibility: .visible
+            ) {
+                Button("error.store.recover", role: .destructive, action: onRecover)
+                Button("action.cancel", role: .cancel) {}
+            } message: {
+                Text("error.store.recover.message")
+            }
         } else if recoveredFromKeyLoss {
             banner("error.store.recovered", systemImage: "icloud.and.arrow.down")
         }

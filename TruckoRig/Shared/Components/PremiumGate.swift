@@ -1,8 +1,8 @@
 import SwiftUI
 
-/// Opens a paid screen during the subscription or the 14-day in-app trial.
+/// Opens a paid screen while a store subscription is active, including its introductory free trial.
 ///
-/// After the trial, screens built from the driver's own numbers (`blurred`) stay visible under a
+/// Without one, screens built from the driver's own numbers (`blurred`) stay visible under a
 /// blur with «Посчитано по вашим N грузам — открыть в Premium»; tools without numbers show the
 /// locked pane. Android wraps the same screens in `PremiumGate`. The journal itself stays free.
 struct PremiumGateModifier: ViewModifier {
