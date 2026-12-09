@@ -34,6 +34,35 @@ final class Stage6ParityTests: XCTestCase {
         XCTAssertNil(DieselPurchaseMath.paidTotal(gallons: 0, pricePerGallon: 4, discountPricePerGallon: nil))
     }
 
+    func testDieselCommitAcceptsGallonsAndTotalWithoutAPumpPrice() {
+        let drafted = DieselPurchaseMath.commit(
+            gallons: 100,
+            pricePerGallon: 0,
+            discountPricePerGallon: 0,
+            totalCost: 389.9
+        )
+        guard case .success(let fill) = drafted else {
+            return XCTFail("expected a saved fill")
+        }
+        XCTAssertEqual(fill.totalCost, 389.9, accuracy: 0.001)
+        XCTAssertEqual(fill.pricePerGallon, 3.899, accuracy: 0.001)
+        XCTAssertNil(fill.discountPricePerGallon)
+    }
+
+    func testDieselCommitKeepsAHandEditedReceiptTotal() {
+        let drafted = DieselPurchaseMath.commit(
+            gallons: 100,
+            pricePerGallon: 3.899,
+            discountPricePerGallon: 0,
+            totalCost: 390
+        )
+        guard case .success(let fill) = drafted else {
+            return XCTFail("expected a saved fill")
+        }
+        XCTAssertEqual(fill.pricePerGallon, 3.899, accuracy: 0.001)
+        XCTAssertEqual(fill.totalCost, 390, accuracy: 0.001)
+    }
+
     func testDieselFormRejectsDiscountAboveList() {
         XCTAssertEqual(DieselFormValidation.validate(gallonsText: "", priceText: "4", discountText: ""), .gallons)
         XCTAssertEqual(DieselFormValidation.validate(gallonsText: "10", priceText: "", discountText: ""), .price)
