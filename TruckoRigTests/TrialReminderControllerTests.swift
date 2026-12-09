@@ -34,6 +34,24 @@ final class TrialReminderControllerTests: XCTestCase {
         defaults = nil
     }
 
+    func testTransactionListenerStartsBeforeTheFirstRefreshReturns() async {
+        let gateway = OrderingPremiumGateway()
+        let local = PremiumController(
+            gateway: gateway,
+            notifications: notifications,
+            store: PremiumLocalStore(defaults: defaults)
+        )
+        local.start()
+        for _ in 0..<40 where !gateway.catalogReturned {
+            try? await Task.sleep(nanoseconds: 5_000_000)
+        }
+        XCTAssertTrue(gateway.catalogReturned)
+        XCTAssertTrue(
+            gateway.updatesStartedBeforeCatalogReturned,
+            "Transaction.updates must be iterating before the first refresh returns"
+        )
+    }
+
     func testDoesNotScheduleWithoutPermission() async {
         notifications.permission = .denied
         await controller.apply(
@@ -165,6 +183,67 @@ final class TrialReminderControllerTests: XCTestCase {
             ),
             displayPrice: "$2.99"
         )
+    }
+}
+
+/// Records whether `updates()` is iterated before `loadCatalog()` returns.
+final class OrderProbe: @unchecked Sendable {
+    private let lock = NSLock()
+    private var catalogDidReturn = false
+    private var listenerBeforeReturn = false
+
+    var catalogReturned: Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        return catalogDidReturn
+    }
+
+    var updatesStartedBeforeCatalogReturned: Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        return listenerBeforeReturn
+    }
+
+    func markCatalogReturned() {
+        lock.lock()
+        catalogDidReturn = true
+        lock.unlock()
+    }
+
+    func markListenerIfCatalogPending() {
+        lock.lock()
+        if !catalogDidReturn { listenerBeforeReturn = true }
+        lock.unlock()
+    }
+}
+
+@MainActor
+final class OrderingPremiumGateway: PremiumGateway {
+    let probe = OrderProbe()
+
+    var catalogReturned: Bool { probe.catalogReturned }
+    var updatesStartedBeforeCatalogReturned: Bool { probe.updatesStartedBeforeCatalogReturned }
+
+    func loadCatalog() async throws -> PremiumCatalog {
+        try await Task.sleep(nanoseconds: 80_000_000)
+        probe.markCatalogReturned()
+        return PremiumCatalog(displayPrice: nil, includesFreeMonth: false)
+    }
+
+    func currentEntitlement() async throws -> PremiumEntitlement? { nil }
+
+    func purchase() async throws -> PremiumPurchaseOutcome { .cancelled }
+
+    func restore() async throws {}
+
+    func showManageSubscriptions() async {}
+
+    func updates() -> AsyncStream<Void> {
+        let probe = probe
+        AsyncStream { continuation in
+            probe.markListenerIfCatalogPending()
+            continuation.finish()
+        }
     }
 }
 

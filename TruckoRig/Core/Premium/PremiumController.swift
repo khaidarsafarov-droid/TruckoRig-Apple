@@ -223,10 +223,21 @@ final class PremiumController {
         guard listen == nil else { return }
         UNUserNotificationCenter.current().delegate = notificationDelegate
         listen = Task { [weak self] in
-            await self?.refresh()
             guard let self else { return }
-            for await _ in self.gateway.updates() {
+            // The transaction listener has to be running before the first catalog call returns,
+            // so an unfinished transaction can be finished without waiting on Product.products.
+            let updates = self.gateway.updates()
+            async let firstRefresh: Void = self.refresh()
+            var sawUpdate = false
+            for await _ in updates {
+                if !sawUpdate {
+                    _ = await firstRefresh
+                    sawUpdate = true
+                }
                 await self.refresh()
+            }
+            if !sawUpdate {
+                _ = await firstRefresh
             }
         }
     }
