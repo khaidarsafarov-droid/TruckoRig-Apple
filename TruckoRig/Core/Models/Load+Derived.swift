@@ -69,7 +69,8 @@ extension Load {
             destinationState: deliveries.last?.state ?? "",
             originLabel: pointA ?? pickups.first?.cityState ?? "",
             destinationLabel: pointB ?? deliveries.last?.cityState ?? "",
-            isCancelled: isCancelled
+            isCancelled: isCancelled,
+            reportingWeek: year > 0 ? WeekRef(weekNumber: weekNumber, year: year) : nil
         )
     }
 

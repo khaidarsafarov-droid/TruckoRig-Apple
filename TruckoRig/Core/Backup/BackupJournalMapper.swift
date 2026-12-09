@@ -11,6 +11,9 @@ struct BackupJournalPlan {
     /// `nil` when the file does not carry the table: the phone's rows stay.
     var miscExpenses: [MiscExpense]? = nil
     var perDiemOverrides: [PerDiemOverride]? = nil
+    /// Applied only after the journal write commits.
+    var pendingSettings: BackupAppSettings?
+    var identityBook: BackupIdentityBook = BackupIdentityBook()
 }
 
 /// iOS journal ↔ Android `BackupData`.
@@ -85,10 +88,20 @@ enum BackupJournalMapper {
         let diesel = backup.diesel.map { importDiesel($0, book: &book, now: now) }
         let tasks = backup.maintenanceTasks.map { importTask($0, book: &book) }
         let archive = backup.maintenanceArchive.map { importArchive($0, book: &book) }
-        if let incoming = backup.appSettings {
-            apply(incoming, to: settings, extra: &book.settingsExtra)
+        // Week numbers are rewritten on the rows that this file will insert. The phone's
+        // settings and identity book stay as they are until that write commits.
+        if let incoming = backup.appSettings,
+           let day = incoming.loadWeekStartDay,
+           let start = weekStart(day),
+           start != settings.weekStart {
+            let trucking = TruckingWeek(weekStart: start)
+            for load in loads {
+                load.refreshDerivedFields(week: trucking)
+            }
+            for paycheck in paychecks {
+                paycheck.refreshWeek(week: trucking)
+            }
         }
-        identity.save(book)
         return BackupJournalPlan(
             loads: loads,
             paychecks: paychecks,
@@ -99,8 +112,23 @@ enum BackupJournalMapper {
             miscExpenses: backup.miscExpenses.map { rows in rows.map(importExpense) },
             perDiemOverrides: backup.perDiemOverrides.map { rows in
                 rows.filter { !$0.date.isEmpty }.map { PerDiemOverride(isoDate: $0.date, included: $0.included) }
-            }
+            },
+            pendingSettings: backup.appSettings,
+            identityBook: book
         )
+    }
+
+    /// Writes settings and the identity book. Call only after `applyBackupJournal` commits.
+    static func commitSideEffects(
+        _ plan: BackupJournalPlan,
+        settings: AppSettings,
+        identity: BackupIdentityStore
+    ) {
+        var book = plan.identityBook
+        if let incoming = plan.pendingSettings {
+            apply(incoming, to: settings, extra: &book.settingsExtra)
+        }
+        identity.save(book)
     }
 
     // MARK: - Misc expenses

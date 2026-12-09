@@ -1,0 +1,278 @@
+import Foundation
+import Observation
+import SwiftUI
+
+/// Staged backup and the preview shown before anything is replaced.
+///
+/// Owned by `AppState`, not the settings screen. A rotation rebuilds that screen, and
+/// sending the app to the background must not drop the file or cancel a restore that
+/// already started.
+@MainActor
+@Observable
+final class BackupRestoreSession {
+
+    enum Prompt: Equatable {
+        case replace
+        case unbound
+        case foreignAccount
+        case localNewer
+    }
+
+    enum Phase: Equatable {
+        case idle
+        case prompting(Prompt)
+        case running
+    }
+
+    struct Context {
+        var database: AppDatabase
+        var settings: AppSettings
+        var identity: BackupIdentityStore
+        var media: MediaStore
+        var onReport: (BackupService.Report) -> Void
+    }
+
+    private(set) var phase: Phase = .idle
+    private(set) var loadCount = 0
+    private(set) var paycheckCount = 0
+    private(set) var dieselCount = 0
+    var statusMessage: String?
+    var errorMessage: String?
+
+    /// Kept so a test can wait for a restore that outlived the screen.
+    private(set) var restoreTask: Task<Void, Never>?
+
+    private var preview: BackupService.Preview?
+    private let stagedURL: URL
+
+    init(directory: URL? = nil) {
+        let folder = directory ?? FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
+        stagedURL = folder.appendingPathComponent("pending-restore-\(UUID().uuidString).json")
+    }
+
+    var stagedFileExists: Bool {
+        FileManager.default.fileExists(atPath: stagedURL.path)
+    }
+
+    /// Copies the picked file into the cache and shows the preview. Does not write the journal.
+    func stage(url: URL, database: AppDatabase) {
+        if case .running = phase { return }
+        do {
+            try stage(data: BackupService.read(url: url), database: database)
+        } catch {
+            fail(error)
+        }
+    }
+
+    func stage(data: Data, database: AppDatabase) {
+        if case .running = phase { return }
+        do {
+            let preview = try BackupService.preview(data: data)
+            try Data(preview.json.utf8).write(to: stagedURL, options: .atomic)
+            self.preview = preview
+            loadCount = preview.loadCount
+            paycheckCount = preview.paycheckCount
+            dieselCount = preview.dieselCount
+            phase = .prompting(try openingPrompt(preview, database: database))
+        } catch {
+            fail(error)
+        }
+    }
+
+    func continueAfterUnbound(_ context: Context) {
+        guard let preview, case .prompting(.unbound) = phase else { return }
+        advanceOrRestore(preview, context: context)
+    }
+
+    func continueAfterForeign(_ context: Context) {
+        guard let preview, case .prompting(.foreignAccount) = phase else { return }
+        advanceOrRestore(preview, context: context)
+    }
+
+    /// Replaces the journal from the staged file. A later dismissal of the dialog does not cancel it.
+    func confirm(_ context: Context) {
+        guard case .prompting = phase, let preview else { return }
+        let allowUnbound = preview.unbound
+        let allowForeign = preview.accountMismatch
+        let url = stagedURL
+        phase = .running
+        restoreTask = Task { @MainActor in
+            defer { self.restoreTask = nil }
+            do {
+                let json = try String(contentsOf: url, encoding: .utf8)
+                let report = try BackupService.restoreBackupJSON(
+                    json,
+                    into: context.database,
+                    settings: context.settings,
+                    identity: context.identity,
+                    media: context.media,
+                    allowUnboundAccount: allowUnbound,
+                    allowForeignAccount: allowForeign
+                )
+                self.finish(removing: url)
+                context.onReport(report)
+                self.statusMessage = String(
+                    localized: "settings.backup.success \(report.loads) \(report.paychecks) \(report.diesel)"
+                )
+            } catch {
+                self.finish(removing: url)
+                self.errorMessage = Self.message(for: error)
+            }
+        }
+    }
+
+    /// Closes the preview. A restore that already started keeps the staged file until it finishes.
+    func dismiss() {
+        if case .running = phase { return }
+        finish(removing: stagedURL)
+    }
+
+    private func openingPrompt(_ preview: BackupService.Preview, database: AppDatabase) throws -> Prompt {
+        if preview.unbound { return .unbound }
+        if preview.accountMismatch { return .foreignAccount }
+        if try BackupService.shouldWarnBeforeRestore(in: database, backupExportedAt: preview.exportedAt) {
+            return .localNewer
+        }
+        return .replace
+    }
+
+    private func advanceOrRestore(_ preview: BackupService.Preview, context: Context) {
+        do {
+            if try BackupService.shouldWarnBeforeRestore(
+                in: context.database,
+                backupExportedAt: preview.exportedAt
+            ) {
+                phase = .prompting(.localNewer)
+                return
+            }
+            confirm(context)
+        } catch {
+            fail(error)
+        }
+    }
+
+    private func fail(_ error: Error) {
+        finish(removing: stagedURL)
+        errorMessage = Self.message(for: error)
+    }
+
+    private func finish(removing url: URL) {
+        preview = nil
+        loadCount = 0
+        paycheckCount = 0
+        dieselCount = 0
+        phase = .idle
+        try? FileManager.default.removeItem(at: url)
+    }
+
+    private static func message(for error: Error) -> String {
+        if let failure = error as? BackupService.Failure {
+            return BackupService.userMessage(for: failure)
+        }
+        return error.localizedDescription
+    }
+}
+
+/// Dark card for the restore preview. It is ordinary view state, so a rotation does not dismiss it.
+struct BackupRestoreDialog: View {
+    var prompt: BackupRestoreSession.Prompt
+    var session: BackupRestoreSession
+    var context: BackupRestoreSession.Context
+
+    var body: some View {
+        ZStack {
+            Color.forestBackground.opacity(0.72)
+                .ignoresSafeArea()
+            VStack(alignment: .leading, spacing: 16) {
+                Text(title)
+                    .font(.appHeadline)
+                    .foregroundStyle(Color.forestText)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(message)
+                    .font(.appBody)
+                    .foregroundStyle(Color.forestTextSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                HStack(spacing: 12) {
+                    Button {
+                        session.dismiss()
+                    } label: {
+                        Text("action.cancel")
+                            .font(.appBody)
+                            .foregroundStyle(Color.forestText)
+                            .frame(maxWidth: .infinity, minHeight: 44)
+                            .background(Color.forestSurfaceMuted, in: Capsule())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("backupRestoreCancel")
+                    Button {
+                        commit()
+                    } label: {
+                        Text(actionTitle)
+                            .font(.appBodyMedium)
+                            .foregroundStyle(Color.goldOnGold)
+                            .frame(maxWidth: .infinity, minHeight: 44)
+                            .background(Color.brandGold, in: Capsule())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("backupRestoreConfirm")
+                }
+            }
+            .padding(20)
+            .background(Color.forestCard, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .padding(24)
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("backupRestorePreview")
+    }
+
+    private var title: LocalizedStringKey {
+        switch prompt {
+        case .replace, .foreignAccount, .localNewer:
+            "settings.backup.restoreTitle"
+        case .unbound:
+            "settings.backup.unboundTitle"
+        }
+    }
+
+    private var actionTitle: LocalizedStringKey {
+        switch prompt {
+        case .replace, .localNewer:
+            "settings.backup.restoreAction"
+        case .unbound:
+            "settings.backup.unboundAction"
+        case .foreignAccount:
+            "settings.backup.foreignAction"
+        }
+    }
+
+    private var message: String {
+        switch prompt {
+        case .replace:
+            previewText
+        case .unbound:
+            String(localized: "settings.backup.unbound")
+        case .foreignAccount:
+            String(localized: "settings.backup.foreignAccount")
+        case .localNewer:
+            String(localized: "settings.backup.localNewer")
+        }
+    }
+
+    private var previewText: String {
+        let loads = session.loadCount
+        let paychecks = session.paycheckCount
+        let fuel = session.dieselCount
+        return String(localized: "settings.backup.preview \(loads) \(paychecks) \(fuel)")
+    }
+
+    private func commit() {
+        switch prompt {
+        case .replace, .localNewer:
+            session.confirm(context)
+        case .unbound:
+            session.continueAfterUnbound(context)
+        case .foreignAccount:
+            session.continueAfterForeign(context)
+        }
+    }
+}

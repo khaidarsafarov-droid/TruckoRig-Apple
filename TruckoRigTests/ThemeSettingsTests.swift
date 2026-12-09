@@ -167,7 +167,9 @@ final class ThemeSettingsTests: XCTestCase {
         fresh.oledDark = false
         let json = #"{"schemaVersion":2,"version":2,"accountId":"local_dev","loads":[],"appSettings":{"themeModeOrdinal":1,"oledDark":true}}"#
         let backup = try BackupDataCodec.decode(json)
-        _ = BackupJournalMapper.importBackup(backup, settings: fresh, identity: identity)
+        let plan = BackupJournalMapper.importBackup(backup, settings: fresh, identity: identity)
+        XCTAssertFalse(fresh.oledDark)
+        BackupJournalMapper.commitSideEffects(plan, settings: fresh, identity: identity)
         XCTAssertEqual(fresh.themeMode, .light)
         XCTAssertTrue(fresh.oledDark)
         XCTAssertEqual(makeSettings().themeMode, .light)

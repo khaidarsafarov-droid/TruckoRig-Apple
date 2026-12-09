@@ -124,6 +124,7 @@ final class BackupRestoreTests: XCTestCase {
         let decoded = try BackupDataCodec.decode(BackupDataCodec.encode(remote))
         let plan = BackupJournalMapper.importBackup(decoded, settings: settings, identity: identity)
         let removed = try database.applyBackupJournal(plan)
+        BackupJournalMapper.commitSideEffects(plan, settings: settings, identity: identity)
         for photo in removed.photos {
             media.delete(fileName: photo.fileName, filePath: photo.filePath, kind: .photo)
         }
