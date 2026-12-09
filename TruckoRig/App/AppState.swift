@@ -71,6 +71,9 @@ final class AppState {
     let lock: AppLock
     let link = DeviceLink()
 
+    /// File restore preview. Outlives the settings screen across rotation and backgrounding.
+    let fileRestore = BackupRestoreSession()
+
     var selectedTab: MainTab = .journal
 
     /// Screen a widget deep link asked to open. Cleared when the cover dismisses.
