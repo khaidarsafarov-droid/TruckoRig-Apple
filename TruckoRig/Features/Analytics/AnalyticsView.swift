@@ -54,7 +54,6 @@ struct AnalyticsView: View {
         .forestBackground()
         .premiumGated("premium.locked.analytics", entry: .analytics, blurred: true)
         .onAppear {
-            appState.noteTrialTrigger(.analyticsOpened)
             let parts = appState.catalog.profile?.givenAndFamilyName
             if givenName.isEmpty { givenName = parts?.given ?? "" }
             if familyName.isEmpty { familyName = parts?.family ?? "" }
