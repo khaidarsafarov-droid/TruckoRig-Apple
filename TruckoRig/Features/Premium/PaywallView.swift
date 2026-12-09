@@ -36,6 +36,8 @@ struct PaywallView: View {
     var priceText: String?
     var includesFreeMonth: Bool
     var isLoading: Bool
+    /// True while purchase or restore is already talking to the App Store.
+    var isPurchasing: Bool = false
     var entry: PaywallEntry = .general
     /// StoreKit yearly price. `nil` hides the plan choice.
     var annualPriceText: String? = nil
@@ -55,8 +57,6 @@ struct PaywallView: View {
     var onClose: () -> Void
     /// Receives the chosen plan. Falls back to `onSubscribe` (monthly) when not set.
     var onSubscribePlan: ((PremiumPlan) -> Void)? = nil
-    /// True while purchase or restore is already talking to the App Store.
-    var isPurchasing: Bool = false
 
     @State private var observedKeyboard: CGFloat = 0
     @State private var chosenPlan: PremiumPlan?
