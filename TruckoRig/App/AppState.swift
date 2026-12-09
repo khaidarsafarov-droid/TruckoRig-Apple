@@ -174,6 +174,9 @@ final class AppState {
         telegram.onJournalChanged = { [weak self] tables in
             self?.reloadJournal(tables)
         }
+        lock.onPasscodeUnavailable = { [weak self] in
+            self?.settings.appLockEnabled = false
+        }
         icloud.onJournalRestored = { [weak self] in
             self?.reloadJournal()
         }
