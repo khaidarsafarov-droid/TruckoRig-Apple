@@ -164,6 +164,15 @@ prepare_billing_uitest() {
       rm -rf "$cache"
     fi
   done
+  # xcodebuild on the iOS 26 simulator does not copy the scheme's StoreKit file
+  # into storekitd. Drop the same file where that daemon reads it.
+  local octane
+  while IFS= read -r octane; do
+    [[ -z "$octane" ]] && continue
+    mkdir -p "$octane"
+    cp "$storekit" "$octane/Configuration.storekit"
+    echo "Seeded StoreKit configuration at $octane"
+  done < <(find "$device_root/Containers/Shared/AppGroup" -type d -path '*/Documents/Persistence/Octane/com.truckorig' 2>/dev/null || true)
 }
 
 boot_simulator "$UDID"

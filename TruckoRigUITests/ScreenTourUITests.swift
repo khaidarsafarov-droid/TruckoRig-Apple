@@ -185,10 +185,11 @@ final class ScreenTourUITests: XCTestCase {
     private func tap(_ app: XCUIApplication, _ identifier: String) {
         let element = any(app, identifier)
         XCTAssertTrue(reveal(element, in: app), "Missing \(identifier)\n\(app.debugDescription)")
-        if !element.isHittable {
-            app.swipeUp()
+        if element.isHittable {
+            element.tap()
+        } else {
+            element.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         }
-        element.tap()
     }
 
     private func any(_ app: XCUIApplication, _ identifier: String) -> XCUIElement {
