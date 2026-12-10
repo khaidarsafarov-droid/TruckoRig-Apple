@@ -100,7 +100,7 @@ final class ScreenTourUITests: XCTestCase {
             ("qa.tool.map", ["Map", "Rate map", "Карта"])
         ]
         for tool in tools {
-            openTool(app, id: tool.0, titles: tool.1)
+            UITestDriver.openTool(app, tool.0, titles: tool.1)
         }
 
         let add = any(app, "journal.addLoad")
