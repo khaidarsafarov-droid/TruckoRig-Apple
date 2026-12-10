@@ -69,6 +69,7 @@ struct ProfileView: View {
                     NavigationLink { SettingsView() } label: {
                         Label("screen.settings", systemImage: "gearshape")
                     }
+                    .accessibilityIdentifier("qa.open.settings")
                 }
                 .listRowBackground(Color.forestCard)
             }

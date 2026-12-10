@@ -560,6 +560,7 @@
 		2D05C0C61945CFE7F90AFE27 /* PaywallLayoutTests.swift */ = {isa = PBXBuildFile; fileRef = 7AEAB90FB41C740A8813A809 /* PaywallLayoutTests.swift */; };
 		300046D00DC011C923CD534B /* PeriodReportPDFTests.swift */ = {isa = PBXBuildFile; fileRef = F11A03133B521EF1294F7811 /* PeriodReportPDFTests.swift */; };
 		C16A31C292BEB0B98546A6AE /* PeriodReportShareTests.swift */ = {isa = PBXBuildFile; fileRef = CC19CF9C45F07E3A839FB5AB /* PeriodReportShareTests.swift */; };
+		46F68FCCA41D52652AECFDB1 /* ScreenCatalogScreenshotTests.swift */ = {isa = PBXBuildFile; fileRef = 83909C77615C7DCDF5FCEF33 /* ScreenCatalogScreenshotTests.swift */; };
 		B73F68E186EBA6E6366F267C /* ShareImportProcessorTests.swift */ = {isa = PBXBuildFile; fileRef = EEE124AC09734D80806413A4 /* ShareImportProcessorTests.swift */; };
 		DF83CA8EEC054906699FE39F /* SharePayloadReaderTests.swift */ = {isa = PBXBuildFile; fileRef = 350F33DB299D2A42FA86975F /* SharePayloadReaderTests.swift */; };
 		F5D582F2CBB5F45E6FC4485D /* TelegramEngineTests.swift */ = {isa = PBXBuildFile; fileRef = 58ABDAD7AE95814CAC3DEB9D /* TelegramEngineTests.swift */; };
@@ -577,6 +578,7 @@
 		B0CBF53E11D3FEA8B2A90041 /* AddLoadNotesUITests.swift */ = {isa = PBXBuildFile; fileRef = 47D50E1D4AF8308CD5BD8328 /* AddLoadNotesUITests.swift */; };
 		EB0806B66A00C96C1C6D4FA0 /* BillingUITests.swift */ = {isa = PBXBuildFile; fileRef = DE12E9A2936866417EC6CEAA /* BillingUITests.swift */; };
 		A9A5EFE6FD69DB339C20C88F /* SaveLoadUITests.swift */ = {isa = PBXBuildFile; fileRef = D135338696325A080395E7BB /* SaveLoadUITests.swift */; };
+		9E7440A7090DFCA0F3E26BC2 /* ScreenTourUITests.swift */ = {isa = PBXBuildFile; fileRef = 9D137729D4B89C21C2D4F068 /* ScreenTourUITests.swift */; };
 		F142BC8232520AC9CB344823 /* UITestLaunch.swift */ = {isa = PBXBuildFile; fileRef = A9C8223763F5A332C63B60F2 /* UITestLaunch.swift */; };
 		00154E3F2CC001738ADA9AB1 /* PremiumUITests.storekit */ = {isa = PBXBuildFile; fileRef = F0AFD7EDF9235EB03E0D1358 /* PremiumUITests.storekit */; };
 		109E7A66906193EF84584997 /* GRDB in Frameworks */ = {isa = PBXBuildFile; productRef = 1B12FA89457B475550D08A7A /* GRDB */; };
@@ -1013,6 +1015,7 @@
 		7AEAB90FB41C740A8813A809 /* PaywallLayoutTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PaywallLayoutTests.swift"; sourceTree = "<group>"; };
 		F11A03133B521EF1294F7811 /* PeriodReportPDFTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PeriodReportPDFTests.swift"; sourceTree = "<group>"; };
 		CC19CF9C45F07E3A839FB5AB /* PeriodReportShareTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PeriodReportShareTests.swift"; sourceTree = "<group>"; };
+		83909C77615C7DCDF5FCEF33 /* ScreenCatalogScreenshotTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ScreenCatalogScreenshotTests.swift"; sourceTree = "<group>"; };
 		EEE124AC09734D80806413A4 /* ShareImportProcessorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ShareImportProcessorTests.swift"; sourceTree = "<group>"; };
 		350F33DB299D2A42FA86975F /* SharePayloadReaderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SharePayloadReaderTests.swift"; sourceTree = "<group>"; };
 		58ABDAD7AE95814CAC3DEB9D /* TelegramEngineTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TelegramEngineTests.swift"; sourceTree = "<group>"; };
@@ -1026,6 +1029,7 @@
 		DE12E9A2936866417EC6CEAA /* BillingUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "BillingUITests.swift"; sourceTree = "<group>"; };
 		F0AFD7EDF9235EB03E0D1358 /* PremiumUITests.storekit */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "PremiumUITests.storekit"; sourceTree = "<group>"; };
 		D135338696325A080395E7BB /* SaveLoadUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SaveLoadUITests.swift"; sourceTree = "<group>"; };
+		9D137729D4B89C21C2D4F068 /* ScreenTourUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ScreenTourUITests.swift"; sourceTree = "<group>"; };
 		3D08B4495962CCBD862A7377 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "Info.plist"; sourceTree = "<group>"; };
 		36EEC8C9B9960C1F23E20838 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "PrivacyInfo.xcprivacy"; sourceTree = "<group>"; };
 		2B7BAA61007F68480C7DE32B /* TruckoRigWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "TruckoRigWidget.entitlements"; sourceTree = "<group>"; };
@@ -2097,6 +2101,7 @@
 				7AEAB90FB41C740A8813A809 /* PaywallLayoutTests.swift */,
 				F11A03133B521EF1294F7811 /* PeriodReportPDFTests.swift */,
 				CC19CF9C45F07E3A839FB5AB /* PeriodReportShareTests.swift */,
+				83909C77615C7DCDF5FCEF33 /* ScreenCatalogScreenshotTests.swift */,
 				EEE124AC09734D80806413A4 /* ShareImportProcessorTests.swift */,
 				350F33DB299D2A42FA86975F /* SharePayloadReaderTests.swift */,
 				58ABDAD7AE95814CAC3DEB9D /* TelegramEngineTests.swift */,
@@ -2129,6 +2134,7 @@
 				DE12E9A2936866417EC6CEAA /* BillingUITests.swift */,
 				F0AFD7EDF9235EB03E0D1358 /* PremiumUITests.storekit */,
 				D135338696325A080395E7BB /* SaveLoadUITests.swift */,
+				9D137729D4B89C21C2D4F068 /* ScreenTourUITests.swift */,
 			);
 			path = "TruckoRigUITests";
 			sourceTree = "<group>";
@@ -2923,6 +2929,7 @@
 				2D05C0C61945CFE7F90AFE27 /* PaywallLayoutTests.swift */,
 				300046D00DC011C923CD534B /* PeriodReportPDFTests.swift */,
 				C16A31C292BEB0B98546A6AE /* PeriodReportShareTests.swift */,
+				46F68FCCA41D52652AECFDB1 /* ScreenCatalogScreenshotTests.swift */,
 				B73F68E186EBA6E6366F267C /* ShareImportProcessorTests.swift */,
 				DF83CA8EEC054906699FE39F /* SharePayloadReaderTests.swift */,
 				F5D582F2CBB5F45E6FC4485D /* TelegramEngineTests.swift */,
@@ -2942,6 +2949,7 @@
 				B0CBF53E11D3FEA8B2A90041 /* AddLoadNotesUITests.swift */,
 				EB0806B66A00C96C1C6D4FA0 /* BillingUITests.swift */,
 				A9A5EFE6FD69DB339C20C88F /* SaveLoadUITests.swift */,
+				9E7440A7090DFCA0F3E26BC2 /* ScreenTourUITests.swift */,
 				F142BC8232520AC9CB344823 /* UITestLaunch.swift */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

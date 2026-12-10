@@ -274,8 +274,11 @@ struct SettingsView: View {
 
             Section("settings.more") {
                 NavigationLink { PrivacyView() } label: { Label("screen.privacy", systemImage: "lock") }
+                    .accessibilityIdentifier("qa.settings.privacy")
                 NavigationLink { AboutView() } label: { Label("screen.about", systemImage: "info.circle") }
+                    .accessibilityIdentifier("qa.settings.about")
                 NavigationLink { ImprovementFeedbackView() } label: { Label("improve.title", systemImage: "envelope") }
+                    .accessibilityIdentifier("qa.settings.feedback")
                 ShareLink(
                     item: Self.shareAppText,
                     subject: Text("settings.shareApp.chooser"),

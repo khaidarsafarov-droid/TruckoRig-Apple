@@ -38,7 +38,7 @@ final class BillingUITests: XCTestCase {
         }
         app.launch()
 
-        let profile = tab(app, id: "tab.profile", labels: ["Profile", "Профиль", "Perfil", "Profil"])
+        let profile = tab(app, id: "qa.tab.profile", labels: ["Profile", "Профиль", "Perfil", "Profil"])
         XCTAssertTrue(profile.waitForExistence(timeout: 20), app.debugDescription)
         profile.tap()
 

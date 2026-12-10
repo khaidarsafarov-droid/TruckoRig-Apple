@@ -84,6 +84,7 @@ struct MonthWeekPickerSheet: View {
                     }
                     spillNote
                     SoftButton(title: "journal.calendar.close") { dismiss() }
+                        .accessibilityIdentifier("qa.calendar.close")
                         .padding(.top, 8)
                 }
                 .padding(Spacing.section)

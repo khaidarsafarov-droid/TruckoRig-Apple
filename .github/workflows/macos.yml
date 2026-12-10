@@ -124,6 +124,15 @@ jobs:
             echo "No goal percent screenshots in the app container"
             echo "container=${container:-missing}"
           fi
+          qa="$RUNNER_TEMP/qa-screens"
+          mkdir -p "$qa"
+          if [[ -n "${container}" && -d "${container}/Documents/qa-screens" ]]; then
+            cp -R "${container}/Documents/qa-screens/." "$qa/"
+            echo "Copied light-theme screen catalog"
+            find "$qa" -type f -print
+          else
+            echo "No qa-screens in the app container"
+          fi
 
       - name: UI tests on iPhone
         run: |
@@ -151,4 +160,12 @@ jobs:
         with:
           name: goal-percent-shots
           path: ${{ runner.temp }}/goal-percent-shots
+          if-no-files-found: warn
+
+      - name: Upload light-theme screen catalog
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: qa-screens
+          path: ${{ runner.temp }}/qa-screens
           if-no-files-found: warn

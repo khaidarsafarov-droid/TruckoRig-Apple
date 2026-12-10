@@ -411,11 +411,11 @@ struct JournalView: View {
             }
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
-                    dateChip("journal.filter.all", .all)
-                    dateChip("journal.filter.today", .today)
-                    dateChip("journal.filter.thisWeek", .thisWeek)
-                    dateChip("journal.filter.onDate", .onDate)
-                    dateChip("journal.filter.range", .dateRange)
+                    dateChip("journal.filter.all", .all, id: "qa.filter.all")
+                    dateChip("journal.filter.today", .today, id: "qa.filter.today")
+                    dateChip("journal.filter.thisWeek", .thisWeek, id: "qa.filter.week")
+                    dateChip("journal.filter.onDate", .onDate, id: "qa.filter.date")
+                    dateChip("journal.filter.range", .dateRange, id: "qa.filter.range")
                     monthChip
                 }
             }
@@ -461,7 +461,11 @@ struct JournalView: View {
         Array(Set(loads.map(\.year))).sorted()
     }
 
-    private func dateChip(_ key: LocalizedStringKey, _ filter: JournalViewModel.Filter) -> some View {
+    private func dateChip(
+        _ key: LocalizedStringKey,
+        _ filter: JournalViewModel.Filter,
+        id: String
+    ) -> some View {
         let selected = viewModel.filter == filter
         return Button {
             viewModel.filter = filter
@@ -472,9 +476,13 @@ struct JournalView: View {
                 .padding(.horizontal, 12)
                 .padding(.vertical, 8)
                 .foregroundStyle(selected ? Color.forestOnPrimary : Color.forestText)
-                .background(selected ? AnyShapeStyle(Color.forestPrimary) : AnyShapeStyle(Color.forestSurfaceMuted), in: Capsule())
+                .background(
+                    selected ? AnyShapeStyle(Color.forestPrimary) : AnyShapeStyle(Color.forestSurfaceMuted),
+                    in: Capsule()
+                )
         }
         .buttonStyle(.plain)
+        .accessibilityIdentifier(id)
     }
 
     private var journalSearch: some View {

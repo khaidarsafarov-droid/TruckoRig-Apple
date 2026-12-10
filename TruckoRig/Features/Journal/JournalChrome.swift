@@ -16,7 +16,12 @@ struct JournalHomeHeader: View {
                 if showsTools {
                     JournalToolsMenu(onTool: onTool)
                 }
-                headerButton("magnifyingglass", label: "home.cd.search", action: onSearch)
+                headerButton(
+                    "magnifyingglass",
+                    label: "home.cd.search",
+                    identifier: "qa.journal.search",
+                    action: onSearch
+                )
             }
 
             Text("home.brand")
@@ -240,8 +245,18 @@ struct JournalLoadCard: View {
                         .minimumScaleFactor(0.6)
                     Spacer(minLength: 8)
                     HStack(spacing: 4) {
-                        iconButton("camera", label: "load.card.camera", action: onCamera)
-                        iconButton("doc.viewfinder", label: "load.card.scanner", action: onScan)
+                        iconButton(
+                            "camera",
+                            label: "load.card.camera",
+                            identifier: "qa.load.camera",
+                            action: onCamera
+                        )
+                        iconButton(
+                            "doc.viewfinder",
+                            label: "load.card.scanner",
+                            identifier: "qa.load.scanner",
+                            action: onScan
+                        )
                     }
                 }
                 if appState.highlightedLoadIDs.contains(load.id) {
@@ -423,7 +438,12 @@ struct JournalLoadCard: View {
         }
     }
 
-    private func iconButton(_ symbol: String, label: LocalizedStringKey, action: @escaping () -> Void) -> some View {
+    private func iconButton(
+        _ symbol: String,
+        label: LocalizedStringKey,
+        identifier: String,
+        action: @escaping () -> Void
+    ) -> some View {
         Button(action: action) {
             Image(systemName: symbol)
                 .font(.system(size: 16, weight: .medium))
@@ -434,6 +454,7 @@ struct JournalLoadCard: View {
         }
         .buttonStyle(.borderless)
         .accessibilityLabel(label)
+        .accessibilityIdentifier(identifier)
     }
 }
 

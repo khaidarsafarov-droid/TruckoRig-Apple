@@ -72,6 +72,7 @@ struct LoadCalendarSheet: View {
                         .foregroundStyle(Color.forestText)
                         .frame(maxWidth: .infinity)
                         SoftButton(title: "journal.calendar.close") { dismiss() }
+                            .accessibilityIdentifier("qa.calendar.close")
                     }
                     .padding(.top, 8)
                 }
