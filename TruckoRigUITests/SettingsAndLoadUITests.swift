@@ -21,6 +21,15 @@ final class SettingsAndLoadUITests: XCTestCase {
         XCTAssertTrue(UITestDriver.waitForText(app, "8,000") || UITestDriver.waitForText(app, "8000"))
 
         app.tabBars.buttons["Profile"].tap()
+        let inactive = UITestDriver.any(app, "profile.premium.inactive")
+        if inactive.waitForExistence(timeout: 6) {
+            inactive.tap()
+            let subscribe = UITestDriver.any(app, "paywall.subscribe")
+            if subscribe.waitForExistence(timeout: 8) {
+                UITestDriver.press(app, subscribe)
+            }
+            _ = UITestDriver.any(app, "profile.premium.active").waitForExistence(timeout: 12)
+        }
         let backup = app.staticTexts["Backup"].firstMatch
         XCTAssertTrue(backup.waitForExistence(timeout: 8), app.debugDescription)
         backup.tap()
