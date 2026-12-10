@@ -21,7 +21,14 @@ final class SettingsAndLoadUITests: XCTestCase {
         XCTAssertTrue(UITestDriver.waitForText(app, "8,000") || UITestDriver.waitForText(app, "8000"))
 
         app.tabBars.buttons["Profile"].tap()
-        UITestDriver.tap(app, "qa.profile.backup")
+        let backup = app.buttons["Backup"].firstMatch
+        XCTAssertTrue(backup.waitForExistence(timeout: 8), app.debugDescription)
+        if backup.isHittable {
+            backup.tap()
+        } else {
+            UITestDriver.press(app, backup)
+        }
+        XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 8), app.debugDescription)
         UITestDriver.tap(app, "qa.theme.dark")
         UITestDriver.tap(app, "qa.theme.light")
         UITestDriver.tap(app, "qa.theme.system")
