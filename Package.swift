@@ -19,7 +19,10 @@ let package = Package(
             name: "TruckoRigDomainTests",
             dependencies: ["TruckoRigDomain"],
             path: "Tests/TruckoRigDomainTests",
-            resources: [.copy("Resources/ratecon-corpus")]
+            resources: [
+                .copy("Resources/ratecon-corpus"),
+                .copy("Resources/parser-corpus"),
+            ]
         ),
     ]
 )

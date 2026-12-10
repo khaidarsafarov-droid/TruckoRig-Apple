@@ -30,7 +30,9 @@ enum MultilingualDate {
     private static let dot = Rx("(?<![\\d$.,])(\\d{2})\\.(\\d{2})(?:\\.(\\d{4}|\\d{2}))?(?![\\d.])")
 
     private static let monthNames = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"]
-    private static let monthWord = "(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\\.?"
+    /// Exact English names. The old `[a-z]*` tail read `janitor` as January.
+    private static let monthWord = "(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|" +
+        "aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\\.?"
     /// `Dec 3`, `Dec 23, 2026`; a following `10:45` is a time, not a year.
     private static let monthDay = Rx("\(letters)\(monthWord)\\s+(\\d{1,2})(?:,?\\s+(\\d{4}))?(?![\\d:])")
     /// `23 Oct 2026`, `3 December`.
@@ -82,18 +84,23 @@ enum MultilingualDate {
     private static func monthNameHits(_ text: String, today: ParserDay) -> [Hit] {
         var hits: [Hit] = []
         for m in monthDay.matches(in: text) {
-            guard let month = monthNames.firstIndex(of: m.groupOrEmpty(1).lowercased()),
+            guard let month = monthNumber(m.groupOrEmpty(1)),
                   let day = Int(m.groupOrEmpty(2)),
-                  let date = dateOf(today, month + 1, day, m.groupOrEmpty(3)) else { continue }
+                  let date = dateOf(today, month, day, m.groupOrEmpty(3)) else { continue }
             hits.append((0, m.range.lowerBound, date))
         }
         for m in dayMonth.matches(in: text) {
-            guard let month = monthNames.firstIndex(of: m.groupOrEmpty(2).lowercased()),
+            guard let month = monthNumber(m.groupOrEmpty(2)),
                   let day = Int(m.groupOrEmpty(1)),
-                  let date = dateOf(today, month + 1, day, m.groupOrEmpty(3)) else { continue }
+                  let date = dateOf(today, month, day, m.groupOrEmpty(3)) else { continue }
             hits.append((0, m.range.lowerBound, date))
         }
         return hits
+    }
+
+    private static func monthNumber(_ word: String) -> Int? {
+        let stem = String(word.lowercased().filter(\.isLetter).prefix(3))
+        return monthNames.firstIndex(of: stem).map { $0 + 1 }
     }
 
     private static func dateOf(_ today: ParserDay, _ month: Int, _ day: Int, _ yearText: String) -> ParserDay? {
@@ -101,6 +108,10 @@ enum MultilingualDate {
             return ParserDay(year: year < 100 ? year + 2000 : year, month: month, day: day)
         }
         guard let thisYear = ParserDay(year: today.year, month: month, day: day) else { return nil }
+        // A December date pasted in January is the year that just ended, not next December.
+        if today.month == 1, month == 12, thisYear > today {
+            return ParserDay(year: today.year - 1, month: month, day: day)
+        }
         if thisYear < today.adding(days: -staleDays) {
             return ParserDay(year: today.year + 1, month: month, day: day)
         }
