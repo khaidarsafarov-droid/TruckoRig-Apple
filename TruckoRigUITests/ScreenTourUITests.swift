@@ -192,6 +192,13 @@ final class ScreenTourUITests: XCTestCase {
     private func tap(_ app: XCUIApplication, _ identifier: String) {
         let element = any(app, identifier)
         XCTAssertTrue(reveal(element, in: app), "Missing \(identifier)\n\(app.debugDescription)")
+        for _ in 0..<4 where !element.isHittable {
+            app.swipeUp()
+        }
+        if element.isHittable {
+            element.tap()
+            return
+        }
         UITestDriver.press(app, element)
     }
 

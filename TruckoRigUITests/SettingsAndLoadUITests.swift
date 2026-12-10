@@ -31,10 +31,12 @@ final class SettingsAndLoadUITests: XCTestCase {
         family.tap()
         family.typeText("DRIVER")
         UITestDriver.tap(app, "qa.profile.save")
-        if app.navigationBars["Edit profile"].waitForExistence(timeout: 2) {
-            let top = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.25))
-            let bottom = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.95))
-            top.press(forDuration: 0.05, thenDragTo: bottom)
+        let editor = app.navigationBars["Edit profile"]
+        if editor.waitForExistence(timeout: 2) {
+            let leading = editor.buttons.allElementsBoundByIndex.first { $0.frame.minX < 80 }
+            if let leading {
+                leading.tap()
+            }
         }
         XCTAssertTrue(UITestDriver.waitForText(app, "QA"), app.debugDescription)
 
@@ -47,10 +49,10 @@ final class SettingsAndLoadUITests: XCTestCase {
         UITestDriver.tap(app, "qa.settings.language")
         choose(app, "English")
         backToSettings(app)
-        UITestDriver.tap(app, "qa.settings.weekStart")
+        openPicker(app, "qa.settings.weekStart", label: "Week starts on")
         choose(app, "Sunday")
         backToSettings(app)
-        UITestDriver.tap(app, "qa.settings.dieselWeek")
+        openPicker(app, "qa.settings.dieselWeek", label: "Diesel week starts")
         choose(app, "Monday")
         backToSettings(app)
         let rpm = UITestDriver.field(app, "qa.settings.rpmMin")
@@ -152,6 +154,17 @@ final class SettingsAndLoadUITests: XCTestCase {
         let control = UITestDriver.any(app, identifier)
         XCTAssertTrue(UITestDriver.reveal(control, in: app), app.debugDescription)
         control.tap()
+    }
+
+    private func openPicker(_ app: XCUIApplication, _ identifier: String, label: String) {
+        let control = UITestDriver.any(app, identifier)
+        if control.waitForExistence(timeout: 2) {
+            UITestDriver.press(app, control)
+            return
+        }
+        let row = app.staticTexts[label].firstMatch
+        XCTAssertTrue(UITestDriver.reveal(row, in: app), app.debugDescription)
+        UITestDriver.press(app, row)
     }
 
     private func choose(_ app: XCUIApplication, _ label: String) {
