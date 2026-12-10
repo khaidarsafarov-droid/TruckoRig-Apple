@@ -84,6 +84,7 @@ struct JournalToolScreen: View {
 
     var body: some View {
         screen
+            .navigationTitle(tool.title)
             .toolbar(.visible, for: .navigationBar)
     }
 
