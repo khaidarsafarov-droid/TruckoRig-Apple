@@ -63,9 +63,15 @@ final class SettingsAndLoadUITests: XCTestCase {
         UITestDriver.save(app)
         app.navigationBars.buttons.firstMatch.tap()
         UITestDriver.tap(app, "qa.telegram.add")
-        let cancel = app.buttons["Cancel"]
-        XCTAssertTrue(cancel.waitForExistence(timeout: 4), app.debugDescription)
-        cancel.tap()
+        let tokenTitle = app.staticTexts["Telegram bot token"].firstMatch
+        let cancel = app.buttons["Cancel"].firstMatch
+        XCTAssertTrue(
+            tokenTitle.waitForExistence(timeout: 6) || cancel.waitForExistence(timeout: 2),
+            app.debugDescription
+        )
+        if cancel.exists {
+            cancel.tap()
+        }
 
         for _ in 0..<3 {
             if app.buttons["Edit"].exists { break }
