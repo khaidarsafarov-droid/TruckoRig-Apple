@@ -26,7 +26,13 @@ enum UITestDriver {
     }
 
     static func any(_ app: XCUIApplication, _ identifier: String) -> XCUIElement {
-        app.descendants(matching: .any)[identifier]
+        app.descendants(matching: .any).matching(identifier: identifier).firstMatch
+    }
+
+    static func field(_ app: XCUIApplication, _ identifier: String) -> XCUIElement {
+        let typed = app.textFields.matching(identifier: identifier).firstMatch
+        if typed.exists { return typed }
+        return any(app, identifier)
     }
 
     static func tap(_ app: XCUIApplication, _ identifier: String, file: StaticString = #filePath, line: UInt = #line) {
@@ -75,12 +81,12 @@ enum UITestDriver {
     }
 
     static func typeDigits(_ field: XCUIElement, _ digits: String, in app: XCUIApplication) {
-        field.tap()
+        focus(field)
         field.typeText(digits)
         let value = (field.value as? String) ?? ""
         if value.filter(\.isNumber).contains(digits) { return }
         for character in digits {
-            let key = app.keys[String(character)]
+            let key = app.keys[String(character)].firstMatch
             if key.waitForExistence(timeout: 2) {
                 key.tap()
             }
@@ -88,9 +94,9 @@ enum UITestDriver {
     }
 
     static func replaceText(_ field: XCUIElement, _ text: String, in app: XCUIApplication) {
-        field.tap()
+        focus(field)
         field.press(forDuration: 1.1)
-        let selectAll = app.menuItems["Select All"]
+        let selectAll = app.menuItems["Select All"].firstMatch
         if selectAll.waitForExistence(timeout: 2) {
             selectAll.tap()
         }
@@ -98,12 +104,24 @@ enum UITestDriver {
     }
 
     static func save(_ app: XCUIApplication) {
-        let button = any(app, "qa.form.save")
+        let button = app.buttons.matching(identifier: "qa.form.save").firstMatch
         XCTAssertTrue(button.waitForExistence(timeout: 6), app.debugDescription)
         let enabled = NSPredicate(format: "isEnabled == true")
         let expectation = XCTNSPredicateExpectation(predicate: enabled, object: button)
         XCTAssertEqual(XCTWaiter().wait(for: [expectation], timeout: 8), .completed, app.debugDescription)
-        button.tap()
+        if button.isHittable {
+            button.tap()
+        } else {
+            button.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        }
+    }
+
+    private static func focus(_ field: XCUIElement) {
+        if field.isHittable {
+            field.tap()
+            return
+        }
+        field.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
     }
 
     static func contains(_ app: XCUIApplication, _ text: String) -> Bool {
@@ -124,7 +142,7 @@ enum UITestDriver {
         let row = any(app, identifier)
         XCTAssertTrue(row.waitForExistence(timeout: 6), app.debugDescription)
         row.swipeLeft()
-        let delete = app.buttons["Delete"]
+        let delete = app.buttons["Delete"].firstMatch
         XCTAssertTrue(delete.waitForExistence(timeout: 4), app.debugDescription)
         delete.tap()
     }

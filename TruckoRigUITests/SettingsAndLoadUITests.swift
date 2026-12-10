@@ -12,7 +12,7 @@ final class SettingsAndLoadUITests: XCTestCase {
         XCTAssertTrue(goal.waitForExistence(timeout: 15), app.debugDescription)
         goal.tap()
         UITestDriver.tap(app, "qa.goal.edit")
-        let amount = app.textFields["qa.goal.amount"]
+        let amount = UITestDriver.field(app, "qa.goal.amount")
         XCTAssertTrue(amount.waitForExistence(timeout: 6), app.debugDescription)
         UITestDriver.replaceText(amount, "8000", in: app)
         let nudges = app.switches.firstMatch
@@ -24,10 +24,10 @@ final class SettingsAndLoadUITests: XCTestCase {
         let edit = app.buttons["Edit"]
         XCTAssertTrue(edit.waitForExistence(timeout: 6), app.debugDescription)
         edit.tap()
-        let given = app.textFields["qa.profile.given"]
+        let given = UITestDriver.field(app, "qa.profile.given")
         XCTAssertTrue(given.waitForExistence(timeout: 6), app.debugDescription)
         UITestDriver.replaceText(given, "QA", in: app)
-        let family = app.textFields["qa.profile.family"]
+        let family = UITestDriver.field(app, "qa.profile.family")
         family.tap()
         family.typeText("DRIVER")
         UITestDriver.tap(app, "qa.profile.save")
@@ -45,7 +45,7 @@ final class SettingsAndLoadUITests: XCTestCase {
         if app.buttons["Sunday"].waitForExistence(timeout: 2) { app.buttons["Sunday"].tap() }
         UITestDriver.tap(app, "qa.settings.dieselWeek")
         if app.buttons["Monday"].waitForExistence(timeout: 2) { app.buttons["Monday"].tap() }
-        let rpm = app.textFields["qa.settings.rpmMin"]
+        let rpm = UITestDriver.field(app, "qa.settings.rpmMin")
         if UITestDriver.reveal(rpm, in: app) {
             UITestDriver.typeDigits(rpm, "2", in: app)
         }
@@ -71,41 +71,57 @@ final class SettingsAndLoadUITests: XCTestCase {
         let add = UITestDriver.any(app, "journal.addLoad")
         XCTAssertTrue(add.waitForExistence(timeout: 15), app.debugDescription)
         add.tap()
-        let trip = app.textFields["addLoad.tripId"]
+        let trip = UITestDriver.field(app, "addLoad.tripId")
         XCTAssertTrue(trip.waitForExistence(timeout: 8), app.debugDescription)
         trip.tap()
         trip.typeText("QADETAIL")
-        UITestDriver.typeDigits(app.textFields["addLoad.rate"], "900", in: app)
-        UITestDriver.typeDigits(app.textFields["addLoad.miles"], "300", in: app)
-        let save = app.buttons["addLoad.save"]
+        UITestDriver.typeDigits(UITestDriver.field(app, "addLoad.rate"), "900", in: app)
+        UITestDriver.typeDigits(UITestDriver.field(app, "addLoad.miles"), "300", in: app)
+        let save = app.buttons["addLoad.save"].firstMatch
         let enabled = NSPredicate(format: "isEnabled == true")
         let ready = XCTNSPredicateExpectation(predicate: enabled, object: save)
         XCTAssertEqual(XCTWaiter().wait(for: [ready], timeout: 8), .completed, app.debugDescription)
         save.tap()
         XCTAssertTrue(UITestDriver.waitForText(app, "QADETAIL"), app.debugDescription)
-        app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "QADETAIL")).firstMatch.tap()
 
-        for chip in ["uitest.chip.miles", "uitest.chip.deadhead", "uitest.chip.finish", "uitest.chip.dispute"] {
-            UITestDriver.tap(app, chip)
-            let cancel = app.buttons["Cancel"]
-            XCTAssertTrue(cancel.waitForExistence(timeout: 6), app.debugDescription)
-            cancel.tap()
-        }
-        UITestDriver.tap(app, "qa.load.camera")
-        if UITestDriver.any(app, "qa.camera.library").waitForExistence(timeout: 4)
-            || app.buttons["Photo library"].waitForExistence(timeout: 2) {
-            if app.buttons["Photo library"].exists { app.buttons["Photo library"].tap() }
+        let camera = UITestDriver.any(app, "qa.load.camera")
+        if camera.waitForExistence(timeout: 4) {
+            if camera.isHittable {
+                camera.tap()
+            } else {
+                camera.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+            }
+            if app.buttons["Photo library"].firstMatch.waitForExistence(timeout: 2) {
+                app.buttons["Photo library"].firstMatch.tap()
+            }
             if UITestDriver.any(app, "qa.camera.done").waitForExistence(timeout: 4) {
                 UITestDriver.tap(app, "qa.camera.done")
             }
+            if app.buttons["Cancel"].firstMatch.exists { app.buttons["Cancel"].firstMatch.tap() }
         }
-        if app.buttons["Cancel"].exists { app.buttons["Cancel"].tap() }
+
+        let link = app.links.matching(NSPredicate(format: "label CONTAINS %@", "QADETAIL")).firstMatch
+        if link.waitForExistence(timeout: 4) {
+            link.tap()
+        } else {
+            app.descendants(matching: .any)
+                .matching(NSPredicate(format: "label CONTAINS %@", "QADETAIL"))
+                .firstMatch
+                .tap()
+        }
+
+        for chip in ["uitest.chip.miles", "uitest.chip.deadhead", "uitest.chip.finish", "uitest.chip.dispute"] {
+            UITestDriver.tap(app, chip)
+            let cancel = app.buttons["Cancel"].firstMatch
+            XCTAssertTrue(cancel.waitForExistence(timeout: 6), app.debugDescription)
+            cancel.tap()
+        }
 
         UITestDriver.tap(app, "qa.load.more")
-        let delete = app.buttons["Delete"]
+        let delete = app.buttons["Delete"].firstMatch
         XCTAssertTrue(delete.waitForExistence(timeout: 4), app.debugDescription)
         delete.tap()
-        let confirm = app.buttons["Delete"]
+        let confirm = app.buttons["Delete"].firstMatch
         if confirm.waitForExistence(timeout: 3) { confirm.tap() }
         XCTAssertFalse(UITestDriver.waitForText(app, "QADETAIL", timeout: 3))
     }
@@ -118,11 +134,11 @@ final class SettingsAndLoadUITests: XCTestCase {
         XCTAssertTrue(UITestDriver.any(skipped, "journal.addLoad").waitForExistence(timeout: 8))
 
         let app = UITestDriver.launch(self, onboarding: true)
-        let given = app.textFields["qa.onboard.given"]
+        let given = UITestDriver.field(app, "qa.onboard.given")
         XCTAssertTrue(given.waitForExistence(timeout: 8), app.debugDescription)
         given.tap()
         given.typeText("Sam")
-        let family = app.textFields["qa.onboard.family"]
+        let family = UITestDriver.field(app, "qa.onboard.family")
         family.tap()
         family.typeText("Haul")
         app.buttons["Continue"].tap()
@@ -145,7 +161,7 @@ final class ZDeleteAllDataUITests: XCTestCase {
         let app = UITestDriver.launch(self)
         UITestDriver.openTool(app, "qa.tool.paycheck", titles: ["Paychecks", "Зарплата"])
         UITestDriver.tap(app, "qa.paycheck.add")
-        let amount = app.textFields["qa.paycheck.amount"]
+        let amount = UITestDriver.field(app, "qa.paycheck.amount")
         XCTAssertTrue(amount.waitForExistence(timeout: 6), app.debugDescription)
         UITestDriver.typeDigits(amount, "11", in: app)
         UITestDriver.save(app)

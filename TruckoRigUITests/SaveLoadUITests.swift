@@ -32,16 +32,16 @@ final class SaveLoadUITests: XCTestCase {
         XCTAssertTrue(addLoad.waitForExistence(timeout: 8), app.debugDescription)
         addLoad.tap()
 
-        let trip = app.textFields["addLoad.tripId"]
+        let trip = UITestDriver.field(app, "addLoad.tripId")
         XCTAssertTrue(reveal(trip, in: app), "Trip ID was not on the add-load sheet.\n\(app.debugDescription)")
         trip.tap()
         trip.typeText("UITESTLOAD1")
 
-        let rate = app.textFields["addLoad.rate"]
+        let rate = UITestDriver.field(app, "addLoad.rate")
         XCTAssertTrue(reveal(rate, in: app), app.debugDescription)
         typeDigits(rate, "1500", in: app)
 
-        let miles = app.textFields["addLoad.miles"]
+        let miles = UITestDriver.field(app, "addLoad.miles")
         XCTAssertTrue(reveal(miles, in: app), app.debugDescription)
         typeDigits(miles, "400", in: app)
 

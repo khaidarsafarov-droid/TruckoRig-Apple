@@ -35,11 +35,15 @@ final class ScreenTourUITests: XCTestCase {
         journal.tap()
 
         tap(app, "qa.journal.search")
-        let search = app.textFields["qa.journal.query"]
+        let search = UITestDriver.field(app, "qa.journal.query")
         if search.waitForExistence(timeout: 4) {
-            search.tap()
+            if search.isHittable {
+                search.tap()
+            } else {
+                search.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+            }
             search.typeText("qa")
-            let done = app.keyboards.buttons["Search"]
+            let done = app.keyboards.buttons["Search"].firstMatch
             if done.waitForExistence(timeout: 2) {
                 done.tap()
             }
@@ -93,7 +97,7 @@ final class ScreenTourUITests: XCTestCase {
         let add = any(app, "journal.addLoad")
         XCTAssertTrue(add.waitForExistence(timeout: 6), app.debugDescription)
         add.tap()
-        XCTAssertTrue(app.textFields["addLoad.tripId"].waitForExistence(timeout: 8), app.debugDescription)
+        XCTAssertTrue(UITestDriver.field(app, "addLoad.tripId").waitForExistence(timeout: 8), app.debugDescription)
         let dismiss = button(app, "Cancel", "Отмена", "Cancelar", "Annuler")
         if dismiss.waitForExistence(timeout: 3) {
             dismiss.tap()
@@ -193,7 +197,7 @@ final class ScreenTourUITests: XCTestCase {
     }
 
     private func any(_ app: XCUIApplication, _ identifier: String) -> XCUIElement {
-        app.descendants(matching: .any)[identifier]
+        app.descendants(matching: .any).matching(identifier: identifier).firstMatch
     }
 
     private func tab(_ app: XCUIApplication, _ identifier: String, _ labels: [String]) -> XCUIElement {

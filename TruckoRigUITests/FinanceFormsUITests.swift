@@ -11,10 +11,10 @@ final class FinanceFormsUITests: XCTestCase {
         let app = UITestDriver.launch(self)
         UITestDriver.openTool(app, "qa.tool.paycheck", titles: ["Paychecks", "Зарплата"])
         UITestDriver.tap(app, "qa.paycheck.add")
-        let amount = app.textFields["qa.paycheck.amount"]
+        let amount = UITestDriver.field(app, "qa.paycheck.amount")
         XCTAssertTrue(amount.waitForExistence(timeout: 6), app.debugDescription)
         UITestDriver.typeDigits(amount, "200", in: app)
-        let company = app.textFields["qa.paycheck.company"]
+        let company = UITestDriver.field(app, "qa.paycheck.company")
         XCTAssertTrue(UITestDriver.reveal(company, in: app), app.debugDescription)
         company.tap()
         company.typeText("QAHAUL")
@@ -23,7 +23,7 @@ final class FinanceFormsUITests: XCTestCase {
         XCTAssertTrue(UITestDriver.waitForText(app, "200"), app.debugDescription)
 
         UITestDriver.tap(app, "qa.paycheck.row")
-        let edited = app.textFields["qa.paycheck.amount"]
+        let edited = UITestDriver.field(app, "qa.paycheck.amount")
         XCTAssertTrue(edited.waitForExistence(timeout: 6), app.debugDescription)
         UITestDriver.replaceText(edited, "350", in: app)
         UITestDriver.save(app)
@@ -42,13 +42,13 @@ final class FinanceFormsUITests: XCTestCase {
         let app = UITestDriver.launch(self)
         UITestDriver.openTool(app, "qa.tool.diesel", titles: ["Diesel", "Дизель"])
         UITestDriver.tap(app, "qa.diesel.add")
-        let gallons = app.textFields["qa.diesel.volume"]
+        let gallons = UITestDriver.field(app, "qa.diesel.volume")
         XCTAssertTrue(gallons.waitForExistence(timeout: 6), app.debugDescription)
         UITestDriver.typeDigits(gallons, "10", in: app)
-        let price = app.textFields["qa.diesel.price"]
+        let price = UITestDriver.field(app, "qa.diesel.price")
         XCTAssertTrue(UITestDriver.reveal(price, in: app), app.debugDescription)
         UITestDriver.typeDigits(price, "4", in: app)
-        let place = app.textFields["qa.diesel.location"]
+        let place = UITestDriver.field(app, "qa.diesel.location")
         XCTAssertTrue(UITestDriver.reveal(place, in: app), app.debugDescription)
         place.tap()
         place.typeText("QASTOP")
@@ -57,7 +57,7 @@ final class FinanceFormsUITests: XCTestCase {
         XCTAssertTrue(UITestDriver.waitForText(app, "40"), app.debugDescription)
 
         UITestDriver.tap(app, "qa.diesel.row")
-        let edited = app.textFields["qa.diesel.volume"]
+        let edited = UITestDriver.field(app, "qa.diesel.volume")
         XCTAssertTrue(edited.waitForExistence(timeout: 6), app.debugDescription)
         UITestDriver.replaceText(edited, "20", in: app)
         UITestDriver.save(app)
@@ -73,10 +73,10 @@ final class FinanceFormsUITests: XCTestCase {
         let app = UITestDriver.launch(self)
         UITestDriver.openTool(app, "qa.tool.expenses", titles: ["Other expenses", "Разные расходы"])
         UITestDriver.tap(app, "qa.expense.add")
-        let amount = app.textFields["qa.expense.amount"]
+        let amount = UITestDriver.field(app, "qa.expense.amount")
         XCTAssertTrue(amount.waitForExistence(timeout: 6), app.debugDescription)
         UITestDriver.typeDigits(amount, "15", in: app)
-        let note = app.textFields["qa.expense.description"]
+        let note = UITestDriver.field(app, "qa.expense.description")
         XCTAssertTrue(UITestDriver.reveal(note, in: app), app.debugDescription)
         note.tap()
         note.typeText("QATOLL")
@@ -87,7 +87,7 @@ final class FinanceFormsUITests: XCTestCase {
         XCTAssertTrue(total.label.contains("15"), total.label)
 
         UITestDriver.tap(app, "qa.expense.row")
-        let edited = app.textFields["qa.expense.amount"]
+        let edited = UITestDriver.field(app, "qa.expense.amount")
         XCTAssertTrue(edited.waitForExistence(timeout: 6), app.debugDescription)
         UITestDriver.replaceText(edited, "40", in: app)
         UITestDriver.save(app)
@@ -95,7 +95,7 @@ final class FinanceFormsUITests: XCTestCase {
         XCTAssertTrue(total.label.contains("40"), total.label)
 
         UITestDriver.swipeDelete(app, "qa.expense.row")
-        let confirm = app.buttons["Delete"]
+        let confirm = app.buttons["Delete"].firstMatch
         if confirm.waitForExistence(timeout: 3) {
             confirm.tap()
         }
@@ -106,39 +106,47 @@ final class FinanceFormsUITests: XCTestCase {
         let app = UITestDriver.launch(self)
         UITestDriver.openTool(app, "qa.tool.maintenance", titles: ["Maintenance", "ТО"])
         UITestDriver.tap(app, "qa.maintenance.add")
-        let title = app.textFields["qa.maintenance.title"]
+        let title = UITestDriver.field(app, "qa.maintenance.title")
         XCTAssertTrue(title.waitForExistence(timeout: 6), app.debugDescription)
         title.tap()
         title.typeText("QAOIL")
-        let byDate = app.buttons["By date"]
+        let interval = UITestDriver.field(app, "qa.maintenance.interval")
+        if interval.waitForExistence(timeout: 2) {
+            UITestDriver.typeDigits(interval, "15000", in: app)
+        }
+        let odometer = UITestDriver.field(app, "qa.maintenance.odometer")
+        if odometer.exists {
+            UITestDriver.typeDigits(odometer, "1000", in: app)
+        }
+        let byDate = app.buttons["By date"].firstMatch
         if byDate.waitForExistence(timeout: 2) {
             byDate.tap()
         }
         UITestDriver.save(app)
         XCTAssertTrue(UITestDriver.waitForText(app, "QAOIL"), app.debugDescription)
         UITestDriver.tap(app, "qa.maintenance.delete")
-        let confirm = app.buttons["Delete"]
+        let confirm = app.buttons["Delete"].firstMatch
         XCTAssertTrue(confirm.waitForExistence(timeout: 4), app.debugDescription)
         confirm.tap()
         XCTAssertFalse(UITestDriver.waitForText(app, "QAOIL", timeout: 2))
 
         UITestDriver.tap(app, "qa.maintenance.archiveAdd")
-        let shop = app.textFields["qa.maintenance.shop"]
+        let shop = UITestDriver.field(app, "qa.maintenance.shop")
         XCTAssertTrue(shop.waitForExistence(timeout: 6), app.debugDescription)
         shop.tap()
         shop.typeText("QASHOP")
-        let line = app.textFields["qa.maintenance.line"]
+        let line = UITestDriver.field(app, "qa.maintenance.line")
         XCTAssertTrue(UITestDriver.reveal(line, in: app), app.debugDescription)
         line.tap()
         line.typeText("QAJOB")
-        let price = app.textFields["qa.maintenance.price"]
+        let price = UITestDriver.field(app, "qa.maintenance.price")
         XCTAssertTrue(UITestDriver.reveal(price, in: app), app.debugDescription)
         UITestDriver.typeDigits(price, "80", in: app)
         UITestDriver.save(app)
         XCTAssertTrue(UITestDriver.waitForText(app, "QASHOP"), app.debugDescription)
         XCTAssertTrue(UITestDriver.waitForText(app, "80"), app.debugDescription)
         UITestDriver.tap(app, "qa.maintenance.visitDelete")
-        let confirmVisit = app.buttons["Delete"]
+        let confirmVisit = app.buttons["Delete"].firstMatch
         XCTAssertTrue(confirmVisit.waitForExistence(timeout: 4), app.debugDescription)
         confirmVisit.tap()
         XCTAssertFalse(UITestDriver.waitForText(app, "QASHOP", timeout: 2))

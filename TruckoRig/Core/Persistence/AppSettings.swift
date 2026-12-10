@@ -52,7 +52,10 @@ final class AppSettings {
         self.missingNotifiedWeek = Self.read(defaults, scope, .missingNotifiedWeek, default: "")
         self.onboardingComplete = Self.read(defaults, scope, .onboardingComplete, default: false)
         self.appLockEnabled = Self.read(defaults, scope, .appLockEnabled, default: false)
-        if UITestLaunch.isEnabled && !UITestLaunch.showsOnboarding {
+        if UITestLaunch.showsOnboarding {
+            self.onboardingComplete = false
+            self.appLockEnabled = false
+        } else if UITestLaunch.isEnabled {
             self.onboardingComplete = true
             self.appLockEnabled = false
         }

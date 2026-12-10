@@ -58,7 +58,8 @@ struct MaintenanceTaskEditor: View {
                     SoftTextField(
                         title: UnitCopy.maintenanceInterval(system),
                         text: $interval,
-                        keyboard: .decimalPad
+                        keyboard: .decimalPad,
+                        fieldID: "qa.maintenance.interval"
                     )
                 } else {
                     DatePicker("maintenance.dueDate", selection: $due, displayedComponents: .date)
@@ -66,7 +67,8 @@ struct MaintenanceTaskEditor: View {
                 SoftTextField(
                     title: UnitCopy.maintenanceOdometer(system),
                     text: $odometer,
-                    keyboard: .decimalPad
+                    keyboard: .decimalPad,
+                    fieldID: "qa.maintenance.odometer"
                 )
                 if let errorKey {
                     Text(LocalizedStringKey(errorKey))

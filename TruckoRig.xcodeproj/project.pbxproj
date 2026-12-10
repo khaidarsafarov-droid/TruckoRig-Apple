@@ -80,6 +80,7 @@
 		1F731BD062337EAC85294CF1 /* PremiumLocalStore.swift */ = {isa = PBXBuildFile; fileRef = 6E2880B814B3D0BE6D75ADAA /* PremiumLocalStore.swift */; };
 		8C9E0FFCDEAB74E4A0F037D0 /* StoreKitPremiumGateway.swift */ = {isa = PBXBuildFile; fileRef = 1B04FD251467F771AED17E12 /* StoreKitPremiumGateway.swift */; };
 		64500F05D825DF95F6C389A4 /* TrialNotificationCenter.swift */ = {isa = PBXBuildFile; fileRef = 9404946154788D50EA73D843 /* TrialNotificationCenter.swift */; };
+		65A4171A8A5B05E80C2CA783 /* UITestPremiumGateway.swift */ = {isa = PBXBuildFile; fileRef = 3E6E17BC5FF5E0FFB0208A40 /* UITestPremiumGateway.swift */; };
 		40B8026AE855B42133BDD4D7 /* AppLock.swift */ = {isa = PBXBuildFile; fileRef = 865B077243B6E41094E11619 /* AppLock.swift */; };
 		2D2A0B954809028ABFED5374 /* InboundFileCommit.swift */ = {isa = PBXBuildFile; fileRef = 4B500FE43371DD72C769E14E /* InboundFileCommit.swift */; };
 		81F739C8607C6C62816F6B63 /* PayloadSealer.swift */ = {isa = PBXBuildFile; fileRef = 12AFB2387EE88E9C4997CEA7 /* PayloadSealer.swift */; };
@@ -714,6 +715,7 @@
 		6E2880B814B3D0BE6D75ADAA /* PremiumLocalStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PremiumLocalStore.swift"; sourceTree = "<group>"; };
 		1B04FD251467F771AED17E12 /* StoreKitPremiumGateway.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "StoreKitPremiumGateway.swift"; sourceTree = "<group>"; };
 		9404946154788D50EA73D843 /* TrialNotificationCenter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TrialNotificationCenter.swift"; sourceTree = "<group>"; };
+		3E6E17BC5FF5E0FFB0208A40 /* UITestPremiumGateway.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UITestPremiumGateway.swift"; sourceTree = "<group>"; };
 		865B077243B6E41094E11619 /* AppLock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppLock.swift"; sourceTree = "<group>"; };
 		4B500FE43371DD72C769E14E /* InboundFileCommit.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "InboundFileCommit.swift"; sourceTree = "<group>"; };
 		12AFB2387EE88E9C4997CEA7 /* PayloadSealer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PayloadSealer.swift"; sourceTree = "<group>"; };
@@ -1314,6 +1316,7 @@
 				6E2880B814B3D0BE6D75ADAA /* PremiumLocalStore.swift */,
 				1B04FD251467F771AED17E12 /* StoreKitPremiumGateway.swift */,
 				9404946154788D50EA73D843 /* TrialNotificationCenter.swift */,
+				3E6E17BC5FF5E0FFB0208A40 /* UITestPremiumGateway.swift */,
 			);
 			path = "Premium";
 			sourceTree = "<group>";
@@ -2464,6 +2467,7 @@
 				1F731BD062337EAC85294CF1 /* PremiumLocalStore.swift */,
 				8C9E0FFCDEAB74E4A0F037D0 /* StoreKitPremiumGateway.swift */,
 				64500F05D825DF95F6C389A4 /* TrialNotificationCenter.swift */,
+				65A4171A8A5B05E80C2CA783 /* UITestPremiumGateway.swift */,
 				40B8026AE855B42133BDD4D7 /* AppLock.swift */,
 				2D2A0B954809028ABFED5374 /* InboundFileCommit.swift */,
 				81F739C8607C6C62816F6B63 /* PayloadSealer.swift */,
