@@ -35,12 +35,21 @@ final class ScreenTourUITests: XCTestCase {
         journal.tap()
 
         tap(app, "qa.journal.search")
-        let search = app.textFields.firstMatch
+        let search = app.textFields["qa.journal.query"]
         if search.waitForExistence(timeout: 4) {
             search.tap()
             search.typeText("qa")
+            let done = app.keyboards.buttons["Search"]
+            if done.waitForExistence(timeout: 2) {
+                done.tap()
+            }
         }
-        tap(app, "qa.journal.search")
+        let searchButton = any(app, "qa.journal.search")
+        if searchButton.isHittable {
+            searchButton.tap()
+        } else {
+            searchButton.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        }
 
         tap(app, "qa.filter.today")
         tap(app, "qa.filter.week")

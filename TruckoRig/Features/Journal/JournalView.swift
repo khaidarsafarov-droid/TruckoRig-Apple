@@ -495,6 +495,7 @@ struct JournalView: View {
                 .font(.appBody)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
+                .accessibilityIdentifier("qa.journal.query")
             if !model.searchText.isEmpty {
                 Button {
                     model.searchText = ""

@@ -73,8 +73,16 @@ final class BillingUITests: XCTestCase {
         subscribe.tap()
 
         let deadline = Date().addingTimeInterval(30)
+        var retried = false
         while Date() < deadline {
-            if active.exists || purchaseFailed(app) { break }
+            if active.exists { break }
+            if purchaseFailed(app) {
+                let ok = app.buttons["OK"]
+                if ok.exists { ok.tap() }
+                if retried { break }
+                retried = true
+                subscribe.tap()
+            }
             confirmStoreSheet(app)
             RunLoop.current.run(until: Date().addingTimeInterval(0.5))
         }
@@ -91,13 +99,15 @@ final class BillingUITests: XCTestCase {
             "PremiumUITests.storekit is missing from the UI test bundle"
         )
         do {
-            let session = try SKTestSession(contentsOf: url)
-            session.resetToDefaultState()
+            let session = try SKTestSession(configurationFileNamed: "PremiumUITests")
             session.disableDialogs = true
             session.clearTransactions()
             return session
         } catch {
-            return nil
+            let session = try SKTestSession(contentsOf: url)
+            session.disableDialogs = true
+            session.clearTransactions()
+            return session
         }
     }
 

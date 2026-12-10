@@ -37,10 +37,11 @@ enum UITestDriver {
             file: file,
             line: line
         )
-        if !element.isHittable {
-            app.swipeUp()
+        if element.isHittable {
+            element.tap()
+            return
         }
-        element.tap()
+        element.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
     }
 
     static func reveal(_ element: XCUIElement, in app: XCUIApplication) -> Bool {
