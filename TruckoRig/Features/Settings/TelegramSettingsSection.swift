@@ -56,9 +56,9 @@ struct TelegramSettingsSection: View {
                     }
                 } else {
                     Button("settings.telegram.add") { showTokenDialog = true }
-                        .buttonStyle(.borderless)
                         .disabled(telegram.busy)
                         .accessibilityIdentifier("qa.telegram.add")
+                        .accessibilityAction { showTokenDialog = true }
                     Button("onboard.telegram.botfather") { TelegramLinks.openBotFather() }
                 }
                 if telegram.busy { ProgressView() }
@@ -73,13 +73,17 @@ struct TelegramSettingsSection: View {
             telegram.refresh()
             await telegram.refreshUsername()
         }
-        .sheet(isPresented: $showTokenDialog) {
-            TelegramTokenSheet(onClose: { showTokenDialog = false })
-                .environment(appState)
-        }
-        .sheet(isPresented: $showPaywall) {
-            PremiumPaywallSheet(entry: .telegram, onClose: { showPaywall = false })
-                .environment(appState)
+        .background {
+            Color.clear
+                .frame(width: 1, height: 1)
+                .sheet(isPresented: $showTokenDialog) {
+                    TelegramTokenSheet(onClose: { showTokenDialog = false })
+                        .environment(appState)
+                }
+                .sheet(isPresented: $showPaywall) {
+                    PremiumPaywallSheet(entry: .telegram, onClose: { showPaywall = false })
+                        .environment(appState)
+                }
         }
     }
 
