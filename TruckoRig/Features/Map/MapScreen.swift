@@ -128,7 +128,11 @@ private struct MapScreenBody: View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
                 ForEach(MapPeriod.allCases, id: \.self) { item in
-                    MapChip(title: periodTitle(item), selected: item == period) {
+                    MapChip(
+                        title: periodTitle(item),
+                        selected: item == period,
+                        identifier: "qa.map.\(item.rawValue)"
+                    ) {
                         setPeriod(item)
                     }
                 }
@@ -551,6 +555,7 @@ private struct MapHeatmapCard: View {
 private struct MapChip: View {
     var title: LocalizedStringKey
     var selected: Bool
+    var identifier: String = ""
     var action: () -> Void
 
     var body: some View {
@@ -566,6 +571,7 @@ private struct MapChip: View {
                 )
         }
         .buttonStyle(.plain)
+        .modifier(ActionIdentifier(identifier: identifier.isEmpty ? nil : identifier))
     }
 }
 

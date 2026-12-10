@@ -22,6 +22,7 @@ struct PaycheckListView: View {
                 Section {
                     HStack {
                         StatTile(title: "paycheck.total", value: Formatters.money(total))
+                            .accessibilityIdentifier("qa.paycheck.total")
                         StatTile(title: "paycheck.count", value: "\(paychecks.count)")
                     }
                 }
@@ -34,6 +35,7 @@ struct PaycheckListView: View {
                         row(paycheck)
                     }
                     .buttonStyle(.plain)
+                    .accessibilityIdentifier("qa.paycheck.row")
                     if let file = paycheck.sourceFileName?.nonEmpty {
                         Button { openFile(paycheck) } label: {
                             Label(URL(fileURLWithPath: file).lastPathComponent, systemImage: "doc")
@@ -58,7 +60,8 @@ struct PaycheckListView: View {
                     title: "paycheck.empty.title",
                     message: "paycheck.empty.message",
                     actionTitle: "paycheck.add",
-                    action: { isAdding = true }
+                    action: { isAdding = true },
+                    actionIdentifier: "qa.paycheck.add"
                 )
                 .listRowBackground(Color.clear)
             }
@@ -73,6 +76,7 @@ struct PaycheckListView: View {
                     Label("paycheck.add", systemImage: "plus")
                 }
                 .accessibilityLabel("paycheck.add")
+                .accessibilityIdentifier("qa.paycheck.add")
             }
         }
         .sheet(isPresented: $isAdding) {
@@ -206,12 +210,17 @@ struct PaycheckEditorView: View {
                             .foregroundStyle(Color.forestTextSecondary)
                     }
                 }
-                SoftNumberField(title: "paycheck.amount", value: $amount)
-                SoftNumberField(title: "paycheck.gross", value: $gross)
+                SoftNumberField(title: "paycheck.amount", value: $amount, fieldID: "qa.paycheck.amount")
+                SoftNumberField(title: "paycheck.gross", value: $gross, fieldID: "qa.paycheck.gross")
                 DatePicker("paycheck.date", selection: $date, displayedComponents: .date)
-                SoftTextField(title: "paycheck.driver", text: $driverName, autocapitalization: .words)
-                SoftTextField(title: "paycheck.company", text: $company)
-                SoftTextField(title: "paycheck.notes", text: $notes)
+                SoftTextField(
+                    title: "paycheck.driver",
+                    text: $driverName,
+                    autocapitalization: .words,
+                    fieldID: "qa.paycheck.driver"
+                )
+                SoftTextField(title: "paycheck.company", text: $company, fieldID: "qa.paycheck.company")
+                SoftTextField(title: "paycheck.notes", text: $notes, fieldID: "qa.paycheck.notes")
                     .keyboardFocus(KeyboardField.paycheckNotes, in: focusBinding)
             }
             .navigationTitle(paycheck == nil ? "paycheck.add" : "paycheck.edit")
@@ -220,6 +229,7 @@ struct PaycheckEditorView: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("action.save") { save() }
                         .disabled(PaycheckSalaryFields.validate(netText: String(amount)) != nil)
+                        .accessibilityIdentifier("qa.form.save")
                 }
                 ToolbarItem(placement: .cancellationAction) {
                     Button("action.cancel") { dismiss() }

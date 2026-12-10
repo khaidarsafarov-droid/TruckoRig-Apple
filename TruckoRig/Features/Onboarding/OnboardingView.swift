@@ -78,9 +78,19 @@ struct OnboardingView: View {
             Text("onboard.nameHint")
                 .font(.appBody)
                 .foregroundStyle(Color.forestTextSecondary)
-            SoftTextField(title: "onboard.givenName", text: $givenName, autocapitalization: .words)
+            SoftTextField(
+                title: "onboard.givenName",
+                text: $givenName,
+                autocapitalization: .words,
+                fieldID: "qa.onboard.given"
+            )
                 .keyboardFocus(KeyboardField.givenName, in: focusBinding)
-            SoftTextField(title: "onboard.familyName", text: $familyName, autocapitalization: .words)
+            SoftTextField(
+                title: "onboard.familyName",
+                text: $familyName,
+                autocapitalization: .words,
+                fieldID: "qa.onboard.family"
+            )
                 .keyboardFocus(KeyboardField.familyName, in: focusBinding)
             if let errorMessage {
                 Text(errorMessage)

@@ -89,6 +89,7 @@ struct DieselListView: View {
                         }
                     }
                     .pickerStyle(.segmented)
+                    .accessibilityIdentifier("qa.diesel.scope")
                     HStack {
                         StatTile(title: "diesel.totalCost", value: Formatters.money(totalCost))
                         StatTile(
@@ -114,6 +115,7 @@ struct DieselListView: View {
                     row(fill)
                 }
                 .buttonStyle(.plain)
+                .accessibilityIdentifier("qa.diesel.row")
                 .listRowBackground(Color.forestCard)
                 .swipeActions {
                     Button(role: .destructive) { delete(fill) } label: {
@@ -128,7 +130,8 @@ struct DieselListView: View {
                     title: "diesel.empty.title",
                     message: "diesel.empty.message",
                     actionTitle: "diesel.add",
-                    action: { isAdding = true }
+                    action: { isAdding = true },
+                    actionIdentifier: "qa.diesel.add"
                 )
                 .listRowBackground(Color.clear)
             }
@@ -150,6 +153,7 @@ struct DieselListView: View {
                     Label("diesel.add", systemImage: "plus")
                 }
                 .accessibilityLabel("diesel.add")
+                .accessibilityIdentifier("qa.diesel.add")
             }
         }
         .sheet(isPresented: phoneAdding) { DieselEditorView(fill: nil) }
@@ -426,11 +430,13 @@ struct DieselEditorView: View {
                 Section("diesel.amounts") {
                     SoftNumberField(
                         title: system == .kilometers ? "diesel.liters" : "diesel.gallons",
-                        value: UnitEntry.volume(stored: $gallons, system: system)
+                        value: UnitEntry.volume(stored: $gallons, system: system),
+                        fieldID: "qa.diesel.volume"
                     )
                     SoftNumberField(
                         title: system == .kilometers ? "diesel.pricePerLiter" : "diesel.pricePerGallon",
-                        value: UnitEntry.unitPrice(stored: $pricePerGallon, system: system)
+                        value: UnitEntry.unitPrice(stored: $pricePerGallon, system: system),
+                        fieldID: "qa.diesel.price"
                     )
                     SoftNumberField(
                         title: "diesel.discount",
@@ -454,7 +460,7 @@ struct DieselEditorView: View {
                 }
 
                 Section("diesel.where") {
-                    SoftTextField(title: "diesel.location", text: $location)
+                    SoftTextField(title: "diesel.location", text: $location, fieldID: "qa.diesel.location")
                     SoftTextField(title: "stop.state", text: $state, autocapitalization: .characters)
                     DatePicker("diesel.date", selection: $date, displayedComponents: .date)
                     SoftTextField(title: "diesel.odometer", text: $odometerText, keyboard: .numberPad)
@@ -467,6 +473,7 @@ struct DieselEditorView: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("action.save") { save() }
                         .disabled(gallons <= 0 || (pricePerGallon <= 0 && totalCost <= 0))
+                        .accessibilityIdentifier("qa.form.save")
                 }
                 ToolbarItem(placement: .cancellationAction) {
                     Button("action.cancel") { close() }

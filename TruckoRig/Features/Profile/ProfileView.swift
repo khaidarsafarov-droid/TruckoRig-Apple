@@ -50,6 +50,7 @@ struct ProfileView: View {
                             .foregroundStyle(Color.forestTextSecondary)
                     }
                 }
+                .accessibilityIdentifier("qa.profile.backup")
             }
             .listRowBackground(Color.forestCard)
 
@@ -233,8 +234,18 @@ struct ProfileEditorView: View {
         NavigationStack {
             Form {
                 Section("profile.driver") {
-                    SoftTextField(title: "onboard.givenName", text: $givenName, autocapitalization: .words)
-                    SoftTextField(title: "onboard.familyName", text: $familyName, autocapitalization: .words)
+                    SoftTextField(
+                        title: "onboard.givenName",
+                        text: $givenName,
+                        autocapitalization: .words,
+                        fieldID: "qa.profile.given"
+                    )
+                    SoftTextField(
+                        title: "onboard.familyName",
+                        text: $familyName,
+                        autocapitalization: .words,
+                        fieldID: "qa.profile.family"
+                    )
                 }
                 Section("profile.truck") {
                     Picker("profile.truck.type", selection: $truckType) {
@@ -254,6 +265,7 @@ struct ProfileEditorView: View {
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("action.save") { save() }
+                        .accessibilityIdentifier("qa.profile.save")
                 }
                 ToolbarItem(placement: .cancellationAction) {
                     Button("action.cancel") { dismiss() }

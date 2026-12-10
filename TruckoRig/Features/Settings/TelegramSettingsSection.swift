@@ -57,6 +57,7 @@ struct TelegramSettingsSection: View {
                 } else {
                     Button("settings.telegram.add") { showTokenDialog = true }
                         .disabled(telegram.busy)
+                        .accessibilityIdentifier("qa.telegram.add")
                     Button("onboard.telegram.botfather") { TelegramLinks.openBotFather() }
                 }
                 if telegram.busy { ProgressView() }

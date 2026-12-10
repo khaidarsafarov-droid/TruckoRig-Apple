@@ -130,7 +130,7 @@ struct MaintenanceListView: View {
 
     private var taskSection: some View {
         VStack(alignment: .leading, spacing: Spacing.tight) {
-            header("maintenance.active") { showsTaskEditor = true }
+            header("maintenance.active", id: "qa.maintenance.add") { showsTaskEditor = true }
             if appState.maintenanceAlertsDenied && !progress.isEmpty {
                 MaintenanceNotificationDeniedCard()
             }
@@ -155,7 +155,7 @@ struct MaintenanceListView: View {
 
     private var archiveSection: some View {
         VStack(alignment: .leading, spacing: Spacing.tight) {
-            header("maintenance.archive.section") {
+            header("maintenance.archive.section", id: "qa.maintenance.archiveAdd") {
                 archiveSeed = MaintenanceArchiveDraft(serviceDate: todayISO)
                 showsArchiveEditor = true
             }
@@ -178,7 +178,7 @@ struct MaintenanceListView: View {
         }
     }
 
-    private func header(_ title: LocalizedStringKey, add: @escaping () -> Void) -> some View {
+    private func header(_ title: LocalizedStringKey, id: String, add: @escaping () -> Void) -> some View {
         HStack {
             Text(title)
                 .font(.appTitle)
@@ -190,6 +190,7 @@ struct MaintenanceListView: View {
                     .foregroundStyle(Color.forestPrimary)
             }
             .accessibilityLabel(title)
+            .accessibilityIdentifier(id)
         }
     }
 
@@ -362,6 +363,7 @@ struct MaintenanceListView: View {
                 .foregroundStyle(Color.forestTextSecondary)
         }
         .accessibilityLabel("action.delete")
+        .accessibilityIdentifier(kind == .task ? "qa.maintenance.delete" : "qa.maintenance.visitDelete")
     }
 
     private var todayISO: String {

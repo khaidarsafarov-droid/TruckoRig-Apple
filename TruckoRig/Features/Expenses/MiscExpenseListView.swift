@@ -22,12 +22,14 @@ struct MiscExpenseListView: View {
                     .foregroundStyle(Color.forestTextSecondary)
                 Text("expense.total \(Formatters.moneyPrecise(total))")
                     .font(.appHeadline)
+                    .accessibilityIdentifier("qa.expense.total")
             }
             .listRowBackground(Color.clear)
 
             ForEach(expenses) { expense in
                 Button { editing = expense } label: { row(expense) }
                     .buttonStyle(.plain)
+                    .accessibilityIdentifier("qa.expense.row")
                     .listRowBackground(Color.forestCard)
                     .swipeActions {
                         Button(role: .destructive) { pendingDelete = expense } label: {
@@ -42,7 +44,8 @@ struct MiscExpenseListView: View {
                     title: "expense.empty.title",
                     message: "expense.empty.message",
                     actionTitle: "expense.add",
-                    action: { isAdding = true }
+                    action: { isAdding = true },
+                    actionIdentifier: "qa.expense.add"
                 )
                 .listRowBackground(Color.clear)
             }
@@ -63,6 +66,7 @@ struct MiscExpenseListView: View {
                     Label("expense.add", systemImage: "plus")
                 }
                 .accessibilityLabel("expense.add")
+                .accessibilityIdentifier("qa.expense.add")
             }
         }
         .sheet(isPresented: $isAdding) { MiscExpenseEditor(expense: nil) }
@@ -168,11 +172,12 @@ struct MiscExpenseEditor: View {
     var body: some View {
         NavigationStack {
             Form {
-                SoftNumberField(title: "expense.amount", value: $amount)
+                SoftNumberField(title: "expense.amount", value: $amount, fieldID: "qa.expense.amount")
                 SoftTextField(
                     title: "expense.description",
                     text: $descriptionText,
-                    placeholder: "expense.description.hint"
+                    placeholder: "expense.description.hint",
+                    fieldID: "qa.expense.description"
                 )
                 DatePicker("expense.date", selection: $date, displayedComponents: .date)
                 Section("expense.receipt") {
@@ -200,6 +205,7 @@ struct MiscExpenseEditor: View {
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("action.save") { save() }
+                        .accessibilityIdentifier("qa.form.save")
                 }
                 ToolbarItem(placement: .cancellationAction) {
                     Button("action.cancel") { dismiss() }

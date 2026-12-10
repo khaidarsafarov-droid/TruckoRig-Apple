@@ -385,6 +385,7 @@ struct JournalView: View {
                 }
                 .pickerStyle(.menu)
                 .font(.appCaptionMedium)
+                .accessibilityIdentifier("qa.journal.filterMenu")
                 Spacer(minLength: 8)
                 Button {
                     isShowingCalendar = true

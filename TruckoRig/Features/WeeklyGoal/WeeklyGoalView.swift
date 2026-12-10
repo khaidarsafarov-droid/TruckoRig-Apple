@@ -76,6 +76,7 @@ struct WeeklyGoalView: View {
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button("goal.edit", action: startEditing)
+                    .accessibilityIdentifier("qa.goal.edit")
             }
         }
         .sheet(isPresented: $model.isEditingGoal) {
@@ -686,7 +687,12 @@ struct GoalEditorView: View {
     var body: some View {
         NavigationStack {
             FocusedForm(focus: $focus) {
-                SoftTextField(title: "goal.target", text: $draft, keyboard: .decimalPad)
+                SoftTextField(
+                    title: "goal.target",
+                    text: $draft,
+                    keyboard: .decimalPad,
+                    fieldID: "qa.goal.amount"
+                )
                     .keyboardFocus(KeyboardField.goalTarget, in: focusBinding)
                 Text("goal.target.hint")
                     .font(.appCaption)
@@ -740,6 +746,7 @@ struct GoalEditorView: View {
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("action.save") { save() }
+                        .accessibilityIdentifier("qa.form.save")
                 }
                 ToolbarItem(placement: .cancellationAction) {
                     Button("action.cancel") { dismiss() }

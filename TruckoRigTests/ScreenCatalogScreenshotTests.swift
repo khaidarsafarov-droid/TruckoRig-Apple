@@ -55,6 +55,35 @@ final class ScreenCatalogScreenshotTests: XCTestCase {
         )
     }
 
+    func testCaptureEditors() async throws {
+        let appState = try await makeState()
+        let database = try AppDatabase.ephemeral()
+        let scope = AccountScope.user("qashots-load")
+        try LoadRepository(database: database).create(
+            LoadDraft(tripId: "QA-SHOT", date: Date(), totalRate: 900, totalMiles: 300)
+        )
+        let defaults = try isolatedDefaults("com.truckorig.qashots.load")
+        let settings = AppSettings(scope: scope, defaults: defaults, widgetDefaults: defaults)
+        settings.language = .english
+        settings.themeMode = .light
+        settings.onboardingComplete = true
+        let loaded = AppState(
+            persistence: PersistenceController(database: database, scope: scope),
+            settings: settings,
+            premium: appState.premium,
+            loadsCatalog: true
+        )
+        if let load = loaded.catalog.loads.first {
+            try await shoot("19-load", LoadDetailView(load: load), loaded)
+        }
+        try await shoot("20-paycheck-editor", PaycheckEditorView(paycheck: nil), appState)
+        try await shoot("21-diesel-editor", DieselEditorView(fill: nil), appState)
+        try await shoot("22-expense-editor", MiscExpenseEditor(expense: nil), appState)
+        try await shoot("23-maintenance-editor", MaintenanceTaskEditor { _ in }, appState)
+        try await shoot("24-widget-settings", WidgetSettingsView(), appState)
+        try await shoot("25-goal-editor", GoalEditorShot(), appState)
+    }
+
     private func makeState() async throws -> AppState {
         let database = try AppDatabase.ephemeral()
         let scope = AccountScope.user("qashots")
@@ -122,5 +151,23 @@ final class ScreenCatalogScreenshotTests: XCTestCase {
         let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
         defaults.removePersistentDomain(forName: name)
         return defaults
+    }
+}
+
+private struct GoalEditorShot: View {
+    @State private var draft = "8000"
+    @State private var errorKey: String?
+    @State private var costs = ""
+
+    var body: some View {
+        GoalEditorView(
+            draft: $draft,
+            errorKey: $errorKey,
+            suggestions: [5_000, 8_000, 10_000],
+            fixedCostsDraft: $costs,
+            fixedCostsLocked: true,
+            onUnlockFixedCosts: {},
+            onSave: { _, _ in }
+        )
     }
 }

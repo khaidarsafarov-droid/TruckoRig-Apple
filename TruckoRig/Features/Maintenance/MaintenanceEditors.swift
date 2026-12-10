@@ -43,7 +43,8 @@ struct MaintenanceTaskEditor: View {
                 SoftTextField(
                     title: "maintenance.field.title",
                     text: $title,
-                    placeholder: "maintenance.field.titleHint"
+                    placeholder: "maintenance.field.titleHint",
+                    fieldID: "qa.maintenance.title"
                 )
                 DatePicker("maintenance.field.date", selection: $start, displayedComponents: .date)
                 Picker("maintenance.add.task", selection: $reminderType) {
@@ -80,6 +81,7 @@ struct MaintenanceTaskEditor: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("action.save") { save() }
+                        .accessibilityIdentifier("qa.form.save")
                 }
             }
         }
@@ -138,7 +140,8 @@ struct MaintenanceArchiveEditor: View {
                 SoftTextField(
                     title: "maintenance.shop",
                     text: $draft.serviceName,
-                    placeholder: "maintenance.shop.hint"
+                    placeholder: "maintenance.shop.hint",
+                    fieldID: "qa.maintenance.shop"
                 )
                 DatePicker("maintenance.when", selection: $serviceDate, displayedComponents: .date)
                 ForEach($draft.lines) { $line in
@@ -168,6 +171,7 @@ struct MaintenanceArchiveEditor: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("action.save") { save() }
+                        .accessibilityIdentifier("qa.form.save")
                 }
             }
         }
@@ -175,8 +179,13 @@ struct MaintenanceArchiveEditor: View {
 
     private func lineFields(_ line: Binding<MaintenanceArchiveLineDraft>) -> some View {
         VStack(alignment: .leading) {
-            SoftTextField(title: "maintenance.line.name", text: line.description)
-            SoftTextField(title: "maintenance.line.price", text: line.amount, keyboard: .decimalPad)
+            SoftTextField(title: "maintenance.line.name", text: line.description, fieldID: "qa.maintenance.line")
+            SoftTextField(
+                title: "maintenance.line.price",
+                text: line.amount,
+                keyboard: .decimalPad,
+                fieldID: "qa.maintenance.price"
+            )
             if draft.lines.count > 1 {
                 Button("action.delete", role: .destructive) {
                     draft.lines.removeAll { $0.id == line.wrappedValue.id }

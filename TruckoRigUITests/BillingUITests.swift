@@ -60,6 +60,16 @@ final class BillingUITests: XCTestCase {
 
         let subscribe = any(app, "paywall.subscribe")
         XCTAssertTrue(subscribe.waitForExistence(timeout: 10), app.debugDescription)
+        let monthly = any(app, "paywall.plan.monthly")
+        if monthly.waitForExistence(timeout: 3) { monthly.tap() }
+        let annual = any(app, "paywall.plan.annual")
+        if annual.exists { annual.tap() }
+        let restore = any(app, "paywall.restore")
+        if restore.exists {
+            restore.tap()
+            let ok = app.buttons["OK"]
+            if ok.waitForExistence(timeout: 3) { ok.tap() }
+        }
         subscribe.tap()
 
         let deadline = Date().addingTimeInterval(30)
