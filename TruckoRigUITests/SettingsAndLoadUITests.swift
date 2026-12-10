@@ -36,7 +36,7 @@ final class SettingsAndLoadUITests: XCTestCase {
         openPicker(app, "qa.settings.dieselWeek", label: "Diesel week starts")
         choose(app, "Monday")
         backToSettings(app)
-        UITestDriver.tap(app, "qa.settings.language")
+        openPicker(app, "qa.settings.language", label: "Language")
         choose(app, "English")
         backToSettings(app)
         let rpm = UITestDriver.field(app, "qa.settings.rpmMin")
