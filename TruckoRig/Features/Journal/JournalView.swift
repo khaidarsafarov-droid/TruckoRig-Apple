@@ -454,7 +454,7 @@ struct JournalView: View {
                     in: Capsule()
                 )
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.borderless)
         .accessibilityIdentifier("journalMonthPicker")
     }
 
@@ -482,7 +482,7 @@ struct JournalView: View {
                     in: Capsule()
                 )
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.borderless)
         .accessibilityIdentifier(id)
     }
 
