@@ -8199,6 +8199,35 @@
         }
       }
     },
+    "premium.restore.empty": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No active subscription found for this Apple ID."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se encontró una suscripción activa para este Apple ID."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Активной подписки для этого Apple ID не найдено."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun abonnement actif trouvé pour cet identifiant Apple."
+          }
+        }
+      }
+    },
     "premium.reminder.body %@ %@": {
       "extractionState": "manual",
       "localizations": {
