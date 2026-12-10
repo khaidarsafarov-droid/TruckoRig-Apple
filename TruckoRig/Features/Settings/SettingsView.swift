@@ -14,6 +14,8 @@ struct SettingsView: View {
     @State private var isImporting = false
     @State private var statusMessage: String?
     @State private var errorMessage: String?
+    @State private var showTelegramToken = false
+    @State private var showTelegramPaywall = false
 
     private var settings: AppSettings { appState.settings }
 
@@ -282,7 +284,10 @@ struct SettingsView: View {
             ICloudBackupSection()
             #endif
 
-            TelegramSettingsSection()
+            TelegramSettingsSection(
+                showTokenDialog: $showTelegramToken,
+                showPaywall: $showTelegramPaywall
+            )
 
             Section {
                 SettingsPremiumSection()
@@ -339,6 +344,14 @@ struct SettingsView: View {
         .navigationTitle("screen.settings")
         .scrollContentBackground(.hidden)
         .forestBackground()
+        .sheet(isPresented: $showTelegramToken) {
+            TelegramTokenSheet(onClose: { showTelegramToken = false })
+                .environment(appState)
+        }
+        .sheet(isPresented: $showTelegramPaywall) {
+            PremiumPaywallSheet(entry: .telegram, onClose: { showTelegramPaywall = false })
+                .environment(appState)
+        }
         .onAppear { SettingsChrome.install() }
         .onDisappear { SettingsChrome.remove() }
         .fileExporter(

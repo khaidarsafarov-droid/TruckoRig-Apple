@@ -3,9 +3,10 @@ import UIKit
 
 /// Telegram bot block on Settings. The token is entered in a sheet and kept in the Keychain.
 struct TelegramSettingsSection: View {
+    @Binding var showTokenDialog: Bool
+    @Binding var showPaywall: Bool
+
     @Environment(AppState.self) private var appState
-    @State private var showTokenDialog = false
-    @State private var showPaywall = false
 
     var body: some View {
         let telegram = appState.telegram
@@ -72,18 +73,6 @@ struct TelegramSettingsSection: View {
         .task {
             telegram.refresh()
             await telegram.refreshUsername()
-        }
-        .background {
-            Color.clear
-                .frame(width: 1, height: 1)
-                .sheet(isPresented: $showTokenDialog) {
-                    TelegramTokenSheet(onClose: { showTokenDialog = false })
-                        .environment(appState)
-                }
-                .sheet(isPresented: $showPaywall) {
-                    PremiumPaywallSheet(entry: .telegram, onClose: { showPaywall = false })
-                        .environment(appState)
-                }
         }
     }
 
