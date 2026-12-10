@@ -58,11 +58,11 @@ final class ScreenTourUITests: XCTestCase {
             }
         }
 
+        tap(app, "qa.filter.all")
         tap(app, "qa.filter.today")
         tap(app, "qa.filter.week")
         tap(app, "qa.filter.date")
         tap(app, "qa.filter.range")
-        tap(app, "qa.filter.all")
         tap(app, "qa.journal.filterMenu")
         let allLoads = app.buttons["All loads"]
         if allLoads.waitForExistence(timeout: 2) { allLoads.tap() }

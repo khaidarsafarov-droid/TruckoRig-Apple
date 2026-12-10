@@ -55,7 +55,7 @@ enum UITestDriver {
             element.tap()
             return
         }
-        let y = frame.minY + min(28, frame.height / 2)
+        let y = frame.height > 80 ? frame.minY + 72 : frame.minY + frame.height / 2
         app.coordinate(withNormalizedOffset: .zero)
             .withOffset(CGVector(dx: frame.midX, dy: y))
             .tap()

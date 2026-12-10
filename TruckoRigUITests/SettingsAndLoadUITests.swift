@@ -31,6 +31,11 @@ final class SettingsAndLoadUITests: XCTestCase {
         family.tap()
         family.typeText("DRIVER")
         UITestDriver.tap(app, "qa.profile.save")
+        if app.navigationBars["Edit profile"].waitForExistence(timeout: 2) {
+            let top = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.25))
+            let bottom = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.95))
+            top.press(forDuration: 0.05, thenDragTo: bottom)
+        }
         XCTAssertTrue(UITestDriver.waitForText(app, "QA"), app.debugDescription)
 
         UITestDriver.tap(app, "qa.profile.backup")
@@ -88,19 +93,17 @@ final class SettingsAndLoadUITests: XCTestCase {
         XCTAssertTrue(UITestDriver.waitForText(app, "QADETAIL"), app.debugDescription)
 
         let camera = UITestDriver.any(app, "qa.load.camera")
-        if camera.waitForExistence(timeout: 4) {
-            if camera.isHittable {
-                camera.tap()
-            } else {
-                camera.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        if camera.waitForExistence(timeout: 3) {
+            UITestDriver.press(app, camera)
+            if app.buttons["Cancel"].firstMatch.waitForExistence(timeout: 3) {
+                app.buttons["Cancel"].firstMatch.tap()
+            } else if app.navigationBars["Take a photo"].exists {
+                let top = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3))
+                let bottom = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.95))
+                top.press(forDuration: 0.05, thenDragTo: bottom)
+                let close = app.navigationBars["Take a photo"].buttons.firstMatch
+                if close.exists { UITestDriver.press(app, close) }
             }
-            if app.buttons["Photo library"].firstMatch.waitForExistence(timeout: 2) {
-                app.buttons["Photo library"].firstMatch.tap()
-            }
-            if UITestDriver.any(app, "qa.camera.done").waitForExistence(timeout: 4) {
-                UITestDriver.tap(app, "qa.camera.done")
-            }
-            if app.buttons["Cancel"].firstMatch.exists { app.buttons["Cancel"].firstMatch.tap() }
         }
 
         let row = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "QADETAIL")).firstMatch
