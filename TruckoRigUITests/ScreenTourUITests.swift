@@ -34,6 +34,16 @@ final class ScreenTourUITests: XCTestCase {
         XCTAssertTrue(journal.waitForExistence(timeout: 20), app.debugDescription)
         journal.tap()
 
+        tap(app, "qa.filter.all")
+        tap(app, "qa.filter.today")
+        tap(app, "qa.filter.week")
+        tap(app, "qa.filter.date")
+        tap(app, "qa.filter.range")
+        tap(app, "qa.journal.filterMenu")
+        let allLoads = app.buttons["All loads"]
+        if allLoads.waitForExistence(timeout: 2) { allLoads.tap() }
+        app.swipeDown()
+
         tap(app, "qa.journal.search")
         let search = UITestDriver.field(app, "qa.journal.query")
         if search.waitForExistence(timeout: 4) {
@@ -57,16 +67,6 @@ final class ScreenTourUITests: XCTestCase {
                 searchButton.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
             }
         }
-
-        tap(app, "qa.filter.all")
-        tap(app, "qa.filter.today")
-        tap(app, "qa.filter.week")
-        tap(app, "qa.filter.date")
-        tap(app, "qa.filter.range")
-        tap(app, "qa.journal.filterMenu")
-        let allLoads = app.buttons["All loads"]
-        if allLoads.waitForExistence(timeout: 2) { allLoads.tap() }
-        app.swipeDown()
 
         tap(app, "journalCalendar")
         let closeCalendar = any(app, "qa.calendar.close")
