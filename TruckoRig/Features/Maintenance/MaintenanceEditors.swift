@@ -34,6 +34,7 @@ struct MaintenanceTaskEditor: View {
     @State private var interval = ""
     @State private var odometer = ""
     @State private var errorKey: String?
+    @State private var isSaving = false
 
     private var system: MeasurementSystem { appState.settings.measurementSystem }
 
@@ -81,13 +82,16 @@ struct MaintenanceTaskEditor: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("action.save") { save() }
-                        .accessibilityIdentifier("qa.form.save")
+                        .disabled(isSaving)
                 }
             }
         }
     }
 
     private func save() {
+        guard !isSaving else { return }
+        isSaving = true
+        defer { isSaving = false }
         let calendar = appState.settings.truckingWeek.calendar
         let draft = MaintenanceTaskDraft(
             title: title,
@@ -122,6 +126,7 @@ struct MaintenanceArchiveEditor: View {
 
     @State private var serviceDate = Date()
     @State private var errorKey: String?
+    @State private var isSaving = false
 
     var body: some View {
         NavigationStack {
@@ -171,7 +176,7 @@ struct MaintenanceArchiveEditor: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("action.save") { save() }
-                        .accessibilityIdentifier("qa.form.save")
+                        .disabled(isSaving)
                 }
             }
         }
@@ -208,6 +213,9 @@ struct MaintenanceArchiveEditor: View {
     }
 
     private func save() {
+        guard !isSaving else { return }
+        isSaving = true
+        defer { isSaving = false }
         let calendar = appState.settings.truckingWeek.calendar
         draft.serviceDate = MaintenanceMileage.isoDay(serviceDate, calendar: calendar)
         if let failure = draft.validationError() {

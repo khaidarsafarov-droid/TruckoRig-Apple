@@ -8170,6 +8170,64 @@
         }
       }
     },
+    "premium.purchase.pending": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your subscription is pending approval in the App Store. Access will unlock automatically once approved."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu suscripción espera la aprobación en el App Store. El acceso se desbloqueará automáticamente cuando se apruebe."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подписка ждёт подтверждения в App Store. Доступ откроется автоматически после оплаты."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre abonnement est en attente d'approbation dans l'App Store. L'accès se débloquera automatiquement une fois approuvé."
+          }
+        }
+      }
+    },
+    "premium.restore.empty": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No active subscription found for this Apple ID."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se encontró una suscripción activa para este Apple ID."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Активной подписки для этого Apple ID не найдено."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun abonnement actif trouvé pour cet identifiant Apple."
+          }
+        }
+      }
+    },
     "premium.reminder.body %@ %@": {
       "extractionState": "manual",
       "localizations": {
@@ -29446,10 +29504,10 @@
     "premium.timeline.end.body": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Your plan starts, or cancel for $0" } },
-        "ru": { "stringUnit": { "state": "translated", "value": "Начинается план, или отмена за $0" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Empieza tu plan, o cancela por $0" } },
-        "fr": { "stringUnit": { "state": "translated", "value": "Votre forfait commence, ou annulez pour 0 $" } }
+        "en": { "stringUnit": { "state": "translated", "value": "Your plan starts, or cancel at no charge" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Начнётся подписка, или отмените без списания" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Empieza tu plan, o cancela sin cargo" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Votre abonnement commence, ou annulez sans frais" } }
       }
     },
     "premium.privacy.line": {

@@ -129,19 +129,26 @@ struct OnboardingView: View {
                 includesFreeTrial: appState.premium.includesFreeMonth,
                 trialDays: appState.premium.trialLength(for: .monthly).days
             )
-            switch note {
-            case .trial(let days, let price):
-                Text("onboard.telegram.premiumTrial \(days) \(price)")
-                    .font(.appCaption)
-                    .foregroundStyle(Color.forestTextSecondary)
-            case .price(let price):
-                Text("onboard.telegram.premiumPrice \(price)")
+            Group {
+                switch note {
+                case .trial(let days, let price):
+                    Text("onboard.telegram.premiumTrial \(days) \(price)")
+                case .price(let price):
+                    Text("onboard.telegram.premiumPrice \(price)")
+                case .trialNoPrice:
+                    Text("premium.disclosure.trial.noPrice")
+                case .paidNoPrice:
+                    Text("premium.disclosure.paid.noPrice")
+                }
+            }
+            .font(.appCaption)
+            .foregroundStyle(Color.forestTextSecondary)
+            .fixedSize(horizontal: false, vertical: true)
+            if let annual = appState.premium.annualDisplayPrice {
+                Text("premium.plan.perYear \(annual)")
                     .font(.appCaption)
                     .foregroundStyle(Color.forestTextSecondary)
             }
-            Text("premium.plan.perYear \(appState.premium.annualDisplayPrice ?? TelegramOnboardingFlow.yearlyFallback)")
-                .font(.appCaption)
-                .foregroundStyle(Color.forestTextSecondary)
             SoftButton(title: "onboard.telegram.premiumOpen") { showPaywall = true }
             Button("onboard.telegram.later") { finish(name: enteredName) }
                 .font(.appCaptionMedium)

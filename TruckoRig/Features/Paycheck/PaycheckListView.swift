@@ -163,6 +163,7 @@ struct PaycheckEditorView: View {
     @State private var pendingImage: UIImage?
     @State private var scanMessage: String?
     @State private var isScanning = false
+    @State private var isSaving = false
     @State private var errorMessage: String?
     @State private var preview: PaycheckPreview?
     @FocusState private var focus: String?
@@ -228,8 +229,7 @@ struct PaycheckEditorView: View {
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("action.save") { save() }
-                        .disabled(PaycheckSalaryFields.validate(netText: String(amount)) != nil)
-                        .accessibilityIdentifier("qa.form.save")
+                        .disabled(isSaving || PaycheckSalaryFields.validate(netText: String(amount)) != nil)
                 }
                 ToolbarItem(placement: .cancellationAction) {
                     Button("action.cancel") { dismiss() }
@@ -258,6 +258,9 @@ struct PaycheckEditorView: View {
     }
 
     private func save() {
+        guard !isSaving else { return }
+        isSaving = true
+        defer { isSaving = false }
         guard PaycheckSalaryFields.validate(netText: String(amount)) == nil else {
             errorMessage = String(localized: "paycheck.error.net")
             return

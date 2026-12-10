@@ -360,6 +360,7 @@ struct DieselEditorView: View {
     @State private var pendingImage: UIImage?
     @State private var scanMessage: String?
     @State private var isScanning = false
+    @State private var isSaving = false
     @State private var errorMessage: String?
     @State private var didPresentOdometer = false
 
@@ -472,8 +473,7 @@ struct DieselEditorView: View {
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("action.save") { save() }
-                        .disabled(gallons <= 0 || (pricePerGallon <= 0 && totalCost <= 0))
-                        .accessibilityIdentifier("qa.form.save")
+                        .disabled(isSaving || gallons <= 0 || (pricePerGallon <= 0 && totalCost <= 0))
                 }
                 ToolbarItem(placement: .cancellationAction) {
                     Button("action.cancel") { close() }
@@ -497,6 +497,9 @@ struct DieselEditorView: View {
     }
 
     private func save() {
+        guard !isSaving else { return }
+        isSaving = true
+        defer { isSaving = false }
         let drafted: DieselFillDraft
         switch DieselPurchaseMath.commit(
             gallons: gallons,

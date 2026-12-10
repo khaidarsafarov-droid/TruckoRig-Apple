@@ -34,6 +34,29 @@ final class TrialReminderControllerTests: XCTestCase {
         defaults = nil
     }
 
+    func testTransactionListenerStartsBeforeTheFirstRefreshReturns() async {
+        let gateway = OrderingPremiumGateway()
+        let local = PremiumController(
+            gateway: gateway,
+            notifications: notifications,
+            store: PremiumLocalStore(defaults: defaults)
+        )
+        local.start()
+        for _ in 0..<40 where !gateway.catalogReturned {
+            try? await Task.sleep(nanoseconds: 5_000_000)
+        }
+        XCTAssertTrue(gateway.catalogReturned)
+        XCTAssertTrue(
+            gateway.updatesStartedBeforeCatalogReturned,
+            "Transaction.updates must be iterating before the first refresh returns"
+        )
+    }
+
+    func testTrialOfferStaysOffUntilTheStoreConfirmsIt() async {
+        XCTAssertFalse(controller.includesFreeMonth)
+        XCTAssertFalse(controller.includesFreeMonth(for: .annual))
+    }
+
     func testDoesNotScheduleWithoutPermission() async {
         notifications.permission = .denied
         await controller.apply(
@@ -43,6 +66,36 @@ final class TrialReminderControllerTests: XCTestCase {
         )
         XCTAssertTrue(notifications.added.isEmpty)
         XCTAssertEqual(notifications.authorizationRequests, 0)
+    }
+
+    func testRestoreWithoutASubscriptionSaysSo() async {
+        let local = PremiumController(
+            gateway: FakePremiumGateway(),
+            notifications: notifications,
+            store: PremiumLocalStore(defaults: defaults)
+        )
+        local.localeProvider = { Locale(identifier: "en") }
+        await local.restore()
+        XCTAssertFalse(local.subscriptionActive)
+        XCTAssertEqual(local.purchaseError, "No active subscription found for this Apple ID.")
+    }
+
+    func testPendingPurchaseExplainsTheWait() async {
+        let gateway = FakePremiumGateway()
+        gateway.purchaseOutcome = .pending
+        let store = PremiumLocalStore(defaults: defaults)
+        let local = PremiumController(
+            gateway: gateway,
+            notifications: notifications,
+            store: store
+        )
+        local.localeProvider = { Locale(identifier: "en") }
+        await local.purchase()
+        XCTAssertFalse(local.subscriptionActive)
+        XCTAssertFalse(store.wasOfferHandled())
+        let pending = "Your subscription is pending approval in the App Store. "
+            + "Access will unlock automatically once approved."
+        XCTAssertEqual(local.purchaseError, pending)
     }
 
     func testDoesNotScheduleWhenThePromptIsDeclined() async {
@@ -194,6 +247,126 @@ final class TrialReminderControllerTests: XCTestCase {
             displayPrice: "$2.99"
         )
     }
+
+    func testSecondPurchaseWhileTheFirstIsOpenIsIgnored() async {
+        let gateway = HoldingPremiumGateway()
+        let local = PremiumController(
+            gateway: gateway,
+            notifications: notifications,
+            store: PremiumLocalStore(defaults: defaults)
+        )
+        let first = Task { await local.purchase() }
+        for _ in 0..<50 where gateway.purchases == 0 {
+            await Task.yield()
+        }
+        await local.purchase()
+        XCTAssertEqual(gateway.purchases, 1)
+        XCTAssertTrue(local.isPurchasing)
+        gateway.release()
+        await first.value
+        XCTAssertFalse(local.isPurchasing)
+    }
+}
+
+/// Purchase stays suspended until `release()`, so a second tap can be observed.
+@MainActor
+final class HoldingPremiumGateway: PremiumGateway {
+    private var resume: (() -> Void)?
+    private(set) var purchases = 0
+
+    func loadCatalog() async throws -> PremiumCatalog {
+        PremiumCatalog(displayPrice: nil, includesFreeMonth: false)
+    }
+
+    func currentEntitlement() async throws -> PremiumEntitlement? { nil }
+
+    func purchase() async throws -> PremiumPurchaseOutcome {
+        try await purchase(plan: .monthly)
+    }
+
+    func purchase(plan: PremiumPlan) async throws -> PremiumPurchaseOutcome {
+        purchases += 1
+        await withCheckedContinuation { continuation in
+            resume = { continuation.resume() }
+        }
+        return .cancelled
+    }
+
+    func release() {
+        resume?()
+        resume = nil
+    }
+
+    func restore() async throws {}
+
+    func showManageSubscriptions() async {}
+
+    func updates() -> AsyncStream<Void> {
+        AsyncStream { continuation in
+            continuation.finish()
+        }
+    }
+}
+
+/// Records whether `updates()` is iterated before `loadCatalog()` returns.
+final class OrderProbe: @unchecked Sendable {
+    private let lock = NSLock()
+    private var catalogDidReturn = false
+    private var listenerBeforeReturn = false
+
+    var catalogReturned: Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        return catalogDidReturn
+    }
+
+    var updatesStartedBeforeCatalogReturned: Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        return listenerBeforeReturn
+    }
+
+    func markCatalogReturned() {
+        lock.lock()
+        catalogDidReturn = true
+        lock.unlock()
+    }
+
+    func markListenerIfCatalogPending() {
+        lock.lock()
+        if !catalogDidReturn { listenerBeforeReturn = true }
+        lock.unlock()
+    }
+}
+
+@MainActor
+final class OrderingPremiumGateway: PremiumGateway {
+    let probe = OrderProbe()
+
+    var catalogReturned: Bool { probe.catalogReturned }
+    var updatesStartedBeforeCatalogReturned: Bool { probe.updatesStartedBeforeCatalogReturned }
+
+    func loadCatalog() async throws -> PremiumCatalog {
+        try await Task.sleep(nanoseconds: 80_000_000)
+        probe.markCatalogReturned()
+        return PremiumCatalog(displayPrice: nil, includesFreeMonth: false)
+    }
+
+    func currentEntitlement() async throws -> PremiumEntitlement? { nil }
+
+    func purchase() async throws -> PremiumPurchaseOutcome { .cancelled }
+
+    func restore() async throws {}
+
+    func showManageSubscriptions() async {}
+
+    func updates() -> AsyncStream<Void> {
+        let probe = probe
+        return AsyncStream<Void> { continuation in
+            probe.markListenerIfCatalogPending()
+            continuation.finish()
+        }
+    }
 }
 
 @MainActor
@@ -230,13 +403,15 @@ final class FakeTrialNotifications: TrialNotificationCenter {
 
 @MainActor
 final class FakePremiumGateway: PremiumGateway {
+    var purchaseOutcome: PremiumPurchaseOutcome = .cancelled
+
     func loadCatalog() async throws -> PremiumCatalog {
         PremiumCatalog(displayPrice: "$2.99", includesFreeMonth: true)
     }
 
     func currentEntitlement() async throws -> PremiumEntitlement? { nil }
 
-    func purchase() async throws -> PremiumPurchaseOutcome { .cancelled }
+    func purchase() async throws -> PremiumPurchaseOutcome { purchaseOutcome }
 
     func restore() async throws {}
 
