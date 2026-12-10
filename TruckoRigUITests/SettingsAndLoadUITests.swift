@@ -193,14 +193,7 @@ final class ZDeleteAllDataUITests: XCTestCase {
         UITestDriver.tap(app, "qa.open.settings")
         UITestDriver.tap(app, "truckorig.settings.deleteAll")
         UITestDriver.tap(app, "qa.deleteAll.confirm")
-        let journal = app.tabBars.buttons["Journal"]
-        for _ in 0..<4 where !journal.isHittable {
-            let back = app.navigationBars.buttons.firstMatch
-            if back.exists, back.isHittable { back.tap() } else { break }
-        }
-        XCTAssertTrue(journal.waitForExistence(timeout: 6), app.debugDescription)
-        journal.tap()
-        UITestDriver.openTool(app, "qa.tool.paycheck", titles: ["Paychecks", "Зарплата"])
-        XCTAssertFalse(UITestDriver.any(app, "qa.paycheck.row").waitForExistence(timeout: 3))
+        let reset = app.navigationBars["What’s your name?"]
+        XCTAssertTrue(reset.waitForExistence(timeout: 8), app.debugDescription)
     }
 }

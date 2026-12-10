@@ -91,7 +91,7 @@ final class ScreenTourUITests: XCTestCase {
             ("qa.tool.tax", ["Taxes", "Налоги"]),
             ("qa.tool.maintenance", ["Maintenance", "ТО"]),
             ("qa.tool.gallery", ["Gallery", "Галерея"]),
-            ("qa.tool.map", ["Map", "Карта"])
+            ("qa.tool.map", ["Map", "Rate map", "Карта"])
         ]
         for tool in tools {
             openTool(app, id: tool.0, titles: tool.1)
@@ -192,11 +192,7 @@ final class ScreenTourUITests: XCTestCase {
     private func tap(_ app: XCUIApplication, _ identifier: String) {
         let element = any(app, identifier)
         XCTAssertTrue(reveal(element, in: app), "Missing \(identifier)\n\(app.debugDescription)")
-        if element.isHittable {
-            element.tap()
-        } else {
-            element.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
-        }
+        element.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
     }
 
     private func any(_ app: XCUIApplication, _ identifier: String) -> XCUIElement {

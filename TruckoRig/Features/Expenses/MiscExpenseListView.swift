@@ -28,7 +28,7 @@ struct MiscExpenseListView: View {
 
             ForEach(expenses) { expense in
                 Button { editing = expense } label: { row(expense) }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.borderless)
                     .accessibilityIdentifier("qa.expense.row")
                     .listRowBackground(Color.forestCard)
                     .swipeActions {

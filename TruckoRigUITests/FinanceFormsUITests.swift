@@ -162,7 +162,7 @@ final class FinanceFormsUITests: XCTestCase {
         XCTAssertTrue(UITestDriver.waitForText(app, "Per diem (1"), app.debugDescription)
         day.tap()
         XCTAssertTrue(UITestDriver.waitForText(app, "Per diem (0"), app.debugDescription)
-        UITestDriver.openTool(app, "qa.tool.map", titles: ["Map", "Карта"])
+        UITestDriver.openTool(app, "qa.tool.map", titles: ["Map", "Rate map", "Карта"])
         let monthChip = UITestDriver.any(app, "qa.map.month")
         if monthChip.waitForExistence(timeout: 4) {
             monthChip.tap()

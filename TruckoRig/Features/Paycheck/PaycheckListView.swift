@@ -34,7 +34,7 @@ struct PaycheckListView: View {
                     Button { editing = paycheck } label: {
                         row(paycheck)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.borderless)
                     .accessibilityIdentifier("qa.paycheck.row")
                     if let file = paycheck.sourceFileName?.nonEmpty {
                         Button { openFile(paycheck) } label: {

@@ -114,7 +114,7 @@ struct DieselListView: View {
                 } label: {
                     row(fill)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.borderless)
                 .accessibilityIdentifier("qa.diesel.row")
                 .listRowBackground(Color.forestCard)
                 .swipeActions {

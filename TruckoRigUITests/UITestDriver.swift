@@ -34,18 +34,21 @@ enum UITestDriver {
     }
 
     static func tap(_ app: XCUIApplication, _ identifier: String, file: StaticString = #filePath, line: UInt = #line) {
-        let element = any(app, identifier)
+        let button = app.buttons.matching(identifier: identifier).firstMatch
+        let fallback = any(app, identifier)
+        let present = button.exists ? button : fallback
         XCTAssertTrue(
-            reveal(element, in: app),
+            reveal(present, in: app),
             "Missing \(identifier)\n\(app.debugDescription)",
             file: file,
             line: line
         )
-        if element.isHittable {
-            element.tap()
+        let target = button.exists ? button : fallback
+        if target.isHittable {
+            target.tap()
             return
         }
-        element.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        target.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
     }
 
     static func reveal(_ element: XCUIElement, in app: XCUIApplication) -> Bool {
@@ -63,19 +66,19 @@ enum UITestDriver {
         let menu = any(app, "uitest.menu")
         XCTAssertTrue(reveal(menu, in: app), app.debugDescription)
         menu.tap()
-        let item = any(app, id)
-        if item.waitForExistence(timeout: 2) {
-            item.tap()
-        } else {
-            let labeled = app.buttons[titles[0]].firstMatch
-            XCTAssertTrue(labeled.waitForExistence(timeout: 3), app.debugDescription)
+        let labeled = app.buttons[titles[0]].firstMatch
+        if labeled.waitForExistence(timeout: 2) {
             labeled.tap()
+        } else {
+            let item = any(app, id)
+            XCTAssertTrue(item.waitForExistence(timeout: 3), app.debugDescription)
+            item.tap()
         }
         if waitForTitles(app, titles) { return }
         if menu.exists { menu.tap() }
-        let labeled = app.buttons[titles[0]].firstMatch
-        if labeled.waitForExistence(timeout: 3) {
-            labeled.tap()
+        let again = app.buttons[titles[0]].firstMatch
+        if again.waitForExistence(timeout: 3) {
+            again.tap()
         }
         XCTAssertTrue(waitForTitles(app, titles), app.debugDescription)
     }
@@ -140,6 +143,10 @@ enum UITestDriver {
 
     private static func focus(_ field: XCUIElement, in app: XCUIApplication) {
         for _ in 0..<4 {
+            let done = app.buttons["Done"].firstMatch
+            if !field.isHittable, done.exists, done.isHittable {
+                done.tap()
+            }
             if field.isHittable {
                 field.tap()
                 return
