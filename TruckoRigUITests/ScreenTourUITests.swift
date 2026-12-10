@@ -40,7 +40,7 @@ final class ScreenTourUITests: XCTestCase {
         tap(app, "qa.filter.date")
         tap(app, "qa.filter.range")
         tap(app, "qa.journal.filterMenu")
-        let allLoads = app.buttons["All loads"]
+        let allLoads = app.buttons["All loads"].firstMatch
         if allLoads.waitForExistence(timeout: 2) { allLoads.tap() }
         app.swipeDown()
 

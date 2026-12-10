@@ -182,8 +182,10 @@ final class SettingsAndLoadUITests: XCTestCase {
 
     private func backToSettings(_ app: XCUIApplication) {
         if app.navigationBars["Settings"].waitForExistence(timeout: 1) { return }
-        let back = app.navigationBars.buttons.firstMatch
-        if back.exists, back.isHittable { back.tap() }
+        let back = app.navigationBars.buttons["Settings"].firstMatch
+        if back.waitForExistence(timeout: 1), back.isHittable {
+            back.tap()
+        }
     }
 }
 
