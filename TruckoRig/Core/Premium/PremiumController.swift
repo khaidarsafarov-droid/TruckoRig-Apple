@@ -32,7 +32,10 @@ final class PremiumController {
     private let notifications: any TrialNotificationCenter
     private let store: PremiumLocalStore
     private let notificationDelegate = TrialNotificationDelegate()
-    private var listen: Task<Void, Never>?
+    /// First catalog read. Independent of the transaction listener so a slow product list
+    /// cannot delay `transaction.finish()`.
+    private var refreshTask: Task<Void, Never>?
+    private var updatesTask: Task<Void, Never>?
 
     #if SIDELOAD
     private(set) var subscriptionActive = true
@@ -189,10 +192,12 @@ final class PremiumController {
     }
 
     func start() {
-        guard listen == nil else { return }
+        guard refreshTask == nil, updatesTask == nil else { return }
         UNUserNotificationCenter.current().delegate = notificationDelegate
-        listen = Task { [weak self] in
+        refreshTask = Task { [weak self] in
             await self?.refresh()
+        }
+        updatesTask = Task { [weak self] in
             guard let self else { return }
             for await _ in self.gateway.updates() {
                 await self.refresh()
@@ -217,7 +222,7 @@ final class PremiumController {
     /// Launch and every return to the foreground. Catches refunds and expiries on the next resume.
     func refreshIfStale() async {
         revision += 1 // the store-trial reminder is time-based: recheck the banner on every return
-        guard listen != nil else { return }
+        guard refreshTask != nil || updatesTask != nil else { return }
         guard PremiumPolicy.shouldRefreshOnForeground(now: now(), lastCheck: lastCheck) else { return }
         await refresh()
     }
