@@ -575,8 +575,10 @@
 		7B55C2CEA4A8499E3AC308E2 /* text-layer.pdf */ = {isa = PBXBuildFile; fileRef = 755527CE9885FC3DCA21BB87 /* text-layer.pdf */; };
 		550671FF54D7EFA635673525 /* thirty-one-pages.pdf */ = {isa = PBXBuildFile; fileRef = AAF1792221783A8B468B10F2 /* thirty-one-pages.pdf */; };
 		B0CBF53E11D3FEA8B2A90041 /* AddLoadNotesUITests.swift */ = {isa = PBXBuildFile; fileRef = 47D50E1D4AF8308CD5BD8328 /* AddLoadNotesUITests.swift */; };
+		EB0806B66A00C96C1C6D4FA0 /* BillingUITests.swift */ = {isa = PBXBuildFile; fileRef = DE12E9A2936866417EC6CEAA /* BillingUITests.swift */; };
 		A9A5EFE6FD69DB339C20C88F /* SaveLoadUITests.swift */ = {isa = PBXBuildFile; fileRef = D135338696325A080395E7BB /* SaveLoadUITests.swift */; };
 		F142BC8232520AC9CB344823 /* UITestLaunch.swift */ = {isa = PBXBuildFile; fileRef = A9C8223763F5A332C63B60F2 /* UITestLaunch.swift */; };
+		00154E3F2CC001738ADA9AB1 /* PremiumUITests.storekit */ = {isa = PBXBuildFile; fileRef = F0AFD7EDF9235EB03E0D1358 /* PremiumUITests.storekit */; };
 		109E7A66906193EF84584997 /* GRDB in Frameworks */ = {isa = PBXBuildFile; productRef = 1B12FA89457B475550D08A7A /* GRDB */; };
 		15526688769DC7F70FA1BACC /* GoogleMaps in Frameworks */ = {isa = PBXBuildFile; productRef = C282B09B29FB0A5E9CF3F42D /* GoogleMaps */; };
 		7B43C390EBB8B22568B48FAB /* SQLCipher in Frameworks */ = {isa = PBXBuildFile; productRef = D6CD1C47710D92ED4C29ED1A /* SQLCipher */; };
@@ -1021,6 +1023,8 @@
 		F5B65FB147624C2CD30BA9F4 /* UnitSettingsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UnitSettingsTests.swift"; sourceTree = "<group>"; };
 		C14E0FACB026AC31873F73FD /* WidgetLayoutTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "WidgetLayoutTests.swift"; sourceTree = "<group>"; };
 		47D50E1D4AF8308CD5BD8328 /* AddLoadNotesUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AddLoadNotesUITests.swift"; sourceTree = "<group>"; };
+		DE12E9A2936866417EC6CEAA /* BillingUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "BillingUITests.swift"; sourceTree = "<group>"; };
+		F0AFD7EDF9235EB03E0D1358 /* PremiumUITests.storekit */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "PremiumUITests.storekit"; sourceTree = "<group>"; };
 		D135338696325A080395E7BB /* SaveLoadUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SaveLoadUITests.swift"; sourceTree = "<group>"; };
 		3D08B4495962CCBD862A7377 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "Info.plist"; sourceTree = "<group>"; };
 		36EEC8C9B9960C1F23E20838 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "PrivacyInfo.xcprivacy"; sourceTree = "<group>"; };
@@ -2122,6 +2126,8 @@
 			isa = PBXGroup;
 			children = (
 				47D50E1D4AF8308CD5BD8328 /* AddLoadNotesUITests.swift */,
+				DE12E9A2936866417EC6CEAA /* BillingUITests.swift */,
+				F0AFD7EDF9235EB03E0D1358 /* PremiumUITests.storekit */,
 				D135338696325A080395E7BB /* SaveLoadUITests.swift */,
 			);
 			path = "TruckoRigUITests";
@@ -2360,6 +2366,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				00154E3F2CC001738ADA9AB1 /* PremiumUITests.storekit */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -2933,6 +2940,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				B0CBF53E11D3FEA8B2A90041 /* AddLoadNotesUITests.swift */,
+				EB0806B66A00C96C1C6D4FA0 /* BillingUITests.swift */,
 				A9A5EFE6FD69DB339C20C88F /* SaveLoadUITests.swift */,
 				F142BC8232520AC9CB344823 /* UITestLaunch.swift */,
 			);

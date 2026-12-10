@@ -27,7 +27,7 @@ Do not mark **TestFlight** required. `.github/workflows/testflight.yml` does not
 ## What the macOS check covers
 
 - Unit tests on the iPhone simulator and again on the iPad simulator.
-- UI tests on the iPhone simulator, including a test that saves a load.
+- UI tests on the iPhone simulator, including a test that saves a load and a test that buys Premium with the StoreKit configuration `TruckoRigUITests/PremiumUITests.storekit` (same products as `Premium.storekit`, purchase dialogs off).
 - Code coverage for the iPhone unit-test run. The line-coverage table is appended to the job summary.
 - The database-passphrase test and the Telegram token test. The job links `Tools/SimulatorHost.entitlements` (`keychain-access-groups`) into the simulator host's `__entitlements` section, as Xcode does for simulator builds, and keeps the ad-hoc signature free of entitlements. If either test is skipped, or the log says the Keychain refused the host, the job fails.
 

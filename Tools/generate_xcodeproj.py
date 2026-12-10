@@ -14,6 +14,7 @@ a stable file and the diff shows only what actually changed.
 from __future__ import annotations
 
 import hashlib
+import json
 import os
 import sys
 
@@ -85,6 +86,7 @@ NON_BUNDLE_FILES = {
     "TruckoRigWidget.entitlements",
     "TruckoRigShare.entitlements",
     # StoreKit configuration is selected by the scheme. It is not an app resource.
+    # The UI test copy lives in TruckoRigUITests and is a test-bundle resource.
     "Premium.storekit",
 }
 
@@ -196,6 +198,10 @@ def build() -> str:
         if p.startswith(TESTS_DIR + os.sep) and not p.endswith(".swift")
     ]
     ui_test_sources = [p for p in tree.files if p.endswith(".swift") and p.startswith(UITESTS_DIR + os.sep)]
+    ui_test_resources = [
+        p for p in tree.files
+        if p.startswith(UITESTS_DIR + os.sep) and not p.endswith(".swift")
+    ]
     # The share reader stays in the extension. The app compiles the same file so hosted tests can call it.
     app_sources.append(f"{SHARE_DIR}/SharePayloadReader.swift")
     # The UI test target cannot import the app, so it compiles the launch contract itself.
@@ -250,7 +256,7 @@ def build() -> str:
         ("widget", widget_sources + widget_resources),
         ("share", share_sources + share_resources),
         ("tests", test_sources + test_resources),
-        ("uitests", ui_test_sources),
+        ("uitests", ui_test_sources + ui_test_resources),
     ):
         for path in paths:
             add(
@@ -522,7 +528,7 @@ def build() -> str:
         ("widget", widget_resources),
         ("share", share_resources),
         ("tests", test_resources),
-        ("uitests", []),
+        ("uitests", ui_test_resources),
     ):
         add(f"\t\t{object_id('phase-resources', key)} /* Resources */ = {{")
         add("\t\t\tisa = PBXResourcesBuildPhase;")
@@ -896,6 +902,9 @@ SCHEME_TEMPLATE = """<?xml version="1.0" encoding="UTF-8"?>
       selectedDebuggerIdentifier = "Xcode.DebuggerFoundation.Debugger.LLDB"
       selectedLauncherIdentifier = "Xcode.DebuggerFoundation.Launcher.LLDB"
       shouldUseLaunchSchemeArgsEnv = "YES">
+      <StoreKitConfigurationFileReference
+         identifier = "../../TruckoRigUITests/PremiumUITests.storekit">
+      </StoreKitConfigurationFileReference>
       <Testables>
 {testables}
       </Testables>
@@ -982,7 +991,24 @@ def write_scheme(directory: str) -> str:
     return path
 
 
+def check_billing_storekit() -> None:
+    """The UI test configuration matches Premium.storekit, with purchase dialogs off."""
+    app_path = os.path.join(ROOT, APP_DIR, "Resources", "Premium.storekit")
+    test_path = os.path.join(ROOT, UITESTS_DIR, "PremiumUITests.storekit")
+    with open(app_path, encoding="utf-8") as handle:
+        app = json.load(handle)
+    with open(test_path, encoding="utf-8") as handle:
+        test = json.load(handle)
+    if test.get("settings", {}).get("_disableDialogs") is not True:
+        raise SystemExit("PremiumUITests.storekit must set _disableDialogs to true")
+    app["settings"].pop("_disableDialogs", None)
+    test["settings"].pop("_disableDialogs", None)
+    if app != test:
+        raise SystemExit("PremiumUITests.storekit drifted from Premium.storekit")
+
+
 def main() -> int:
+    check_billing_storekit()
     directory = os.path.join(ROOT, f"{PROJECT_NAME}.xcodeproj")
     os.makedirs(directory, exist_ok=True)
     path = os.path.join(directory, "project.pbxproj")

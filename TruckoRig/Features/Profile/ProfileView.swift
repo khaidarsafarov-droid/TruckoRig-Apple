@@ -41,6 +41,7 @@ struct ProfileView: View {
                     LabeledContent("premium.title", value: premiumStatus)
                 }
                 .disabled(appState.premium.subscriptionActive)
+                .accessibilityIdentifier(premiumIdentifier)
                 NavigationLink { SettingsView() } label: {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("profile.backup")
@@ -94,6 +95,11 @@ struct ProfileView: View {
             return String(localized: "profile.premium.active")
         }
         return String(localized: "profile.premium.inactive")
+    }
+
+    /// Stable id for the billing UI test. VoiceOver still speaks the localized status.
+    private var premiumIdentifier: String {
+        appState.premium.subscriptionActive ? "profile.premium.active" : "profile.premium.inactive"
     }
 
     private var backupStatus: String {

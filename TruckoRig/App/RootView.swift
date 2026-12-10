@@ -276,6 +276,7 @@ struct MainTabView: View {
                 }
                 .tabItem {
                     Label(tab.title, systemImage: tab.systemImage)
+                        .accessibilityIdentifier("tab.\(tab.rawValue)")
                 }
                 .tag(tab)
             }
