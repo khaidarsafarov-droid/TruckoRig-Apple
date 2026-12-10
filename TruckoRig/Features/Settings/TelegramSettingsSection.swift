@@ -56,6 +56,7 @@ struct TelegramSettingsSection: View {
                     }
                 } else {
                     Button("settings.telegram.add") { showTokenDialog = true }
+                        .buttonStyle(.borderless)
                         .disabled(telegram.busy)
                         .accessibilityIdentifier("qa.telegram.add")
                     Button("onboard.telegram.botfather") { TelegramLinks.openBotFather() }
@@ -141,6 +142,7 @@ struct TelegramTokenSheet: View {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("action.cancel") { onClose() }
                         .disabled(appState.telegram.busy)
+                        .accessibilityIdentifier("qa.telegram.cancel")
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(appState.telegram.busy ? "settings.telegram.checking" : "action.save") {

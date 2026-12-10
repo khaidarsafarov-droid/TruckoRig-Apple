@@ -64,18 +64,22 @@ final class SettingsAndLoadUITests: XCTestCase {
         app.navigationBars.buttons.firstMatch.tap()
         let addBot = app.buttons.matching(identifier: "qa.telegram.add").firstMatch
         XCTAssertTrue(UITestDriver.reveal(addBot, in: app), app.debugDescription)
-        if addBot.frame.maxY > app.frame.height * 0.72 {
+        if addBot.exists, !addBot.isHittable {
             app.swipeUp()
         }
+        XCTAssertTrue(addBot.waitForExistence(timeout: 4), app.debugDescription)
         if addBot.isHittable {
             addBot.tap()
         } else {
             UITestDriver.press(app, addBot)
         }
+        let cancel = app.buttons.matching(identifier: "qa.telegram.cancel").firstMatch
         let tokenSheet = app.navigationBars["Telegram bot token"]
-        XCTAssertTrue(tokenSheet.waitForExistence(timeout: 8), app.debugDescription)
-        let cancel = tokenSheet.buttons["Cancel"].firstMatch
-        if cancel.waitForExistence(timeout: 3) {
+        XCTAssertTrue(
+            cancel.waitForExistence(timeout: 8) || tokenSheet.waitForExistence(timeout: 2),
+            app.debugDescription
+        )
+        if cancel.exists, cancel.isHittable {
             cancel.tap()
         }
 
