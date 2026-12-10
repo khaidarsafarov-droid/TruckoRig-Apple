@@ -101,8 +101,13 @@ final class ScreenTourUITests: XCTestCase {
         ]
         for tool in tools {
             UITestDriver.openTool(app, tool.0, titles: tool.1)
+            let back = app.navigationBars.buttons["Journal"].firstMatch
+            if back.waitForExistence(timeout: 2), back.isHittable {
+                back.tap()
+            }
         }
 
+        app.tabBars.buttons["Journal"].tap()
         let add = any(app, "journal.addLoad")
         XCTAssertTrue(add.waitForExistence(timeout: 6), app.debugDescription)
         add.tap()

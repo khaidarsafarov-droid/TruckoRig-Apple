@@ -67,6 +67,10 @@ enum UITestDriver {
             app.swipeUp()
             if element.waitForExistence(timeout: 1) { return true }
         }
+        for _ in 0..<6 {
+            app.swipeDown()
+            if element.waitForExistence(timeout: 1) { return true }
+        }
         return false
     }
 
