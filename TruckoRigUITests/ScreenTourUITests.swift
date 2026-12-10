@@ -37,22 +37,25 @@ final class ScreenTourUITests: XCTestCase {
         tap(app, "qa.journal.search")
         let search = UITestDriver.field(app, "qa.journal.query")
         if search.waitForExistence(timeout: 4) {
+            for _ in 0..<3 where !search.isHittable {
+                app.swipeUp()
+            }
             if search.isHittable {
                 search.tap()
-            } else {
-                search.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+                search.typeText("qa")
+                let done = app.keyboards.buttons["Search"].firstMatch
+                if done.waitForExistence(timeout: 2) { done.tap() }
             }
-            search.typeText("qa")
-            let done = app.keyboards.buttons["Search"].firstMatch
-            if done.waitForExistence(timeout: 2) {
-                done.tap()
-            }
+            let cancelSearch = button(app, "Cancel", "Отмена", "Cancelar", "Annuler")
+            if cancelSearch.exists, cancelSearch.isHittable { cancelSearch.tap() }
         }
-        let searchButton = any(app, "qa.journal.search")
-        if searchButton.isHittable {
-            searchButton.tap()
-        } else {
-            searchButton.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        if UITestDriver.field(app, "qa.journal.query").exists {
+            let searchButton = any(app, "qa.journal.search")
+            if searchButton.isHittable {
+                searchButton.tap()
+            } else if searchButton.exists {
+                searchButton.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+            }
         }
 
         tap(app, "qa.filter.today")

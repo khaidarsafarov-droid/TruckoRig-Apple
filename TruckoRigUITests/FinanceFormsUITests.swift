@@ -22,7 +22,7 @@ final class FinanceFormsUITests: XCTestCase {
         XCTAssertTrue(UITestDriver.waitForText(app, "QAHAUL"), app.debugDescription)
         XCTAssertTrue(UITestDriver.waitForText(app, "200"), app.debugDescription)
 
-        UITestDriver.tap(app, "qa.paycheck.row")
+        UITestDriver.tapRow(app, "qa.paycheck.row")
         let edited = UITestDriver.field(app, "qa.paycheck.amount")
         XCTAssertTrue(edited.waitForExistence(timeout: 6), app.debugDescription)
         UITestDriver.replaceText(edited, "350", in: app)
@@ -56,7 +56,7 @@ final class FinanceFormsUITests: XCTestCase {
         XCTAssertTrue(UITestDriver.waitForText(app, "QASTOP"), app.debugDescription)
         XCTAssertTrue(UITestDriver.waitForText(app, "40"), app.debugDescription)
 
-        UITestDriver.tap(app, "qa.diesel.row")
+        UITestDriver.tapRow(app, "qa.diesel.row")
         let edited = UITestDriver.field(app, "qa.diesel.volume")
         XCTAssertTrue(edited.waitForExistence(timeout: 6), app.debugDescription)
         UITestDriver.replaceText(edited, "20", in: app)
@@ -86,7 +86,7 @@ final class FinanceFormsUITests: XCTestCase {
         XCTAssertTrue(total.waitForExistence(timeout: 6), app.debugDescription)
         XCTAssertTrue(total.label.contains("15"), total.label)
 
-        UITestDriver.tap(app, "qa.expense.row")
+        UITestDriver.tapRow(app, "qa.expense.row")
         let edited = UITestDriver.field(app, "qa.expense.amount")
         XCTAssertTrue(edited.waitForExistence(timeout: 6), app.debugDescription)
         UITestDriver.replaceText(edited, "40", in: app)

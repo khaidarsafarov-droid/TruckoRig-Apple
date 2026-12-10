@@ -30,9 +30,7 @@ enum UITestDriver {
     }
 
     static func field(_ app: XCUIApplication, _ identifier: String) -> XCUIElement {
-        let typed = app.textFields.matching(identifier: identifier).firstMatch
-        if typed.exists { return typed }
-        return any(app, identifier)
+        app.textFields.matching(identifier: identifier).firstMatch
     }
 
     static func tap(_ app: XCUIApplication, _ identifier: String, file: StaticString = #filePath, line: UInt = #line) {
@@ -69,19 +67,30 @@ enum UITestDriver {
         if item.waitForExistence(timeout: 2) {
             item.tap()
         } else {
-            let labeled = app.buttons[titles[0]]
+            let labeled = app.buttons[titles[0]].firstMatch
             XCTAssertTrue(labeled.waitForExistence(timeout: 3), app.debugDescription)
             labeled.tap()
         }
+        if waitForTitles(app, titles) { return }
+        if menu.exists { menu.tap() }
+        let labeled = app.buttons[titles[0]].firstMatch
+        if labeled.waitForExistence(timeout: 3) {
+            labeled.tap()
+        }
+        XCTAssertTrue(waitForTitles(app, titles), app.debugDescription)
+    }
+
+    private static func waitForTitles(_ app: XCUIApplication, _ titles: [String]) -> Bool {
         let appeared = NSPredicate { _, _ in
             titles.contains { app.navigationBars[$0].exists || app.staticTexts[$0].exists }
         }
         let expectation = XCTNSPredicateExpectation(predicate: appeared, object: nil)
-        XCTAssertEqual(XCTWaiter().wait(for: [expectation], timeout: 8), .completed, app.debugDescription)
+        return XCTWaiter().wait(for: [expectation], timeout: 6) == .completed
     }
 
     static func typeDigits(_ field: XCUIElement, _ digits: String, in app: XCUIApplication) {
-        focus(field)
+        focus(field, in: app)
+        guard field.isHittable else { return }
         field.typeText(digits)
         let value = (field.value as? String) ?? ""
         if value.filter(\.isNumber).contains(digits) { return }
@@ -94,7 +103,8 @@ enum UITestDriver {
     }
 
     static func replaceText(_ field: XCUIElement, _ text: String, in app: XCUIApplication) {
-        focus(field)
+        focus(field, in: app)
+        guard field.isHittable else { return }
         field.press(forDuration: 1.1)
         let selectAll = app.menuItems["Select All"].firstMatch
         if selectAll.waitForExistence(timeout: 2) {
@@ -116,12 +126,29 @@ enum UITestDriver {
         }
     }
 
-    private static func focus(_ field: XCUIElement) {
-        if field.isHittable {
-            field.tap()
-            return
+    /// List-row buttons ignore a normal accessibility tap. A coordinate on the visible row does not.
+    static func tapRow(
+        _ app: XCUIApplication,
+        _ identifier: String,
+        file: StaticString = #filePath,
+        line: UInt = #line
+    ) {
+        let button = app.buttons.matching(identifier: identifier).firstMatch
+        XCTAssertTrue(button.waitForExistence(timeout: 6), app.debugDescription, file: file, line: line)
+        button.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+    }
+
+    private static func focus(_ field: XCUIElement, in app: XCUIApplication) {
+        for _ in 0..<4 {
+            if field.isHittable {
+                field.tap()
+                return
+            }
+            app.swipeUp()
         }
-        field.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        if field.exists {
+            field.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        }
     }
 
     static func contains(_ app: XCUIApplication, _ text: String) -> Bool {

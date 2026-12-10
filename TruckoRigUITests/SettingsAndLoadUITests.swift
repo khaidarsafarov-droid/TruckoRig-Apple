@@ -40,11 +40,14 @@ final class SettingsAndLoadUITests: XCTestCase {
         UITestDriver.tap(app, "qa.units.kilometers")
         UITestDriver.tap(app, "qa.units.miles")
         UITestDriver.tap(app, "qa.settings.language")
-        if app.buttons["English"].waitForExistence(timeout: 2) { app.buttons["English"].tap() }
+        choose(app, "English")
+        backToSettings(app)
         UITestDriver.tap(app, "qa.settings.weekStart")
-        if app.buttons["Sunday"].waitForExistence(timeout: 2) { app.buttons["Sunday"].tap() }
+        choose(app, "Sunday")
+        backToSettings(app)
         UITestDriver.tap(app, "qa.settings.dieselWeek")
-        if app.buttons["Monday"].waitForExistence(timeout: 2) { app.buttons["Monday"].tap() }
+        choose(app, "Monday")
+        backToSettings(app)
         let rpm = UITestDriver.field(app, "qa.settings.rpmMin")
         if UITestDriver.reveal(rpm, in: app) {
             UITestDriver.typeDigits(rpm, "2", in: app)
@@ -153,6 +156,25 @@ final class SettingsAndLoadUITests: XCTestCase {
         XCTAssertTrue(UITestDriver.reveal(control, in: app), app.debugDescription)
         control.tap()
     }
+
+    private func choose(_ app: XCUIApplication, _ label: String) {
+        let option = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label == %@", label))
+            .firstMatch
+        if option.waitForExistence(timeout: 3) {
+            if option.isHittable {
+                option.tap()
+            } else {
+                option.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+            }
+        }
+    }
+
+    private func backToSettings(_ app: XCUIApplication) {
+        if app.navigationBars["Settings"].waitForExistence(timeout: 1) { return }
+        let back = app.navigationBars.buttons.firstMatch
+        if back.exists, back.isHittable { back.tap() }
+    }
 }
 
 /// Runs last so the other UI tests still have their rows.
@@ -171,6 +193,13 @@ final class ZDeleteAllDataUITests: XCTestCase {
         UITestDriver.tap(app, "qa.open.settings")
         UITestDriver.tap(app, "truckorig.settings.deleteAll")
         UITestDriver.tap(app, "qa.deleteAll.confirm")
+        let journal = app.tabBars.buttons["Journal"]
+        for _ in 0..<4 where !journal.isHittable {
+            let back = app.navigationBars.buttons.firstMatch
+            if back.exists, back.isHittable { back.tap() } else { break }
+        }
+        XCTAssertTrue(journal.waitForExistence(timeout: 6), app.debugDescription)
+        journal.tap()
         UITestDriver.openTool(app, "qa.tool.paycheck", titles: ["Paychecks", "Зарплата"])
         XCTAssertFalse(UITestDriver.any(app, "qa.paycheck.row").waitForExistence(timeout: 3))
     }
