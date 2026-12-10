@@ -227,10 +227,10 @@ final class ScreenTourUITests: XCTestCase {
 
     private func button(_ app: XCUIApplication, _ labels: String...) -> XCUIElement {
         for label in labels {
-            let match = app.buttons[label]
+            let match = app.buttons.matching(NSPredicate(format: "label == %@", label)).firstMatch
             if match.exists { return match }
         }
-        return app.buttons[labels[0]]
+        return app.buttons[labels[0]].firstMatch
     }
 
     private func reveal(_ element: XCUIElement, in app: XCUIApplication) -> Bool {
