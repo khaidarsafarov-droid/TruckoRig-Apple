@@ -131,6 +131,7 @@ struct PremiumPaywallSheet: View {
             priceText: premium.displayPrice,
             includesFreeMonth: premium.includesFreeMonth,
             isLoading: premium.isPurchasing || (premium.displayPrice == nil && !premium.didRefresh),
+            isPurchasing: premium.isPurchasing,
             entry: entry,
             annualPriceText: premium.annualDisplayPrice,
             annualIncludesFreeMonth: premium.includesFreeMonth(for: .annual),

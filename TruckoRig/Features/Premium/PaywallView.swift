@@ -36,6 +36,8 @@ struct PaywallView: View {
     var priceText: String?
     var includesFreeMonth: Bool
     var isLoading: Bool
+    /// True while purchase or restore is already talking to the App Store.
+    var isPurchasing: Bool = false
     var entry: PaywallEntry = .general
     /// StoreKit yearly price. `nil` hides the plan choice.
     var annualPriceText: String? = nil
@@ -239,7 +241,7 @@ struct PaywallView: View {
                 Text(subscribeLabel)
             }
             .buttonStyle(GoldButtonStyle())
-            .disabled(isLoading)
+            .disabled(isLoading || isPurchasing)
             .accessibilityIdentifier("paywall.subscribe")
             .background {
                 GeometryReader { geo in
@@ -261,6 +263,7 @@ struct PaywallView: View {
                     .font(.appBodyMedium)
                     .frame(maxWidth: .infinity, minHeight: 44)
             }
+            .disabled(isPurchasing)
             .accessibilityIdentifier("paywall.restore")
             Color.clear.frame(height: inset)
         }
