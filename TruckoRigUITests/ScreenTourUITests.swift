@@ -192,7 +192,7 @@ final class ScreenTourUITests: XCTestCase {
     private func tap(_ app: XCUIApplication, _ identifier: String) {
         let element = any(app, identifier)
         XCTAssertTrue(reveal(element, in: app), "Missing \(identifier)\n\(app.debugDescription)")
-        element.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        UITestDriver.press(app, element)
     }
 
     private func any(_ app: XCUIApplication, _ identifier: String) -> XCUIElement {

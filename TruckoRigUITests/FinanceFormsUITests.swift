@@ -61,7 +61,7 @@ final class FinanceFormsUITests: XCTestCase {
         XCTAssertTrue(edited.waitForExistence(timeout: 6), app.debugDescription)
         UITestDriver.replaceText(edited, "20", in: app)
         UITestDriver.save(app)
-        XCTAssertTrue(UITestDriver.waitForText(app, "80"), app.debugDescription)
+        XCTAssertTrue(UITestDriver.waitForText(app, "20.0 gal"), app.debugDescription)
 
         let scope = UITestDriver.any(app, "qa.diesel.scope")
         if scope.exists { scope.tap() }

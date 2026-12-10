@@ -103,15 +103,9 @@ final class SettingsAndLoadUITests: XCTestCase {
             if app.buttons["Cancel"].firstMatch.exists { app.buttons["Cancel"].firstMatch.tap() }
         }
 
-        let link = app.links.matching(NSPredicate(format: "label CONTAINS %@", "QADETAIL")).firstMatch
-        if link.waitForExistence(timeout: 4) {
-            link.tap()
-        } else {
-            app.descendants(matching: .any)
-                .matching(NSPredicate(format: "label CONTAINS %@", "QADETAIL"))
-                .firstMatch
-                .tap()
-        }
+        let row = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "QADETAIL")).firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 6), app.debugDescription)
+        UITestDriver.press(app, row)
 
         for chip in ["uitest.chip.miles", "uitest.chip.deadhead", "uitest.chip.finish", "uitest.chip.dispute"] {
             UITestDriver.tap(app, chip)

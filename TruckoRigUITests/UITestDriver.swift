@@ -44,11 +44,21 @@ enum UITestDriver {
             line: line
         )
         let target = button.exists ? button : fallback
-        if target.isHittable {
-            target.tap()
+        press(app, target)
+    }
+
+    /// Hits the visible top of the control. `element.tap()` refuses controls the simulator
+    /// marks as not hittable, including toolbar buttons and chips that are on screen.
+    static func press(_ app: XCUIApplication, _ element: XCUIElement) {
+        let frame = element.frame
+        guard frame.width > 1, frame.height > 1 else {
+            element.tap()
             return
         }
-        target.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        let y = frame.minY + min(28, frame.height / 2)
+        app.coordinate(withNormalizedOffset: .zero)
+            .withOffset(CGVector(dx: frame.midX, dy: y))
+            .tap()
     }
 
     static func reveal(_ element: XCUIElement, in app: XCUIApplication) -> Bool {
