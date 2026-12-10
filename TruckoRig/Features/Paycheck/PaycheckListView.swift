@@ -230,6 +230,7 @@ struct PaycheckEditorView: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("action.save") { save() }
                         .disabled(isSaving || PaycheckSalaryFields.validate(netText: String(amount)) != nil)
+                        .accessibilityIdentifier("qa.form.save")
                 }
                 ToolbarItem(placement: .cancellationAction) {
                     Button("action.cancel") { dismiss() }

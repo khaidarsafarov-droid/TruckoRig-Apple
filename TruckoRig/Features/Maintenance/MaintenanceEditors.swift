@@ -83,6 +83,7 @@ struct MaintenanceTaskEditor: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("action.save") { save() }
                         .disabled(isSaving)
+                        .accessibilityIdentifier("qa.form.save")
                 }
             }
         }
@@ -177,6 +178,7 @@ struct MaintenanceArchiveEditor: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("action.save") { save() }
                         .disabled(isSaving)
+                        .accessibilityIdentifier("qa.form.save")
                 }
             }
         }
