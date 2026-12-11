@@ -66,6 +66,15 @@ final class ParserCorpusTests: XCTestCase {
         case "cross":
             let passed = CrossCheck.product(item.left ?? 0, item.right ?? 0, equals: item.total ?? 0)
             XCTAssertEqual(passed, item.expected.passed, item.id)
+        case "diesel":
+            let parsed = DieselTextParser.parse(item.input ?? "", defaultYear: item.year ?? 2026)
+            XCTAssertEqual(parsed?.gallons ?? -1, item.expected.gallons ?? -1, accuracy: 0.001, item.id)
+            XCTAssertEqual(parsed?.pricePerGallon ?? -1, item.expected.ppg ?? -1, accuracy: 0.001, item.id)
+            if let discount = item.expected.discount {
+                XCTAssertEqual(parsed?.discountPricePerGallon ?? -1, discount, accuracy: 0.001, item.id)
+            }
+            XCTAssertEqual(parsed?.totalAmount ?? -1, item.expected.totalAmount ?? -1, accuracy: 0.001, item.id)
+            XCTAssertEqual(parsed?.decision.rawValue, item.expected.decision, item.id)
         default:
             XCTFail("unknown parser \(item.parser) in \(item.id)")
         }
@@ -100,9 +109,13 @@ private struct CorpusExpected: Decodable {
     var values: [Double]?
     var text: String?
     var passed: Bool?
+    var gallons: Double?
+    var ppg: Double?
+    var discount: Double?
+    var totalAmount: Double?
 
     enum CodingKeys: String, CodingKey {
-        case value, iso, decision, values, text, passed
+        case value, iso, decision, values, text, passed, gallons, ppg, discount, totalAmount
     }
 
     init(from decoder: Decoder) throws {
@@ -120,5 +133,9 @@ private struct CorpusExpected: Decodable {
         values = try box.decodeIfPresent([Double].self, forKey: .values)
         text = try box.decodeIfPresent(String.self, forKey: .text)
         passed = try box.decodeIfPresent(Bool.self, forKey: .passed)
+        gallons = try box.decodeIfPresent(Double.self, forKey: .gallons)
+        ppg = try box.decodeIfPresent(Double.self, forKey: .ppg)
+        discount = try box.decodeIfPresent(Double.self, forKey: .discount)
+        totalAmount = try box.decodeIfPresent(Double.self, forKey: .totalAmount)
     }
 }

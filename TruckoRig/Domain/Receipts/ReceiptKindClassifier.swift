@@ -33,6 +33,9 @@ public enum ReceiptKindClassifier {
         (4, Rx(#"gallons?|\bgal\b|price\s*per\s*gal|PPG|PPU|л\.?\s*ДТ"#)),
         (2, Rx(#"Pilot|Love'?s|Flying\s*J|TA\s*Petro|Fuel"#)),
     ]
+    private static let dieselProduct = Rx(
+        #"\bulsd\b|#\s*[12]\s*diesel|diesel\s*#\s*[12]|\bdiesel\b(?!\s*exhaust)"#
+    )
     private static let defMarkers: [(Int, Rx)] = [
         (8, Rx(#"diesel\s*exhaust\s*fluid|мочевин"#)),
         (7, Rx(#"\bad[\s\-]?blue\b|\bbluedef\b"#)),
@@ -58,7 +61,8 @@ public enum ReceiptKindClassifier {
         let diesel = scores[.diesel] ?? 0
         let pay = scores[.paycheck] ?? 0
         if load >= 6 && load >= pay && load >= diesel && load >= def { return .load }
-        if def >= 6 && def >= diesel { return .def }
+        // A receipt that also sells diesel is a diesel fill. DEF-only text still wins on its own.
+        if def >= 6 && def >= diesel && !dieselProduct.containsMatch(in: text) { return .def }
         if pay >= diesel && pay >= def && pay >= 4 { return .paycheck }
         if diesel >= 4 { return .diesel }
         return best

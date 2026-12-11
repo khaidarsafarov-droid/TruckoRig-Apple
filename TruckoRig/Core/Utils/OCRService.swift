@@ -53,7 +53,8 @@ enum OCRService {
             }
 
             request.recognitionLevel = .accurate
-            request.usesLanguageCorrection = true
+            // Language correction rewrites ULSD and mixes Cyrillic lookalikes into Latin receipts.
+            request.usesLanguageCorrection = false
             request.recognitionLanguages = languages
 
             let handler = VNImageRequestHandler(cgImage: cgImage, orientation: image.cgImagePropertyOrientation)
