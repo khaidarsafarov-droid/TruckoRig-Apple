@@ -156,6 +156,7 @@
 		82D6344895F51FD4C3B77CFA /* MaintenanceDrafts.swift */ = {isa = PBXBuildFile; fileRef = 39E5094B7BFEEC47FAD0FD11 /* MaintenanceDrafts.swift */; };
 		262C265EFD1DC3509C54223C /* MaintenanceMileage.swift */ = {isa = PBXBuildFile; fileRef = 800504AC56F6EABFD67BE63B /* MaintenanceMileage.swift */; };
 		B5C98623FAD9EA8EAB92E92E /* MaintenanceModels.swift */ = {isa = PBXBuildFile; fileRef = 0875DD2F7E84D2E8599FF469 /* MaintenanceModels.swift */; };
+		A1C4873AFD3FFB31AC3F4124 /* MaintenancePhotoPaths.swift */ = {isa = PBXBuildFile; fileRef = 261E894C1B16551A22A45F6A /* MaintenancePhotoPaths.swift */; };
 		CA8ACB9E495C4E3C07380084 /* CrowdMapAggregator.swift */ = {isa = PBXBuildFile; fileRef = 2312523487B12A0A692A5520 /* CrowdMapAggregator.swift */; };
 		A4292F555DFC28F3761833C6 /* MapModels.swift */ = {isa = PBXBuildFile; fileRef = E9B6FE24C5C474C04FB9AE8C /* MapModels.swift */; };
 		FCDFD814B101492355F988D0 /* MapMoney.swift */ = {isa = PBXBuildFile; fileRef = 3719D8E23771B2BE98F43C6D /* MapMoney.swift */; };
@@ -219,7 +220,6 @@
 		83F7D416575CA54AB61FB8EC /* ReceiptDateParser.swift */ = {isa = PBXBuildFile; fileRef = 385EDBC8845A93F781EB5B69 /* ReceiptDateParser.swift */; };
 		D2F9D018169293C7032C3BFF /* RegexKit.swift */ = {isa = PBXBuildFile; fileRef = 0ADD02F61E9B8EF4716DBC15 /* RegexKit.swift */; };
 		10B10827BAABA3B7220A50B5 /* RelayTimeParser.swift */ = {isa = PBXBuildFile; fileRef = 75634311652C2593A2EA7443 /* RelayTimeParser.swift */; };
-		5800120E2EC80FA8299A6F75 /* ServiceReceiptParser.swift */ = {isa = PBXBuildFile; fileRef = A23569DC2D44504D3FD20C85 /* ServiceReceiptParser.swift */; };
 		B8FB14513A5E4D44B125B3D5 /* StopBlockExtractor.swift */ = {isa = PBXBuildFile; fileRef = 308D2082E5AE9D8823F13E97 /* StopBlockExtractor.swift */; };
 		DDBDA1E6CC3127EF3731B94A /* StopTimeParser.swift */ = {isa = PBXBuildFile; fileRef = 6FE729874A80E2B7CC1D246B /* StopTimeParser.swift */; };
 		330711BBF4E268B086402108 /* StopWindowParser.swift */ = {isa = PBXBuildFile; fileRef = 40E6AD0013D17E8C84DC1986 /* StopWindowParser.swift */; };
@@ -290,6 +290,7 @@
 		1374C865E85F31496DDF26D7 /* LoadDetailView.swift */ = {isa = PBXBuildFile; fileRef = DF8E50CF01F773C5FE9615F2 /* LoadDetailView.swift */; };
 		ECCF0493E3AA1C2E9B506A7C /* MaintenanceEditors.swift */ = {isa = PBXBuildFile; fileRef = A985697984F0ED74BEC23274 /* MaintenanceEditors.swift */; };
 		90DA2D7AF8C3725CD8BD9AB1 /* MaintenanceListView.swift */ = {isa = PBXBuildFile; fileRef = BC5B7C245920F2DFC117552A /* MaintenanceListView.swift */; };
+		48ED74555A00C37B999EB617 /* MaintenancePhotoViews.swift */ = {isa = PBXBuildFile; fileRef = 83AB7FD6DA914711C0DBB55B /* MaintenancePhotoViews.swift */; };
 		FF4DB6B13AB89375AEF56E26 /* GoogleHeatmapMap.swift */ = {isa = PBXBuildFile; fileRef = 8A0DE863C70B128604D46983 /* GoogleHeatmapMap.swift */; };
 		E8095A13DE7FCA49AB14BD49 /* MapLoadAdapter.swift */ = {isa = PBXBuildFile; fileRef = BEF78EAAE5F55D9E061833B1 /* MapLoadAdapter.swift */; };
 		C3FBCE5BCEEFAC78F83EEE47 /* MapScreen.swift */ = {isa = PBXBuildFile; fileRef = CD2A03EDAA28854A389520B6 /* MapScreen.swift */; };
@@ -431,6 +432,7 @@
 		5C94F81AB821570322D75A00 /* MaintenanceDrafts.swift */ = {isa = PBXBuildFile; fileRef = 39E5094B7BFEEC47FAD0FD11 /* MaintenanceDrafts.swift */; };
 		CDC74122105781460EF2BB15 /* MaintenanceMileage.swift */ = {isa = PBXBuildFile; fileRef = 800504AC56F6EABFD67BE63B /* MaintenanceMileage.swift */; };
 		48FF384C6B0A5B6F8E535D2C /* MaintenanceModels.swift */ = {isa = PBXBuildFile; fileRef = 0875DD2F7E84D2E8599FF469 /* MaintenanceModels.swift */; };
+		C826A4A518194E9E995BAFDC /* MaintenancePhotoPaths.swift */ = {isa = PBXBuildFile; fileRef = 261E894C1B16551A22A45F6A /* MaintenancePhotoPaths.swift */; };
 		D4FE1410D05F2BDB99F98813 /* CrowdMapAggregator.swift */ = {isa = PBXBuildFile; fileRef = 2312523487B12A0A692A5520 /* CrowdMapAggregator.swift */; };
 		335FEB7EFC8E219BF5FD905E /* MapModels.swift */ = {isa = PBXBuildFile; fileRef = E9B6FE24C5C474C04FB9AE8C /* MapModels.swift */; };
 		751EA49CDB3AA183E38E09A3 /* MapMoney.swift */ = {isa = PBXBuildFile; fileRef = 3719D8E23771B2BE98F43C6D /* MapMoney.swift */; };
@@ -494,7 +496,6 @@
 		106B6E9EBF790441C229925E /* ReceiptDateParser.swift */ = {isa = PBXBuildFile; fileRef = 385EDBC8845A93F781EB5B69 /* ReceiptDateParser.swift */; };
 		808751B18C1B235A8310AECD /* RegexKit.swift */ = {isa = PBXBuildFile; fileRef = 0ADD02F61E9B8EF4716DBC15 /* RegexKit.swift */; };
 		15F71441718F38203319D47D /* RelayTimeParser.swift */ = {isa = PBXBuildFile; fileRef = 75634311652C2593A2EA7443 /* RelayTimeParser.swift */; };
-		47D068D8E680AD9BA566DAAA /* ServiceReceiptParser.swift */ = {isa = PBXBuildFile; fileRef = A23569DC2D44504D3FD20C85 /* ServiceReceiptParser.swift */; };
 		C7873F4FD92EDB9BBDB7448F /* StopBlockExtractor.swift */ = {isa = PBXBuildFile; fileRef = 308D2082E5AE9D8823F13E97 /* StopBlockExtractor.swift */; };
 		52BC4324CF91EE9093B404E8 /* StopTimeParser.swift */ = {isa = PBXBuildFile; fileRef = 6FE729874A80E2B7CC1D246B /* StopTimeParser.swift */; };
 		C838DC8B99601E2988CD6C6A /* StopWindowParser.swift */ = {isa = PBXBuildFile; fileRef = 40E6AD0013D17E8C84DC1986 /* StopWindowParser.swift */; };
@@ -553,6 +554,7 @@
 		1A968F5BDDA3146F80E6548D /* KeyboardAvoidanceTests.swift */ = {isa = PBXBuildFile; fileRef = 95A565CE116AF696569A67FA /* KeyboardAvoidanceTests.swift */; };
 		D25E67F6CA861CD879A58431 /* LoadCancellationRepositoryTests.swift */ = {isa = PBXBuildFile; fileRef = 55C55A2E8FC844F7F68EFA8D /* LoadCancellationRepositoryTests.swift */; };
 		497AE1E180E3605AFD8DDFEB /* LoadRepositoryCreateTests.swift */ = {isa = PBXBuildFile; fileRef = 20C5C2760E0DAC8DAA623F68 /* LoadRepositoryCreateTests.swift */; };
+		E7D3C96BD479C56C2AA3BECC /* MaintenanceVisitPhotoStoreTests.swift */ = {isa = PBXBuildFile; fileRef = 2D160B07D81AA7B676746B60 /* MaintenanceVisitPhotoStoreTests.swift */; };
 		A047FDBC9FD6827F263DDA65 /* MediaRecordTests.swift */ = {isa = PBXBuildFile; fileRef = CA0FF0504ABA280602F2B4D5 /* MediaRecordTests.swift */; };
 		37CD9B83B4C55F33E93FED80 /* PaletteContrastTests.swift */ = {isa = PBXBuildFile; fileRef = 69F2AB5101F3E86B196C2558 /* PaletteContrastTests.swift */; };
 		BED13CCC0571EE417B8B2DD5 /* PayloadSealerTests.swift */ = {isa = PBXBuildFile; fileRef = 86338EDA7815F17A781F9FEA /* PayloadSealerTests.swift */; };
@@ -783,6 +785,7 @@
 		39E5094B7BFEEC47FAD0FD11 /* MaintenanceDrafts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MaintenanceDrafts.swift"; sourceTree = "<group>"; };
 		800504AC56F6EABFD67BE63B /* MaintenanceMileage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MaintenanceMileage.swift"; sourceTree = "<group>"; };
 		0875DD2F7E84D2E8599FF469 /* MaintenanceModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MaintenanceModels.swift"; sourceTree = "<group>"; };
+		261E894C1B16551A22A45F6A /* MaintenancePhotoPaths.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MaintenancePhotoPaths.swift"; sourceTree = "<group>"; };
 		2312523487B12A0A692A5520 /* CrowdMapAggregator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CrowdMapAggregator.swift"; sourceTree = "<group>"; };
 		E9B6FE24C5C474C04FB9AE8C /* MapModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MapModels.swift"; sourceTree = "<group>"; };
 		3719D8E23771B2BE98F43C6D /* MapMoney.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MapMoney.swift"; sourceTree = "<group>"; };
@@ -846,7 +849,6 @@
 		385EDBC8845A93F781EB5B69 /* ReceiptDateParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ReceiptDateParser.swift"; sourceTree = "<group>"; };
 		0ADD02F61E9B8EF4716DBC15 /* RegexKit.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "RegexKit.swift"; sourceTree = "<group>"; };
 		75634311652C2593A2EA7443 /* RelayTimeParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "RelayTimeParser.swift"; sourceTree = "<group>"; };
-		A23569DC2D44504D3FD20C85 /* ServiceReceiptParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ServiceReceiptParser.swift"; sourceTree = "<group>"; };
 		308D2082E5AE9D8823F13E97 /* StopBlockExtractor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "StopBlockExtractor.swift"; sourceTree = "<group>"; };
 		6FE729874A80E2B7CC1D246B /* StopTimeParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "StopTimeParser.swift"; sourceTree = "<group>"; };
 		40E6AD0013D17E8C84DC1986 /* StopWindowParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "StopWindowParser.swift"; sourceTree = "<group>"; };
@@ -917,6 +919,7 @@
 		DF8E50CF01F773C5FE9615F2 /* LoadDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "LoadDetailView.swift"; sourceTree = "<group>"; };
 		A985697984F0ED74BEC23274 /* MaintenanceEditors.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MaintenanceEditors.swift"; sourceTree = "<group>"; };
 		BC5B7C245920F2DFC117552A /* MaintenanceListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MaintenanceListView.swift"; sourceTree = "<group>"; };
+		83AB7FD6DA914711C0DBB55B /* MaintenancePhotoViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MaintenancePhotoViews.swift"; sourceTree = "<group>"; };
 		8A0DE863C70B128604D46983 /* GoogleHeatmapMap.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GoogleHeatmapMap.swift"; sourceTree = "<group>"; };
 		BEF78EAAE5F55D9E061833B1 /* MapLoadAdapter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MapLoadAdapter.swift"; sourceTree = "<group>"; };
 		CD2A03EDAA28854A389520B6 /* MapScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MapScreen.swift"; sourceTree = "<group>"; };
@@ -1004,6 +1007,7 @@
 		95A565CE116AF696569A67FA /* KeyboardAvoidanceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "KeyboardAvoidanceTests.swift"; sourceTree = "<group>"; };
 		55C55A2E8FC844F7F68EFA8D /* LoadCancellationRepositoryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "LoadCancellationRepositoryTests.swift"; sourceTree = "<group>"; };
 		20C5C2760E0DAC8DAA623F68 /* LoadRepositoryCreateTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "LoadRepositoryCreateTests.swift"; sourceTree = "<group>"; };
+		2D160B07D81AA7B676746B60 /* MaintenanceVisitPhotoStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MaintenanceVisitPhotoStoreTests.swift"; sourceTree = "<group>"; };
 		CA0FF0504ABA280602F2B4D5 /* MediaRecordTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MediaRecordTests.swift"; sourceTree = "<group>"; };
 		69F2AB5101F3E86B196C2558 /* PaletteContrastTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PaletteContrastTests.swift"; sourceTree = "<group>"; };
 		86338EDA7815F17A781F9FEA /* PayloadSealerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PayloadSealerTests.swift"; sourceTree = "<group>"; };
@@ -1505,6 +1509,7 @@
 				39E5094B7BFEEC47FAD0FD11 /* MaintenanceDrafts.swift */,
 				800504AC56F6EABFD67BE63B /* MaintenanceMileage.swift */,
 				0875DD2F7E84D2E8599FF469 /* MaintenanceModels.swift */,
+				261E894C1B16551A22A45F6A /* MaintenancePhotoPaths.swift */,
 			);
 			path = "Maintenance";
 			sourceTree = "<group>";
@@ -1617,7 +1622,6 @@
 				385EDBC8845A93F781EB5B69 /* ReceiptDateParser.swift */,
 				0ADD02F61E9B8EF4716DBC15 /* RegexKit.swift */,
 				75634311652C2593A2EA7443 /* RelayTimeParser.swift */,
-				A23569DC2D44504D3FD20C85 /* ServiceReceiptParser.swift */,
 				308D2082E5AE9D8823F13E97 /* StopBlockExtractor.swift */,
 				6FE729874A80E2B7CC1D246B /* StopTimeParser.swift */,
 				40E6AD0013D17E8C84DC1986 /* StopWindowParser.swift */,
@@ -1859,6 +1863,7 @@
 			children = (
 				A985697984F0ED74BEC23274 /* MaintenanceEditors.swift */,
 				BC5B7C245920F2DFC117552A /* MaintenanceListView.swift */,
+				83AB7FD6DA914711C0DBB55B /* MaintenancePhotoViews.swift */,
 			);
 			path = "Maintenance";
 			sourceTree = "<group>";
@@ -2086,6 +2091,7 @@
 				95A565CE116AF696569A67FA /* KeyboardAvoidanceTests.swift */,
 				55C55A2E8FC844F7F68EFA8D /* LoadCancellationRepositoryTests.swift */,
 				20C5C2760E0DAC8DAA623F68 /* LoadRepositoryCreateTests.swift */,
+				2D160B07D81AA7B676746B60 /* MaintenanceVisitPhotoStoreTests.swift */,
 				CA0FF0504ABA280602F2B4D5 /* MediaRecordTests.swift */,
 				69F2AB5101F3E86B196C2558 /* PaletteContrastTests.swift */,
 				86338EDA7815F17A781F9FEA /* PayloadSealerTests.swift */,
@@ -2518,6 +2524,7 @@
 				82D6344895F51FD4C3B77CFA /* MaintenanceDrafts.swift */,
 				262C265EFD1DC3509C54223C /* MaintenanceMileage.swift */,
 				B5C98623FAD9EA8EAB92E92E /* MaintenanceModels.swift */,
+				A1C4873AFD3FFB31AC3F4124 /* MaintenancePhotoPaths.swift */,
 				CA8ACB9E495C4E3C07380084 /* CrowdMapAggregator.swift */,
 				A4292F555DFC28F3761833C6 /* MapModels.swift */,
 				FCDFD814B101492355F988D0 /* MapMoney.swift */,
@@ -2581,7 +2588,6 @@
 				83F7D416575CA54AB61FB8EC /* ReceiptDateParser.swift */,
 				D2F9D018169293C7032C3BFF /* RegexKit.swift */,
 				10B10827BAABA3B7220A50B5 /* RelayTimeParser.swift */,
-				5800120E2EC80FA8299A6F75 /* ServiceReceiptParser.swift */,
 				B8FB14513A5E4D44B125B3D5 /* StopBlockExtractor.swift */,
 				DDBDA1E6CC3127EF3731B94A /* StopTimeParser.swift */,
 				330711BBF4E268B086402108 /* StopWindowParser.swift */,
@@ -2652,6 +2658,7 @@
 				1374C865E85F31496DDF26D7 /* LoadDetailView.swift */,
 				ECCF0493E3AA1C2E9B506A7C /* MaintenanceEditors.swift */,
 				90DA2D7AF8C3725CD8BD9AB1 /* MaintenanceListView.swift */,
+				48ED74555A00C37B999EB617 /* MaintenancePhotoViews.swift */,
 				FF4DB6B13AB89375AEF56E26 /* GoogleHeatmapMap.swift */,
 				E8095A13DE7FCA49AB14BD49 /* MapLoadAdapter.swift */,
 				C3FBCE5BCEEFAC78F83EEE47 /* MapScreen.swift */,
@@ -2782,6 +2789,7 @@
 				5C94F81AB821570322D75A00 /* MaintenanceDrafts.swift */,
 				CDC74122105781460EF2BB15 /* MaintenanceMileage.swift */,
 				48FF384C6B0A5B6F8E535D2C /* MaintenanceModels.swift */,
+				C826A4A518194E9E995BAFDC /* MaintenancePhotoPaths.swift */,
 				D4FE1410D05F2BDB99F98813 /* CrowdMapAggregator.swift */,
 				335FEB7EFC8E219BF5FD905E /* MapModels.swift */,
 				751EA49CDB3AA183E38E09A3 /* MapMoney.swift */,
@@ -2845,7 +2853,6 @@
 				106B6E9EBF790441C229925E /* ReceiptDateParser.swift */,
 				808751B18C1B235A8310AECD /* RegexKit.swift */,
 				15F71441718F38203319D47D /* RelayTimeParser.swift */,
-				47D068D8E680AD9BA566DAAA /* ServiceReceiptParser.swift */,
 				C7873F4FD92EDB9BBDB7448F /* StopBlockExtractor.swift */,
 				52BC4324CF91EE9093B404E8 /* StopTimeParser.swift */,
 				C838DC8B99601E2988CD6C6A /* StopWindowParser.swift */,
@@ -2909,6 +2916,7 @@
 				1A968F5BDDA3146F80E6548D /* KeyboardAvoidanceTests.swift */,
 				D25E67F6CA861CD879A58431 /* LoadCancellationRepositoryTests.swift */,
 				497AE1E180E3605AFD8DDFEB /* LoadRepositoryCreateTests.swift */,
+				E7D3C96BD479C56C2AA3BECC /* MaintenanceVisitPhotoStoreTests.swift */,
 				A047FDBC9FD6827F263DDA65 /* MediaRecordTests.swift */,
 				37CD9B83B4C55F33E93FED80 /* PaletteContrastTests.swift */,
 				BED13CCC0571EE417B8B2DD5 /* PayloadSealerTests.swift */,

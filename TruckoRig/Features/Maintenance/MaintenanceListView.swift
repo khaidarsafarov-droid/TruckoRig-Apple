@@ -1,22 +1,21 @@
 import SwiftUI
 import UIKit
 
-/// ТО: mileage and date reminders, completed items, and receipt history.
+/// ТО: mileage and date reminders, completed items, and the history of shop visits.
 struct MaintenanceListView: View {
 
     @Environment(AppState.self) private var appState
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
     @State private var showsTaskEditor = false
-    @State private var showsArchiveEditor = false
-    @State private var showsSourcePicker = false
+    @State private var archiveEditor: ArchiveEditorRequest?
+    @State private var viewingPhotos: MaintenancePhotoSelection?
+    @State private var photoVisitIDs: [String] = []
+    @State private var showsPhotoSource = false
     @State private var showsCamera = false
     @State private var showsLibrary = false
-    @State private var viewingReceipt: ReceiptPath?
-    @State private var pendingDeletion: MaintenanceDeletion?
-    @State private var isProcessingPhoto = false
     @State private var photoFailed = false
-    @State private var archiveSeed = MaintenanceArchiveDraft(serviceDate: "")
+    @State private var pendingDeletion: MaintenanceDeletion?
 
     private var week: TruckingWeek { appState.settings.truckingWeek }
 
@@ -73,42 +72,42 @@ struct MaintenanceListView: View {
         }
         .forestBackground()
         .navigationTitle("screen.maintenance")
-        .onAppear {
-            guard let image = appState.pendingMaintenanceImage else { return }
-            appState.pendingMaintenanceImage = nil
-            acceptReceipt(image: image, original: image.jpegData(compressionQuality: 0.92))
-        }
         .sheet(isPresented: $showsTaskEditor) {
             MaintenanceTaskEditor { task in
                 try appState.financeRepository().addTask(task)
             }
         }
-        .sheet(isPresented: $showsArchiveEditor) {
-            MaintenanceArchiveEditor(draft: archiveSeed) { entries in
-                try appState.financeRepository().addArchive(entries)
-            } onScan: {
-                showsSourcePicker = true
+        .sheet(item: $archiveEditor) { request in
+            MaintenanceArchiveEditor(draft: request.draft, isEditing: request.replacingIDs != nil) { entries in
+                if let ids = request.replacingIDs {
+                    try appState.financeRepository().updateVisit(ids: ids, with: entries)
+                } else {
+                    try appState.financeRepository().addArchive(entries)
+                }
             }
         }
-        .confirmationDialog("maintenance.scan.title", isPresented: $showsSourcePicker, titleVisibility: .visible) {
+        .sheet(item: $viewingPhotos) { selection in
+            MaintenancePhotoViewer(
+                selection: selection,
+                store: MediaStore(scope: appState.persistence.scope)
+            ) { ids, path in
+                removePhoto(ids: ids, path: path)
+            }
+        }
+        .confirmationDialog("maintenance.photo.add", isPresented: $showsPhotoSource, titleVisibility: .visible) {
             Button("maintenance.camera") { showsCamera = true }
             Button("maintenance.gallery") { showsLibrary = true }
             Button("action.cancel", role: .cancel) {}
-        } message: {
-            Text("maintenance.scan.hint")
         }
         .sheet(isPresented: $showsCamera) {
-            ReceiptCameraSheet { image in
-                acceptReceipt(image: image, original: image.jpegData(compressionQuality: 0.92))
+            MaintenancePhotoCameraSheet { image in
+                attach([image])
             }
         }
         .sheet(isPresented: $showsLibrary) {
-            ReceiptLibraryPicker { data, image in
-                acceptReceipt(image: image, original: data)
+            MaintenancePhotoLibraryPicker { images in
+                attach(images)
             }
-        }
-        .sheet(item: $viewingReceipt) { receipt in
-            ReceiptViewer(relativePath: receipt.path, store: MediaStore(scope: appState.persistence.scope))
         }
         .alert("maintenance.error.save", isPresented: $photoFailed) {
             Button("action.ok") {}
@@ -156,18 +155,11 @@ struct MaintenanceListView: View {
     private var archiveSection: some View {
         VStack(alignment: .leading, spacing: Spacing.tight) {
             header("maintenance.archive.section") {
-                archiveSeed = MaintenanceArchiveDraft(serviceDate: todayISO)
-                showsArchiveEditor = true
+                archiveEditor = ArchiveEditorRequest(draft: MaintenanceArchiveDraft(serviceDate: todayISO))
             }
             Text("maintenance.archive.hint")
                 .font(.appCaption)
                 .foregroundStyle(Color.forestTextSecondary)
-            if isProcessingPhoto {
-                ProgressView()
-                Text("maintenance.ocr")
-                    .font(.appCaption)
-                    .foregroundStyle(Color.forestTextSecondary)
-            }
             if visits.isEmpty {
                 hint("maintenance.empty.archive")
             } else {
@@ -291,65 +283,126 @@ struct MaintenanceListView: View {
     }
 
     private func visitCard(_ visit: MaintenanceVisit) -> some View {
-        let store = MediaStore(scope: appState.persistence.scope)
-        let path = visit.photoPath
-        return SoftCard {
+        SoftCard {
             HStack(alignment: .top, spacing: Spacing.tight) {
-                if let path, let image = store.receiptImage(relativePath: path) {
-                    Button {
-                        viewingReceipt = ReceiptPath(path: path)
-                    } label: {
-                        Image(uiImage: image)
-                            .resizable()
-                            .scaledToFill()
-                            .frame(width: 56, height: 56)
-                            .clipShape(RoundedRectangle(cornerRadius: 8))
-                    }
-                    .accessibilityLabel("maintenance.receipt.photo")
-                }
                 VStack(alignment: .leading, spacing: 4) {
-                    HStack {
-                        Text(visitTitle(visit))
-                            .font(.appCallout)
-                            .foregroundStyle(Color.forestText)
-                        if path != nil {
-                            Text("maintenance.hasReceipt")
-                                .font(.appCaption)
-                                .foregroundStyle(Color.forestPrimary)
-                        }
-                    }
+                    Text(visitTitle(visit))
+                        .font(.appCallout)
+                        .foregroundStyle(Color.forestText)
                     Text(visit.serviceDate)
                         .font(.appCaption)
                         .foregroundStyle(Color.forestTextSecondary)
-                    if visit.lines.count > 1 || !visit.shopName.isEmpty {
-                        ForEach(visit.lines) { line in
-                            HStack {
-                                Text(
-                                    line.description.isEmpty
-                                        ? String(localized: "maintenance.line.name")
-                                        : line.description
-                                )
-                                    .font(.appCaption)
-                                    .foregroundStyle(Color.forestTextSecondary)
-                                Spacer()
-                                Text(USMoneyFormat.currency(line.amount.dollars, fractionDigits: 2))
-                                    .font(.appCaption)
-                                    .foregroundStyle(Color.forestTextSecondary)
-                            }
+                    ForEach(visit.lines) { line in
+                        HStack {
+                            Text(
+                                line.description.isEmpty
+                                    ? String(localized: "maintenance.line.name")
+                                    : line.description
+                            )
+                                .font(.appCaption)
+                                .foregroundStyle(Color.forestTextSecondary)
+                            Spacer()
+                            Text(USMoneyFormat.currency(line.amount.dollars, fractionDigits: 2))
+                                .font(.appCaption)
+                                .foregroundStyle(Color.forestTextSecondary)
                         }
                     }
                     Text(linesTotal(visit.total))
                         .font(.appHeadline)
                         .foregroundStyle(Color.forestError)
+                    photoStrip(visit)
                 }
                 Spacer(minLength: 0)
-                deleteButton(.visit) {
-                    try? appState.financeRepository().deleteVisit(
-                        ids: visit.ids,
-                        store: MediaStore(scope: appState.persistence.scope)
-                    )
+                VStack(spacing: Spacing.tight) {
+                    Button {
+                        archiveEditor = ArchiveEditorRequest(
+                            draft: MaintenanceArchiveDraft(visit: visit),
+                            replacingIDs: visit.ids
+                        )
+                    } label: {
+                        Image(systemName: "pencil")
+                            .foregroundStyle(Color.forestTextSecondary)
+                    }
+                    .accessibilityLabel("maintenance.edit.visit")
+                    deleteButton(.visit) {
+                        try? appState.financeRepository().deleteVisit(
+                            ids: visit.ids,
+                            store: MediaStore(scope: appState.persistence.scope)
+                        )
+                    }
                 }
             }
+        }
+    }
+
+    /// Thumbnails of the visit's photos and the button that adds one more.
+    private func photoStrip(_ visit: MaintenanceVisit) -> some View {
+        let store = MediaStore(scope: appState.persistence.scope)
+        return ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: Spacing.tight) {
+                ForEach(Array(visit.photoPaths.enumerated()), id: \.element) { index, path in
+                    Button {
+                        viewingPhotos = MaintenancePhotoSelection(
+                            visitIDs: visit.ids,
+                            paths: visit.photoPaths,
+                            index: index
+                        )
+                    } label: {
+                        thumbnail(store.receiptThumbnail(relativePath: path))
+                    }
+                    .accessibilityLabel("maintenance.receipt.photo")
+                }
+                Button {
+                    photoVisitIDs = visit.ids
+                    showsPhotoSource = true
+                } label: {
+                    Image(systemName: "photo.badge.plus")
+                        .font(.title3)
+                        .foregroundStyle(Color.forestPrimary)
+                        .frame(width: 56, height: 56)
+                        .background(
+                            RoundedRectangle(cornerRadius: 8)
+                                .stroke(Color.forestPrimary, lineWidth: 1)
+                        )
+                }
+                .accessibilityLabel("maintenance.photo.add")
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func thumbnail(_ image: UIImage?) -> some View {
+        if let image {
+            Image(uiImage: image)
+                .resizable()
+                .scaledToFill()
+                .frame(width: 56, height: 56)
+                .clipShape(RoundedRectangle(cornerRadius: 8))
+        } else {
+            Image(systemName: "photo")
+                .foregroundStyle(Color.forestTextSecondary)
+                .frame(width: 56, height: 56)
+        }
+    }
+
+    /// Saves each picked or captured image as its own JPEG copy in the app's storage.
+    private func attach(_ images: [UIImage]) {
+        let ids = photoVisitIDs
+        let store = MediaStore(scope: appState.persistence.scope)
+        for image in images {
+            guard let data = image.jpegData(compressionQuality: 0.85),
+                  (try? appState.financeRepository().addVisitPhoto(ids: ids, jpeg: data, store: store)) != nil
+            else {
+                photoFailed = true
+                continue
+            }
+        }
+    }
+
+    private func removePhoto(ids: [String], path: String) {
+        let store = MediaStore(scope: appState.persistence.scope)
+        if (try? appState.financeRepository().removeVisitPhoto(ids: ids, path: path, store: store)) == nil {
+            photoFailed = true
         }
     }
 
@@ -372,60 +425,13 @@ struct MaintenanceListView: View {
         if !visit.shopName.isEmpty { return visit.shopName }
         return visit.lines.first?.description ?? ""
     }
-
-    private func acceptReceipt(image: UIImage, original: Data?) {
-        isProcessingPhoto = true
-        let store = MediaStore(scope: appState.persistence.scope)
-        let bytes = original ?? image.jpegData(compressionQuality: 0.92)
-        guard let bytes, UIImage(data: bytes) != nil else {
-            isProcessingPhoto = false
-            photoFailed = true
-            return
-        }
-        let name = "receipt_\(Int64(Date().timeIntervalSince1970 * 1000)).jpg"
-        guard let path = try? store.writeReceipt(data: bytes, fileName: name),
-              let saved = store.receiptImage(relativePath: path)
-        else {
-            isProcessingPhoto = false
-            photoFailed = true
-            return
-        }
-        Task {
-            let recognition = await OCRService.recognizeText(in: saved)
-            let parsed = ServiceReceiptParser.parse(recognition?.text ?? "", defaultDate: todayISO)
-            archiveSeed = MaintenanceArchiveDraft(
-                serviceName: parsed.serviceName ?? "",
-                serviceDate: parsed.date ?? todayISO,
-                lines: receiptLines(parsed),
-                photoPath: path,
-                ocrText: recognition?.text
-            )
-            isProcessingPhoto = false
-            showsArchiveEditor = true
-        }
-    }
-
-    private func receiptLines(_ parsed: ServiceReceiptParse) -> [MaintenanceArchiveLineDraft] {
-        if !parsed.lineItems.isEmpty {
-            return parsed.lineItems.map {
-                MaintenanceArchiveLineDraft(
-                    description: $0.description,
-                    amount: MaintenanceArchiveDraft.formatAmount($0.amount)
-                )
-            }
-        }
-        return [
-            MaintenanceArchiveLineDraft(
-                description: parsed.descriptionHint ?? "",
-                amount: MaintenanceArchiveDraft.formatAmount(parsed.amount ?? 0)
-            ),
-        ]
-    }
 }
 
-struct ReceiptPath: Identifiable {
-    var path: String
-    var id: String { path }
+/// What the visit editor opens with. `replacingIDs` is set when a saved visit is edited.
+private struct ArchiveEditorRequest: Identifiable {
+    let id = UUID()
+    var draft: MaintenanceArchiveDraft
+    var replacingIDs: [String]?
 }
 
 private func serviceDate(_ iso: String) -> String {

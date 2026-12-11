@@ -228,6 +228,36 @@ struct FinanceRepository {
         saved(.maintenance)
     }
 
+    /// Saves an edited visit: the old lines are swapped for the new ones.
+    func updateVisit(ids: [String], with entries: [MaintenanceArchiveEntry]) throws {
+        guard !entries.isEmpty else { return }
+        try database.replaceArchives(ids: ids, with: entries)
+        saved(.maintenance)
+    }
+
+    /// Stores a copy of the photo in the app's own folder and attaches it to the visit.
+    /// The photo is only kept and shown; nothing reads it.
+    func addVisitPhoto(ids: [String], jpeg: Data, store: MediaStore) throws {
+        guard !ids.isEmpty else { return }
+        let path = try store.writeReceipt(data: jpeg, fileName: "maintenance_\(UUID().uuidString).jpg")
+        do {
+            _ = try database.updateArchivePhotos(ids: ids) { $0 + [path] }
+        } catch {
+            store.deleteReceipt(relativePath: path)
+            throw error
+        }
+        saved(.maintenance)
+    }
+
+    /// Detaches one photo from the visit and removes its file.
+    func removeVisitPhoto(ids: [String], path: String, store: MediaStore) throws {
+        let unused = try database.updateArchivePhotos(ids: ids) { $0.filter { $0 != path } }
+        for orphan in unused {
+            store.deleteReceipt(relativePath: orphan)
+        }
+        saved(.maintenance)
+    }
+
     func deleteVisit(ids: [String], store: MediaStore) throws {
         let paths = try database.deleteArchives(ids: ids)
         for path in paths {
