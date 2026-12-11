@@ -91,7 +91,10 @@ public enum CSVExportParser {
     public static func parse(_ csv: String) -> [LoadCSVRecord] {
         var text = csv
         if text.hasPrefix("\u{FEFF}") { text.removeFirst() }
-        let rows = tokenize(text, delimiter: delimiter(of: text))
+        // Excel and some exporters put blank lines above the header.
+        let rows = tokenize(text, delimiter: delimiter(of: text)).drop { row in
+            row.allSatisfy { $0.trimmingCharacters(in: .whitespaces).isEmpty }
+        }
         guard let headerRow = rows.first else { return [] }
         let columns = headerRow.map { normalizeHeader($0) }
 
@@ -129,14 +132,23 @@ public enum CSVExportParser {
             .replacingOccurrences(of: "\u{FEFF}", with: "")
     }
 
-    /// Comma when the file uses commas. Otherwise a semicolon or tab export.
+    /// The separator used most often on the header line, counting only characters outside
+    /// quotes, so `"Total Rate, USD";"Дата"` is a semicolon export. Ties go to the comma.
     static func delimiter(of csv: String) -> Character {
-        let head = csv.split(whereSeparator: \.isNewline).first.map(String.init) ?? csv
-        let commas = head.filter { $0 == "," }.count
-        if commas > 0 { return "," }
-        if head.contains(";") { return ";" }
-        if head.contains("\t") { return "\t" }
-        return ","
+        let head = csv.split(whereSeparator: \.isNewline)
+            .first { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
+            .map(String.init) ?? csv
+        var counts: [Character: Int] = [",": 0, ";": 0, "\t": 0]
+        var inQuotes = false
+        for character in head {
+            if character == "\"" {
+                inQuotes.toggle()
+            } else if !inQuotes, counts[character] != nil {
+                counts[character, default: 0] += 1
+            }
+        }
+        let best = [Character(","), ";", "\t"].max { (counts[$0] ?? 0) < (counts[$1] ?? 0) } ?? ","
+        return (counts[best] ?? 0) > (counts[","] ?? 0) ? best : ","
     }
 
     /// Splits CSV text into rows of fields, honouring quotes and doubled escapes.
@@ -181,7 +193,7 @@ public enum CSVExportParser {
             switch character {
             case "\"": inQuotes = true
             case delimiter: endField()
-            case "\n": endRow()
+            case "\n", "\r\n": endRow()
             case "\r": break
             default: field.append(character)
             }
