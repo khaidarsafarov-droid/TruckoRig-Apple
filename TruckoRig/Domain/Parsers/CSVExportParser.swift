@@ -111,18 +111,28 @@ public enum CSVExportParser {
             guard row.contains(where: { !$0.trimmingCharacters(in: .whitespaces).isEmpty }) else { return nil }
             let tripId = TripID.normalize(value(row, ["trip_id", "tripid", "trip"]))
             guard !tripId.isEmpty else { return nil }
+            // Android parity (CsvLoadParser): a row without a readable date or without a positive rate is skipped,
+            // instead of landing in the current week or importing as $0.
+            let rate = NumberParsing.parseMoney(value(row, ["total_rate", "rate", "gross"]))
+            guard rate > 0, let date = Self.importDate(value(row, ["date"])) else { return nil }
             return LoadCSVRecord(
                 tripId: tripId,
-                date: value(row, ["date"]),
+                date: date,
                 pointA: value(row, ["point_a", "pointa", "origin", "from"]),
                 pointB: value(row, ["point_b", "pointb", "destination", "to"]),
-                totalRate: NumberParsing.parseMoney(value(row, ["total_rate", "rate", "gross"])),
+                totalRate: rate,
                 totalMiles: NumberParsing.parseMiles(value(row, ["total_miles", "miles"])),
                 stopCount: Int(value(row, ["stops", "stop_count"])) ?? 0,
                 weekNumber: Int(value(row, ["week", "week_number"])) ?? 0,
                 year: Int(value(row, ["year"])) ?? 0
             )
         }
+    }
+
+    /// `YYYY-MM-DD` when the cell holds a date Android's `normalizeDate` would accept, else nil.
+    static func importDate(_ raw: String) -> String? {
+        let year = Calendar.current.component(.year, from: Date())
+        return StrictDateCore.parse(raw, defaultYear: year)?.iso
     }
 
     private static func normalizeHeader(_ raw: String) -> String {
