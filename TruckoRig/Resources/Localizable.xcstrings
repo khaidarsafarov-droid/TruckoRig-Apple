@@ -36064,25 +36064,25 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Discard %lld unsaved photos?"
+            "value": "Discard unsaved photos (%lld)?"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "¿Descartar %lld fotos sin guardar?"
+            "value": "¿Descartar fotos sin guardar (%lld)?"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Supprimer %lld photos non enregistrées ?"
+            "value": "Supprimer les photos non enregistrées (%lld) ?"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Удалить несохранённые фото: %lld?"
+            "value": "Удалить несохранённые фото (%lld)?"
           }
         }
       }
