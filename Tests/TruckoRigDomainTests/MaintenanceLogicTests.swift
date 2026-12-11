@@ -529,6 +529,20 @@ final class ServiceReceiptParserTests: XCTestCase {
         XCTAssertEqual(rows.lineItems[5].amount, 48.22, accuracy: 0.01)
     }
 
+    func testZipIsNotALineAmount() {
+        let text = """
+        Speedco
+        Philadelphia PA 19104
+        Brake pads 350.50
+        TOTAL 350.50
+        """
+        let result = ServiceReceiptParser.parse(text, defaultDate: "2026-01-01")
+        XCTAssertEqual(result.lineItems.count, 1)
+        XCTAssertEqual(result.lineItems.first?.description, "Brake pads")
+        XCTAssertEqual(result.lineItems.first?.amount ?? 0, 350.50, accuracy: 0.01)
+        XCTAssertTrue(result.lineItems.allSatisfy { $0.amount < 10_000 })
+    }
+
     func testBlankReceiptKeepsTheDefaultDate() {
         let result = ServiceReceiptParser.parse("   ", defaultDate: "2026-07-26")
         XCTAssertNil(result.amount)

@@ -248,8 +248,14 @@ enum ServiceReceiptLines {
     }
 
     private static func isNumeric(_ token: String) -> Bool {
-        numeric.matchesWhole(token.trimmingCharacters(in: .whitespaces))
+        let raw = token.trimmingCharacters(in: .whitespaces)
+        let bareInteger = !raw.contains("$") && !raw.contains(".") && !raw.contains(",")
+        let shortEnough = raw.filter(\.isNumber).count < zipDigits
+        return numeric.matchesWhole(raw) && (!bareInteger || shortEnough)
     }
+
+    /// A 5-digit ZIP is not a line amount. `19104` stays an address; `350.50` and `$50` stay money.
+    private static let zipDigits = 5
 
     private static func looksLikeDescription(_ text: String) -> Bool {
         if !(2...80).contains(text.count) { return false }
