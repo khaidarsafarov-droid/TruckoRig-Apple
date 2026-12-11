@@ -94,20 +94,6 @@ extension AppDatabase {
         )
     }
 
-    func saveTaxSettings(_ settings: TaxSettings) throws {
-        try queue.write { db in try Self.upsertTaxSettings(db, settings) }
-    }
-
-    func saveTaxPayment(_ payment: TaxPayment) throws {
-        try queue.write { db in try Self.upsertTaxPayment(db, payment) }
-    }
-
-    func deleteTaxPayment(id: String) throws {
-        try queue.write { db in
-            try db.execute(sql: "DELETE FROM tax_payments WHERE id = ?", arguments: [id])
-        }
-    }
-
     /// Backup restore: a profile in the file replaces the row; payments in the file replace all rows.
     static func applyTax(_ db: Database, settings: TaxSettings?, payments: [TaxPayment]?) throws {
         if let settings {
