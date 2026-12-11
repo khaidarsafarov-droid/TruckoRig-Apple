@@ -153,6 +153,7 @@
 		68D67CA07FB9A92E02357C20 /* MiscExpenseFields.swift */ = {isa = PBXBuildFile; fileRef = 8BEF209E6DCD4B75692C8158 /* MiscExpenseFields.swift */; };
 		F943739605F5AF9D051DF949 /* FeedbackPolicy.swift */ = {isa = PBXBuildFile; fileRef = 60DDA6F669C91C0FE812D835 /* FeedbackPolicy.swift */; };
 		4B0DEE4348EC5F09CFBA602D /* ImprovementFeedbackMail.swift */ = {isa = PBXBuildFile; fileRef = 84757FB26B847439A0169DE1 /* ImprovementFeedbackMail.swift */; };
+		D62AF0BBC4FC84357A675774 /* ExpenseListFilter.swift */ = {isa = PBXBuildFile; fileRef = 5710DAD22E127FA2D1B5E5C5 /* ExpenseListFilter.swift */; };
 		E9B2D4E09A980504AA6B495D /* ExpenseRecordRules.swift */ = {isa = PBXBuildFile; fileRef = BF0F24B9885F19571A075B85 /* ExpenseRecordRules.swift */; };
 		F1D2A72B9ABD422A2AA2DC8B /* FinanceDate.swift */ = {isa = PBXBuildFile; fileRef = 49E3C223B355D320349A8AF7 /* FinanceDate.swift */; };
 		D9DE53BE29F3F11F0706F054 /* FinanceMetrics.swift */ = {isa = PBXBuildFile; fileRef = 4CA380ED99EF58D617E71C66 /* FinanceMetrics.swift */; };
@@ -284,6 +285,11 @@
 		56DB352F717E2E09929CA791 /* DieselListView.swift */ = {isa = PBXBuildFile; fileRef = 625D1A69ED784DF7D793921A /* DieselListView.swift */; };
 		57F952A67BC3838FEDFA6943 /* DieselWorkbook.swift */ = {isa = PBXBuildFile; fileRef = E081C73AFD1E187E6FBC6775 /* DieselWorkbook.swift */; };
 		8E86BFD10D7C81E7301E8A95 /* EditLoadView.swift */ = {isa = PBXBuildFile; fileRef = 8A5377D6FCE1123C3B6A120C /* EditLoadView.swift */; };
+		909D5E723D35DBB0DB04B16A /* ExpenseExport.swift */ = {isa = PBXBuildFile; fileRef = AE2C3531F36A499A18182960 /* ExpenseExport.swift */; };
+		CC363A868F547A1986508F09 /* ExpenseFormat.swift */ = {isa = PBXBuildFile; fileRef = 74772A40D55E124969F9A3D4 /* ExpenseFormat.swift */; };
+		1FD5BB5D9B4BA249CF3206E5 /* ExpenseReceiptViewer.swift */ = {isa = PBXBuildFile; fileRef = 12AB847720EB1145EA59A587 /* ExpenseReceiptViewer.swift */; };
+		2793874958CD12BB00A0B584 /* ExpenseUndoController.swift */ = {isa = PBXBuildFile; fileRef = D0FD88EF6488D3422D13A0C3 /* ExpenseUndoController.swift */; };
+		129FB2DEC6A1FE56100D9D81 /* MiscExpenseEditor.swift */ = {isa = PBXBuildFile; fileRef = C1F2820F4823519ED1550F97 /* MiscExpenseEditor.swift */; };
 		687E1F897584F3078383CEF5 /* MiscExpenseListView.swift */ = {isa = PBXBuildFile; fileRef = 0FB162CF6330D87A2E5FA8AA /* MiscExpenseListView.swift */; };
 		B10835F385006D3AF4537303 /* ImprovementFeedbackView.swift */ = {isa = PBXBuildFile; fileRef = 71CBD752D56E1D5396BFB3DF /* ImprovementFeedbackView.swift */; };
 		D4799BF23DDE453ADF86DBC7 /* GalleryBrowser.swift */ = {isa = PBXBuildFile; fileRef = A795D03FFED2964A5B1CFDCA /* GalleryBrowser.swift */; };
@@ -446,6 +452,7 @@
 		949385342224F4B22CC91367 /* MiscExpenseFields.swift */ = {isa = PBXBuildFile; fileRef = 8BEF209E6DCD4B75692C8158 /* MiscExpenseFields.swift */; };
 		7E547EA871AC9EABF9D5B100 /* FeedbackPolicy.swift */ = {isa = PBXBuildFile; fileRef = 60DDA6F669C91C0FE812D835 /* FeedbackPolicy.swift */; };
 		86FE39933A6B058B1C919878 /* ImprovementFeedbackMail.swift */ = {isa = PBXBuildFile; fileRef = 84757FB26B847439A0169DE1 /* ImprovementFeedbackMail.swift */; };
+		8B9E9B53DF2C7078A752A1B1 /* ExpenseListFilter.swift */ = {isa = PBXBuildFile; fileRef = 5710DAD22E127FA2D1B5E5C5 /* ExpenseListFilter.swift */; };
 		6CE071BB55639CCBC3929BC7 /* ExpenseRecordRules.swift */ = {isa = PBXBuildFile; fileRef = BF0F24B9885F19571A075B85 /* ExpenseRecordRules.swift */; };
 		7015E5B82C22EE0091F95306 /* FinanceDate.swift */ = {isa = PBXBuildFile; fileRef = 49E3C223B355D320349A8AF7 /* FinanceDate.swift */; };
 		3145E7EB805AD75A8A8E8DB4 /* FinanceMetrics.swift */ = {isa = PBXBuildFile; fileRef = 4CA380ED99EF58D617E71C66 /* FinanceMetrics.swift */; };
@@ -815,6 +822,7 @@
 		8BEF209E6DCD4B75692C8158 /* MiscExpenseFields.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MiscExpenseFields.swift"; sourceTree = "<group>"; };
 		60DDA6F669C91C0FE812D835 /* FeedbackPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FeedbackPolicy.swift"; sourceTree = "<group>"; };
 		84757FB26B847439A0169DE1 /* ImprovementFeedbackMail.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ImprovementFeedbackMail.swift"; sourceTree = "<group>"; };
+		5710DAD22E127FA2D1B5E5C5 /* ExpenseListFilter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ExpenseListFilter.swift"; sourceTree = "<group>"; };
 		BF0F24B9885F19571A075B85 /* ExpenseRecordRules.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ExpenseRecordRules.swift"; sourceTree = "<group>"; };
 		49E3C223B355D320349A8AF7 /* FinanceDate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FinanceDate.swift"; sourceTree = "<group>"; };
 		4CA380ED99EF58D617E71C66 /* FinanceMetrics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FinanceMetrics.swift"; sourceTree = "<group>"; };
@@ -946,6 +954,11 @@
 		625D1A69ED784DF7D793921A /* DieselListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DieselListView.swift"; sourceTree = "<group>"; };
 		E081C73AFD1E187E6FBC6775 /* DieselWorkbook.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DieselWorkbook.swift"; sourceTree = "<group>"; };
 		8A5377D6FCE1123C3B6A120C /* EditLoadView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "EditLoadView.swift"; sourceTree = "<group>"; };
+		AE2C3531F36A499A18182960 /* ExpenseExport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ExpenseExport.swift"; sourceTree = "<group>"; };
+		74772A40D55E124969F9A3D4 /* ExpenseFormat.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ExpenseFormat.swift"; sourceTree = "<group>"; };
+		12AB847720EB1145EA59A587 /* ExpenseReceiptViewer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ExpenseReceiptViewer.swift"; sourceTree = "<group>"; };
+		D0FD88EF6488D3422D13A0C3 /* ExpenseUndoController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ExpenseUndoController.swift"; sourceTree = "<group>"; };
+		C1F2820F4823519ED1550F97 /* MiscExpenseEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MiscExpenseEditor.swift"; sourceTree = "<group>"; };
 		0FB162CF6330D87A2E5FA8AA /* MiscExpenseListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MiscExpenseListView.swift"; sourceTree = "<group>"; };
 		71CBD752D56E1D5396BFB3DF /* ImprovementFeedbackView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ImprovementFeedbackView.swift"; sourceTree = "<group>"; };
 		A795D03FFED2964A5B1CFDCA /* GalleryBrowser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GalleryBrowser.swift"; sourceTree = "<group>"; };
@@ -1555,6 +1568,7 @@
 		2567A72E774DFCEB5E860602 /* Finance */ = {
 			isa = PBXGroup;
 			children = (
+				5710DAD22E127FA2D1B5E5C5 /* ExpenseListFilter.swift */,
 				BF0F24B9885F19571A075B85 /* ExpenseRecordRules.swift */,
 				49E3C223B355D320349A8AF7 /* FinanceDate.swift */,
 				4CA380ED99EF58D617E71C66 /* FinanceMetrics.swift */,
@@ -1893,6 +1907,11 @@
 		55160DD8DBE1145C113DC46F /* Expenses */ = {
 			isa = PBXGroup;
 			children = (
+				AE2C3531F36A499A18182960 /* ExpenseExport.swift */,
+				74772A40D55E124969F9A3D4 /* ExpenseFormat.swift */,
+				12AB847720EB1145EA59A587 /* ExpenseReceiptViewer.swift */,
+				D0FD88EF6488D3422D13A0C3 /* ExpenseUndoController.swift */,
+				C1F2820F4823519ED1550F97 /* MiscExpenseEditor.swift */,
 				0FB162CF6330D87A2E5FA8AA /* MiscExpenseListView.swift */,
 			);
 			path = "Expenses";
@@ -2614,6 +2633,7 @@
 				68D67CA07FB9A92E02357C20 /* MiscExpenseFields.swift */,
 				F943739605F5AF9D051DF949 /* FeedbackPolicy.swift */,
 				4B0DEE4348EC5F09CFBA602D /* ImprovementFeedbackMail.swift */,
+				D62AF0BBC4FC84357A675774 /* ExpenseListFilter.swift */,
 				E9B2D4E09A980504AA6B495D /* ExpenseRecordRules.swift */,
 				F1D2A72B9ABD422A2AA2DC8B /* FinanceDate.swift */,
 				D9DE53BE29F3F11F0706F054 /* FinanceMetrics.swift */,
@@ -2745,6 +2765,11 @@
 				56DB352F717E2E09929CA791 /* DieselListView.swift */,
 				57F952A67BC3838FEDFA6943 /* DieselWorkbook.swift */,
 				8E86BFD10D7C81E7301E8A95 /* EditLoadView.swift */,
+				909D5E723D35DBB0DB04B16A /* ExpenseExport.swift */,
+				CC363A868F547A1986508F09 /* ExpenseFormat.swift */,
+				1FD5BB5D9B4BA249CF3206E5 /* ExpenseReceiptViewer.swift */,
+				2793874958CD12BB00A0B584 /* ExpenseUndoController.swift */,
+				129FB2DEC6A1FE56100D9D81 /* MiscExpenseEditor.swift */,
 				687E1F897584F3078383CEF5 /* MiscExpenseListView.swift */,
 				B10835F385006D3AF4537303 /* ImprovementFeedbackView.swift */,
 				D4799BF23DDE453ADF86DBC7 /* GalleryBrowser.swift */,
@@ -2896,6 +2921,7 @@
 				949385342224F4B22CC91367 /* MiscExpenseFields.swift */,
 				7E547EA871AC9EABF9D5B100 /* FeedbackPolicy.swift */,
 				86FE39933A6B058B1C919878 /* ImprovementFeedbackMail.swift */,
+				8B9E9B53DF2C7078A752A1B1 /* ExpenseListFilter.swift */,
 				6CE071BB55639CCBC3929BC7 /* ExpenseRecordRules.swift */,
 				7015E5B82C22EE0091F95306 /* FinanceDate.swift */,
 				3145E7EB805AD75A8A8E8DB4 /* FinanceMetrics.swift */,

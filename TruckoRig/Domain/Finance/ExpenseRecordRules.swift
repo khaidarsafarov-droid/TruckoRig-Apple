@@ -139,6 +139,10 @@ public enum ExpenseRecordRules {
         "receipts/\(date.iso)_\(category.rawValue)_\(amountCents)_\(index).jpg"
     }
 
+    /// Soft delete: the row hides at once and is removed (with its receipt file) only when the
+    /// Undo toast expires. A killed app keeps the row.
+    public static let undoWindowSeconds: Double = 6
+
     // MARK: - Form
 
     public static let maxAmountCents: Int64 = 99_999_999

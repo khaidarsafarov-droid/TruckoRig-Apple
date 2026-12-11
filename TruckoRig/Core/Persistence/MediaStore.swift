@@ -146,6 +146,12 @@ struct MediaStore {
         return ExpenseRecordRules.receiptName(relative) ?? relative
     }
 
+    /// Removes a receipt by its stored name (or legacy path). Missing files are ignored.
+    func deleteReceipt(named stored: String?) {
+        guard let url = resolveReceipt(stored) else { return }
+        try? FileManager.default.removeItem(at: url)
+    }
+
     func receiptFile(relativePath: String) -> URL? {
         guard let url = MediaPathRules.url(relative: relativePath, under: root),
               FileManager.default.fileExists(atPath: url.path) else { return nil }
