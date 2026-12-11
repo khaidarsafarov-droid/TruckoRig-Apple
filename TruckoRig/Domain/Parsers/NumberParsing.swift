@@ -14,7 +14,7 @@ public enum NumberParsing {
     public static func parseMiles(_ raw: String?) -> Double {
         guard let raw else { return 0 }
         var text = raw.trimmingCharacters(in: .whitespacesAndNewlines)
-        if let range = text.range(of: #"(?i)\s+(?:miles|mi)\.?\s*$"#, options: .regularExpression) {
+        if let range = text.range(of: #"(?i)(?<=\d)\s*(?:miles|mile|mi)\.?\s*$"#, options: .regularExpression) {
             text.removeSubrange(range)
         }
         return DecimalInput.parse(text, kind: .miles) ?? 0
