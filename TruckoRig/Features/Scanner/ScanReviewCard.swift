@@ -2,6 +2,24 @@ import SwiftUI
 
 /// The recognized fields of a scan (unified review, stage 3): the business date first, then the money, each with a
 /// badge. Emerald = read from a label, amber = check it, red = not found. Mirrors Android `ScanReviewCard`.
+/// Amber warning: the same amount is already saved on that day or the day next to it. Android `ScanDuplicateBanner`.
+struct ScanDuplicateBanner: View {
+    let match: SavedAmount
+
+    var body: some View {
+        let money = ScanReviewFormat.money(match.totalCents)
+        let day = ScanReviewFormat.value(key: "date", raw: match.date)
+        Text("scanner.duplicateWarning \(money) \(day)")
+            .font(.appBody)
+            .foregroundStyle(Color.forestText)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(14)
+            .background(Color.forestWarning.opacity(0.12), in: RoundedRectangle(cornerRadius: 16))
+            .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color.forestWarning.opacity(0.6), lineWidth: 1))
+            .accessibilityIdentifier("uitest.scanDuplicateBanner")
+    }
+}
+
 struct ScanReviewCard: View {
     let review: ScanReview
 
