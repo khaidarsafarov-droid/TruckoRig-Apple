@@ -88,7 +88,10 @@ enum SnapshotBuilder {
             grossAmount: paycheck.grossAmount,
             driverName: paycheck.driverName,
             rawText: paycheck.rawText,
-            sourceFileName: paycheck.sourceFileName
+            sourceFileName: paycheck.sourceFileName,
+            deductions: paycheck.deductions,
+            miles: paycheck.miles,
+            settlementDate: paycheck.settlementDate
         )
     }
 

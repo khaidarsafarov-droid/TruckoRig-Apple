@@ -50,6 +50,7 @@ final class AppSettings {
         let lastRun = Self.read(defaults, scope, .smartNotificationLastRun, default: 0.0)
         self.smartNotificationLastRun = lastRun > 0 ? Date(timeIntervalSince1970: lastRun) : nil
         self.missingNotifiedWeek = Self.read(defaults, scope, .missingNotifiedWeek, default: "")
+        self.paycheckOffDutyWeeks = Self.read(defaults, scope, .paycheckOffDutyWeeks, default: [String]())
         self.onboardingComplete = Self.read(defaults, scope, .onboardingComplete, default: false)
         self.appLockEnabled = Self.read(defaults, scope, .appLockEnabled, default: false)
         if UITestLaunch.isEnabled {
@@ -120,6 +121,10 @@ final class AppSettings {
     }
     /// `year-Wweek` of the previous trucking week already handed to UserNotifications.
     var missingNotifiedWeek: String { didSet { write(.missingNotifiedWeek, missingNotifiedWeek) } }
+    /// Week-start days (`yyyy-MM-dd`) marked "Off duty" on the paycheck screen. Sorted, unique.
+    var paycheckOffDutyWeeks: [String] {
+        didSet { write(.paycheckOffDutyWeeks, paycheckOffDutyWeeks) }
+    }
 
     // MARK: - Derived
 
@@ -199,6 +204,7 @@ final class AppSettings {
         quietEndHour = 7
         smartNotificationLastRun = nil
         missingNotifiedWeek = ""
+        paycheckOffDutyWeeks = []
         onboardingComplete = false
     }
 
@@ -223,6 +229,7 @@ final class AppSettings {
         case quietEndHour
         case smartNotificationLastRun
         case missingNotifiedWeek
+        case paycheckOffDutyWeeks = "paycheck_off_duty_weeks"
         case onboardingComplete
         case appLockEnabled = "app_lock_enabled"
     }

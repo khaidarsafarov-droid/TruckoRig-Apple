@@ -17,6 +17,12 @@ final class Paycheck: Identifiable {
     var rawText: String?
     var sourceFileName: String?
     var updatedAt: Date
+    /// Total deductions printed on the statement or typed by the driver.
+    var deductions: Double?
+    /// Paid miles on the statement.
+    var miles: Double?
+    /// Settlement date printed on the statement.
+    var settlementDate: Date?
 
     init(
         id: UUID = UUID(),
@@ -30,7 +36,10 @@ final class Paycheck: Identifiable {
         driverName: String? = nil,
         rawText: String? = nil,
         sourceFileName: String? = nil,
-        updatedAt: Date = Date()
+        updatedAt: Date = Date(),
+        deductions: Double? = nil,
+        miles: Double? = nil,
+        settlementDate: Date? = nil
     ) {
         self.id = id
         self.amount = amount
@@ -44,6 +53,50 @@ final class Paycheck: Identifiable {
         self.rawText = rawText
         self.sourceFileName = sourceFileName
         self.updatedAt = updatedAt
+        self.deductions = deductions
+        self.miles = miles
+        self.settlementDate = settlementDate
+    }
+
+    var weekRef: WeekRef { WeekRef(weekNumber: weekNumber, year: year) }
+
+    /// Ledger view used by the paycheck screen, CSV export and duplicate check.
+    var figures: PaycheckFigures {
+        PaycheckFigures(
+            id: id.uuidString,
+            week: weekRef,
+            depositDate: date,
+            net: amount,
+            gross: grossAmount,
+            deductions: deductions,
+            miles: miles,
+            settlementDate: settlementDate,
+            company: company,
+            driverName: driverName,
+            notes: notes,
+            sourceFileName: sourceFileName
+        )
+    }
+
+    /// A detached copy, used to put a deleted row back on Undo.
+    func copy() -> Paycheck {
+        Paycheck(
+            id: id,
+            amount: amount,
+            date: date,
+            company: company,
+            notes: notes,
+            weekNumber: weekNumber,
+            year: year,
+            grossAmount: grossAmount,
+            driverName: driverName,
+            rawText: rawText,
+            sourceFileName: sourceFileName,
+            updatedAt: updatedAt,
+            deductions: deductions,
+            miles: miles,
+            settlementDate: settlementDate
+        )
     }
 
     func refreshWeek(week: TruckingWeek = TruckingWeek()) {

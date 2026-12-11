@@ -76,7 +76,10 @@ enum SnapshotApplier {
                     driverName: dto.driverName,
                     rawText: dto.rawText,
                     sourceFileName: dto.sourceFileName,
-                    updatedAt: dto.updatedAt
+                    updatedAt: dto.updatedAt,
+                    deductions: dto.deductions,
+                    miles: dto.miles,
+                    settlementDate: dto.settlementDate
                 )
             },
             update: { local, dto in
@@ -90,6 +93,9 @@ enum SnapshotApplier {
                 local.driverName = dto.driverName
                 local.rawText = dto.rawText
                 local.sourceFileName = dto.sourceFileName
+                local.deductions = dto.deductions
+                local.miles = dto.miles
+                local.settlementDate = dto.settlementDate
                 local.updatedAt = dto.updatedAt
                 try database.save(local)
             }

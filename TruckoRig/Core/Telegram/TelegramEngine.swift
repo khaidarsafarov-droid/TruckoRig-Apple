@@ -727,10 +727,21 @@ final class TelegramEngine {
             let existing = ((try? database.fetchGraph().paychecks) ?? []).contains { $0.weekNumber == ref.weekNumber && $0.year == ref.year }
             if existing { return TelegramCopy.text("sync_paycheck_exists", language, String(ref.weekNumber)) }
             do {
-                _ = try finance.addPaycheck(
-                    amount: amount, date: date, company: nil, notes: nil, driverName: draft.driverName,
-                    rawText: draft.text, sourceFileName: draft.fileName
-                )
+                // Keep the statement fields the parser reads (gross, deductions, miles, carrier).
+                let parsed = PaycheckTextParser.parse(draft.text, fileName: draft.fileName)
+                _ = try finance.addPaycheck(FinanceRepository.PaycheckInput(
+                    amount: amount,
+                    date: date,
+                    company: parsed?.company,
+                    notes: nil,
+                    grossAmount: parsed?.grossAmount,
+                    driverName: draft.driverName,
+                    rawText: draft.text,
+                    sourceFileName: draft.fileName,
+                    deductions: parsed?.deductionsAmount,
+                    miles: parsed?.miles,
+                    settlementDate: parsed?.settlementDate.flatMap(PaycheckDates.day(fromISO:))
+                ))
             } catch {
                 noteWriteFailure(error)
             }

@@ -24,6 +24,9 @@ public struct BackupData: Equatable, Sendable {
     /// iOS only, optional. Old files stored the on-device trial start here. Decode still accepts it
     /// so a restore does not fail; the app does not grant Premium from it.
     public var trialStartedAt: Int64?
+    /// Week-start days (`yyyy-MM-dd`) the driver marked "Off duty" on the paycheck screen.
+    /// `nil`: the file does not carry the list and restore keeps the phone's.
+    public var paycheckOffDutyWeeks: [String]?
 
     public init(
         schemaVersion: Int = 0,
@@ -40,7 +43,8 @@ public struct BackupData: Equatable, Sendable {
         originPlatform: String? = nil,
         miscExpenses: [BackupMiscExpense]? = nil,
         perDiemOverrides: [BackupPerDiemOverride]? = nil,
-        trialStartedAt: Int64? = nil
+        trialStartedAt: Int64? = nil,
+        paycheckOffDutyWeeks: [String]? = nil
     ) {
         self.schemaVersion = schemaVersion
         self.version = version
@@ -57,6 +61,7 @@ public struct BackupData: Equatable, Sendable {
         self.miscExpenses = miscExpenses
         self.perDiemOverrides = perDiemOverrides
         self.trialStartedAt = trialStartedAt
+        self.paycheckOffDutyWeeks = paycheckOffDutyWeeks
     }
 }
 
@@ -119,6 +124,7 @@ public struct BackupJournal: Equatable, Sendable {
     public var appSettings: BackupAppSettings?
     public var miscExpenses: [BackupMiscExpense]
     public var perDiemOverrides: [BackupPerDiemOverride]
+    public var paycheckOffDutyWeeks: [String]?
 
     public init(
         loads: [BackupLoad] = [],
@@ -128,7 +134,8 @@ public struct BackupJournal: Equatable, Sendable {
         maintenanceArchive: [BackupMaintenanceArchive] = [],
         appSettings: BackupAppSettings? = nil,
         miscExpenses: [BackupMiscExpense] = [],
-        perDiemOverrides: [BackupPerDiemOverride] = []
+        perDiemOverrides: [BackupPerDiemOverride] = [],
+        paycheckOffDutyWeeks: [String]? = nil
     ) {
         self.loads = loads
         self.paychecks = paychecks
@@ -138,6 +145,7 @@ public struct BackupJournal: Equatable, Sendable {
         self.appSettings = appSettings
         self.miscExpenses = miscExpenses
         self.perDiemOverrides = perDiemOverrides
+        self.paycheckOffDutyWeeks = paycheckOffDutyWeeks
     }
 }
 

@@ -47,6 +47,9 @@ public enum BackupDataCodec {
         if let overrides = backup.perDiemOverrides {
             fields.append(("perDiemOverrides", array(overrides.map(encodeOverride))))
         }
+        if let weeks = backup.paycheckOffDutyWeeks {
+            fields.append(("paycheckOffDutyWeeks", array(weeks.map(BackupJSON.escape))))
+        }
         return object(fields)
     }
 
@@ -111,7 +114,8 @@ public enum BackupDataCodec {
             originPlatform: string(root["originPlatform"]),
             miscExpenses: try optionalArray(root["miscExpenses"], encode: expense),
             perDiemOverrides: try optionalArray(root["perDiemOverrides"], encode: perDiemOverride),
-            trialStartedAt: int64(root["trialStartedAt"]).flatMap { $0 > 0 ? $0 : nil }
+            trialStartedAt: int64(root["trialStartedAt"]).flatMap { $0 > 0 ? $0 : nil },
+            paycheckOffDutyWeeks: offDutyWeeks(root["paycheckOffDutyWeeks"])
         )
     }
 
@@ -151,6 +155,9 @@ public enum BackupDataCodec {
         }
         if let overrides = backup.perDiemOverrides {
             next.perDiemOverrides = overrides
+        }
+        if let weeks = backup.paycheckOffDutyWeeks {
+            next.paycheckOffDutyWeeks = weeks
         }
         return .replaced(next)
     }
@@ -267,6 +274,16 @@ public enum BackupDataCodec {
         fields.append(("addedAt", String(paycheck.addedAt)))
         if let sourceFilePath = paycheck.sourceFilePath {
             fields.append(("sourceFilePath", BackupJSON.escape(sourceFilePath)))
+        }
+        if let company = nonEmpty(paycheck.company) { fields.append(("company", BackupJSON.escape(company))) }
+        if let notes = nonEmpty(paycheck.notes) { fields.append(("notes", BackupJSON.escape(notes))) }
+        if let depositDate = paycheck.depositDate { fields.append(("depositDate", String(depositDate))) }
+        if let deductions = paycheck.deductions {
+            fields.append(("deductions", BackupJSON.renderDouble(deductions)))
+        }
+        if let miles = paycheck.miles { fields.append(("miles", BackupJSON.renderDouble(miles))) }
+        if let settlementDate = paycheck.settlementDate {
+            fields.append(("settlementDate", String(settlementDate)))
         }
         return object(fields)
     }
@@ -385,6 +402,13 @@ public enum BackupDataCodec {
             fields.append(("distanceUnit", BackupJSON.escape(distanceUnit)))
         }
         return object(fields)
+    }
+
+    /// `["2026-12-06", …]`. Entries that are not `yyyy-MM-dd` strings are dropped, not fatal.
+    private static func offDutyWeeks(_ value: Any?) -> [String]? {
+        guard let rows = value as? [Any] else { return nil }
+        let days = rows.compactMap { $0 as? String }.filter { PaycheckOffDuty.isWeekKey($0) }
+        return Array(Set(days)).sorted()
     }
 
     private static func boxedCents(_ cents: Int64) -> String {
@@ -523,8 +547,22 @@ public enum BackupDataCodec {
             rawExtractedText: string(row["rawExtractedText"]) ?? "",
             sourceFileName: string(row["sourceFileName"]),
             addedAt: int64(row["addedAt"]) ?? 0,
-            sourceFilePath: string(row["sourceFilePath"])
+            sourceFilePath: string(row["sourceFilePath"]),
+            company: string(row["company"]),
+            notes: string(row["notes"]),
+            depositDate: int64(row["depositDate"]).flatMap { $0 > 0 ? $0 : nil },
+            deductions: dollars(row["deductions"]),
+            miles: double(row["miles"]).flatMap { $0.isFinite && $0 >= 0 ? $0 : nil },
+            settlementDate: int64(row["settlementDate"]).flatMap { $0 > 0 ? $0 : nil }
         )
+    }
+
+    /// A plain dollar number, or Android `Money` boxed as `{"cents":…}`. Anything else reads as absent.
+    private static func dollars(_ value: Any?) -> Double? {
+        if let row = value as? [String: Any] {
+            return int64(row["cents"]).map { Double($0) / 100 }
+        }
+        return double(value).flatMap { $0.isFinite ? $0 : nil }
     }
 
     private static func diesel(_ value: Any) throws -> BackupDiesel {
