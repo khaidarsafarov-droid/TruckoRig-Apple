@@ -51,6 +51,9 @@ final class AppSettings {
         self.smartNotificationLastRun = lastRun > 0 ? Date(timeIntervalSince1970: lastRun) : nil
         self.missingNotifiedWeek = Self.read(defaults, scope, .missingNotifiedWeek, default: "")
         self.paycheckOffDutyWeeks = Self.read(defaults, scope, .paycheckOffDutyWeeks, default: [String]())
+        self.taxDriverType = DriverType(key: Self.read(defaults, scope, .taxDriverType, default: ""))
+        self.taxFilingStatus = FilingStatus(key: Self.read(defaults, scope, .taxFilingStatus, default: "single"))
+        self.taxAllowNetFallback = defaults.object(forKey: Self.storageKey(scope, .taxAllowNetFallback)) as? Bool
         self.odometerCalibration = Self.readCalibration(defaults, scope)
         self.onboardingComplete = Self.read(defaults, scope, .onboardingComplete, default: false)
         self.appLockEnabled = Self.read(defaults, scope, .appLockEnabled, default: false)
@@ -128,6 +131,26 @@ final class AppSettings {
     /// Week-start days (`yyyy-MM-dd`) marked "Off duty" on the paycheck screen. Sorted, unique.
     var paycheckOffDutyWeeks: [String] {
         didSet { write(.paycheckOffDutyWeeks, paycheckOffDutyWeeks) }
+    }
+    /// Taxes: how the driver is paid. Nil = never picked (inferred from loads and paychecks).
+    var taxDriverType: DriverType? {
+        didSet { write(.taxDriverType, taxDriverType?.key ?? "") }
+    }
+    /// Taxes: filing status (Android `filing_status`).
+    var taxFilingStatus: FilingStatus { didSet { write(.taxFilingStatus, taxFilingStatus.key) } }
+    /// Taxes: count net for a paycheck without gross. Nil = never decided (on while one is missing).
+    var taxAllowNetFallback: Bool? {
+        didSet {
+            let key = Self.storageKey(scope, .taxAllowNetFallback)
+            if let taxAllowNetFallback {
+                defaults.set(taxAllowNetFallback, forKey: key)
+            } else {
+                defaults.removeObject(forKey: key)
+            }
+        }
+    }
+    var taxProfile: TaxProfile {
+        TaxProfile(driverType: taxDriverType, filingStatus: taxFilingStatus, allowNetFallback: taxAllowNetFallback)
     }
     /// ТО "Update odometer": the truck's real reading and when it was typed.
     var odometerCalibration: OdometerCalibration? {
@@ -223,6 +246,9 @@ final class AppSettings {
         smartNotificationLastRun = nil
         missingNotifiedWeek = ""
         paycheckOffDutyWeeks = []
+        taxDriverType = nil
+        taxFilingStatus = .single
+        taxAllowNetFallback = nil
         odometerCalibration = nil
         onboardingComplete = false
     }
@@ -249,6 +275,9 @@ final class AppSettings {
         case smartNotificationLastRun
         case missingNotifiedWeek
         case paycheckOffDutyWeeks = "paycheck_off_duty_weeks"
+        case taxDriverType = "tax_driver_type"
+        case taxFilingStatus = "tax_filing_status"
+        case taxAllowNetFallback = "tax_allow_net_fallback"
         case odometerCalibrationValue = "odometer_calibration_value"
         case odometerCalibrationAt = "odometer_calibration_at"
         case onboardingComplete

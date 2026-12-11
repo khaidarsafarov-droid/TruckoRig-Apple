@@ -500,7 +500,7 @@ public enum AccountantWorkbook {
         let loadsTotal = input.loads.reduce(MoneyCents.zero) { $0 + $1.rate }
         let dieselTotal = input.diesel.reduce(MoneyCents.zero) { $0 + $1.totalAmount }
         let perDiemDays = input.perDiemDates.count
-        let perDiemTotal = PerDiemCalculator.amount(dayCount: perDiemDays)
+        let perDiemTotal = MoneyCents(cents: PerDiemCalculator.totals(input.perDiemDates).fullCents)
         let maintenanceTotal = input.maintenance.reduce(MoneyCents.zero) { $0 + $1.amount }
         var rows: [[XlsxCell]] = [
             [.text(copy.summaryTitle), .blank],
@@ -518,7 +518,7 @@ public enum AccountantWorkbook {
         }
         if sections.contains(.perDiem) {
             rows.append([.text(copy.perDiemDays), integer(perDiemDays)])
-            rows.append([.text(copy.perDiemRate), money(PerDiemCalculator.dailyRate)])
+            rows.append([.text(copy.perDiemRate), perDiemRateCell(input.perDiemDates)])
             rows.append([.text(copy.perDiemSum), money(perDiemTotal)])
         }
         if sections.contains(.maintenance) {
@@ -595,16 +595,27 @@ public enum AccountantWorkbook {
 
     private static func perDiemSheet(_ input: AccountantWorkbookInput, copy: AccountantWorkbookCopy) -> XlsxSheet {
         let header = copy.perDiemHeader.map { XlsxCell.text($0) }
-        let rate = money(PerDiemCalculator.dailyRate)
+        // Rate per date: $69 before Oct 1 2024, $80 from then (TaxEngine.perDiemRateCents).
         let body = input.perDiemDates.sorted().map { day -> [XlsxCell] in
-            [isoDate(day), rate, rate]
+            let rate = money(MoneyCents(cents: PerDiemCalculator.rateCents(day)))
+            return [isoDate(day), rate, rate]
         }
         let total = [
             XlsxCell.text(copy.perDiemTotal(count: input.perDiemDates.count)),
-            rate,
-            money(PerDiemCalculator.amount(dayCount: input.perDiemDates.count)),
+            perDiemRateCell(input.perDiemDates),
+            money(MoneyCents(cents: PerDiemCalculator.totals(input.perDiemDates).fullCents)),
         ]
         return XlsxSheet(name: copy.perDiemSheet, rows: [header] + body + [total], headerRow: true)
+    }
+
+    /// One rate when every date shares it, otherwise "69.00 / 80.00" (2024 crosses the Oct 1 change).
+    private static func perDiemRateCell(_ dates: Set<String>) -> XlsxCell {
+        let rates = Set(dates.map(PerDiemCalculator.rateCents)).sorted()
+        if rates.isEmpty {
+            return money(MoneyCents(cents: PerDiemCalculator.rateCents(FinanceDate.of(date: Date()).iso)))
+        }
+        if rates.count == 1 { return money(MoneyCents(cents: rates[0])) }
+        return .text(rates.map { MoneyCents(cents: $0).formatPlain() }.joined(separator: " / "))
     }
 
     private static func maintenanceSheet(_ input: AccountantWorkbookInput, copy: AccountantWorkbookCopy) -> XlsxSheet {
