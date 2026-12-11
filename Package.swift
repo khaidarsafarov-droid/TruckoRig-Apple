@@ -23,6 +23,7 @@ let package = Package(
                 .copy("Resources/ratecon-corpus"),
                 .copy("Resources/parser-corpus"),
                 .copy("Resources/finance_test_vectors.json"),
+                .copy("Resources/tax_engine_vectors_v1.json"),
             ]
         ),
     ]
