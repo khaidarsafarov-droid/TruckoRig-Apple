@@ -53,6 +53,7 @@ public enum BackupDataCodec {
     public static func decode(_ json: String) throws -> BackupData {
         let stripped = BackupJSON.stripBOM(json).trimmingCharacters(in: .whitespacesAndNewlines)
         if stripped.isEmpty { throw BackupDecodeError.invalidFormat }
+        try rejectUnsafeJSON(stripped)
         let root: [String: Any]
         do {
             let object = try JSONSerialization.jsonObject(with: Data(stripped.utf8))
@@ -78,6 +79,14 @@ public enum BackupDataCodec {
         )
         if schema > BackupSchema.current {
             throw BackupDecodeError.schemaTooNew(schema)
+        }
+        // A version stamp alone is not a journal. Restoring it would wipe the phone.
+        let domainKeys = [
+            "loads", "paychecks", "diesel", "maintenanceTasks", "maintenanceArchive",
+            "miscExpenses", "perDiemOverrides", "photos", "scans", "appSettings",
+        ]
+        if domainKeys.allSatisfy({ root[$0] == nil }) {
+            throw BackupDecodeError.invalidFormat
         }
         return BackupData(
             schemaVersion: schema,
@@ -407,8 +416,9 @@ public enum BackupDataCodec {
     // MARK: - Decode
 
     private static func array<T>(_ value: Any?, encode: (Any) throws -> T) throws -> [T] {
-        if value == nil || value is NSNull { return [] }
-        guard let items = value as? [Any] else { throw BackupDecodeError.corrupted }
+        if value == nil { return [] }
+        if value is NSNull { throw BackupDecodeError.invalidFormat }
+        guard let items = value as? [Any] else { throw BackupDecodeError.invalidFormat }
         return try items.map(encode)
     }
 
@@ -429,7 +439,7 @@ public enum BackupDataCodec {
             id: string(row["id"]) ?? "",
             tripId: string(row["tripId"]) ?? "",
             date: string(row["date"]) ?? "",
-            totalRateCents: cents(row["totalRate"]) ?? 0,
+            totalRateCents: try cents(row["totalRate"]) ?? 0,
             totalMiles: double(row["totalMiles"]) ?? 0,
             pointA: string(row["pointA"]) ?? "",
             pointB: string(row["pointB"]) ?? "",
@@ -444,12 +454,12 @@ public enum BackupDataCodec {
             firstPuCityState: string(row["firstPuCityState"]) ?? "",
             lastDelCityState: string(row["lastDelCityState"]) ?? "",
             durationDays: double(row["durationDays"]) ?? 0,
-            paceCents: cents(row["pace"]) ?? 0,
+            paceCents: try cents(row["pace"]) ?? 0,
             stopCount: int(row["stopCount"]) ?? 0,
             isDispute: boolValue(row["isDispute"]) ?? false,
             disputeResponseDate: string(row["disputeResponseDate"]),
             disputeCompleted: boolValue(row["disputeCompleted"]) ?? false,
-            disputeAmountCents: cents(row["disputeAmount"]),
+            disputeAmountCents: try cents(row["disputeAmount"]),
             disputeApplyToLoad: boolValue(row["disputeApplyToLoad"]) ?? false,
             disputeAmountApplied: boolValue(row["disputeAmountApplied"]) ?? false,
             actualFinishDate: string(row["actualFinishDate"]),
@@ -459,7 +469,7 @@ public enum BackupDataCodec {
             deadheadMiles: double(row["deadheadMiles"]) ?? 0,
             isCancelled: boolValue(row["isCancelled"]) ?? false,
             cancelledAt: int64(row["cancelledAt"]),
-            originalRateCents: cents(row["originalRate"]),
+            originalRateCents: try cents(row["originalRate"]),
             originalMiles: double(row["originalMiles"])
         )
     }
@@ -489,7 +499,7 @@ public enum BackupDataCodec {
             id: int(row["id"]) ?? 0,
             loadId: string(row["loadId"]) ?? "",
             description: string(row["description"]) ?? "",
-            amountCents: cents(row["amount"]) ?? 0
+            amountCents: try cents(row["amount"]) ?? 0
         )
     }
 
@@ -503,8 +513,8 @@ public enum BackupDataCodec {
             weekStartDate: string(row["weekStartDate"]) ?? "",
             weekEndDate: string(row["weekEndDate"]) ?? "",
             driverName: string(row["driverName"]),
-            grossAmountCents: cents(row["grossAmount"]),
-            netAmountCents: cents(row["netAmount"]) ?? 0,
+            grossAmountCents: try cents(row["grossAmount"]),
+            netAmountCents: try cents(row["netAmount"]) ?? 0,
             rawExtractedText: string(row["rawExtractedText"]) ?? "",
             sourceFileName: string(row["sourceFileName"]),
             addedAt: int64(row["addedAt"]) ?? 0,
@@ -521,10 +531,10 @@ public enum BackupDataCodec {
             weekLabel: string(row["weekLabel"]) ?? "",
             weekStartDate: string(row["weekStartDate"]) ?? "",
             weekEndDate: string(row["weekEndDate"]) ?? "",
-            totalAmountCents: cents(row["totalAmount"]) ?? 0,
+            totalAmountCents: try cents(row["totalAmount"]) ?? 0,
             gallons: double(row["gallons"]),
-            pricePerGallonThousandths: thousandths(row["pricePerGallon"]),
-            discountPricePerGallonThousandths: thousandths(row["discountPricePerGallon"]),
+            pricePerGallonThousandths: try thousandths(row["pricePerGallon"]),
+            discountPricePerGallonThousandths: try thousandths(row["discountPricePerGallon"]),
             location: string(row["location"]),
             rawExtractedText: string(row["rawExtractedText"]) ?? "",
             sourceFileName: string(row["sourceFileName"]),
@@ -609,18 +619,67 @@ public enum BackupDataCodec {
         )
     }
 
-    private static func cents(_ value: Any?) -> Int64? {
+    private static func cents(_ value: Any?) throws -> Int64? {
         if value == nil || value is NSNull { return nil }
         if let number = value as? NSNumber { return number.int64Value }
-        if let row = value as? [String: Any] { return int64(row["cents"]) }
-        return nil
+        if let row = value as? [String: Any] {
+            guard let parsed = int64(row["cents"]) else { throw BackupDecodeError.corrupted }
+            return parsed
+        }
+        throw BackupDecodeError.corrupted
     }
 
-    private static func thousandths(_ value: Any?) -> Int64? {
+    private static func thousandths(_ value: Any?) throws -> Int64? {
         if value == nil || value is NSNull { return nil }
         if let number = value as? NSNumber { return number.int64Value }
-        if let row = value as? [String: Any] { return int64(row["thousandths"]) }
-        return nil
+        if let row = value as? [String: Any] {
+            guard let parsed = int64(row["thousandths"]) else { throw BackupDecodeError.corrupted }
+            return parsed
+        }
+        throw BackupDecodeError.corrupted
+    }
+
+    /// One JSON value, at most 32 levels deep. A second value after it is rejected.
+    private static func rejectUnsafeJSON(_ text: String) throws {
+        var depth = 0
+        var inString = false
+        var escaped = false
+        var started = false
+        var closed = false
+        for char in text {
+            if closed {
+                if char.isWhitespace { continue }
+                throw BackupDecodeError.corrupted
+            }
+            if inString {
+                if escaped {
+                    escaped = false
+                    continue
+                }
+                if char == "\\" {
+                    escaped = true
+                    continue
+                }
+                if char == "\"" { inString = false }
+                continue
+            }
+            switch char {
+            case "\"":
+                inString = true
+                started = true
+            case "{", "[":
+                started = true
+                depth += 1
+                if depth > 32 { throw BackupDecodeError.corrupted }
+            case "}", "]":
+                if depth == 0 { throw BackupDecodeError.corrupted }
+                depth -= 1
+                if depth == 0 { closed = true }
+            default:
+                if !char.isWhitespace { started = true }
+            }
+        }
+        if !started || inString || depth != 0 { throw BackupDecodeError.corrupted }
     }
 
     private static func string(_ value: Any?) -> String? {

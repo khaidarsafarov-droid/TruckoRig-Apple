@@ -71,6 +71,36 @@ final class BackupDataTests: XCTestCase {
         XCTAssertThrowsError(try BackupDataCodec.decode(#"{"schemaVersion":99}"#)) { error in
             XCTAssertEqual(error as? BackupDecodeError, .schemaTooNew(99))
         }
+        XCTAssertThrowsError(try BackupDataCodec.decode(#"{"version":1,"app":"other-tool"}"#)) { error in
+            XCTAssertEqual(error as? BackupDecodeError, .invalidFormat)
+        }
+        XCTAssertThrowsError(try BackupDataCodec.decode(#"{"schemaVersion":2}"#)) { error in
+            XCTAssertEqual(error as? BackupDecodeError, .invalidFormat)
+        }
+        XCTAssertThrowsError(try BackupDataCodec.decode(#"{"loads":null}"#)) { error in
+            XCTAssertEqual(error as? BackupDecodeError, .invalidFormat)
+        }
+        let emptyLists = try BackupDataCodec.decode(#"{"version":1,"loads":[],"paychecks":[],"diesel":[]}"#)
+        XCTAssertTrue(emptyLists.loads.isEmpty)
+        XCTAssertEqual(emptyLists.schemaVersion, 1)
+        XCTAssertThrowsError(try BackupDataCodec.decode(#"{"loads":[]}{"loads":[{"id":"real"}]}"#)) { error in
+            XCTAssertEqual(error as? BackupDecodeError, .corrupted)
+        }
+        XCTAssertThrowsError(
+            try BackupDataCodec.decode(#"{"schemaVersion":2,"loads":[{"id":"L1","totalRate":{}}]}"#)
+        ) { error in
+            XCTAssertEqual(error as? BackupDecodeError, .corrupted)
+        }
+        XCTAssertThrowsError(
+            try BackupDataCodec.decode(#"{"schemaVersion":2,"diesel":[{"id":"D1","pricePerGallon":{}}]}"#)
+        ) { error in
+            XCTAssertEqual(error as? BackupDecodeError, .corrupted)
+        }
+        var nested = "{\"loads\":[]}"
+        for _ in 0..<33 { nested = "{\"a\":\(nested)}" }
+        XCTAssertThrowsError(try BackupDataCodec.decode(nested)) { error in
+            XCTAssertEqual(error as? BackupDecodeError, .corrupted)
+        }
     }
 
     func testTelegramChatIdIsReadAndNeverWritten() throws {
