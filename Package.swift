@@ -25,6 +25,8 @@ let package = Package(
                 .copy("Resources/finance_test_vectors.json"),
                 .copy("Resources/receipt_vectors.json"),
                 .copy("Resources/service_vectors.json"),
+                .copy("Resources/tax_engine_vectors_v1.json"),
+                .copy("Resources/rate_map_vectors_v1.json"),
             ]
         ),
     ]
