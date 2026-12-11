@@ -1,0 +1,1708 @@
+{
+  "schema": "rate_map_vectors_v1",
+  "note": "Shared Rate map vectors (Gemini B3). Money in cents; $/mi = cents*1000 / round(miles*1000), half away from zero. Grades: <3 trips low_data; rpm*100 >= avg*107 above; rpm*100 <= avg*93 below; else avg.",
+  "cases": [
+    {
+      "id": "calendar_month_not_rolling_30",
+      "op": "compute",
+      "note": "Nov 25 is inside a rolling 30 days but outside calendar December.",
+      "input": {
+        "today": "2026-12-11",
+        "weekStart": "MONDAY",
+        "basis": "all_miles",
+        "direction": "outbound",
+        "autoWiden": true,
+        "period": "month",
+        "loads": [
+          {
+            "id": "a",
+            "date": "2026-11-25",
+            "pickupState": "IL",
+            "deliveryState": "OH",
+            "rateCents": 250000,
+            "loadedMiles": 800,
+            "deadheadMiles": 0
+          },
+          {
+            "id": "b",
+            "date": "2026-12-02",
+            "pickupState": "IL",
+            "deliveryState": "GA",
+            "rateCents": 300000,
+            "loadedMiles": 1000,
+            "deadheadMiles": 100
+          }
+        ]
+      },
+      "expect": {
+        "period": "month",
+        "widenedFrom": null,
+        "mappedTrips": 1,
+        "excludedCount": 0,
+        "grossCents": 300000,
+        "rpmAllCents": 273,
+        "rpmLoadedCents": 300,
+        "avgRpmCents": 273,
+        "hasNoLoads": false,
+        "states": [
+          {
+            "code": "IL",
+            "trips": 1,
+            "grossCents": 300000,
+            "rpmAllCents": 273,
+            "rpmLoadedCents": 300,
+            "deltaPercent": 0,
+            "grade": "low_data"
+          }
+        ]
+      }
+    },
+    {
+      "id": "calendar_week_monday",
+      "op": "compute",
+      "note": "Week = Mon Dec 7..Sun Dec 13; Sunday Dec 6 is last week.",
+      "input": {
+        "today": "2026-12-11",
+        "weekStart": "MONDAY",
+        "basis": "all_miles",
+        "direction": "outbound",
+        "autoWiden": false,
+        "period": "week",
+        "loads": [
+          {
+            "id": "a",
+            "date": "2026-12-06",
+            "pickupState": "TX",
+            "deliveryState": "OK",
+            "rateCents": 150000,
+            "loadedMiles": 500,
+            "deadheadMiles": 0
+          },
+          {
+            "id": "b",
+            "date": "2026-12-07",
+            "pickupState": "TX",
+            "deliveryState": "LA",
+            "rateCents": 200000,
+            "loadedMiles": 600,
+            "deadheadMiles": 50
+          },
+          {
+            "id": "c",
+            "date": "2026-12-13",
+            "pickupState": "PA",
+            "deliveryState": "NY",
+            "rateCents": 90000,
+            "loadedMiles": 300,
+            "deadheadMiles": 0
+          }
+        ]
+      },
+      "expect": {
+        "period": "week",
+        "widenedFrom": null,
+        "mappedTrips": 2,
+        "excludedCount": 0,
+        "grossCents": 290000,
+        "rpmAllCents": 305,
+        "rpmLoadedCents": 322,
+        "avgRpmCents": 305,
+        "hasNoLoads": false,
+        "states": [
+          {
+            "code": "TX",
+            "trips": 1,
+            "grossCents": 200000,
+            "rpmAllCents": 308,
+            "rpmLoadedCents": 333,
+            "deltaPercent": 1,
+            "grade": "low_data"
+          },
+          {
+            "code": "PA",
+            "trips": 1,
+            "grossCents": 90000,
+            "rpmAllCents": 300,
+            "rpmLoadedCents": 300,
+            "deltaPercent": -2,
+            "grade": "low_data"
+          }
+        ]
+      }
+    },
+    {
+      "id": "calendar_week_sunday_start",
+      "op": "compute",
+      "note": "Same loads, week starts Sunday: Dec 6..Dec 12, so Dec 13 drops out.",
+      "input": {
+        "today": "2026-12-11",
+        "weekStart": "SUNDAY",
+        "basis": "all_miles",
+        "direction": "outbound",
+        "autoWiden": false,
+        "period": "week",
+        "loads": [
+          {
+            "id": "a",
+            "date": "2026-12-06",
+            "pickupState": "TX",
+            "deliveryState": "OK",
+            "rateCents": 150000,
+            "loadedMiles": 500,
+            "deadheadMiles": 0
+          },
+          {
+            "id": "b",
+            "date": "2026-12-07",
+            "pickupState": "TX",
+            "deliveryState": "LA",
+            "rateCents": 200000,
+            "loadedMiles": 600,
+            "deadheadMiles": 50
+          },
+          {
+            "id": "c",
+            "date": "2026-12-13",
+            "pickupState": "PA",
+            "deliveryState": "NY",
+            "rateCents": 90000,
+            "loadedMiles": 300,
+            "deadheadMiles": 0
+          }
+        ]
+      },
+      "expect": {
+        "period": "week",
+        "widenedFrom": null,
+        "mappedTrips": 2,
+        "excludedCount": 0,
+        "grossCents": 350000,
+        "rpmAllCents": 304,
+        "rpmLoadedCents": 318,
+        "avgRpmCents": 304,
+        "hasNoLoads": false,
+        "states": [
+          {
+            "code": "TX",
+            "trips": 2,
+            "grossCents": 350000,
+            "rpmAllCents": 304,
+            "rpmLoadedCents": 318,
+            "deltaPercent": 0,
+            "grade": "low_data"
+          }
+        ]
+      }
+    },
+    {
+      "id": "outbound_groups_by_pickup",
+      "op": "compute",
+      "note": "Outbound counts the pickup state.",
+      "input": {
+        "today": "2026-12-11",
+        "weekStart": "MONDAY",
+        "basis": "all_miles",
+        "direction": "outbound",
+        "autoWiden": true,
+        "period": "month",
+        "loads": [
+          {
+            "id": "a",
+            "date": "2026-12-01",
+            "pickupState": "IL",
+            "deliveryState": "OH",
+            "rateCents": 250000,
+            "loadedMiles": 800,
+            "deadheadMiles": 0
+          },
+          {
+            "id": "b",
+            "date": "2026-12-03",
+            "pickupState": "IL",
+            "deliveryState": "TX",
+            "rateCents": 310000,
+            "loadedMiles": 1000,
+            "deadheadMiles": 60
+          },
+          {
+            "id": "c",
+            "date": "2026-12-05",
+            "pickupState": "GA",
+            "deliveryState": "FL",
+            "rateCents": 120000,
+            "loadedMiles": 450,
+            "deadheadMiles": 0
+          }
+        ]
+      },
+      "expect": {
+        "period": "month",
+        "widenedFrom": null,
+        "mappedTrips": 3,
+        "excludedCount": 0,
+        "grossCents": 680000,
+        "rpmAllCents": 294,
+        "rpmLoadedCents": 302,
+        "avgRpmCents": 294,
+        "hasNoLoads": false,
+        "states": [
+          {
+            "code": "IL",
+            "trips": 2,
+            "grossCents": 560000,
+            "rpmAllCents": 301,
+            "rpmLoadedCents": 311,
+            "deltaPercent": 2,
+            "grade": "low_data"
+          },
+          {
+            "code": "GA",
+            "trips": 1,
+            "grossCents": 120000,
+            "rpmAllCents": 267,
+            "rpmLoadedCents": 267,
+            "deltaPercent": -9,
+            "grade": "low_data"
+          }
+        ]
+      }
+    },
+    {
+      "id": "inbound_groups_by_delivery",
+      "op": "compute",
+      "note": "Same loads, Inbound counts the delivery state.",
+      "input": {
+        "today": "2026-12-11",
+        "weekStart": "MONDAY",
+        "basis": "all_miles",
+        "direction": "inbound",
+        "autoWiden": true,
+        "period": "month",
+        "loads": [
+          {
+            "id": "a",
+            "date": "2026-12-01",
+            "pickupState": "IL",
+            "deliveryState": "OH",
+            "rateCents": 250000,
+            "loadedMiles": 800,
+            "deadheadMiles": 0
+          },
+          {
+            "id": "b",
+            "date": "2026-12-03",
+            "pickupState": "IL",
+            "deliveryState": "TX",
+            "rateCents": 310000,
+            "loadedMiles": 1000,
+            "deadheadMiles": 60
+          },
+          {
+            "id": "c",
+            "date": "2026-12-05",
+            "pickupState": "GA",
+            "deliveryState": "FL",
+            "rateCents": 120000,
+            "loadedMiles": 450,
+            "deadheadMiles": 0
+          }
+        ]
+      },
+      "expect": {
+        "period": "month",
+        "widenedFrom": null,
+        "mappedTrips": 3,
+        "excludedCount": 0,
+        "grossCents": 680000,
+        "rpmAllCents": 294,
+        "rpmLoadedCents": 302,
+        "avgRpmCents": 294,
+        "hasNoLoads": false,
+        "states": [
+          {
+            "code": "TX",
+            "trips": 1,
+            "grossCents": 310000,
+            "rpmAllCents": 292,
+            "rpmLoadedCents": 310,
+            "deltaPercent": -1,
+            "grade": "low_data"
+          },
+          {
+            "code": "OH",
+            "trips": 1,
+            "grossCents": 250000,
+            "rpmAllCents": 313,
+            "rpmLoadedCents": 313,
+            "deltaPercent": 6,
+            "grade": "low_data"
+          },
+          {
+            "code": "FL",
+            "trips": 1,
+            "grossCents": 120000,
+            "rpmAllCents": 267,
+            "rpmLoadedCents": 267,
+            "deltaPercent": -9,
+            "grade": "low_data"
+          }
+        ]
+      }
+    },
+    {
+      "id": "cross_border_outbound_excluded",
+      "op": "compute",
+      "note": "Pickup in ON is excluded and counted; TX is never relabeled as the origin.",
+      "input": {
+        "today": "2026-12-11",
+        "weekStart": "MONDAY",
+        "basis": "all_miles",
+        "direction": "outbound",
+        "autoWiden": true,
+        "period": "month",
+        "loads": [
+          {
+            "id": "a",
+            "date": "2026-12-02",
+            "pickupState": "ON",
+            "deliveryState": "TX",
+            "rateCents": 280000,
+            "loadedMiles": 900,
+            "deadheadMiles": 0
+          },
+          {
+            "id": "b",
+            "date": "2026-12-04",
+            "pickupState": "",
+            "deliveryState": "MI",
+            "rateCents": 100000,
+            "loadedMiles": 300,
+            "deadheadMiles": 0
+          },
+          {
+            "id": "c",
+            "date": "2026-12-05",
+            "pickupState": "OH",
+            "deliveryState": "IN",
+            "rateCents": 150000,
+            "loadedMiles": 400,
+            "deadheadMiles": 0
+          }
+        ]
+      },
+      "expect": {
+        "period": "month",
+        "widenedFrom": null,
+        "mappedTrips": 1,
+        "excludedCount": 2,
+        "grossCents": 150000,
+        "rpmAllCents": 375,
+        "rpmLoadedCents": 375,
+        "avgRpmCents": 375,
+        "hasNoLoads": false,
+        "states": [
+          {
+            "code": "OH",
+            "trips": 1,
+            "grossCents": 150000,
+            "rpmAllCents": 375,
+            "rpmLoadedCents": 375,
+            "deltaPercent": 0,
+            "grade": "low_data"
+          }
+        ]
+      }
+    },
+    {
+      "id": "cross_border_inbound_mapped",
+      "op": "compute",
+      "note": "Inbound: the ON load maps to TX, the blank-pickup load to MI.",
+      "input": {
+        "today": "2026-12-11",
+        "weekStart": "MONDAY",
+        "basis": "all_miles",
+        "direction": "inbound",
+        "autoWiden": true,
+        "period": "month",
+        "loads": [
+          {
+            "id": "a",
+            "date": "2026-12-02",
+            "pickupState": "ON",
+            "deliveryState": "TX",
+            "rateCents": 280000,
+            "loadedMiles": 900,
+            "deadheadMiles": 0
+          },
+          {
+            "id": "b",
+            "date": "2026-12-04",
+            "pickupState": "",
+            "deliveryState": "MI",
+            "rateCents": 100000,
+            "loadedMiles": 300,
+            "deadheadMiles": 0
+          },
+          {
+            "id": "c",
+            "date": "2026-12-05",
+            "pickupState": "OH",
+            "deliveryState": "QC",
+            "rateCents": 150000,
+            "loadedMiles": 400,
+            "deadheadMiles": 0
+          }
+        ]
+      },
+      "expect": {
+        "period": "month",
+        "widenedFrom": null,
+        "mappedTrips": 2,
+        "excludedCount": 1,
+        "grossCents": 380000,
+        "rpmAllCents": 317,
+        "rpmLoadedCents": 317,
+        "avgRpmCents": 317,
+        "hasNoLoads": false,
+        "states": [
+          {
+            "code": "TX",
+            "trips": 1,
+            "grossCents": 280000,
+            "rpmAllCents": 311,
+            "rpmLoadedCents": 311,
+            "deltaPercent": -2,
+            "grade": "low_data"
+          },
+          {
+            "code": "MI",
+            "trips": 1,
+            "grossCents": 100000,
+            "rpmAllCents": 333,
+            "rpmLoadedCents": 333,
+            "deltaPercent": 5,
+            "grade": "low_data"
+          }
+        ]
+      }
+    },
+    {
+      "id": "min_three_trips_guard",
+      "op": "compute",
+      "note": "One great 1-trip state and a 2-trip state stay low_data; only the 3-trip state is graded.",
+      "input": {
+        "today": "2026-12-11",
+        "weekStart": "MONDAY",
+        "basis": "all_miles",
+        "direction": "outbound",
+        "autoWiden": true,
+        "period": "month",
+        "loads": [
+          {
+            "id": "a",
+            "date": "2026-12-01",
+            "pickupState": "TX",
+            "deliveryState": "OK",
+            "rateCents": 268000,
+            "loadedMiles": 1000,
+            "deadheadMiles": 0
+          },
+          {
+            "id": "b",
+            "date": "2026-12-02",
+            "pickupState": "NJ",
+            "deliveryState": "PA",
+            "rateCents": 150000,
+            "loadedMiles": 300,
+            "deadheadMiles": 0
+          },
+          {
+            "id": "c",
+            "date": "2026-12-03",
+            "pickupState": "IL",
+            "deliveryState": "OH",
+            "rateCents": 200000,
+            "loadedMiles": 1000,
+            "deadheadMiles": 0
+          },
+          {
+            "id": "d",
+            "date": "2026-12-04",
+            "pickupState": "IL",
+            "deliveryState": "IN",
+            "rateCents": 210000,
+            "loadedMiles": 1000,
+            "deadheadMiles": 0
+          },
+          {
+            "id": "e",
+            "date": "2026-12-05",
+            "pickupState": "IL",
+            "deliveryState": "WI",
+            "rateCents": 190000,
+            "loadedMiles": 1000,
+            "deadheadMiles": 0
+          },
+          {
+            "id": "f",
+            "date": "2026-12-06",
+            "pickupState": "GA",
+            "deliveryState": "FL",
+            "rateCents": 100000,
+            "loadedMiles": 400,
+            "deadheadMiles": 0
+          },
+          {
+            "id": "g",
+            "date": "2026-12-07",
+            "pickupState": "GA",
+            "deliveryState": "AL",
+            "rateCents": 110000,
+            "loadedMiles": 400,
+            "deadheadMiles": 0
+          }
+        ]
+      },
+      "expect": {
+        "period": "month",
+        "widenedFrom": null,
+        "mappedTrips": 7,
+        "excludedCount": 0,
+        "grossCents": 1228000,
+        "rpmAllCents": 241,
+        "rpmLoadedCents": 241,
+        "avgRpmCents": 241,
+        "hasNoLoads": false,
+        "states": [
+          {
+            "code": "IL",
+            "trips": 3,
+            "grossCents": 600000,
+            "rpmAllCents": 200,
+            "rpmLoadedCents": 200,
+            "deltaPercent": -17,
+            "grade": "below"
+          },
+          {
+            "code": "GA",
+            "trips": 2,
+            "grossCents": 210000,
+            "rpmAllCents": 263,
+            "rpmLoadedCents": 263,
+            "deltaPercent": 9,
+            "grade": "low_data"
+          },
+          {
+            "code": "TX",
+            "trips": 1,
+            "grossCents": 268000,
+            "rpmAllCents": 268,
+            "rpmLoadedCents": 268,
+            "deltaPercent": 11,
+            "grade": "low_data"
+          },
+          {
+            "code": "NJ",
+            "trips": 1,
+            "grossCents": 150000,
+            "rpmAllCents": 500,
+            "rpmLoadedCents": 500,
+            "deltaPercent": 107,
+            "grade": "low_data"
+          }
+        ]
+      }
+    },
+    {
+      "id": "plus_minus_seven_percent",
+      "op": "compute",
+      "note": "Three graded states: above, avg and below the driver's own average.",
+      "input": {
+        "today": "2026-12-11",
+        "weekStart": "MONDAY",
+        "basis": "all_miles",
+        "direction": "outbound",
+        "autoWiden": true,
+        "period": "month",
+        "loads": [
+          {
+            "id": "il0",
+            "date": "2026-12-01",
+            "pickupState": "IL",
+            "deliveryState": "OH",
+            "rateCents": 340000,
+            "loadedMiles": 1000,
+            "deadheadMiles": 0
+          },
+          {
+            "id": "il1",
+            "date": "2026-12-02",
+            "pickupState": "IL",
+            "deliveryState": "OH",
+            "rateCents": 340000,
+            "loadedMiles": 1000,
+            "deadheadMiles": 0
+          },
+          {
+            "id": "il2",
+            "date": "2026-12-03",
+            "pickupState": "IL",
+            "deliveryState": "OH",
+            "rateCents": 340000,
+            "loadedMiles": 1000,
+            "deadheadMiles": 0
+          },
+          {
+            "id": "oh0",
+            "date": "2026-12-04",
+            "pickupState": "OH",
+            "deliveryState": "PA",
+            "rateCents": 300000,
+            "loadedMiles": 1000,
+            "deadheadMiles": 0
+          },
+          {
+            "id": "oh1",
+            "date": "2026-12-05",
+            "pickupState": "OH",
+            "deliveryState": "PA",
+            "rateCents": 300000,
+            "loadedMiles": 1000,
+            "deadheadMiles": 0
+          },
+          {
+            "id": "oh2",
+            "date": "2026-12-06",
+            "pickupState": "OH",
+            "deliveryState": "PA",
+            "rateCents": 300000,
+            "loadedMiles": 1000,
+            "deadheadMiles": 0
+          },
+          {
+            "id": "tx0",
+            "date": "2026-12-10",
+            "pickupState": "TX",
+            "deliveryState": "OK",
+            "rateCents": 250000,
+            "loadedMiles": 1000,
+            "deadheadMiles": 0
+          },
+          {
+            "id": "tx1",
+            "date": "2026-12-11",
+            "pickupState": "TX",
+            "deliveryState": "OK",
+            "rateCents": 250000,
+            "loadedMiles": 1000,
+            "deadheadMiles": 0
+          },
+          {
+            "id": "tx2",
+            "date": "2026-12-12",
+            "pickupState": "TX",
+            "deliveryState": "OK",
+            "rateCents": 250000,
+            "loadedMiles": 1000,
+            "deadheadMiles": 0
+          }
+        ]
+      },
+      "expect": {
+        "period": "month",
+        "widenedFrom": null,
+        "mappedTrips": 9,
+        "excludedCount": 0,
+        "grossCents": 2670000,
+        "rpmAllCents": 297,
+        "rpmLoadedCents": 297,
+        "avgRpmCents": 297,
+        "hasNoLoads": false,
+        "states": [
+          {
+            "code": "IL",
+            "trips": 3,
+            "grossCents": 1020000,
+            "rpmAllCents": 340,
+            "rpmLoadedCents": 340,
+            "deltaPercent": 14,
+            "grade": "above"
+          },
+          {
+            "code": "OH",
+            "trips": 3,
+            "grossCents": 900000,
+            "rpmAllCents": 300,
+            "rpmLoadedCents": 300,
+            "deltaPercent": 1,
+            "grade": "avg"
+          },
+          {
+            "code": "TX",
+            "trips": 3,
+            "grossCents": 750000,
+            "rpmAllCents": 250,
+            "rpmLoadedCents": 250,
+            "deltaPercent": -16,
+            "grade": "below"
+          }
+        ]
+      }
+    },
+    {
+      "id": "all_miles_basis_default",
+      "op": "compute",
+      "note": "Deadhead pulls TX down on all miles.",
+      "input": {
+        "today": "2026-12-11",
+        "weekStart": "MONDAY",
+        "basis": "all_miles",
+        "direction": "outbound",
+        "autoWiden": true,
+        "period": "month",
+        "loads": [
+          {
+            "id": "tx0",
+            "date": "2026-12-01",
+            "pickupState": "TX",
+            "deliveryState": "OK",
+            "rateCents": 300000,
+            "loadedMiles": 1000,
+            "deadheadMiles": 400
+          },
+          {
+            "id": "tx1",
+            "date": "2026-12-02",
+            "pickupState": "TX",
+            "deliveryState": "OK",
+            "rateCents": 300000,
+            "loadedMiles": 1000,
+            "deadheadMiles": 400
+          },
+          {
+            "id": "tx2",
+            "date": "2026-12-03",
+            "pickupState": "TX",
+            "deliveryState": "OK",
+            "rateCents": 300000,
+            "loadedMiles": 1000,
+            "deadheadMiles": 400
+          },
+          {
+            "id": "il0",
+            "date": "2026-12-04",
+            "pickupState": "IL",
+            "deliveryState": "OH",
+            "rateCents": 280000,
+            "loadedMiles": 1000,
+            "deadheadMiles": 0
+          },
+          {
+            "id": "il1",
+            "date": "2026-12-05",
+            "pickupState": "IL",
+            "deliveryState": "OH",
+            "rateCents": 280000,
+            "loadedMiles": 1000,
+            "deadheadMiles": 0
+          },
+          {
+            "id": "il2",
+            "date": "2026-12-06",
+            "pickupState": "IL",
+            "deliveryState": "OH",
+            "rateCents": 280000,
+            "loadedMiles": 1000,
+            "deadheadMiles": 0
+          }
+        ]
+      },
+      "expect": {
+        "period": "month",
+        "widenedFrom": null,
+        "mappedTrips": 6,
+        "excludedCount": 0,
+        "grossCents": 1740000,
+        "rpmAllCents": 242,
+        "rpmLoadedCents": 290,
+        "avgRpmCents": 242,
+        "hasNoLoads": false,
+        "states": [
+          {
+            "code": "TX",
+            "trips": 3,
+            "grossCents": 900000,
+            "rpmAllCents": 214,
+            "rpmLoadedCents": 300,
+            "deltaPercent": -12,
+            "grade": "below"
+          },
+          {
+            "code": "IL",
+            "trips": 3,
+            "grossCents": 840000,
+            "rpmAllCents": 280,
+            "rpmLoadedCents": 280,
+            "deltaPercent": 16,
+            "grade": "above"
+          }
+        ]
+      }
+    },
+    {
+      "id": "loaded_miles_basis",
+      "op": "compute",
+      "note": "Same loads on loaded miles: TX is now ahead (+3%), both inside ±7%.",
+      "input": {
+        "today": "2026-12-11",
+        "weekStart": "MONDAY",
+        "basis": "loaded_only",
+        "direction": "outbound",
+        "autoWiden": true,
+        "period": "month",
+        "loads": [
+          {
+            "id": "tx0",
+            "date": "2026-12-01",
+            "pickupState": "TX",
+            "deliveryState": "OK",
+            "rateCents": 300000,
+            "loadedMiles": 1000,
+            "deadheadMiles": 400
+          },
+          {
+            "id": "tx1",
+            "date": "2026-12-02",
+            "pickupState": "TX",
+            "deliveryState": "OK",
+            "rateCents": 300000,
+            "loadedMiles": 1000,
+            "deadheadMiles": 400
+          },
+          {
+            "id": "tx2",
+            "date": "2026-12-03",
+            "pickupState": "TX",
+            "deliveryState": "OK",
+            "rateCents": 300000,
+            "loadedMiles": 1000,
+            "deadheadMiles": 400
+          },
+          {
+            "id": "il0",
+            "date": "2026-12-04",
+            "pickupState": "IL",
+            "deliveryState": "OH",
+            "rateCents": 280000,
+            "loadedMiles": 1000,
+            "deadheadMiles": 0
+          },
+          {
+            "id": "il1",
+            "date": "2026-12-05",
+            "pickupState": "IL",
+            "deliveryState": "OH",
+            "rateCents": 280000,
+            "loadedMiles": 1000,
+            "deadheadMiles": 0
+          },
+          {
+            "id": "il2",
+            "date": "2026-12-06",
+            "pickupState": "IL",
+            "deliveryState": "OH",
+            "rateCents": 280000,
+            "loadedMiles": 1000,
+            "deadheadMiles": 0
+          }
+        ]
+      },
+      "expect": {
+        "period": "month",
+        "widenedFrom": null,
+        "mappedTrips": 6,
+        "excludedCount": 0,
+        "grossCents": 1740000,
+        "rpmAllCents": 242,
+        "rpmLoadedCents": 290,
+        "avgRpmCents": 290,
+        "hasNoLoads": false,
+        "states": [
+          {
+            "code": "TX",
+            "trips": 3,
+            "grossCents": 900000,
+            "rpmAllCents": 214,
+            "rpmLoadedCents": 300,
+            "deltaPercent": 3,
+            "grade": "avg"
+          },
+          {
+            "code": "IL",
+            "trips": 3,
+            "grossCents": 840000,
+            "rpmAllCents": 280,
+            "rpmLoadedCents": 280,
+            "deltaPercent": -3,
+            "grade": "avg"
+          }
+        ]
+      }
+    },
+    {
+      "id": "auto_widen_month_to_quarter",
+      "op": "compute",
+      "note": "No December loads: Month widens to Quarter (Oct-Dec).",
+      "input": {
+        "today": "2026-12-11",
+        "weekStart": "MONDAY",
+        "basis": "all_miles",
+        "direction": "outbound",
+        "autoWiden": true,
+        "period": "month",
+        "loads": [
+          {
+            "id": "a",
+            "date": "2026-10-15",
+            "pickupState": "KY",
+            "deliveryState": "TN",
+            "rateCents": 200000,
+            "loadedMiles": 700,
+            "deadheadMiles": 0
+          },
+          {
+            "id": "b",
+            "date": "2026-03-01",
+            "pickupState": "KY",
+            "deliveryState": "OH",
+            "rateCents": 100000,
+            "loadedMiles": 300,
+            "deadheadMiles": 0
+          }
+        ]
+      },
+      "expect": {
+        "period": "quarter",
+        "widenedFrom": "month",
+        "mappedTrips": 1,
+        "excludedCount": 0,
+        "grossCents": 200000,
+        "rpmAllCents": 286,
+        "rpmLoadedCents": 286,
+        "avgRpmCents": 286,
+        "hasNoLoads": false,
+        "states": [
+          {
+            "code": "KY",
+            "trips": 1,
+            "grossCents": 200000,
+            "rpmAllCents": 286,
+            "rpmLoadedCents": 286,
+            "deltaPercent": 0,
+            "grade": "low_data"
+          }
+        ]
+      }
+    },
+    {
+      "id": "auto_widen_week_to_ytd",
+      "op": "compute",
+      "note": "Nothing this week, month or quarter: widens to YTD.",
+      "input": {
+        "today": "2026-12-11",
+        "weekStart": "MONDAY",
+        "basis": "all_miles",
+        "direction": "outbound",
+        "autoWiden": true,
+        "period": "week",
+        "loads": [
+          {
+            "id": "a",
+            "date": "2026-03-01",
+            "pickupState": "KY",
+            "deliveryState": "OH",
+            "rateCents": 100000,
+            "loadedMiles": 300,
+            "deadheadMiles": 0
+          },
+          {
+            "id": "b",
+            "date": "2025-06-01",
+            "pickupState": "KY",
+            "deliveryState": "IN",
+            "rateCents": 90000,
+            "loadedMiles": 250,
+            "deadheadMiles": 0
+          }
+        ]
+      },
+      "expect": {
+        "period": "ytd",
+        "widenedFrom": "week",
+        "mappedTrips": 1,
+        "excludedCount": 0,
+        "grossCents": 100000,
+        "rpmAllCents": 333,
+        "rpmLoadedCents": 333,
+        "avgRpmCents": 333,
+        "hasNoLoads": false,
+        "states": [
+          {
+            "code": "KY",
+            "trips": 1,
+            "grossCents": 100000,
+            "rpmAllCents": 333,
+            "rpmLoadedCents": 333,
+            "deltaPercent": 0,
+            "grade": "low_data"
+          }
+        ]
+      }
+    },
+    {
+      "id": "auto_widen_to_all",
+      "op": "compute",
+      "note": "Only last year's loads: widens all the way to All.",
+      "input": {
+        "today": "2026-12-11",
+        "weekStart": "MONDAY",
+        "basis": "all_miles",
+        "direction": "outbound",
+        "autoWiden": true,
+        "period": "month",
+        "loads": [
+          {
+            "id": "a",
+            "date": "2025-06-01",
+            "pickupState": "KY",
+            "deliveryState": "IN",
+            "rateCents": 90000,
+            "loadedMiles": 250,
+            "deadheadMiles": 0
+          }
+        ]
+      },
+      "expect": {
+        "period": "all",
+        "widenedFrom": "month",
+        "mappedTrips": 1,
+        "excludedCount": 0,
+        "grossCents": 90000,
+        "rpmAllCents": 360,
+        "rpmLoadedCents": 360,
+        "avgRpmCents": 360,
+        "hasNoLoads": false,
+        "states": [
+          {
+            "code": "KY",
+            "trips": 1,
+            "grossCents": 90000,
+            "rpmAllCents": 360,
+            "rpmLoadedCents": 360,
+            "deltaPercent": 0,
+            "grade": "low_data"
+          }
+        ]
+      }
+    },
+    {
+      "id": "no_widen_when_only_unmapped",
+      "op": "compute",
+      "note": "Loads exist but none has a US state: stays on Month, shows the excluded count.",
+      "input": {
+        "today": "2026-12-11",
+        "weekStart": "MONDAY",
+        "basis": "all_miles",
+        "direction": "outbound",
+        "autoWiden": true,
+        "period": "month",
+        "loads": [
+          {
+            "id": "a",
+            "date": "2026-12-01",
+            "pickupState": "ON",
+            "deliveryState": "QC",
+            "rateCents": 200000,
+            "loadedMiles": 500,
+            "deadheadMiles": 0
+          },
+          {
+            "id": "b",
+            "date": "2026-10-01",
+            "pickupState": "BC",
+            "deliveryState": "AB",
+            "rateCents": 100000,
+            "loadedMiles": 300,
+            "deadheadMiles": 0
+          }
+        ]
+      },
+      "expect": {
+        "period": "month",
+        "widenedFrom": null,
+        "mappedTrips": 0,
+        "excludedCount": 1,
+        "grossCents": 0,
+        "rpmAllCents": null,
+        "rpmLoadedCents": null,
+        "avgRpmCents": null,
+        "hasNoLoads": false,
+        "states": []
+      }
+    },
+    {
+      "id": "unusable_loads_ignored",
+      "op": "compute",
+      "note": "Zero rate (TONU) and zero loaded miles are not trips and not excluded.",
+      "input": {
+        "today": "2026-12-11",
+        "weekStart": "MONDAY",
+        "basis": "all_miles",
+        "direction": "outbound",
+        "autoWiden": true,
+        "period": "month",
+        "loads": [
+          {
+            "id": "a",
+            "date": "2026-12-01",
+            "pickupState": "IL",
+            "deliveryState": "OH",
+            "rateCents": 0,
+            "loadedMiles": 500,
+            "deadheadMiles": 0
+          },
+          {
+            "id": "b",
+            "date": "2026-12-02",
+            "pickupState": "IL",
+            "deliveryState": "OH",
+            "rateCents": 150000,
+            "loadedMiles": 0,
+            "deadheadMiles": 20
+          },
+          {
+            "id": "c",
+            "date": "2026-12-03",
+            "pickupState": "IL",
+            "deliveryState": "OH",
+            "rateCents": 150000,
+            "loadedMiles": 500,
+            "deadheadMiles": 0
+          }
+        ]
+      },
+      "expect": {
+        "period": "month",
+        "widenedFrom": null,
+        "mappedTrips": 1,
+        "excludedCount": 0,
+        "grossCents": 150000,
+        "rpmAllCents": 300,
+        "rpmLoadedCents": 300,
+        "avgRpmCents": 300,
+        "hasNoLoads": false,
+        "states": [
+          {
+            "code": "IL",
+            "trips": 1,
+            "grossCents": 150000,
+            "rpmAllCents": 300,
+            "rpmLoadedCents": 300,
+            "deltaPercent": 0,
+            "grade": "low_data"
+          }
+        ]
+      }
+    },
+    {
+      "id": "no_loads_at_all",
+      "op": "compute",
+      "note": "Empty journal.",
+      "input": {
+        "today": "2026-12-11",
+        "weekStart": "MONDAY",
+        "basis": "all_miles",
+        "direction": "outbound",
+        "autoWiden": true,
+        "period": "month",
+        "loads": []
+      },
+      "expect": {
+        "period": "month",
+        "widenedFrom": null,
+        "mappedTrips": 0,
+        "excludedCount": 0,
+        "grossCents": 0,
+        "rpmAllCents": null,
+        "rpmLoadedCents": null,
+        "avgRpmCents": null,
+        "hasNoLoads": true,
+        "states": []
+      }
+    },
+    {
+      "id": "quarter_period",
+      "op": "compute",
+      "note": "Quarter = Oct 1..Dec 31.",
+      "input": {
+        "today": "2026-12-11",
+        "weekStart": "MONDAY",
+        "basis": "all_miles",
+        "direction": "outbound",
+        "autoWiden": true,
+        "period": "quarter",
+        "loads": [
+          {
+            "id": "a",
+            "date": "2026-09-30",
+            "pickupState": "PA",
+            "deliveryState": "NJ",
+            "rateCents": 100000,
+            "loadedMiles": 200,
+            "deadheadMiles": 0
+          },
+          {
+            "id": "b",
+            "date": "2026-10-01",
+            "pickupState": "PA",
+            "deliveryState": "NY",
+            "rateCents": 150000,
+            "loadedMiles": 300,
+            "deadheadMiles": 30
+          },
+          {
+            "id": "c",
+            "date": "2026-12-11",
+            "pickupState": "pa",
+            "deliveryState": "OH",
+            "rateCents": 120000,
+            "loadedMiles": 350,
+            "deadheadMiles": 0
+          }
+        ]
+      },
+      "expect": {
+        "period": "quarter",
+        "widenedFrom": null,
+        "mappedTrips": 2,
+        "excludedCount": 0,
+        "grossCents": 270000,
+        "rpmAllCents": 397,
+        "rpmLoadedCents": 415,
+        "avgRpmCents": 397,
+        "hasNoLoads": false,
+        "states": [
+          {
+            "code": "PA",
+            "trips": 2,
+            "grossCents": 270000,
+            "rpmAllCents": 397,
+            "rpmLoadedCents": 415,
+            "deltaPercent": 0,
+            "grade": "low_data"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ytd_period",
+      "op": "compute",
+      "note": "YTD = Jan 1..today; a future-dated load is outside.",
+      "input": {
+        "today": "2026-12-11",
+        "weekStart": "MONDAY",
+        "basis": "all_miles",
+        "direction": "outbound",
+        "autoWiden": true,
+        "period": "ytd",
+        "loads": [
+          {
+            "id": "a",
+            "date": "2025-12-31",
+            "pickupState": "PA",
+            "deliveryState": "NJ",
+            "rateCents": 100000,
+            "loadedMiles": 200,
+            "deadheadMiles": 0
+          },
+          {
+            "id": "b",
+            "date": "2026-01-01",
+            "pickupState": "PA",
+            "deliveryState": "NY",
+            "rateCents": 150000,
+            "loadedMiles": 300,
+            "deadheadMiles": 0
+          },
+          {
+            "id": "c",
+            "date": "2026-12-20",
+            "pickupState": "PA",
+            "deliveryState": "OH",
+            "rateCents": 120000,
+            "loadedMiles": 350,
+            "deadheadMiles": 0
+          }
+        ]
+      },
+      "expect": {
+        "period": "ytd",
+        "widenedFrom": null,
+        "mappedTrips": 1,
+        "excludedCount": 0,
+        "grossCents": 150000,
+        "rpmAllCents": 500,
+        "rpmLoadedCents": 500,
+        "avgRpmCents": 500,
+        "hasNoLoads": false,
+        "states": [
+          {
+            "code": "PA",
+            "trips": 1,
+            "grossCents": 150000,
+            "rpmAllCents": 500,
+            "rpmLoadedCents": 500,
+            "deltaPercent": 0,
+            "grade": "low_data"
+          }
+        ]
+      }
+    },
+    {
+      "id": "all_period",
+      "op": "compute",
+      "note": "All includes every usable load, including a future date.",
+      "input": {
+        "today": "2026-12-11",
+        "weekStart": "MONDAY",
+        "basis": "all_miles",
+        "direction": "outbound",
+        "autoWiden": true,
+        "period": "all",
+        "loads": [
+          {
+            "id": "a",
+            "date": "2024-02-29",
+            "pickupState": "CA",
+            "deliveryState": "NV",
+            "rateCents": 400000,
+            "loadedMiles": 1200,
+            "deadheadMiles": 80
+          },
+          {
+            "id": "b",
+            "date": "2026-12-20",
+            "pickupState": "WA",
+            "deliveryState": "OR",
+            "rateCents": 120000,
+            "loadedMiles": 300,
+            "deadheadMiles": 0
+          }
+        ]
+      },
+      "expect": {
+        "period": "all",
+        "widenedFrom": null,
+        "mappedTrips": 2,
+        "excludedCount": 0,
+        "grossCents": 520000,
+        "rpmAllCents": 329,
+        "rpmLoadedCents": 347,
+        "avgRpmCents": 329,
+        "hasNoLoads": false,
+        "states": [
+          {
+            "code": "CA",
+            "trips": 1,
+            "grossCents": 400000,
+            "rpmAllCents": 313,
+            "rpmLoadedCents": 333,
+            "deltaPercent": -5,
+            "grade": "low_data"
+          },
+          {
+            "code": "WA",
+            "trips": 1,
+            "grossCents": 120000,
+            "rpmAllCents": 400,
+            "rpmLoadedCents": 400,
+            "deltaPercent": 22,
+            "grade": "low_data"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ties_sorted_by_gross_then_code",
+      "op": "compute",
+      "note": "Equal trips sort by gross, then code.",
+      "input": {
+        "today": "2026-12-11",
+        "weekStart": "MONDAY",
+        "basis": "all_miles",
+        "direction": "outbound",
+        "autoWiden": true,
+        "period": "month",
+        "loads": [
+          {
+            "id": "a",
+            "date": "2026-12-01",
+            "pickupState": "OH",
+            "deliveryState": "IN",
+            "rateCents": 100000,
+            "loadedMiles": 400,
+            "deadheadMiles": 0
+          },
+          {
+            "id": "b",
+            "date": "2026-12-02",
+            "pickupState": "AL",
+            "deliveryState": "GA",
+            "rateCents": 100000,
+            "loadedMiles": 400,
+            "deadheadMiles": 0
+          },
+          {
+            "id": "c",
+            "date": "2026-12-03",
+            "pickupState": "WI",
+            "deliveryState": "IL",
+            "rateCents": 150000,
+            "loadedMiles": 400,
+            "deadheadMiles": 0
+          }
+        ]
+      },
+      "expect": {
+        "period": "month",
+        "widenedFrom": null,
+        "mappedTrips": 3,
+        "excludedCount": 0,
+        "grossCents": 350000,
+        "rpmAllCents": 292,
+        "rpmLoadedCents": 292,
+        "avgRpmCents": 292,
+        "hasNoLoads": false,
+        "states": [
+          {
+            "code": "WI",
+            "trips": 1,
+            "grossCents": 150000,
+            "rpmAllCents": 375,
+            "rpmLoadedCents": 375,
+            "deltaPercent": 28,
+            "grade": "low_data"
+          },
+          {
+            "code": "AL",
+            "trips": 1,
+            "grossCents": 100000,
+            "rpmAllCents": 250,
+            "rpmLoadedCents": 250,
+            "deltaPercent": -14,
+            "grade": "low_data"
+          },
+          {
+            "code": "OH",
+            "trips": 1,
+            "grossCents": 100000,
+            "rpmAllCents": 250,
+            "rpmLoadedCents": 250,
+            "deltaPercent": -14,
+            "grade": "low_data"
+          }
+        ]
+      }
+    },
+    {
+      "id": "grade_t0_rNone_a300",
+      "op": "grade",
+      "input": {
+        "trips": 0,
+        "rpmCents": null,
+        "avgCents": 300
+      },
+      "expect": {
+        "grade": "no_data"
+      }
+    },
+    {
+      "id": "grade_t1_r500_a300",
+      "op": "grade",
+      "input": {
+        "trips": 1,
+        "rpmCents": 500,
+        "avgCents": 300
+      },
+      "expect": {
+        "grade": "low_data"
+      }
+    },
+    {
+      "id": "grade_t2_r100_a300",
+      "op": "grade",
+      "input": {
+        "trips": 2,
+        "rpmCents": 100,
+        "avgCents": 300
+      },
+      "expect": {
+        "grade": "low_data"
+      }
+    },
+    {
+      "id": "grade_t3_r321_a300",
+      "op": "grade",
+      "input": {
+        "trips": 3,
+        "rpmCents": 321,
+        "avgCents": 300
+      },
+      "expect": {
+        "grade": "above"
+      }
+    },
+    {
+      "id": "grade_t3_r320_a300",
+      "op": "grade",
+      "input": {
+        "trips": 3,
+        "rpmCents": 320,
+        "avgCents": 300
+      },
+      "expect": {
+        "grade": "avg"
+      }
+    },
+    {
+      "id": "grade_t3_r280_a300",
+      "op": "grade",
+      "input": {
+        "trips": 3,
+        "rpmCents": 280,
+        "avgCents": 300
+      },
+      "expect": {
+        "grade": "avg"
+      }
+    },
+    {
+      "id": "grade_t3_r279_a300",
+      "op": "grade",
+      "input": {
+        "trips": 3,
+        "rpmCents": 279,
+        "avgCents": 300
+      },
+      "expect": {
+        "grade": "below"
+      }
+    },
+    {
+      "id": "grade_t5_r300_aNone",
+      "op": "grade",
+      "input": {
+        "trips": 5,
+        "rpmCents": 300,
+        "avgCents": null
+      },
+      "expect": {
+        "grade": "avg"
+      }
+    },
+    {
+      "id": "grade_t3_r107_a100",
+      "op": "grade",
+      "input": {
+        "trips": 3,
+        "rpmCents": 107,
+        "avgCents": 100
+      },
+      "expect": {
+        "grade": "above"
+      }
+    },
+    {
+      "id": "grade_t3_r93_a100",
+      "op": "grade",
+      "input": {
+        "trips": 3,
+        "rpmCents": 93,
+        "avgCents": 100
+      },
+      "expect": {
+        "grade": "below"
+      }
+    },
+    {
+      "id": "grade_t3_r94_a100",
+      "op": "grade",
+      "input": {
+        "trips": 3,
+        "rpmCents": 94,
+        "avgCents": 100
+      },
+      "expect": {
+        "grade": "avg"
+      }
+    },
+    {
+      "id": "conus_camera",
+      "op": "camera",
+      "expect": {
+        "southWest": {
+          "lat": 24.4,
+          "lng": -125.0
+        },
+        "northEast": {
+          "lat": 49.5,
+          "lng": -66.5
+        },
+        "paddingPt": 12
+      }
+    },
+    {
+      "id": "prefs_defaults",
+      "op": "prefs",
+      "input": {},
+      "expect": {
+        "direction": "outbound",
+        "period": "month",
+        "milesBasis": "all_miles",
+        "selectedState": null
+      }
+    },
+    {
+      "id": "prefs_unknown_values",
+      "op": "prefs",
+      "input": {
+        "direction": "sideways",
+        "period": "rolling30",
+        "milesBasis": "?",
+        "selectedState": " il "
+      },
+      "expect": {
+        "direction": "outbound",
+        "period": "month",
+        "milesBasis": "all_miles",
+        "selectedState": "IL"
+      }
+    },
+    {
+      "id": "prefs_bad_state",
+      "op": "prefs",
+      "input": {
+        "direction": "INBOUND",
+        "period": "ytd",
+        "milesBasis": "loaded_only",
+        "selectedState": "Ohio"
+      },
+      "expect": {
+        "direction": "inbound",
+        "period": "ytd",
+        "milesBasis": "loaded_only",
+        "selectedState": null
+      }
+    }
+  ]
+}

@@ -248,6 +248,7 @@
 		98A9B306953DEE428BF337E4 /* PremiumUpsell.swift */ = {isa = PBXBuildFile; fileRef = 9928164FB8849ABE44301FF5 /* PremiumUpsell.swift */; };
 		34A7009B174C390BC92E9C13 /* StoreTrialLength.swift */ = {isa = PBXBuildFile; fileRef = 8C2CC6A4C412FA424764A373 /* StoreTrialLength.swift */; };
 		CA5961FFC39B43FC1EE890DC /* TrialReminderPolicy.swift */ = {isa = PBXBuildFile; fileRef = 2A9F8837588A03E3CD3F76A9 /* TrialReminderPolicy.swift */; };
+		CFB67FE3DE27D7421733E4BC /* RateMapEngine.swift */ = {isa = PBXBuildFile; fileRef = ED585083866AF47262B824CB /* RateMapEngine.swift */; };
 		7D902C1ACF0A94132BAB3C7B /* RateMapPrefs.swift */ = {isa = PBXBuildFile; fileRef = FCC30E5BB528CF174C8F033F /* RateMapPrefs.swift */; };
 		9A186BE72C200226986F26A9 /* ReceiptKindClassifier.swift */ = {isa = PBXBuildFile; fileRef = 36A6A01FAC6EB6FFDDC4977B /* ReceiptKindClassifier.swift */; };
 		178C97B43782483CF548C962 /* PeriodReport.swift */ = {isa = PBXBuildFile; fileRef = C73D31A58C7FCA611A5344A3 /* PeriodReport.swift */; };
@@ -325,7 +326,6 @@
 		48ED74555A00C37B999EB617 /* MaintenancePhotoViews.swift */ = {isa = PBXBuildFile; fileRef = 83AB7FD6DA914711C0DBB55B /* MaintenancePhotoViews.swift */; };
 		F858400DE0ABB35C1C8C08FA /* MaintenanceVisitDetailView.swift */ = {isa = PBXBuildFile; fileRef = 56FE5C2D5A4BCEBA93D20879 /* MaintenanceVisitDetailView.swift */; };
 		FF4DB6B13AB89375AEF56E26 /* GoogleHeatmapMap.swift */ = {isa = PBXBuildFile; fileRef = 8A0DE863C70B128604D46983 /* GoogleHeatmapMap.swift */; };
-		E8095A13DE7FCA49AB14BD49 /* MapLoadAdapter.swift */ = {isa = PBXBuildFile; fileRef = BEF78EAAE5F55D9E061833B1 /* MapLoadAdapter.swift */; };
 		C3FBCE5BCEEFAC78F83EEE47 /* MapScreen.swift */ = {isa = PBXBuildFile; fileRef = CD2A03EDAA28854A389520B6 /* MapScreen.swift */; };
 		D7E7E9B18E913D35E8FC16CB /* OnboardingView.swift */ = {isa = PBXBuildFile; fileRef = F96F953B32AD6DF231A43D0B /* OnboardingView.swift */; };
 		3340CDB40DCA37909878D3B3 /* PaycheckComponents.swift */ = {isa = PBXBuildFile; fileRef = DF07F681D4D8776F670FE060 /* PaycheckComponents.swift */; };
@@ -560,6 +560,7 @@
 		E3DFDDCF29D2B589E2A77DCA /* PremiumUpsell.swift */ = {isa = PBXBuildFile; fileRef = 9928164FB8849ABE44301FF5 /* PremiumUpsell.swift */; };
 		A6D74DBCE6E308212771F70F /* StoreTrialLength.swift */ = {isa = PBXBuildFile; fileRef = 8C2CC6A4C412FA424764A373 /* StoreTrialLength.swift */; };
 		8354DDAE51D81084CD85BDF6 /* TrialReminderPolicy.swift */ = {isa = PBXBuildFile; fileRef = 2A9F8837588A03E3CD3F76A9 /* TrialReminderPolicy.swift */; };
+		8A0E3D50630B06CD4132216D /* RateMapEngine.swift */ = {isa = PBXBuildFile; fileRef = ED585083866AF47262B824CB /* RateMapEngine.swift */; };
 		25A51F4F8DF62FDBAD002BDB /* RateMapPrefs.swift */ = {isa = PBXBuildFile; fileRef = FCC30E5BB528CF174C8F033F /* RateMapPrefs.swift */; };
 		3CB376D9D779CBFF72C3DA28 /* ReceiptKindClassifier.swift */ = {isa = PBXBuildFile; fileRef = 36A6A01FAC6EB6FFDDC4977B /* ReceiptKindClassifier.swift */; };
 		A4D6D5DA972EDCAFC4210333 /* PeriodReport.swift */ = {isa = PBXBuildFile; fileRef = C73D31A58C7FCA611A5344A3 /* PeriodReport.swift */; };
@@ -942,6 +943,7 @@
 		9928164FB8849ABE44301FF5 /* PremiumUpsell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PremiumUpsell.swift"; sourceTree = "<group>"; };
 		8C2CC6A4C412FA424764A373 /* StoreTrialLength.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "StoreTrialLength.swift"; sourceTree = "<group>"; };
 		2A9F8837588A03E3CD3F76A9 /* TrialReminderPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TrialReminderPolicy.swift"; sourceTree = "<group>"; };
+		ED585083866AF47262B824CB /* RateMapEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "RateMapEngine.swift"; sourceTree = "<group>"; };
 		FCC30E5BB528CF174C8F033F /* RateMapPrefs.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "RateMapPrefs.swift"; sourceTree = "<group>"; };
 		36A6A01FAC6EB6FFDDC4977B /* ReceiptKindClassifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ReceiptKindClassifier.swift"; sourceTree = "<group>"; };
 		C73D31A58C7FCA611A5344A3 /* PeriodReport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PeriodReport.swift"; sourceTree = "<group>"; };
@@ -1019,7 +1021,6 @@
 		83AB7FD6DA914711C0DBB55B /* MaintenancePhotoViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MaintenancePhotoViews.swift"; sourceTree = "<group>"; };
 		56FE5C2D5A4BCEBA93D20879 /* MaintenanceVisitDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MaintenanceVisitDetailView.swift"; sourceTree = "<group>"; };
 		8A0DE863C70B128604D46983 /* GoogleHeatmapMap.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GoogleHeatmapMap.swift"; sourceTree = "<group>"; };
-		BEF78EAAE5F55D9E061833B1 /* MapLoadAdapter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MapLoadAdapter.swift"; sourceTree = "<group>"; };
 		CD2A03EDAA28854A389520B6 /* MapScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MapScreen.swift"; sourceTree = "<group>"; };
 		F96F953B32AD6DF231A43D0B /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "OnboardingView.swift"; sourceTree = "<group>"; };
 		DF07F681D4D8776F670FE060 /* PaycheckComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PaycheckComponents.swift"; sourceTree = "<group>"; };
@@ -1797,6 +1798,7 @@
 		89F2EE5209014FF436930B8E /* RateMap */ = {
 			isa = PBXGroup;
 			children = (
+				ED585083866AF47262B824CB /* RateMapEngine.swift */,
 				FCC30E5BB528CF174C8F033F /* RateMapPrefs.swift */,
 			);
 			path = "RateMap";
@@ -2038,7 +2040,6 @@
 			isa = PBXGroup;
 			children = (
 				8A0DE863C70B128604D46983 /* GoogleHeatmapMap.swift */,
-				BEF78EAAE5F55D9E061833B1 /* MapLoadAdapter.swift */,
 				CD2A03EDAA28854A389520B6 /* MapScreen.swift */,
 			);
 			path = "Map";
@@ -2793,6 +2794,7 @@
 				98A9B306953DEE428BF337E4 /* PremiumUpsell.swift */,
 				34A7009B174C390BC92E9C13 /* StoreTrialLength.swift */,
 				CA5961FFC39B43FC1EE890DC /* TrialReminderPolicy.swift */,
+				CFB67FE3DE27D7421733E4BC /* RateMapEngine.swift */,
 				7D902C1ACF0A94132BAB3C7B /* RateMapPrefs.swift */,
 				9A186BE72C200226986F26A9 /* ReceiptKindClassifier.swift */,
 				178C97B43782483CF548C962 /* PeriodReport.swift */,
@@ -2870,7 +2872,6 @@
 				48ED74555A00C37B999EB617 /* MaintenancePhotoViews.swift */,
 				F858400DE0ABB35C1C8C08FA /* MaintenanceVisitDetailView.swift */,
 				FF4DB6B13AB89375AEF56E26 /* GoogleHeatmapMap.swift */,
-				E8095A13DE7FCA49AB14BD49 /* MapLoadAdapter.swift */,
 				C3FBCE5BCEEFAC78F83EEE47 /* MapScreen.swift */,
 				D7E7E9B18E913D35E8FC16CB /* OnboardingView.swift */,
 				3340CDB40DCA37909878D3B3 /* PaycheckComponents.swift */,
@@ -3094,6 +3095,7 @@
 				E3DFDDCF29D2B589E2A77DCA /* PremiumUpsell.swift */,
 				A6D74DBCE6E308212771F70F /* StoreTrialLength.swift */,
 				8354DDAE51D81084CD85BDF6 /* TrialReminderPolicy.swift */,
+				8A0E3D50630B06CD4132216D /* RateMapEngine.swift */,
 				25A51F4F8DF62FDBAD002BDB /* RateMapPrefs.swift */,
 				3CB376D9D779CBFF72C3DA28 /* ReceiptKindClassifier.swift */,
 				A4D6D5DA972EDCAFC4210333 /* PeriodReport.swift */,
