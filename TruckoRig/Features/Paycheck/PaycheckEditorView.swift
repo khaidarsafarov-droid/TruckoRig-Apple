@@ -276,7 +276,7 @@ struct PaycheckEditorView: View {
         apply(text: texts.joined(separator: "\n"), fileName: saved)
     }
 
-    /// PDF or image from Files. A PDF keeps its own text; a scanned PDF falls back to OCR of page one.
+    /// PDF or image from Files. A PDF keeps its own text; a scanned PDF falls back to OCR of all its pages.
     private func importFile(_ url: URL) async {
         let scoped = url.startAccessingSecurityScopedResource()
         defer { if scoped { url.stopAccessingSecurityScopedResource() } }
@@ -300,8 +300,10 @@ struct PaycheckEditorView: View {
             apply(text: text, fileName: url.lastPathComponent)
             return
         }
-        if let fileURL = store.receiptFile(relativePath: saved), let page = ScanPDFWriter.firstPageImage(at: fileURL) {
-            await recognize(images: [page], savedAs: saved)
+        // Image-only PDF: OCR every page (first eight plus the last), not just page one.
+        let pages = ScanPDFWriter.ocrPageImages(data: data)
+        if !pages.isEmpty {
+            await recognize(images: pages, savedAs: saved)
         } else {
             scanMessage = String(localized: "paycheck.file.failed")
         }

@@ -130,7 +130,7 @@ public enum PhotoCapture {
         locale: Locale = .current
     ) -> [String] {
         let header = resolveWatermarkTitle(watermarkTitle: title, tripId: tripId, fallback: fallbackTitle)
-        let dateLine = MediaClock.format(timestamp, pattern: "dd.MM.yyyy HH:mm", timeZone: timeZone, locale: locale)
+        let stamp = PhotoMetadataDisplay.dateLine(timestamp: timestamp, timeZone: timeZone, locale: locale)
         // `cityStateLine` is "—" when both city and state are blank, and "—" is not blank,
         // so Android keeps the dash. ZIP and GPS still fall back to the unknown label.
         let place = location.cityStateLine.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
@@ -144,7 +144,7 @@ public enum PhotoCapture {
             coordinatesLine: location.coordinatesLine,
             unknownLabel: unknownLabel
         )
-        return [header, dateLine, place, zip, gps]
+        return [header, stamp, place, zip, gps]
     }
 
     public static func fileName(
@@ -173,6 +173,11 @@ public enum PhotoCapture {
     /// Asks for a discard confirmation only when a photo was already written onto a load.
     public static func needsDiscardConfirmation(anySavedToDatabase: Bool, attachedToLoad: Bool) -> Bool {
         anySavedToDatabase && attachedToLoad
+    }
+
+    /// Leaving with photos that were never saved asks first (Android `CameraViewModel.requestDiscardSession`).
+    public static func needsUnsavedConfirmation(unsavedCount: Int) -> Bool {
+        unsavedCount > 0
     }
 }
 
@@ -248,7 +253,16 @@ public enum PhotoMetadataDisplay {
         "\(latitude), \(longitude)"
     }
 
+    /// US trucking format on every photo and scan, like Android `PhotoManager.DATE_TIME_PATTERN`.
+    public static let dateTimePattern = "MM/dd/yyyy h:mm a"
+
+    /// `locale` is kept for callers; the stamp is always US-formatted (12/11/2026 9:05 AM) so paperwork matches.
     public static func dateLine(timestamp: Date, timeZone: TimeZone = .current, locale: Locale = .current) -> String {
-        MediaClock.format(timestamp, pattern: "dd.MM.yyyy HH:mm", timeZone: timeZone, locale: locale)
+        MediaClock.format(
+            timestamp,
+            pattern: dateTimePattern,
+            timeZone: timeZone,
+            locale: Locale(identifier: "en_US_POSIX")
+        )
     }
 }
