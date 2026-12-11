@@ -37,7 +37,7 @@ struct MiscExpenseListView: View {
         Dictionary(appState.catalog.loads.map { ($0.id, $0.tripId) }, uniquingKeysWith: { first, _ in first })
     }
 
-    private func window(_ expenses: [MiscExpense]) -> FinanceWindow {
+    private func periodWindow(_ expenses: [MiscExpense]) -> FinanceWindow {
         let dates = expenses.map(\.financeDate)
         return FinanceMetrics.window(
             kind: period.kind,
@@ -51,7 +51,7 @@ struct MiscExpenseListView: View {
 
     var body: some View {
         let expenses = allExpenses
-        let window = window(expenses)
+        let window = periodWindow(expenses)
         let inPeriod = period == .all ? expenses : expenses.filter { window.contains($0.financeDate) }
         let refs = loadRefs
         let filter = ExpenseListFilter(
@@ -241,10 +241,10 @@ struct MiscExpenseListView: View {
                 text
             }
             .font(.appCaptionMedium)
-            .foregroundStyle(selected ? Color.goldOnGold : Color.forestText)
+            .foregroundStyle(selected ? Color.forestOnPrimary : Color.forestText)
             .padding(.horizontal, 12)
             .padding(.vertical, 8)
-            .background(selected ? Color.forestPrimary : Color.forestCard, in: Capsule())
+            .background(selected ? AnyShapeStyle(Color.forestPrimary) : AnyShapeStyle(Color.forestCard), in: Capsule())
             .overlay(Capsule().stroke(Color.forestPrimary.opacity(selected ? 0 : 0.35), lineWidth: 1))
         }
         .buttonStyle(.plain)
@@ -356,9 +356,10 @@ struct MiscExpenseListView: View {
         Task {
             let result = await Task.detached(priority: .userInitiated) { () -> Result<URL, Error> in
                 Result {
-                    zip
-                        ? try ExpenseExport.writeZIP(rows: csvRows, receiptURLs: receiptURLs, csvName: name)
-                        : try ExpenseExport.writeCSV(rows: csvRows, fileName: name)
+                    if zip {
+                        return try ExpenseExport.writeZIP(rows: csvRows, receiptURLs: receiptURLs, csvName: name)
+                    }
+                    return try ExpenseExport.writeCSV(rows: csvRows, fileName: name)
                 }
             }.value
             isExporting = false

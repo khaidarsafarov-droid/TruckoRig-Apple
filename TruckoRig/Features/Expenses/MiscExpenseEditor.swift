@@ -169,10 +169,10 @@ struct MiscExpenseEditor: View {
                             .lineLimit(1)
                             .minimumScaleFactor(0.7)
                     }
-                    .foregroundStyle(selected ? Color.goldOnGold : Color.forestText)
+                    .foregroundStyle(selected ? Color.forestOnPrimary : Color.forestText)
                     .frame(maxWidth: .infinity, minHeight: 56)
                     .background(
-                        selected ? Color.forestPrimary : Color.forestSurfaceMuted,
+                        selected ? AnyShapeStyle(Color.forestPrimary) : AnyShapeStyle(Color.forestSurfaceMuted),
                         in: RoundedRectangle(cornerRadius: Spacing.chipRadius, style: .continuous)
                     )
                 }
