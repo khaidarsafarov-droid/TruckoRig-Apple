@@ -150,8 +150,8 @@ enum StructuredLoadParser {
         let rateAt = column(rateColumns)
         let ids = [column(["tripid"]), column(idColumns)].compactMap(firstValue)
         out.loadId = ids.first { $0.contains(where: \.isNumber) }
-        // One row is one load. Adding every rate in the file reported a trip the driver never ran.
-        out.rate = values(rateAt).compactMap(number).first
+        // Lines of one trip add up. A later trip is not folded into that total.
+        out.rate = summedRate(rows: rows.map { $0 }, header: header, rateAt: rateAt)
         out.miles = values(column(mileColumns)).compactMap(number).first
         out.pickup = place(firstValue(column(pickupCity)), firstValue(column(pickupState)))
             ?? firstValue(column(pickupWhole)).flatMap { $0.contains(",") ? $0 : nil }
@@ -160,6 +160,32 @@ enum StructuredLoadParser {
         let known = [out.rate, out.miles].compactMap { $0 }.count + [out.loadId, out.pickup, out.delivery]
             .compactMap { $0 }.count
         return rateAt != nil && known >= 2 ? out : nil
+    }
+
+    /// Gross lines for one trip are added. A sheet of unrelated loads keeps the first trip only.
+    private static func summedRate(rows: [[String]], header: [String], rateAt: Int?) -> Double? {
+        guard let rateAt else { return nil }
+        let idAt = columnIndex(header, ["tripid"]) ?? columnIndex(header, idColumns)
+        let firstId = idAt.flatMap { index in
+            rows.lazy.compactMap { row -> String? in
+                guard index < row.count else { return nil }
+                let value = row[index].trimmingCharacters(in: .whitespaces)
+                return value.isEmpty ? nil : value
+            }.first
+        }
+        let amounts = rows.compactMap { row -> Double? in
+            guard rateAt < row.count else { return nil }
+            if let idAt, let firstId, idAt < row.count {
+                let value = row[idAt].trimmingCharacters(in: .whitespaces)
+                if !value.isEmpty, value != firstId { return nil }
+            }
+            return number(row[rateAt])
+        }
+        return amounts.isEmpty ? nil : amounts.reduce(0, +)
+    }
+
+    private static func columnIndex(_ header: [String], _ names: [String]) -> Int? {
+        names.lazy.compactMap { header.firstIndex(of: $0) }.first
     }
 
     // MARK: - Factoring schedule ("Invoice Load# Debtor Origin Dest Gross ...")
