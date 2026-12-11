@@ -1,7 +1,8 @@
 import Charts
 import SwiftUI
 
-/// «Мои цифры»: paycheck and diesel side by side, then routes, weekdays and the weekly line.
+/// «Мои цифры» / My numbers: Est. Operating Net hero, KPIs, paychecks, the Gross | Net chart with
+/// a tap-through to loads, best routes and weekdays. All figures come from `FinanceMetrics`.
 struct AnalyticsView: View {
 
     var showsBackButton: Bool = true
@@ -16,40 +17,55 @@ struct AnalyticsView: View {
     @State private var familyName = ""
     @State private var shareItem: AnalyticsShareFile?
     @State private var shareFailed = false
+    @State private var isExporting = false
+    @State private var chartMode: MyNumbersChartMode = .gross
+    @State private var routeSort: MyNumbersRouteSort = .perMile
+    @State private var weekdayMode: MyNumbersWeekdayMode = .average
+    @State private var drill: MyNumbersBucketLoads?
+    @State private var showsPaychecks = false
+    @State private var showsHowItWorks = false
+    @State private var addingLoad = false
+    @State private var addingFuel = false
 
-    private var page: AnalyticsPage {
-        viewModel.page(
-            loads: appState.catalog.loads,
-            paychecks: appState.catalog.paychecks,
-            diesel: appState.catalog.diesel,
-            calendar: appState.settings.truckingWeek
-        )
+    private var today: FinanceDate { FinanceDate.of(date: Date()) }
+    private var trucking: TruckingWeek { appState.settings.truckingWeek }
+    private var system: MeasurementSystem { appState.settings.measurementSystem }
+    private var records: FinanceRecords { appState.catalog.financeRecords(week: trucking) }
+
+    private var page: MyNumbersPage {
+        viewModel.page(records, weekStart: appState.settings.weekStart.financeWeekStart)
+    }
+
+    /// Loads whose business date (delivery, else load date) falls in `window`.
+    private func loads(in window: FinanceWindow) -> [Load] {
+        appState.catalog.loads
+            .filter { window.contains(FinanceRecordsBuilder.financeLoad($0).businessDate) }
+            .sorted { $0.date > $1.date }
     }
 
     var body: some View {
-        analytics(page)
+        content(page)
     }
 
-    private func analytics(_ page: AnalyticsPage) -> some View {
+    private func content(_ page: MyNumbersPage) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                header
-                summarySection(page)
-                if horizontalSizeClass == .regular {
-                    LazyVGrid(
-                        columns: [GridItem(.flexible(), spacing: 16), GridItem(.flexible(), spacing: 16)],
-                        spacing: 16
-                    ) {
-                        financeCard(page)
-                        routesCard(page)
-                        dailyCard(page)
-                        weeklyCard(page)
-                    }
+                header(page)
+                if !page.hasAnyData {
+                    MyNumbersEmptyCard(onAddLoad: { addingLoad = true }, onAddFuel: { addingFuel = true })
                 } else {
-                    financeCard(page)
-                    routesCard(page)
-                    dailyCard(page)
-                    weeklyCard(page)
+                    MyNumbersHeroCard(page: page, system: system)
+                    MyNumbersKpiGrid(page: page, system: system)
+                    if horizontalSizeClass == .regular {
+                        LazyVGrid(
+                            columns: [GridItem(.flexible(), spacing: 16), GridItem(.flexible(), spacing: 16)],
+                            spacing: 16
+                        ) {
+                            cards(page)
+                        }
+                    } else {
+                        cards(page)
+                    }
                 }
             }
             .padding(.horizontal, 16)
@@ -62,10 +78,25 @@ struct AnalyticsView: View {
             if givenName.isEmpty { givenName = parts?.given ?? "" }
             if familyName.isEmpty { familyName = parts?.family ?? "" }
         }
-        .sheet(isPresented: $isSharing) { shareSheet }
-        .sheet(item: $shareItem) { item in
-            ShareSheet(items: [item.url])
+        .overlay {
+            if isExporting { LoadingOverlay() }
         }
+        .sheet(isPresented: $isSharing) { shareSheet }
+        .sheet(item: $shareItem) { item in ShareSheet(items: [item.url]) }
+        .sheet(item: $drill) { drill in MyNumbersBucketSheet(drill: drill) }
+        .sheet(isPresented: $showsPaychecks) {
+            NavigationStack {
+                PaycheckListView()
+                    .toolbar {
+                        ToolbarItem(placement: .cancellationAction) {
+                            Button("action.done") { showsPaychecks = false }
+                        }
+                    }
+            }
+        }
+        .sheet(isPresented: $showsHowItWorks) { howItWorks }
+        .sheet(isPresented: $addingLoad) { AddLoadView() }
+        .sheet(isPresented: $addingFuel) { DieselEditorView(fill: nil) }
         .alert(
             "error.title",
             isPresented: $shareFailed,
@@ -76,8 +107,28 @@ struct AnalyticsView: View {
         .toolbar(.hidden, for: .navigationBar)
     }
 
-    private var header: some View {
-        VStack(alignment: .leading, spacing: 6) {
+    @ViewBuilder
+    private func cards(_ page: MyNumbersPage) -> some View {
+        MyNumbersPaychecksCard(totals: page.totals, onOpen: { showsPaychecks = true })
+        MyNumbersChartCard(page: page, mode: $chartMode) { index in
+            let bucket = page.buckets[index]
+            drill = MyNumbersBucketLoads(
+                title: AnalyticsFormat.bucketLabel(bucket, kind: page.kind),
+                loads: loads(in: bucket.window)
+            )
+        }
+        MyNumbersRoutesCard(routes: routes(page), system: system, sort: $routeSort)
+        MyNumbersWeekdayCard(weekdays: page.weekdays, mode: $weekdayMode)
+    }
+
+    private func routes(_ page: MyNumbersPage) -> [RouteStat] {
+        AnalyticsCalculator.topRoutes(loads: loads(in: page.window).map(\.summary), limit: 500)
+    }
+
+    // MARK: - Header
+
+    private func header(_ page: MyNumbersPage) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .center, spacing: 8) {
                 if showsBackButton {
                     Button { dismiss() } label: {
@@ -93,18 +144,6 @@ struct AnalyticsView: View {
                     .foregroundStyle(Color.heroText)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
-            }
-            Text("analytics.subtitle")
-                .font(.appCallout)
-                .foregroundStyle(Color.heroTextMuted)
-                .fixedSize(horizontal: false, vertical: true)
-            Text("analytics.period")
-                .font(.appCaption)
-                .foregroundStyle(Color.heroTextMuted)
-            HStack(spacing: 8) {
-                presetChip(.last12Weeks, "analytics.period.12")
-                presetChip(.last6Months, "analytics.period.6")
-                presetChip(.allTime, "analytics.period.all")
                 Spacer(minLength: 0)
                 Button { isSharing = true } label: {
                     Image(systemName: "square.and.arrow.up")
@@ -113,8 +152,22 @@ struct AnalyticsView: View {
                         .minimumHitTarget()
                 }
                 .accessibilityLabel("analytics.share")
+                Menu {
+                    Button { showsHowItWorks = true } label: {
+                        Label("analytics.howItWorks", systemImage: "questionmark.circle")
+                    }
+                } label: {
+                    Image(systemName: "ellipsis.circle")
+                        .font(.system(size: 18, weight: .semibold))
+                        .foregroundStyle(Color.heroText)
+                        .minimumHitTarget()
+                }
+                .accessibilityLabel("analytics.more")
             }
-            filterChips
+            periodChips
+            if viewModel.kind != .all {
+                stepper(page)
+            }
         }
         .padding(20)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -123,105 +176,77 @@ struct AnalyticsView: View {
         .padding(.top, 8)
     }
 
-    private var filterChips: some View {
-        let calendar = appState.settings.truckingWeek
-        return VStack(alignment: .leading, spacing: 8) {
-            chipRow(String(localized: "analytics.filter.years")) {
-                ForEach(viewModel.years(calendar: calendar), id: \.self) { year in
-                    chip(String(year), selected: viewModel.selection.year == year) {
-                        viewModel.selectYear(year)
-                    }
+    private var periodChips: some View {
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 3), spacing: 8) {
+            ForEach(AnalyticsViewModel.periods, id: \.self) { kind in
+                let selected = viewModel.kind == kind
+                Button { viewModel.select(kind, today: today) } label: {
+                    Text(AnalyticsFormat.label(kind))
+                        .font(.appCaptionMedium)
+                        .foregroundStyle(selected ? Color.goldOnGold : Color.heroText)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 8)
+                        .background(selected ? Color.brandGold : Color.heroText.opacity(0.16), in: Capsule())
                 }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(selected ? .isSelected : [])
             }
-            if viewModel.selection.year != nil {
-                chipRow(String(localized: "analytics.filter.months")) {
-                    ForEach(viewModel.months(calendar: calendar), id: \.self) { month in
-                        chip(monthName(month), selected: viewModel.selection.month == month) {
-                            viewModel.selectMonth(month)
-                        }
-                    }
+        }
+    }
+
+    private func stepper(_ page: MyNumbersPage) -> some View {
+        HStack {
+            Button { viewModel.step -= 1 } label: {
+                Image(systemName: "chevron.left").frame(width: 44, height: 44)
+            }
+            .accessibilityLabel("analytics.period.previous")
+            Spacer()
+            Menu {
+                ForEach(MyNumbersPage.yearsWithData(records, today: today), id: \.self) { year in
+                    Button(String(year)) { viewModel.jump(toYear: year, today: today) }
                 }
+            } label: {
+                HStack(spacing: 4) {
+                    Text(AnalyticsFormat.title(viewModel.kind, window: page.window, today: today))
+                        .font(.appBodyMedium)
+                    Image(systemName: "chevron.down").font(.appCaption)
+                }
+                .foregroundStyle(Color.heroText)
             }
-            if viewModel.selection.month != nil {
-                chipRow(String(localized: "analytics.filter.weeks")) {
-                    ForEach(viewModel.weeks(calendar: calendar), id: \.self) { week in
-                        let label = AnalyticsWindow.weekChipLabel(week, calendar: calendar, locale: AppLocale.locale)
-                        let selected = viewModel.selection.weekNumber == week.weekNumber
-                            && viewModel.selection.weekYear == week.year
-                        chip(label, selected: selected) { viewModel.selectWeek(week) }
-                    }
+            .accessibilityHint(Text("analytics.period.pickYear"))
+            Spacer()
+            Button { viewModel.step += 1 } label: {
+                Image(systemName: "chevron.right").frame(width: 44, height: 44)
+            }
+            .disabled(!viewModel.canGoForward(page, today: today))
+            .accessibilityLabel("analytics.period.next")
+        }
+        .foregroundStyle(Color.heroText)
+    }
+
+    private var howItWorks: some View {
+        NavigationStack {
+            ScrollView {
+                Text("analytics.howItWorks.body")
+                    .font(.appBody)
+                    .foregroundStyle(Color.forestText)
+                    .padding(Spacing.standard)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .forestBackground()
+            .navigationTitle("analytics.howItWorks")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("action.done") { showsHowItWorks = false }
                 }
             }
         }
     }
 
-    private func summarySection(_ page: AnalyticsPage) -> some View {
-        let summary = page.summary
-        let system = appState.settings.measurementSystem
-        let miles = USMoneyFormat.number(MeasurementUnits.displayDistance(summary.totalMiles, system: system))
-        let rpm = USMoneyFormat.rpmPerMile(summary.avgRpm, system: system)
-        let best = summary.bestWeek.map { USMoneyFormat.currency($0.gross) } ?? "—"
-        return VStack(alignment: .leading, spacing: 10) {
-            LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
-                summaryTile("\(summary.totalLoads)", "analytics.summary.loads", Color.forestPrimary)
-                summaryTile(USMoneyFormat.currency(summary.totalGross), "analytics.summary.gross", Color.brandGoldInk)
-                summaryTile(
-                    miles,
-                    system == .kilometers ? "analytics.summary.miles.km" : "analytics.summary.miles",
-                    Color.widgetIndigo
-                )
-                summaryTile(
-                    rpm,
-                    system == .kilometers ? "analytics.summary.rpm.km" : "analytics.summary.rpm",
-                    Color.forestSuccess
-                )
-                summaryTile(
-                    USMoneyFormat.currency(summary.avgPerLoad),
-                    "analytics.summary.perLoad",
-                    Color.forestWarning
-                )
-                summaryTile(best, "analytics.summary.bestWeek", Color.forestSuccess)
-            }
-            rpmLegend
-        }
-    }
-
-    private var rpmLegend: some View {
-        let system = appState.settings.measurementSystem
-        let thresholds = appState.settings.rpmThresholds
-        let low = USMoneyFormat.rpmPerMile(thresholds.minProfit, system: system)
-        let good = USMoneyFormat.rpmPerMile(thresholds.targetProfit, system: system)
-        let metric = system == .kilometers
-        return VStack(alignment: .leading, spacing: 8) {
-            Text(metric ? "analytics.rpm.hint.km" : "analytics.rpm.hint")
-                .font(.appCaption)
-                .foregroundStyle(Color.forestTextSecondary)
-            HStack(spacing: 8) {
-                legendDot(
-                    metric
-                        ? String(localized: "analytics.legend.low.km \(low)")
-                        : String(localized: "analytics.legend.low \(low)"),
-                    Color.dangerContainer,
-                    Color.forestError
-                )
-                legendDot(
-                    metric
-                        ? String(localized: "analytics.legend.ok.km \(low) \(good)")
-                        : String(localized: "analytics.legend.ok \(low) \(good)"),
-                    Color.warningContainer,
-                    Color.forestWarning
-                )
-                legendDot(
-                    metric
-                        ? String(localized: "analytics.legend.good.km \(good)")
-                        : String(localized: "analytics.legend.good \(good)"),
-                    Color.successContainer,
-                    Color.forestSuccess
-                )
-            }
-        }
-        .padding(.horizontal, 4)
-    }
+    // MARK: - Share
 
     private var shareSheet: some View {
         NavigationStack {
@@ -246,332 +271,144 @@ struct AnalyticsView: View {
         }
     }
 
-    private func financeCard(_ page: AnalyticsPage) -> some View {
-        let finance = page.finance
-        let system = appState.settings.measurementSystem
-        return card {
-            Text("analytics.finance.title")
-                .font(.appHeadline)
-                .foregroundStyle(Color.forestText)
-            if !finance.hasData {
-                Text("analytics.finance.empty")
-                    .font(.appCaption)
-                    .foregroundStyle(Color.forestTextSecondary)
-            } else {
-                HStack(alignment: .top, spacing: 12) {
-                    financeHeadline(
-                        USMoneyFormat.currency(finance.paycheckTotal),
-                        "analytics.finance.paycheck",
-                        Color.widgetIndigo
-                    )
-                    financeHeadline(
-                        USMoneyFormat.currency(finance.dieselTotal),
-                        "analytics.finance.diesel",
-                        Color.forestError
-                    )
-                }
-                if finance.dieselGallons > 0 {
-                    HStack(alignment: .top, spacing: 12) {
-                        financeStat(
-                            USMoneyFormat.number(MeasurementUnits.displayVolume(finance.dieselGallons, system: system)),
-                            system == .kilometers ? "analytics.finance.liters" : "analytics.finance.gallons"
-                        )
-                        financeStat(
-                            finance.avgPricePerGallon.map {
-                                USMoneyFormat.rpm(MeasurementUnits.displayUnitPrice($0, system: system))
-                            } ?? "—",
-                            system == .kilometers ? "analytics.finance.pricePerLiter" : "analytics.finance.price"
-                        )
-                    }
-                }
-                if finance.dieselSavings > 0 {
-                    Text(String(localized: "analytics.finance.savings \(USMoneyFormat.currency(finance.dieselSavings))"))
-                        .font(.appBody)
-                        .foregroundStyle(Color.forestSuccess)
-                }
-            }
-        }
-    }
-
-    private func routesCard(_ page: AnalyticsPage) -> some View {
-        card {
-            Text("analytics.topRoutes")
-                .font(.appHeadline)
-                .foregroundStyle(Color.forestText)
-            if page.routes.isEmpty {
-                Text("analytics.empty")
-                    .font(.appCaption)
-                    .foregroundStyle(Color.forestTextSecondary)
-            } else {
-                ForEach(page.routes) { route in
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(route.label)
-                            .font(.appBodyMedium)
-                            .foregroundStyle(Color.forestText)
-                            .lineLimit(2)
-                        Text(routeDetail(route))
-                            .font(.appCaption)
-                            .foregroundStyle(Color.forestTextSecondary)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.top, 6)
-                }
-            }
-        }
-    }
-
-    private func dailyCard(_ page: AnalyticsPage) -> some View {
-        let maxGross = page.daily.map(\.gross).max() ?? 0
-        return card {
-            Text("analytics.daily")
-                .font(.appHeadline)
-                .foregroundStyle(Color.forestText)
-            if maxGross <= 0 {
-                Text("analytics.empty")
-                    .font(.appCaption)
-                    .foregroundStyle(Color.forestTextSecondary)
-            } else {
-                ForEach(page.daily) { day in
-                    HStack(spacing: 8) {
-                        Text(day.label)
-                            .font(.appCaptionMedium)
-                            .foregroundStyle(Color.forestTextSecondary)
-                            .frame(width: 32, alignment: .leading)
-                        GeometryReader { geo in
-                            let fraction = maxGross > 0 ? day.gross / maxGross : 0
-                            ZStack(alignment: .leading) {
-                                Capsule().fill(Color.forestSurfaceMuted)
-                                if day.gross > 0 {
-                                    Capsule()
-                                        .fill(
-                                            LinearGradient(
-                                                colors: [Color.brandGold, Color.brandGold.opacity(0.45)],
-                                                startPoint: .leading,
-                                                endPoint: .trailing
-                                            )
-                                        )
-                                        .frame(width: max(8, geo.size.width * fraction))
-                                }
-                            }
-                        }
-                        .frame(height: 18)
-                        Text(USMoneyFormat.currency(day.gross))
-                            .font(.appCaption)
-                            .foregroundStyle(Color.forestText)
-                            .frame(width: 72, alignment: .trailing)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.7)
-                    }
-                }
-            }
-        }
-    }
-
-    private func weeklyCard(_ page: AnalyticsPage) -> some View {
-        let weeks = page.weeks
-        return card {
-            Text("analytics.grossByWeek")
-                .font(.appHeadline)
-                .foregroundStyle(Color.forestText)
-            if weeks.allSatisfy({ $0.gross == 0 }) {
-                Text("analytics.empty")
-                    .font(.appCaption)
-                    .foregroundStyle(Color.forestTextSecondary)
-            } else {
-                Chart(Array(weeks.enumerated()), id: \.offset) { item in
-                    let point = item.element
-                    AreaMark(
-                        x: .value("week", item.offset),
-                        y: .value("gross", point.gross)
-                    )
-                    .foregroundStyle(
-                        LinearGradient(
-                            colors: [Color.brandGold.opacity(0.45), Color.brandGold.opacity(0.05)],
-                            startPoint: .top,
-                            endPoint: .bottom
-                        )
-                    )
-                    LineMark(
-                        x: .value("week", item.offset),
-                        y: .value("gross", point.gross)
-                    )
-                    .foregroundStyle(Color.brandGold)
-                    .lineStyle(StrokeStyle(lineWidth: 2))
-                    PointMark(
-                        x: .value("week", item.offset),
-                        y: .value("gross", point.gross)
-                    )
-                    .foregroundStyle(Color.brandGold)
-                    .symbolSize(24)
-                }
-                .chartXAxis {
-                    AxisMarks(values: Array(weeks.indices)) { value in
-                        AxisValueLabel {
-                            if let index = value.as(Int.self), weeks.indices.contains(index) {
-                                Text("analytics.weekTick \(weeks[index].week.weekNumber)")
-                                    .font(.appCaption)
-                            }
-                        }
-                    }
-                }
-                .chartYAxis {
-                    AxisMarks(position: .leading) { value in
-                        AxisGridLine()
-                        AxisValueLabel {
-                            if let amount = value.as(Double.self) {
-                                Text(USMoneyFormat.currency(amount))
-                                    .font(.appCaption)
-                            }
-                        }
-                    }
-                }
-                .frame(height: 220)
-                .accessibilityLabel("analytics.grossByWeek")
-            }
-        }
-    }
-
-    private func presetChip(_ preset: AnalyticsPreset, _ title: LocalizedStringKey) -> some View {
-        chip(title, selected: !viewModel.selection.isCalendar && viewModel.selection.preset == preset) {
-            viewModel.selectPreset(preset)
-        }
-    }
-
-    private func chipRow<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(title)
-                .font(.appCaption)
-                .foregroundStyle(Color.heroTextMuted)
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 88), spacing: 8)], alignment: .leading, spacing: 8) {
-                content()
-            }
-        }
-    }
-
-    private func chip(_ title: LocalizedStringKey, selected: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Text(title)
-                .font(.appCaptionMedium)
-                .foregroundStyle(selected ? Color.goldOnGold : Color.heroText)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-                .padding(.horizontal, 10)
-                .padding(.vertical, 6)
-                .background(selected ? Color.brandGold : Color.heroText.opacity(0.16), in: Capsule())
-        }
-        .buttonStyle(.plain)
-    }
-
-    private func chip(_ title: String, selected: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Text(title)
-                .font(.appCaptionMedium)
-                .foregroundStyle(selected ? Color.goldOnGold : Color.heroText)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-                .padding(.horizontal, 10)
-                .padding(.vertical, 6)
-                .background(selected ? Color.brandGold : Color.heroText.opacity(0.16), in: Capsule())
-        }
-        .buttonStyle(.plain)
-    }
-
-    private func monthName(_ month: Int) -> String {
-        let calendar = appState.settings.truckingWeek.calendar
-        var components = DateComponents()
-        components.month = month
-        components.day = 1
-        let date = calendar.date(from: components) ?? Date()
-        return DateFormatCache.string(from: date, template: "MMMM", locale: AppLocale.locale, calendar: calendar)
-    }
-
-    private func summaryTile(_ value: String, _ title: LocalizedStringKey, _ color: Color) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(value)
-                .font(.appNumber)
-                .foregroundStyle(color)
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
-            Text(title)
-                .font(.appCaption)
-                .foregroundStyle(Color.forestTextSecondary)
-                .lineLimit(2)
-                .minimumScaleFactor(0.8)
-        }
-        .padding(12)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.forestCard, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-        .accessibilityElement(children: .combine)
-    }
-
-    private func legendDot(_ title: String, _ fill: Color, _ ink: Color) -> some View {
-        HStack(spacing: 4) {
-            Circle().fill(ink).frame(width: 8, height: 8)
-            Text(title)
-                .font(.appCaption)
-                .foregroundStyle(Color.forestText)
-                .lineLimit(2)
-                .minimumScaleFactor(0.7)
-        }
-        .padding(.horizontal, 8)
-        .padding(.vertical, 4)
-        .background(fill, in: Capsule())
-    }
-
+    /// Net lines and KPIs first, then the weekly, route and weekday sections. Written off the
+    /// main thread; the same Premium gate covers the screen.
     private func share(as format: String) {
+        let page = self.page
         let labels = exportLabels()
-        let system = appState.settings.measurementSystem
-        let summary = AnalyticsExportUnits.summary(page.summary, system: system)
-        let finance = AnalyticsExportUnits.finance(page.finance, system: system)
-        let weeks = AnalyticsExportUnits.weeks(page.weeks, system: system)
-        let routes = page.routes.map {
+        let netLabels = netExportLabels()
+        let summary = AnalyticsExportUnits.summary(legacySummary(page), system: system)
+        let finance = AnalyticsExportUnits.finance(legacyFinance(page), system: system)
+        let weeks = AnalyticsExportUnits.weeks(legacyWeeks(page), system: system)
+        let shownSystem = system
+        let routes = routes(page).map {
             AnalyticsReportRoute(
                 label: $0.label,
                 gross: $0.gross,
-                miles: MeasurementUnits.displayDistance($0.miles, system: system),
-                rpm: MeasurementUnits.displayPerDistance($0.ratePerMile, system: system),
+                miles: MeasurementUnits.displayDistance($0.miles, system: shownSystem),
+                rpm: MeasurementUnits.displayPerDistance($0.ratePerMile, system: shownSystem),
                 loadCount: $0.loadCount
             )
         }
-        let days = page.daily.map { AnalyticsReportDay(label: $0.label, gross: $0.gross, loadCount: $0.loadCount) }
-        let body: String
-        if format == "csv" {
-            body = AnalyticsReportBuilder.csv(
-                summary: summary,
-                finance: finance,
-                weeks: weeks,
-                routes: routes,
-                days: days,
-                labels: labels
-            )
-        } else {
-            body = AnalyticsReportBuilder.readableText(
-                summary: summary,
-                finance: finance,
-                weeks: weeks,
-                routes: routes,
-                days: days,
-                labels: labels,
-                distance: { shown in
-                    "\(USMoneyFormat.number(shown)) \(system.distanceSymbol)"
-                }
+        let days = page.weekdays.map {
+            AnalyticsReportDay(
+                label: AnalyticsFormat.weekday($0.isoWeekday),
+                gross: Double($0.totalCents) / 100,
+                loadCount: $0.loadCount
             )
         }
         let name = AnalyticsReportBuilder.fileName(
-            slug: viewModel.selection.exportKey,
+            slug: viewModel.exportSlug(page),
             format: format,
             now: Date(),
-            calendar: appState.settings.truckingWeek.calendar
+            calendar: trucking.calendar
         )
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent(name)
-        do {
-            try Data(body.utf8).write(to: url, options: .atomic)
-            isSharing = false
-            shareItem = AnalyticsShareFile(url: url)
-        } catch {
-            isSharing = false
-            shareFailed = true
+        isSharing = false
+        isExporting = true
+        Task {
+            let result = await Task.detached(priority: .userInitiated) { () -> URL? in
+                let body: String
+                if format == "csv" {
+                    body = MyNumbersExportLines.csv(page, labels: netLabels) + "\n\n" + AnalyticsReportBuilder.csv(
+                        summary: summary, finance: finance, weeks: weeks, routes: routes, days: days, labels: labels
+                    )
+                } else {
+                    body = MyNumbersExportLines.text(page, labels: netLabels) + "\n\n"
+                        + AnalyticsReportBuilder.readableText(
+                            summary: summary, finance: finance, weeks: weeks, routes: routes, days: days,
+                            labels: labels,
+                            distance: { shown in "\(USMoneyFormat.number(shown)) \(shownSystem.distanceSymbol)" }
+                        )
+                }
+                let url = FileManager.default.temporaryDirectory.appendingPathComponent(name)
+                do {
+                    try Data(body.utf8).write(to: url, options: .atomic)
+                    return url
+                } catch {
+                    return nil
+                }
+            }.value
+            isExporting = false
+            if let result {
+                shareItem = AnalyticsShareFile(url: result)
+            } else {
+                shareFailed = true
+            }
         }
+    }
+
+    private func netExportLabels() -> MyNumbersExportLines.Labels {
+        MyNumbersExportLines.Labels(
+            section: String(localized: "analytics.net.title"),
+            net: String(localized: "analytics.net.title"),
+            gross: String(localized: "analytics.net.gross"),
+            fuel: String(localized: "analytics.net.fuel"),
+            other: String(localized: "analytics.net.other"),
+            maintenance: String(localized: "analytics.net.maintenance"),
+            penalties: String(localized: "analytics.net.penalties"),
+            netPerMile: String(localized: "analytics.kpi.netPerMile"),
+            costPerMile: String(localized: "analytics.kpi.costPerMile"),
+            fuelPerMile: String(localized: "analytics.kpi.fuelPerMile"),
+            mpg: String(localized: "analytics.kpi.mpg"),
+            paychecks: String(localized: "analytics.paychecks.title"),
+            noCosts: String(localized: "analytics.net.addCosts")
+        )
+    }
+
+    private func legacyWeeks(_ page: MyNumbersPage) -> [WeeklyPoint] {
+        page.buckets.enumerated().map { index, bucket in
+            let bucketLoads = loads(in: bucket.window)
+            return WeeklyPoint(
+                week: trucking.week(for: bucket.from.noon()),
+                label: AnalyticsFormat.bucketLabel(bucket, kind: page.kind),
+                gross: Double(page.grossByBucket[index]) / 100,
+                miles: bucketLoads.reduce(0) { $0 + $1.totalMiles + $1.deadheadMiles },
+                loadCount: bucketLoads.count
+            )
+        }
+    }
+
+    private func legacySummary(_ page: MyNumbersPage) -> AnalyticsSummary {
+        let totals = page.totals
+        let gross = Double(totals.grossCents) / 100
+        let weeks = legacyWeeks(page)
+        let bestLabel = page.kpis.bestBucket.map { AnalyticsFormat.bucketLabel($0, kind: page.kind) }
+        let best = weeks.first { $0.label == bestLabel }
+        return AnalyticsSummary(
+            totalLoads: totals.loadCount,
+            totalGross: gross,
+            totalMiles: totals.miles,
+            avgRpm: totals.miles > 0 ? gross / totals.miles : 0,
+            avgPerLoad: Double(page.kpis.avgPerLoadCents ?? 0) / 100,
+            bestWeek: best
+        )
+    }
+
+    private func legacyFinance(_ page: MyNumbersPage) -> PeriodFinance {
+        let calendar = Calendar.current
+        let start = calendar.startOfDay(for: page.window.start.noon())
+        let end = calendar.startOfDay(for: page.window.end.adding(days: 1).noon())
+        return PeriodFinanceCalculator.calculate(
+            paychecks: appState.catalog.paychecks.map {
+                PaycheckSlice(
+                    amount: $0.amount,
+                    weekNumber: $0.weekNumber,
+                    year: $0.year,
+                    date: $0.date,
+                    updatedAt: $0.updatedAt
+                )
+            },
+            diesel: appState.catalog.diesel.map {
+                DieselSlice(
+                    gallons: $0.gallons,
+                    totalCost: $0.totalCost,
+                    pricePerGallon: $0.pricePerGallon,
+                    discountPricePerGallon: $0.discountPricePerGallon,
+                    date: $0.fillDate.noon()
+                )
+            },
+            range: start..<end
+        )
     }
 
     private func exportLabels() -> AnalyticsExportLabels {
@@ -624,66 +461,7 @@ struct AnalyticsView: View {
     }
 
     private func periodLine() -> String {
-        let calendar = appState.settings.truckingWeek
-        if let week = viewModel.selection.weekNumber, let year = viewModel.selection.weekYear {
-            return AnalyticsWindow.weekChipLabel(
-                WeekRef(weekNumber: week, year: year),
-                calendar: calendar,
-                locale: AppLocale.locale
-            )
-        }
-        if let month = viewModel.selection.month, let year = viewModel.selection.year {
-            return "\(monthName(month)) \(year)"
-        }
-        if let year = viewModel.selection.year { return String(year) }
-        switch viewModel.selection.preset ?? .last12Weeks {
-        case .last12Weeks: return String(localized: "analytics.period.12")
-        case .last6Months: return String(localized: "analytics.period.6")
-        case .allTime: return String(localized: "analytics.period.all")
-        }
-    }
-
-    private func routeDetail(_ route: RouteStat) -> String {
-        let system = appState.settings.measurementSystem
-        let gross = USMoneyFormat.currency(route.gross)
-        let miles = Formatters.miles(route.miles, system: system)
-        let rpm = route.miles > 0 ? Formatters.ratePerMile(route.ratePerMile, system: system) : "—"
-        return "\(gross) · \(miles) · \(rpm)"
-    }
-
-    private func financeHeadline(_ value: String, _ title: LocalizedStringKey, _ color: Color) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(value)
-                .font(.appNumberLarge)
-                .foregroundStyle(color)
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
-            Text(title)
-                .font(.appCaption)
-                .foregroundStyle(Color.forestTextSecondary)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    private func financeStat(_ value: String, _ title: LocalizedStringKey) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(value)
-                .font(.appHeadline)
-                .foregroundStyle(Color.forestText)
-            Text(title)
-                .font(.appCaption)
-                .foregroundStyle(Color.forestTextSecondary)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    private func card<Content: View>(@ViewBuilder content: () -> Content) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            content()
-        }
-        .padding(16)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.forestCard, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        AnalyticsFormat.title(viewModel.kind, window: page.window, today: today)
     }
 }
 

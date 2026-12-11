@@ -218,15 +218,22 @@ final class SettingsAndLoadUITests: XCTestCase {
 
 /// Runs last so the other UI tests still have their rows.
 final class ZDeleteAllDataUITests: XCTestCase {
-    func testDeleteAllClearsSeededPaycheck() {
+    func testDeleteAllClearsSeededDiesel() {
         let app = UITestDriver.launch(self)
-        UITestDriver.openTool(app, "qa.tool.paycheck", titles: ["Paychecks", "Зарплата"])
-        UITestDriver.tap(app, "qa.paycheck.add")
-        let amount = UITestDriver.field(app, "qa.paycheck.amount")
-        XCTAssertTrue(amount.waitForExistence(timeout: 6), app.debugDescription)
-        UITestDriver.typeDigits(amount, "11", in: app)
+        UITestDriver.openTool(app, "qa.tool.diesel", titles: ["Diesel", "Дизель"])
+        UITestDriver.tap(app, "qa.diesel.add")
+        let gallons = UITestDriver.field(app, "qa.diesel.volume")
+        XCTAssertTrue(gallons.waitForExistence(timeout: 6), app.debugDescription)
+        UITestDriver.typeDigits(gallons, "10", in: app)
+        let price = UITestDriver.field(app, "qa.diesel.price")
+        XCTAssertTrue(UITestDriver.reveal(price, in: app), app.debugDescription)
+        UITestDriver.typeDigits(price, "4", in: app)
+        let place = UITestDriver.field(app, "qa.diesel.location")
+        XCTAssertTrue(UITestDriver.reveal(place, in: app), app.debugDescription)
+        place.tap()
+        place.typeText("QASTOP")
         UITestDriver.save(app)
-        XCTAssertTrue(UITestDriver.waitForText(app, "11"), app.debugDescription)
+        XCTAssertTrue(UITestDriver.waitForText(app, "QASTOP"), app.debugDescription)
 
         app.tabBars.buttons["Profile"].tap()
         UITestDriver.tap(app, "qa.open.settings")

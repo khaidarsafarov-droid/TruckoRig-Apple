@@ -88,7 +88,10 @@ enum SnapshotBuilder {
             grossAmount: paycheck.grossAmount,
             driverName: paycheck.driverName,
             rawText: paycheck.rawText,
-            sourceFileName: paycheck.sourceFileName
+            sourceFileName: paycheck.sourceFileName,
+            deductions: paycheck.deductions,
+            miles: paycheck.miles,
+            settlementDate: paycheck.settlementDate
         )
     }
 
@@ -106,7 +109,8 @@ enum SnapshotBuilder {
             discountPricePerGallon: diesel.discountPricePerGallon,
             rawText: diesel.rawText,
             receiptFileName: diesel.receiptFileName,
-            sourceFileName: diesel.sourceFileName
+            sourceFileName: diesel.sourceFileName,
+            fillDateISO: diesel.fillDateISO
         )
     }
 
@@ -138,7 +142,13 @@ enum SnapshotBuilder {
             expenseDescription: expense.expenseDescription,
             date: expense.date,
             receiptFileName: expense.receiptFileName,
-            updatedAt: expense.updatedAt
+            updatedAt: expense.updatedAt,
+            amountCents: expense.amountCents,
+            dateISO: expense.dateISO,
+            createdAt: expense.createdAt,
+            category: expense.category.rawValue,
+            reimbStatus: expense.reimbStatus.rawValue,
+            loadId: expense.loadId
         )
     }
 }

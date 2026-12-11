@@ -47,12 +47,22 @@ public enum BackupDataCodec {
         if let overrides = backup.perDiemOverrides {
             fields.append(("perDiemOverrides", array(overrides.map(encodeOverride))))
         }
+        if let weeks = backup.paycheckOffDutyWeeks {
+            fields.append(("paycheckOffDutyWeeks", array(weeks.map(BackupJSON.escape))))
+        }
+        if let calibration = backup.odometerCalibration {
+            fields.append(("odometerCalibration", object([
+                ("value", String(calibration.value)),
+                ("at", String(calibration.at)),
+            ])))
+        }
         return object(fields)
     }
 
     public static func decode(_ json: String) throws -> BackupData {
         let stripped = BackupJSON.stripBOM(json).trimmingCharacters(in: .whitespacesAndNewlines)
         if stripped.isEmpty { throw BackupDecodeError.invalidFormat }
+        try rejectUnsafeJSON(stripped)
         let root: [String: Any]
         do {
             let object = try JSONSerialization.jsonObject(with: Data(stripped.utf8))
@@ -79,6 +89,19 @@ public enum BackupDataCodec {
         if schema > BackupSchema.current {
             throw BackupDecodeError.schemaTooNew(schema)
         }
+        // A version stamp alone is not a journal. Restoring it would wipe the phone.
+        // photos and scans are not tables this journal restores, and settings alone are not a
+        // journal either (same list as Android). A null table does not count as present.
+        let domainKeys = [
+            "loads", "paychecks", "diesel", "maintenanceTasks", "maintenanceArchive",
+            "miscExpenses", "perDiemOverrides",
+        ]
+        if domainKeys.allSatisfy({ root[$0] == nil || root[$0] is NSNull }) {
+            throw BackupDecodeError.invalidFormat
+        }
+        if let settings = root["appSettings"], !(settings is NSNull), !(settings is [String: Any]) {
+            throw BackupDecodeError.invalidFormat
+        }
         return BackupData(
             schemaVersion: schema,
             version: schema,
@@ -97,7 +120,9 @@ public enum BackupDataCodec {
             originPlatform: string(root["originPlatform"]),
             miscExpenses: try optionalArray(root["miscExpenses"], encode: expense),
             perDiemOverrides: try optionalArray(root["perDiemOverrides"], encode: perDiemOverride),
-            trialStartedAt: int64(root["trialStartedAt"]).flatMap { $0 > 0 ? $0 : nil }
+            trialStartedAt: int64(root["trialStartedAt"]).flatMap { $0 > 0 ? $0 : nil },
+            paycheckOffDutyWeeks: offDutyWeeks(root["paycheckOffDutyWeeks"]),
+            odometerCalibration: calibration(root["odometerCalibration"])
         )
     }
 
@@ -137,6 +162,12 @@ public enum BackupDataCodec {
         }
         if let overrides = backup.perDiemOverrides {
             next.perDiemOverrides = overrides
+        }
+        if let weeks = backup.paycheckOffDutyWeeks {
+            next.paycheckOffDutyWeeks = weeks
+        }
+        if let calibration = backup.odometerCalibration {
+            next.odometerCalibration = calibration
         }
         return .replaced(next)
     }
@@ -254,6 +285,16 @@ public enum BackupDataCodec {
         if let sourceFilePath = paycheck.sourceFilePath {
             fields.append(("sourceFilePath", BackupJSON.escape(sourceFilePath)))
         }
+        if let company = nonEmpty(paycheck.company) { fields.append(("company", BackupJSON.escape(company))) }
+        if let notes = nonEmpty(paycheck.notes) { fields.append(("notes", BackupJSON.escape(notes))) }
+        if let depositDate = paycheck.depositDate { fields.append(("depositDate", String(depositDate))) }
+        if let deductions = paycheck.deductions {
+            fields.append(("deductions", BackupJSON.renderDouble(deductions)))
+        }
+        if let miles = paycheck.miles { fields.append(("miles", BackupJSON.renderDouble(miles))) }
+        if let settlementDate = paycheck.settlementDate {
+            fields.append(("settlementDate", String(settlementDate)))
+        }
         return object(fields)
     }
 
@@ -278,6 +319,7 @@ public enum BackupDataCodec {
             fields.append(("sourceFileName", BackupJSON.escape(sourceFileName)))
         }
         fields.append(("addedAt", String(fill.addedAt)))
+        if let fillDate = nonEmpty(fill.fillDate) { fields.append(("fillDate", BackupJSON.escape(fillDate))) }
         return object(fields)
     }
 
@@ -295,6 +337,12 @@ public enum BackupDataCodec {
             fields.append(("odometerAtStart", BackupJSON.renderDouble(odometer)))
         }
         if let dueDate = task.dueDate { fields.append(("dueDate", BackupJSON.escape(dueDate))) }
+        if let days = task.repeatIntervalDays {
+            // Both names: `intervalDays` is the shared one, `repeatIntervalDays` is read by older Android builds.
+            fields.append(("intervalDays", String(days)))
+            fields.append(("repeatIntervalDays", String(days)))
+        }
+        if let snooze = task.snoozeMiles, snooze > 0 { fields.append(("snoozeMiles", String(snooze))) }
         fields.append(("isCompleted", bool(task.isCompleted)))
         if let completedAt = task.completedAt { fields.append(("completedAt", String(completedAt))) }
         if let notifiedAt = task.notifiedAt { fields.append(("notifiedAt", String(notifiedAt))) }
@@ -314,6 +362,8 @@ public enum BackupDataCodec {
         if let photoPath = entry.photoPath { fields.append(("photoPath", BackupJSON.escape(photoPath))) }
         if let ocrText = entry.ocrText { fields.append(("ocrText", BackupJSON.escape(ocrText))) }
         fields.append(("createdAt", String(entry.createdAt)))
+        if let odometer = entry.odometer { fields.append(("odometer", String(odometer))) }
+        if let category = entry.category { fields.append(("category", BackupJSON.escape(category))) }
         return object(fields)
     }
 
@@ -324,6 +374,11 @@ public enum BackupDataCodec {
             ("description", BackupJSON.escape(expense.description)),
             ("date", BackupJSON.escape(expense.date)),
         ]
+        if let category = nonEmpty(expense.category) { fields.append(("category", BackupJSON.escape(category))) }
+        if let status = nonEmpty(expense.reimbStatus) { fields.append(("reimbStatus", BackupJSON.escape(status))) }
+        // Backup load ids are strings (`loads[].id`), so the link is written as a string too.
+        if let loadId = nonEmpty(expense.loadId) { fields.append(("loadId", BackupJSON.escape(loadId))) }
+        if let name = expense.receiptFileName { fields.append(("receiptFileName", BackupJSON.escape(name))) }
         if let path = expense.receiptPhotoPath { fields.append(("receiptPhotoPath", BackupJSON.escape(path))) }
         fields.append(("createdAt", String(expense.createdAt)))
         fields.append(("updatedAt", String(expense.updatedAt)))
@@ -373,6 +428,13 @@ public enum BackupDataCodec {
         return object(fields)
     }
 
+    /// `["2026-12-06", …]`. Entries that are not `yyyy-MM-dd` strings are dropped, not fatal.
+    private static func offDutyWeeks(_ value: Any?) -> [String]? {
+        guard let rows = value as? [Any] else { return nil }
+        let days = rows.compactMap { $0 as? String }.filter { PaycheckOffDuty.isWeekKey($0) }
+        return Array(Set(days)).sorted()
+    }
+
     private static func boxedCents(_ cents: Int64) -> String {
         object([("cents", String(cents))])
     }
@@ -407,8 +469,9 @@ public enum BackupDataCodec {
     // MARK: - Decode
 
     private static func array<T>(_ value: Any?, encode: (Any) throws -> T) throws -> [T] {
-        if value == nil || value is NSNull { return [] }
-        guard let items = value as? [Any] else { throw BackupDecodeError.corrupted }
+        if value == nil { return [] }
+        if value is NSNull { throw BackupDecodeError.invalidFormat }
+        guard let items = value as? [Any] else { throw BackupDecodeError.invalidFormat }
         return try items.map(encode)
     }
 
@@ -429,7 +492,7 @@ public enum BackupDataCodec {
             id: string(row["id"]) ?? "",
             tripId: string(row["tripId"]) ?? "",
             date: string(row["date"]) ?? "",
-            totalRateCents: cents(row["totalRate"]) ?? 0,
+            totalRateCents: try cents(row["totalRate"]) ?? 0,
             totalMiles: double(row["totalMiles"]) ?? 0,
             pointA: string(row["pointA"]) ?? "",
             pointB: string(row["pointB"]) ?? "",
@@ -444,12 +507,12 @@ public enum BackupDataCodec {
             firstPuCityState: string(row["firstPuCityState"]) ?? "",
             lastDelCityState: string(row["lastDelCityState"]) ?? "",
             durationDays: double(row["durationDays"]) ?? 0,
-            paceCents: cents(row["pace"]) ?? 0,
+            paceCents: try cents(row["pace"]) ?? 0,
             stopCount: int(row["stopCount"]) ?? 0,
             isDispute: boolValue(row["isDispute"]) ?? false,
             disputeResponseDate: string(row["disputeResponseDate"]),
             disputeCompleted: boolValue(row["disputeCompleted"]) ?? false,
-            disputeAmountCents: cents(row["disputeAmount"]),
+            disputeAmountCents: try cents(row["disputeAmount"]),
             disputeApplyToLoad: boolValue(row["disputeApplyToLoad"]) ?? false,
             disputeAmountApplied: boolValue(row["disputeAmountApplied"]) ?? false,
             actualFinishDate: string(row["actualFinishDate"]),
@@ -459,7 +522,7 @@ public enum BackupDataCodec {
             deadheadMiles: double(row["deadheadMiles"]) ?? 0,
             isCancelled: boolValue(row["isCancelled"]) ?? false,
             cancelledAt: int64(row["cancelledAt"]),
-            originalRateCents: cents(row["originalRate"]),
+            originalRateCents: try cents(row["originalRate"]),
             originalMiles: double(row["originalMiles"])
         )
     }
@@ -489,7 +552,7 @@ public enum BackupDataCodec {
             id: int(row["id"]) ?? 0,
             loadId: string(row["loadId"]) ?? "",
             description: string(row["description"]) ?? "",
-            amountCents: cents(row["amount"]) ?? 0
+            amountCents: try cents(row["amount"]) ?? 0
         )
     }
 
@@ -503,13 +566,27 @@ public enum BackupDataCodec {
             weekStartDate: string(row["weekStartDate"]) ?? "",
             weekEndDate: string(row["weekEndDate"]) ?? "",
             driverName: string(row["driverName"]),
-            grossAmountCents: cents(row["grossAmount"]),
-            netAmountCents: cents(row["netAmount"]) ?? 0,
+            grossAmountCents: try cents(row["grossAmount"]),
+            netAmountCents: try cents(row["netAmount"]) ?? 0,
             rawExtractedText: string(row["rawExtractedText"]) ?? "",
             sourceFileName: string(row["sourceFileName"]),
             addedAt: int64(row["addedAt"]) ?? 0,
-            sourceFilePath: string(row["sourceFilePath"])
+            sourceFilePath: string(row["sourceFilePath"]),
+            company: string(row["company"]),
+            notes: string(row["notes"]),
+            depositDate: int64(row["depositDate"]).flatMap { $0 > 0 ? $0 : nil },
+            deductions: dollars(row["deductions"]),
+            miles: double(row["miles"]).flatMap { $0.isFinite && $0 >= 0 ? $0 : nil },
+            settlementDate: int64(row["settlementDate"]).flatMap { $0 > 0 ? $0 : nil }
         )
+    }
+
+    /// A plain dollar number, or Android `Money` boxed as `{"cents":…}`. Anything else reads as absent.
+    private static func dollars(_ value: Any?) -> Double? {
+        if let row = value as? [String: Any] {
+            return int64(row["cents"]).map { Double($0) / 100 }
+        }
+        return double(value).flatMap { $0.isFinite ? $0 : nil }
     }
 
     private static func diesel(_ value: Any) throws -> BackupDiesel {
@@ -521,14 +598,15 @@ public enum BackupDataCodec {
             weekLabel: string(row["weekLabel"]) ?? "",
             weekStartDate: string(row["weekStartDate"]) ?? "",
             weekEndDate: string(row["weekEndDate"]) ?? "",
-            totalAmountCents: cents(row["totalAmount"]) ?? 0,
+            totalAmountCents: try cents(row["totalAmount"]) ?? 0,
             gallons: double(row["gallons"]),
-            pricePerGallonThousandths: thousandths(row["pricePerGallon"]),
-            discountPricePerGallonThousandths: thousandths(row["discountPricePerGallon"]),
+            pricePerGallonThousandths: try thousandths(row["pricePerGallon"]),
+            discountPricePerGallonThousandths: try thousandths(row["discountPricePerGallon"]),
             location: string(row["location"]),
             rawExtractedText: string(row["rawExtractedText"]) ?? "",
             sourceFileName: string(row["sourceFileName"]),
-            addedAt: int64(row["addedAt"]) ?? 0
+            addedAt: int64(row["addedAt"]) ?? 0,
+            fillDate: string(row["fillDate"]).flatMap { FinanceDate(iso: String($0.prefix(10)))?.iso }
         )
     }
 
@@ -546,7 +624,10 @@ public enum BackupDataCodec {
             completedAt: int64(row["completedAt"]),
             notifiedAt: int64(row["notifiedAt"]),
             createdAt: int64(row["createdAt"]) ?? 0,
-            updatedAt: int64(row["updatedAt"]) ?? 0
+            updatedAt: int64(row["updatedAt"]) ?? 0,
+            repeatIntervalDays: (wholeNumber(row["intervalDays"]) ?? wholeNumber(row["repeatIntervalDays"]))
+                .flatMap { $0 > 0 && $0 <= 36_500 ? Int($0) : nil },
+            snoozeMiles: wholeNumber(row["snoozeMiles"]).map { max(0, $0) }
         )
     }
 
@@ -560,18 +641,44 @@ public enum BackupDataCodec {
             amount: double(row["amount"]) ?? 0,
             photoPath: string(row["photoPath"]),
             ocrText: string(row["ocrText"]),
-            createdAt: int64(row["createdAt"]) ?? 0
+            createdAt: int64(row["createdAt"]) ?? 0,
+            odometer: wholeNumber(row["odometer"]).flatMap { $0 >= 0 && $0 < 100_000_000 ? Int($0) : nil },
+            category: string(row["category"])
         )
+    }
+
+    /// `{ "value": miles, "at": millis }`. Anything else reads as absent.
+    private static func calibration(_ value: Any?) -> BackupOdometerCalibration? {
+        guard let row = value as? [String: Any],
+              let miles = wholeNumber(row["value"]), miles > 0, miles < 100_000_000,
+              let at = wholeNumber(row["at"]), at > 0
+        else { return nil }
+        return BackupOdometerCalibration(value: miles, at: at)
+    }
+
+    /// An integer, or a whole-ish double (Gson may write `427150.0`).
+    private static func wholeNumber(_ value: Any?) -> Int64? {
+        guard let number = double(value), number.isFinite, abs(number) < 9e15 else { return nil }
+        return Int64(number.rounded(.toNearestOrAwayFromZero))
     }
 
     private static func expense(_ value: Any) throws -> BackupMiscExpense {
         let row = try dictionary(value)
+        let loadId: String? = {
+            if let text = string(row["loadId"]) { return text }
+            return int64(row["loadId"]).map(String.init)
+        }()
         return BackupMiscExpense(
             id: int(row["id"]) ?? 0,
             amountCents: int64(row["amountCents"]) ?? 0,
             description: string(row["description"]) ?? "",
             date: string(row["date"]) ?? "",
+            dateEpochMillis: string(row["date"]) == nil ? int64(row["date"]) : nil,
             receiptPhotoPath: string(row["receiptPhotoPath"]),
+            receiptFileName: string(row["receiptFileName"]),
+            category: string(row["category"]),
+            reimbStatus: string(row["reimbStatus"]),
+            loadId: loadId,
             createdAt: int64(row["createdAt"]) ?? 0,
             updatedAt: int64(row["updatedAt"]) ?? 0,
             uuid: string(row["uuid"])
@@ -609,18 +716,81 @@ public enum BackupDataCodec {
         )
     }
 
-    private static func cents(_ value: Any?) -> Int64? {
+    private static func cents(_ value: Any?) throws -> Int64? {
         if value == nil || value is NSNull { return nil }
-        if let number = value as? NSNumber { return number.int64Value }
-        if let row = value as? [String: Any] { return int64(row["cents"]) }
-        return nil
+        if value is NSNumber { return try strictInt64(value) }
+        if let row = value as? [String: Any] { return try strictInt64(row["cents"]) }
+        throw BackupDecodeError.corrupted
     }
 
-    private static func thousandths(_ value: Any?) -> Int64? {
+    private static func thousandths(_ value: Any?) throws -> Int64? {
         if value == nil || value is NSNull { return nil }
-        if let number = value as? NSNumber { return number.int64Value }
-        if let row = value as? [String: Any] { return int64(row["thousandths"]) }
-        return nil
+        if value is NSNumber { return try strictInt64(value) }
+        if let row = value as? [String: Any] { return try strictInt64(row["thousandths"]) }
+        throw BackupDecodeError.corrupted
+    }
+
+    /// Money is a whole number of cents or thousandths. `true`, `1250.50` or a value past
+    /// Int64 is a damaged or hand-edited file, not $0.01 or $12.50.
+    private static func strictInt64(_ value: Any?) throws -> Int64 {
+        guard let number = value as? NSNumber else { throw BackupDecodeError.corrupted }
+        let type = String(cString: number.objCType)
+        if type == "c" || type == "B" { throw BackupDecodeError.corrupted }
+        if type == "f" || type == "d" {
+            let double = number.doubleValue
+            guard double.isFinite, double.rounded(.towardZero) == double,
+                  double >= -9_223_372_036_854_775_808.0, double < 9_223_372_036_854_775_808.0 else {
+                throw BackupDecodeError.corrupted
+            }
+            return Int64(double)
+        }
+        if type == "Q", number.uint64Value > UInt64(Int64.max) { throw BackupDecodeError.corrupted }
+        return number.int64Value
+    }
+
+    /// One JSON value, at most 32 levels deep. A second value after it is rejected.
+    /// Scans UTF-8 bytes, not Characters: a combining mark right after `"` or `\\` would merge
+    /// into one Character and flip the in-string state on a valid Russian backup.
+    private static func rejectUnsafeJSON(_ text: String) throws {
+        let quote: UInt8 = 0x22, backslash: UInt8 = 0x5C
+        var depth = 0
+        var inString = false
+        var escaped = false
+        var started = false
+        var closed = false
+        for byte in text.utf8 {
+            let isSpace = byte == 0x20 || byte == 0x09 || byte == 0x0A || byte == 0x0D
+            if closed {
+                if isSpace { continue }
+                throw BackupDecodeError.corrupted
+            }
+            if inString {
+                if escaped {
+                    escaped = false
+                } else if byte == backslash {
+                    escaped = true
+                } else if byte == quote {
+                    inString = false
+                }
+                continue
+            }
+            switch byte {
+            case quote:
+                inString = true
+                started = true
+            case 0x7B, 0x5B:
+                started = true
+                depth += 1
+                if depth > 32 { throw BackupDecodeError.corrupted }
+            case 0x7D, 0x5D:
+                if depth == 0 { throw BackupDecodeError.corrupted }
+                depth -= 1
+                if depth == 0 { closed = true }
+            default:
+                if !isSpace { started = true }
+            }
+        }
+        if !started || inString || depth != 0 { throw BackupDecodeError.corrupted }
     }
 
     private static func string(_ value: Any?) -> String? {

@@ -14,6 +14,19 @@ enum JournalTool: String, CaseIterable, Identifiable, Hashable {
 
     var id: String { rawValue }
 
+    var title: LocalizedStringKey {
+        switch self {
+        case .analytics: return "screen.analytics"
+        case .paycheck: return "screen.paycheck"
+        case .diesel: return "screen.diesel"
+        case .expenses: return "screen.expenses"
+        case .tax: return "screen.tax"
+        case .maintenance: return "screen.maintenance"
+        case .gallery: return "screen.gallery"
+        case .map: return "screen.map"
+        }
+    }
+
     /// Stable id for UI tests. Not a localized string.
     var uiTestID: String {
         switch self {
@@ -25,19 +38,6 @@ enum JournalTool: String, CaseIterable, Identifiable, Hashable {
         case .maintenance: return "qa.tool.maintenance"
         case .gallery: return "qa.tool.gallery"
         case .map: return "qa.tool.map"
-        }
-    }
-
-    var title: LocalizedStringKey {
-        switch self {
-        case .analytics: return "screen.analytics"
-        case .paycheck: return "screen.paycheck"
-        case .diesel: return "screen.diesel"
-        case .expenses: return "screen.expenses"
-        case .tax: return "screen.tax"
-        case .maintenance: return "screen.maintenance"
-        case .gallery: return "screen.gallery"
-        case .map: return "screen.map"
         }
     }
 
@@ -75,7 +75,7 @@ struct JournalToolsMenu: View {
                 .minimumHitTarget()
         }
         .accessibilityLabel("profile.records")
-        .accessibilityIdentifier("uitest.menu")
+        .accessibilityIdentifier("journalToolsMenu")
     }
 }
 
@@ -84,7 +84,6 @@ struct JournalToolScreen: View {
 
     var body: some View {
         screen
-            .navigationTitle(tool.title)
             .toolbar(.visible, for: .navigationBar)
     }
 

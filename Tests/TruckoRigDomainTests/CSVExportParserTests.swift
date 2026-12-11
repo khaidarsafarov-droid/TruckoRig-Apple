@@ -75,8 +75,17 @@ final class CSVExportParserTests: XCTestCase {
         XCTAssertEqual(parsed.map(\.tripId), ["T-OK1"])
     }
 
+    func testBomAndSemicolonExportsStillImport() {
+        let bom = "\u{FEFF}trip_id;date;total_rate\nT-BOM;2026-03-01;1500\n"
+        let parsed = CSVExportParser.parse(bom)
+        XCTAssertEqual(parsed.first?.tripId, "T-BOM")
+        XCTAssertEqual(parsed.first?.totalRate ?? 0, 1500, accuracy: 0.001)
+        let tabs = "trip_id\tdate\ttotal_rate\nT-TAB\t2026-03-02\t900\n"
+        XCTAssertEqual(CSVExportParser.parse(tabs).first?.tripId, "T-TAB")
+    }
+
     func testEmbeddedQuotesAreUnescaped() {
-        let csv = "trip_id,point_a\nT-Q1,\"He said \"\"go\"\", then left\"\n"
+        let csv = "trip_id,date,point_a,total_rate\nT-Q1,2026-01-01,\"He said \"\"go\"\", then left\",100\n"
 
         let parsed = CSVExportParser.parse(csv)
 

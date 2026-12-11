@@ -2,91 +2,167 @@ import QuickLook
 import SwiftUI
 import UIKit
 
-/// Settlements received, newest first.
+/// Settlements received: period tabs, a summary card, missing weeks, and one card per pay week.
 struct PaycheckListView: View {
 
     @Environment(AppState.self) private var appState
 
-    private var paychecks: [Paycheck] { appState.catalog.paychecks }
-
-    @State private var editing: Paycheck?
-    @State private var isAdding = false
+    @State private var period: PaycheckPeriod = .ytd
+    @State private var offset = 0
+    @State private var adding: PaycheckAddRequest?
+    @State private var detail: Paycheck?
+    @State private var pendingDelete: Paycheck?
+    @State private var undo: PaycheckUndo?
+    @State private var exportFile: PaycheckExportFile?
     @State private var errorMessage: String?
     @State private var preview: PaycheckPreview?
 
-    private var total: Double { paychecks.reduce(0) { $0 + $1.amount } }
+    private var trucking: TruckingWeek { appState.settings.truckingWeek }
+    private var paychecks: [Paycheck] { appState.catalog.paychecks }
+
+    private var visible: [Paycheck] {
+        let ids = Set(
+            PaycheckLedger.filter(paychecks.map(\.figures), period: period, offset: offset, trucking: trucking)
+                .map(\.id)
+        )
+        return paychecks
+            .filter { ids.contains($0.id.uuidString) }
+            .sorted { lhs, rhs in
+                lhs.weekRef == rhs.weekRef ? lhs.date > rhs.date : lhs.weekRef > rhs.weekRef
+            }
+    }
+
+    private var loadsByWeek: [WeekRef: PaycheckWeekLoads] {
+        PaycheckWeekLoads.group(appState.catalog.loads)
+    }
+
+    private var missing: [WeekRef] {
+        PaycheckLedger.missingWeeks(
+            paid: paychecks.map(\.weekRef),
+            offDuty: Set(appState.settings.paycheckOffDutyWeeks),
+            trucking: trucking
+        )
+    }
 
     var body: some View {
+        let rows = visible
+        let loads = loadsByWeek
         List {
-            if !paychecks.isEmpty {
-                Section {
-                    HStack {
-                        StatTile(title: "paycheck.total", value: Formatters.money(total))
-                            .accessibilityIdentifier("qa.paycheck.total")
-                        StatTile(title: "paycheck.count", value: "\(paychecks.count)")
-                    }
-                }
-                .listRowBackground(Color.forestCard)
-            }
-
-            ForEach(paychecks) { paycheck in
-                VStack(alignment: .leading, spacing: 6) {
-                    Button { editing = paycheck } label: {
-                        row(paycheck)
-                    }
-                    .buttonStyle(.borderless)
-                    .accessibilityIdentifier("qa.paycheck.row")
-                    if let file = paycheck.sourceFileName?.nonEmpty {
-                        Button { openFile(paycheck) } label: {
-                            Label(URL(fileURLWithPath: file).lastPathComponent, systemImage: "doc")
-                                .font(.appCaption)
-                                .foregroundStyle(Color.forestPrimary)
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel(openLabel(file))
-                    }
-                }
-                .listRowBackground(Color.forestCard)
-                .swipeActions {
-                    Button(role: .destructive) { delete(paycheck) } label: {
-                        Label("action.delete", systemImage: "trash")
-                    }
-                }
-            }
-
             if paychecks.isEmpty {
                 EmptyStateView(
                     systemImage: "dollarsign.circle",
                     title: "paycheck.empty.title",
                     message: "paycheck.empty.message",
                     actionTitle: "paycheck.add",
-                    action: { isAdding = true },
-                    actionIdentifier: "qa.paycheck.add"
+                    action: { adding = PaycheckAddRequest() }
                 )
                 .listRowBackground(Color.clear)
+            } else {
+                Section {
+                    PaycheckPeriodBar(period: $period, offset: $offset, trucking: trucking)
+                }
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets())
+
+                Section {
+                    PaycheckHeroCard(
+                        title: PaycheckFormat.periodTitle(period, offset: offset, trucking: trucking),
+                        summary: PaycheckLedger.summary(rows.map(\.figures))
+                    )
+                }
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets())
+
+                if let week = missing.first {
+                    Section {
+                        PaycheckMissingBanner(
+                            week: week,
+                            moreWeeks: missing.count - 1,
+                            loads: loads[week],
+                            trucking: trucking,
+                            onAdd: { addMissing(week) },
+                            onOffDuty: { markOffDuty(week) }
+                        )
+                    }
+                    .listRowBackground(Color.clear)
+                    .listRowInsets(EdgeInsets())
+                }
+
+                if rows.isEmpty {
+                    Text("paycheck.period.empty")
+                        .font(.appCallout)
+                        .foregroundStyle(Color.forestTextSecondary)
+                        .frame(maxWidth: .infinity, alignment: .center)
+                        .padding(.vertical, Spacing.section)
+                        .listRowBackground(Color.clear)
+                }
+
+                ForEach(rows) { paycheck in
+                    Button { detail = paycheck } label: {
+                        PaycheckRow(
+                            paycheck: paycheck,
+                            check: check(paycheck, loads: loads),
+                            trucking: trucking
+                        )
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityHint(Text("paycheck.detail.hint"))
+                    .listRowBackground(Color.forestCard)
+                    .swipeActions {
+                        Button(role: .destructive) { pendingDelete = paycheck } label: {
+                            Label("action.delete", systemImage: "trash")
+                        }
+                    }
+                }
             }
         }
         .listStyle(.insetGrouped)
         .scrollContentBackground(.hidden)
         .forestBackground()
+        .safeAreaInset(edge: .bottom) { bottomBar }
         .navigationTitle("screen.paycheck")
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                Button { isAdding = true } label: {
-                    Label("paycheck.add", systemImage: "plus")
+                Menu {
+                    Button { export(.csv) } label: {
+                        Label("paycheck.export.csv", systemImage: "tablecells")
+                    }
+                    Button { export(.pdf) } label: {
+                        Label("paycheck.export.pdf", systemImage: "doc.richtext")
+                    }
+                } label: {
+                    Label("paycheck.export", systemImage: "square.and.arrow.up")
                 }
-                .accessibilityLabel("paycheck.add")
-                .accessibilityIdentifier("qa.paycheck.add")
+                .disabled(rows.isEmpty)
+                .accessibilityLabel("paycheck.export")
             }
         }
-        .sheet(isPresented: $isAdding) {
-            PaycheckEditorView(paycheck: nil)
+        .sheet(item: $adding) { request in
+            PaycheckEditorView(paycheck: nil, dateSeed: request.date)
         }
-        .sheet(item: $editing) { paycheck in
-            PaycheckEditorView(paycheck: paycheck)
+        .sheet(item: $detail) { paycheck in
+            PaycheckDetailView(
+                paycheck: paycheck,
+                check: check(paycheck, loads: loads),
+                onDelete: { delete(paycheck) }
+            )
+        }
+        .sheet(item: $exportFile) { file in
+            ShareSheet(items: [file.url])
         }
         .sheet(item: $preview) { item in
             PaycheckQuickLook(url: item.url)
+        }
+        .confirmationDialog(
+            "paycheck.delete.title",
+            isPresented: .isPresented($pendingDelete),
+            titleVisibility: .visible,
+            presenting: pendingDelete
+        ) { paycheck in
+            Button("action.delete", role: .destructive) { delete(paycheck) }
+            Button("action.cancel", role: .cancel) {}
+        } message: { _ in
+            Text("paycheck.delete.message")
         }
         .alert(
             "error.title",
@@ -96,248 +172,128 @@ struct PaycheckListView: View {
         )
     }
 
-    private func row(_ paycheck: Paycheck) -> some View {
-        HStack {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(paycheck.company ?? String(localized: "paycheck.untitled"))
-                    .font(.appBodyMedium)
-                    .foregroundStyle(Color.forestText)
-                Text(
-                    DateUtils.mediumDate(paycheck.date)
-                        + " · "
-                        + String(localized: "analytics.weekTick \(paycheck.weekNumber)")
-                )
-                    .font(.appCaption)
-                    .foregroundStyle(Color.forestTextSecondary)
+    // MARK: - Bottom bar
+
+    private var bottomBar: some View {
+        VStack(spacing: Spacing.tight) {
+            if let undo {
+                PaycheckUndoToast(onUndo: { restore(undo) })
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
             }
-            Spacer()
-            Text(Formatters.moneyPrecise(paycheck.amount))
-                .font(.appNumber)
-                .foregroundStyle(Color.forestPrimary)
+            HStack {
+                Spacer()
+                Button { adding = PaycheckAddRequest() } label: {
+                    Label("paycheck.add.short", systemImage: "plus")
+                        .font(.appBodyMedium)
+                        .foregroundStyle(Color.goldOnGold)
+                        .padding(.horizontal, 22)
+                        .padding(.vertical, 14)
+                        .background(
+                            LinearGradient(
+                                colors: [Color.goldStart, Color.goldEnd],
+                                startPoint: .leading,
+                                endPoint: .trailing
+                            ),
+                            in: Capsule()
+                        )
+                        .shadow(color: .black.opacity(0.3), radius: 8, y: 4)
+                }
+                .accessibilityLabel("paycheck.add")
+                .accessibilityIdentifier("paycheck.add")
+            }
         }
-        .accessibilityElement(children: .combine)
+        .padding(.horizontal, Spacing.standard)
+        .padding(.bottom, Spacing.tight)
     }
 
-    private func openLabel(_ file: String) -> String {
-        let name = URL(fileURLWithPath: file).lastPathComponent
-        return String(localized: "paycheck.open") + ": " + name
+    // MARK: - Actions
+
+    private func check(_ paycheck: Paycheck, loads: [WeekRef: PaycheckWeekLoads]) -> PaycheckLoadsCheck {
+        let week = loads[paycheck.weekRef]
+        return PaycheckLedger.reconcile(
+            gross: paycheck.grossAmount,
+            loadsTotal: week?.total ?? 0,
+            loadsCount: week?.count ?? 0
+        )
     }
 
-    private func openFile(_ paycheck: Paycheck) {
-        guard let name = paycheck.sourceFileName,
-              let url = MediaStore(scope: appState.persistence.scope).receiptFile(relativePath: name)
-        else {
-            errorMessage = String(localized: "paycheck.file.missing")
-            editing = paycheck
-            return
-        }
-        preview = PaycheckPreview(url: url)
+    private func addMissing(_ week: WeekRef) {
+        adding = PaycheckAddRequest(date: PaycheckDates.defaultPayDate(for: week, trucking: trucking))
+    }
+
+    private func markOffDuty(_ week: WeekRef) {
+        guard let key = PaycheckOffDuty.key(for: week, trucking: trucking) else { return }
+        var weeks = Set(appState.settings.paycheckOffDutyWeeks)
+        weeks.insert(key)
+        appState.settings.paycheckOffDutyWeeks = weeks.sorted()
     }
 
     private func delete(_ paycheck: Paycheck) {
-        let repository = appState.financeRepository()
+        let copy = paycheck.copy()
         do {
-            try repository.delete(paycheck)
+            try appState.financeRepository().delete(paycheck)
+        } catch {
+            errorMessage = error.localizedDescription
+            return
+        }
+        let token = UUID()
+        withAnimation { undo = PaycheckUndo(paycheck: copy, token: token) }
+        Task { @MainActor in
+            try? await Task.sleep(for: .seconds(PaycheckUndo.seconds))
+            if undo?.token == token {
+                withAnimation { undo = nil }
+            }
+        }
+    }
+
+    private func restore(_ pending: PaycheckUndo) {
+        do {
+            try appState.financeRepository().restore(pending.paycheck)
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+        withAnimation { undo = nil }
+    }
+
+    private func export(_ format: PaycheckExportFormat) {
+        let figures = visible.map(\.figures)
+        let title = PaycheckFormat.periodTitle(period, offset: offset, trucking: trucking)
+        do {
+            exportFile = try PaycheckExport.write(figures, format: format, title: title, trucking: trucking)
         } catch {
             errorMessage = error.localizedDescription
         }
     }
 }
 
-/// Add or edit one settlement.
-struct PaycheckEditorView: View {
+/// "+ Add" (optionally for a missing week, with its pay date already filled in).
+struct PaycheckAddRequest: Identifiable {
+    let id = UUID()
+    var date: Date?
+}
 
-    let paycheck: Paycheck?
+/// A deleted paycheck that Undo can still put back.
+struct PaycheckUndo {
+    static let seconds = 5
+    let paycheck: Paycheck
+    let token: UUID
+}
 
-    @Environment(AppState.self) private var appState
-    @Environment(\.dismiss) private var dismiss
+/// Loads logged for one pay week.
+struct PaycheckWeekLoads: Equatable {
+    var count: Int
+    var total: Double
 
-    @State private var amount: Double
-    @State private var gross: Double
-    @State private var date: Date
-    @State private var company: String
-    @State private var driverName: String
-    @State private var notes: String
-    @State private var rawText: String?
-    @State private var sourceFileName: String?
-    @State private var pendingImage: UIImage?
-    @State private var scanMessage: String?
-    @State private var isScanning = false
-    @State private var isSaving = false
-    @State private var errorMessage: String?
-    @State private var preview: PaycheckPreview?
-    @FocusState private var focus: String?
-
-    private var focusBinding: Binding<String?> {
-        Binding(get: { focus }, set: { focus = $0 })
-    }
-
-    init(paycheck: Paycheck?, textSeed: String? = nil, sourceSeed: String? = nil) {
-        self.paycheck = paycheck
-        let parsed = textSeed.flatMap { PaycheckTextParser.parse($0) }
-        _amount = State(initialValue: paycheck?.amount ?? parsed?.netAmount ?? 0)
-        _gross = State(initialValue: paycheck?.grossAmount ?? 0)
-        _date = State(initialValue: paycheck?.date ?? Date())
-        _company = State(initialValue: paycheck?.company ?? "")
-        _driverName = State(initialValue: paycheck?.driverName ?? "")
-        _notes = State(initialValue: paycheck?.notes ?? "")
-        _sourceFileName = State(initialValue: paycheck?.sourceFileName ?? sourceSeed)
-        _rawText = State(initialValue: paycheck?.rawText ?? textSeed)
-    }
-
-    var body: some View {
-        NavigationStack {
-            FocusedForm(focus: $focus) {
-                Section("paycheck.file") {
-                    Text("paycheck.file.hint")
-                        .font(.appCaption)
-                        .foregroundStyle(Color.forestTextSecondary)
-                    Text("paycheck.telegram.hint")
-                        .font(.appCaption)
-                        .foregroundStyle(Color.forestTextSecondary)
-                    ReceiptCaptureButtons { image in
-                        Task { await recognize(image) }
-                    }
-                    if let sourceFileName, !sourceFileName.isEmpty {
-                        Button { openSavedFile() } label: {
-                            Label(URL(fileURLWithPath: sourceFileName).lastPathComponent, systemImage: "doc")
-                        }
-                        .accessibilityLabel("paycheck.open")
-                    }
-                    if isScanning { ProgressView("paycheck.parsing") }
-                    if let scanMessage {
-                        Text(scanMessage)
-                            .font(.appCaption)
-                            .foregroundStyle(Color.forestTextSecondary)
-                    }
-                }
-                SoftNumberField(title: "paycheck.amount", value: $amount, fieldID: "qa.paycheck.amount")
-                SoftNumberField(title: "paycheck.gross", value: $gross, fieldID: "qa.paycheck.gross")
-                DatePicker("paycheck.date", selection: $date, displayedComponents: .date)
-                SoftTextField(
-                    title: "paycheck.driver",
-                    text: $driverName,
-                    autocapitalization: .words,
-                    fieldID: "qa.paycheck.driver"
-                )
-                SoftTextField(title: "paycheck.company", text: $company, fieldID: "qa.paycheck.company")
-                SoftTextField(title: "paycheck.notes", text: $notes, fieldID: "qa.paycheck.notes")
-                    .keyboardFocus(KeyboardField.paycheckNotes, in: focusBinding)
-            }
-            .navigationTitle(paycheck == nil ? "paycheck.add" : "paycheck.edit")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("action.save") { save() }
-                        .disabled(isSaving || PaycheckSalaryFields.validate(netText: String(amount)) != nil)
-                        .accessibilityIdentifier("qa.form.save")
-                }
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("action.cancel") { dismiss() }
-                }
-            }
-            .sheet(item: $preview) { item in
-                PaycheckQuickLook(url: item.url)
-            }
-            .alert(
-                "error.title",
-                isPresented: .isPresented($errorMessage),
-                actions: { Button("action.ok") {} },
-                message: { Text(errorMessage ?? "") }
-            )
+    static func group(_ loads: [Load]) -> [WeekRef: PaycheckWeekLoads] {
+        var result: [WeekRef: PaycheckWeekLoads] = [:]
+        for load in loads {
+            let key = WeekRef(weekNumber: load.weekNumber, year: load.year)
+            var entry = result[key] ?? PaycheckWeekLoads(count: 0, total: 0)
+            entry.count += 1
+            entry.total += load.totalRate
+            result[key] = entry
         }
-    }
-
-    private func openSavedFile() {
-        guard let sourceFileName,
-              let url = MediaStore(scope: appState.persistence.scope).receiptFile(relativePath: sourceFileName)
-        else {
-            errorMessage = String(localized: "paycheck.file.missing")
-            return
-        }
-        preview = PaycheckPreview(url: url)
-    }
-
-    private func save() {
-        guard !isSaving else { return }
-        isSaving = true
-        defer { isSaving = false }
-        guard PaycheckSalaryFields.validate(netText: String(amount)) == nil else {
-            errorMessage = String(localized: "paycheck.error.net")
-            return
-        }
-        let repository = appState.financeRepository()
-        let grossValue = gross > 0 ? gross : nil
-        do {
-            if let paycheck {
-                try repository.update(
-                    paycheck,
-                    amount: amount,
-                    date: date,
-                    company: company,
-                    notes: notes,
-                    grossAmount: grossValue,
-                    driverName: driverName,
-                    rawText: rawText,
-                    sourceFileName: sourceFileName
-                )
-            } else {
-                try repository.addPaycheck(
-                    amount: amount,
-                    date: date,
-                    company: company,
-                    notes: notes,
-                    grossAmount: grossValue,
-                    driverName: driverName,
-                    rawText: rawText,
-                    sourceFileName: sourceFileName
-                )
-            }
-            dismiss()
-        } catch {
-            errorMessage = error.localizedDescription
-        }
-    }
-
-    private func recognize(_ image: UIImage) async {
-        isScanning = true
-        scanMessage = nil
-        pendingImage = image
-        let recognition = await OCRService.recognizeText(in: image)
-        isScanning = false
-        guard let text = recognition?.text, !text.isEmpty else {
-            scanMessage = String(localized: "paycheck.file.failed")
-            return
-        }
-        rawText = text
-        let name = "paycheck-\(UUID().uuidString.prefix(8)).jpg"
-        guard let parsed = PaycheckTextParser.parse(text, fileName: name) else {
-            scanMessage = String(localized: "paycheck.file.none")
-            return
-        }
-        amount = parsed.netAmount
-        if let grossAmount = parsed.grossAmount { gross = grossAmount }
-        if let driver = parsed.driverName { driverName = driver }
-        if let iso = parsed.weekEndDate ?? parsed.weekStartDate, let parsedDate = Self.date(fromISO: iso) {
-            date = parsedDate
-        }
-        sourceFileName = name
-        if let pendingImage {
-            sourceFileName = (try? MediaStore(scope: appState.persistence.scope).saveJPEG(pendingImage)) ?? name
-        }
-        scanMessage = parsed.confidence == "high"
-            ? String(localized: "paycheck.file.parsed")
-            : String(localized: "paycheck.file.mismatch")
-    }
-
-    private static func date(fromISO iso: String) -> Date? {
-        let pieces = iso.split(separator: "-").compactMap { Int($0) }
-        guard pieces.count == 3 else { return nil }
-        var components = DateComponents()
-        components.year = pieces[0]
-        components.month = pieces[1]
-        components.day = pieces[2]
-        return Calendar.current.date(from: components)
+        return result
     }
 }
 

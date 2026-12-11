@@ -106,7 +106,7 @@ enum BackupService {
         let active = activeAccountId.trimmingCharacters(in: .whitespacesAndNewlines)
         let mismatch = !account.isEmpty && !active.isEmpty && account != active
         let receiptCount = (backup.miscExpenses ?? []).filter { !($0.receiptPhotoPath ?? "").isEmpty }.count
-            + backup.maintenanceArchive.filter { !($0.photoPath ?? "").isEmpty }.count
+            + Set(backup.maintenanceArchive.flatMap { MaintenancePhotoPaths.split($0.photoPath) }).count
         return Preview(
             json: json,
             exportedAt: backup.exportedAt,

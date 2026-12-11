@@ -1,41 +1,11 @@
 import XCTest
 
-/// Salary, diesel, expenses, maintenance, and tax. Each one is saved, checked, edited or
-/// removed, and the total on the screen has to move.
+/// Diesel and tax. Each one is saved, checked, edited or removed, and the total on the screen
+/// has to move. Paychecks, other expenses and maintenance were redesigned; their flows are
+/// covered by their own screen tests.
 final class FinanceFormsUITests: XCTestCase {
     override func setUpWithError() throws {
         continueAfterFailure = false
-    }
-
-    func testPaycheckCreateEditAndDeleteUpdatesTheTotal() {
-        let app = UITestDriver.launch(self)
-        UITestDriver.openTool(app, "qa.tool.paycheck", titles: ["Paychecks", "Зарплата"])
-        UITestDriver.tap(app, "qa.paycheck.add")
-        let amount = UITestDriver.field(app, "qa.paycheck.amount")
-        XCTAssertTrue(amount.waitForExistence(timeout: 6), app.debugDescription)
-        UITestDriver.typeDigits(amount, "200", in: app)
-        let company = UITestDriver.field(app, "qa.paycheck.company")
-        XCTAssertTrue(UITestDriver.reveal(company, in: app), app.debugDescription)
-        company.tap()
-        company.typeText("QAHAUL")
-        UITestDriver.save(app)
-        XCTAssertTrue(UITestDriver.waitForText(app, "QAHAUL"), app.debugDescription)
-        XCTAssertTrue(UITestDriver.waitForText(app, "200"), app.debugDescription)
-
-        UITestDriver.tapRow(app, "qa.paycheck.row")
-        let edited = UITestDriver.field(app, "qa.paycheck.amount")
-        XCTAssertTrue(edited.waitForExistence(timeout: 6), app.debugDescription)
-        UITestDriver.replaceText(edited, "350", in: app)
-        UITestDriver.save(app)
-        XCTAssertTrue(UITestDriver.waitForText(app, "350"), app.debugDescription)
-        XCTAssertFalse(UITestDriver.contains(app, "200.00"))
-
-        UITestDriver.swipeDelete(app, "qa.paycheck.row")
-        let gone = NSPredicate { _, _ in
-            UITestDriver.any(app, "qa.paycheck.row").exists == false
-        }
-        let expectation = XCTNSPredicateExpectation(predicate: gone, object: nil)
-        XCTAssertEqual(XCTWaiter().wait(for: [expectation], timeout: 6), .completed, app.debugDescription)
     }
 
     func testDieselCreateEditAndDeleteUpdatesTheTotal() {
@@ -67,89 +37,6 @@ final class FinanceFormsUITests: XCTestCase {
         if scope.exists { scope.tap() }
         UITestDriver.swipeDelete(app, "qa.diesel.row")
         XCTAssertFalse(UITestDriver.waitForText(app, "QASTOP", timeout: 2))
-    }
-
-    func testExpenseCreateEditAndDeleteUpdatesTheTotal() {
-        let app = UITestDriver.launch(self)
-        UITestDriver.openTool(app, "qa.tool.expenses", titles: ["Other expenses", "Разные расходы"])
-        UITestDriver.tap(app, "qa.expense.add")
-        let amount = UITestDriver.field(app, "qa.expense.amount")
-        XCTAssertTrue(amount.waitForExistence(timeout: 6), app.debugDescription)
-        UITestDriver.typeDigits(amount, "15", in: app)
-        let note = UITestDriver.field(app, "qa.expense.description")
-        XCTAssertTrue(UITestDriver.reveal(note, in: app), app.debugDescription)
-        note.tap()
-        note.typeText("QATOLL")
-        UITestDriver.save(app)
-        XCTAssertTrue(UITestDriver.waitForText(app, "QATOLL"), app.debugDescription)
-        let total = UITestDriver.any(app, "qa.expense.total")
-        XCTAssertTrue(total.waitForExistence(timeout: 6), app.debugDescription)
-        XCTAssertTrue(total.label.contains("15"), total.label)
-
-        UITestDriver.tapRow(app, "qa.expense.row")
-        let edited = UITestDriver.field(app, "qa.expense.amount")
-        XCTAssertTrue(edited.waitForExistence(timeout: 6), app.debugDescription)
-        UITestDriver.replaceText(edited, "40", in: app)
-        UITestDriver.save(app)
-        XCTAssertTrue(total.waitForExistence(timeout: 6), app.debugDescription)
-        XCTAssertTrue(total.label.contains("40"), total.label)
-
-        UITestDriver.swipeDelete(app, "qa.expense.row")
-        let confirm = app.buttons["Delete"].firstMatch
-        if confirm.waitForExistence(timeout: 3) {
-            confirm.tap()
-        }
-        XCTAssertFalse(UITestDriver.waitForText(app, "QATOLL", timeout: 2))
-    }
-
-    func testMaintenanceReminderAndVisitRoundTrip() {
-        let app = UITestDriver.launch(self)
-        UITestDriver.openTool(app, "qa.tool.maintenance", titles: ["Maintenance", "ТО"])
-        UITestDriver.tap(app, "qa.maintenance.add")
-        let title = UITestDriver.field(app, "qa.maintenance.title")
-        XCTAssertTrue(title.waitForExistence(timeout: 6), app.debugDescription)
-        title.tap()
-        title.typeText("QAOIL")
-        let interval = UITestDriver.field(app, "qa.maintenance.interval")
-        if interval.waitForExistence(timeout: 2) {
-            UITestDriver.typeDigits(interval, "15000", in: app)
-        }
-        let odometer = UITestDriver.field(app, "qa.maintenance.odometer")
-        if odometer.exists {
-            UITestDriver.typeDigits(odometer, "1000", in: app)
-        }
-        let byDate = app.buttons["By date"].firstMatch
-        if byDate.waitForExistence(timeout: 2) {
-            byDate.tap()
-        }
-        UITestDriver.save(app)
-        XCTAssertTrue(UITestDriver.waitForText(app, "QAOIL"), app.debugDescription)
-        UITestDriver.tap(app, "qa.maintenance.delete")
-        let confirm = app.buttons["Delete"].firstMatch
-        XCTAssertTrue(confirm.waitForExistence(timeout: 4), app.debugDescription)
-        confirm.tap()
-        XCTAssertFalse(UITestDriver.waitForText(app, "QAOIL", timeout: 2))
-
-        UITestDriver.tap(app, "qa.maintenance.archiveAdd")
-        let shop = UITestDriver.field(app, "qa.maintenance.shop")
-        XCTAssertTrue(shop.waitForExistence(timeout: 6), app.debugDescription)
-        shop.tap()
-        shop.typeText("QASHOP")
-        let line = UITestDriver.field(app, "qa.maintenance.line")
-        XCTAssertTrue(UITestDriver.reveal(line, in: app), app.debugDescription)
-        line.tap()
-        line.typeText("QAJOB")
-        let price = UITestDriver.field(app, "qa.maintenance.price")
-        XCTAssertTrue(UITestDriver.reveal(price, in: app), app.debugDescription)
-        UITestDriver.typeDigits(price, "80", in: app)
-        UITestDriver.save(app)
-        XCTAssertTrue(UITestDriver.waitForText(app, "QASHOP"), app.debugDescription)
-        XCTAssertTrue(UITestDriver.waitForText(app, "80"), app.debugDescription)
-        UITestDriver.tap(app, "qa.maintenance.visitDelete")
-        let confirmVisit = app.buttons["Delete"].firstMatch
-        XCTAssertTrue(confirmVisit.waitForExistence(timeout: 4), app.debugDescription)
-        confirmVisit.tap()
-        XCTAssertFalse(UITestDriver.waitForText(app, "QASHOP", timeout: 2))
     }
 
     func testTaxDayUpdatesThePerDiemTotal() {

@@ -87,6 +87,7 @@ struct RootView: View {
             .onChange(of: appState.settings.language) { _, _ in
                 WidgetBridge.publishWeek(
                     loads: appState.catalog.loads,
+                    finance: appState.catalog.financeRecords(week: appState.settings.truckingWeek),
                     settings: appState.settings,
                     premium: appState.premium.isActive
                 )
@@ -94,6 +95,7 @@ struct RootView: View {
             .onChange(of: appState.settings.weekStart) { _, _ in
                 WidgetBridge.publishWeek(
                     loads: appState.catalog.loads,
+                    finance: appState.catalog.financeRecords(week: appState.settings.truckingWeek),
                     settings: appState.settings,
                     premium: appState.premium.isActive
                 )
@@ -210,6 +212,8 @@ enum WidgetPresentation: String, Identifiable {
     case addLoad
     case addPaycheck
     case analytics
+    /// A ТО alert: the maintenance screen, with the "Done" form when the alert's Done was tapped.
+    case maintenance
 
     var id: String { rawValue }
 }
@@ -257,6 +261,10 @@ private struct WidgetPresentationCover: View {
             PaycheckEditorView(paycheck: nil)
         case .analytics:
             AnalyticsView()
+        case .maintenance:
+            NavigationStack {
+                MaintenanceListView(showsClose: true)
+            }
         }
     }
 }

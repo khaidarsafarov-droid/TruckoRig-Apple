@@ -154,7 +154,7 @@ final class ScreenTourUITests: XCTestCase {
     }
 
     private func openTool(_ app: XCUIApplication, id: String, titles: [String]) {
-        let menu = any(app, "uitest.menu")
+        let menu = any(app, "journalToolsMenu")
         XCTAssertTrue(reveal(menu, in: app), app.debugDescription)
         menu.tap()
         let item = any(app, id)

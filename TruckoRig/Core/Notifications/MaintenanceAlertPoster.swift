@@ -16,8 +16,15 @@ enum MaintenanceAlertPoster {
         let loads = mileageLoads(appState, week: week)
         let tasks = appState.catalog.maintenance
         var progressByID: [String: MaintenanceProgress] = [:]
+        let truck = MaintenanceMileage.truckEstimate(appState, loads: loads, now: now)
         for task in tasks {
-            progressByID[task.id] = MaintenanceMileage.progress(task: task, loads: loads, today: now, week: week)
+            progressByID[task.id] = MaintenanceMileage.progress(
+                task: task,
+                loads: loads,
+                today: now,
+                week: week,
+                truck: truck
+            )
         }
         let fires = MaintenanceReminderSchedule.plan(
             tasks: tasks,
@@ -93,7 +100,7 @@ enum MaintenanceAlertPoster {
         #endif
     }
 
-    private static func mileageLoads(_ appState: AppState, week: TruckingWeek) -> [MaintenanceMileage.LoadInput] {
+    static func mileageLoads(_ appState: AppState, week: TruckingWeek) -> [MaintenanceMileage.LoadInput] {
         appState.catalog.loads.map { load in
             MaintenanceMileage.LoadInput(
                 tripId: load.tripId,

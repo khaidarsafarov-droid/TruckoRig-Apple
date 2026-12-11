@@ -16,8 +16,6 @@ struct InboundRouteScreen: View {
             PaycheckEditorView(paycheck: nil, textSeed: text, sourceSeed: source)
         case .expense(let image):
             MiscExpenseEditor(expense: nil, photo: image)
-        case .maintenance:
-            NavigationStack { MaintenanceListView() }
         case .gallery:
             NavigationStack { GalleryView() }
         }

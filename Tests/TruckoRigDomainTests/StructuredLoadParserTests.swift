@@ -42,6 +42,14 @@ final class StructuredLoadParserTests: XCTestCase {
         XCTAssertEqual(out.delivery, "Louisville, KY")
     }
 
+    func testTableUsesTheFirstLoadInsteadOfSummingRates() throws {
+        let table = "Load #\tPU City\tRate\n111\tGary\t1000\n222\tDallas\t2000\n"
+        let out = try XCTUnwrap(StructuredLoadParser.extract(table))
+        XCTAssertEqual(out.loadId, "111")
+        XCTAssertEqual(out.rate, 1000)
+        XCTAssertEqual(out.pickup, "Gary")
+    }
+
     func testFreeTextIsNotStructured() {
         XCTAssertNil(StructuredLoadParser.extract("Pickup Dallas, TX tomorrow, delivery Atlanta, GA, rate $1,800"))
     }

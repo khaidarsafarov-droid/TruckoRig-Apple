@@ -34,25 +34,32 @@ public enum ParserInput {
 
     static let kilometresPerMile = 1.609344
 
+    /// `mi` counts only after a digit on the same line, or as a `Mi:` label. A bare `MI` or an `MI-59` highway is
+    /// Michigan, not a miles figure.
     private static let milesWord = Rx(
-        "(?<![\\p{L}])(?:miles?|mi|millas|milles|миль|мили|милі|mil)(?![\\p{L}])"
+        "(?<![\\p{L}])(?:miles?|millas|milles|миль|мили|милі|mil)(?![\\p{L}])" +
+            "|(?<=\\d)[\\t ]*mi(?![\\p{L}]|\\s*[-–—]\\s*\\d)" +
+            "|(?<![\\p{L}])mi[\\t ]*[:=][\\t ]*\\d"
     )
     private static let kilometres = Rx(
         "(?<![\\d.,/])(\\d{1,3}(?:,\\d{3})+|\\d+)(\\.\\d+)?[\\t ]*" +
-            "(?:km|kms|kilomet(?:er|re)s?|км|километр(?:а|ов)?)(?![\\p{L}])"
+            "(?:km|kms|kilomet(?:er|re)s?|км|километр(?:а|ов|ы)?)(?![\\p{L}])"
     )
 
     /// `Distance: 1,609 km` becomes `Distance: 1000 mi` when the text has no miles figure of its own.
     /// When both units appear, the miles win and nothing is rewritten.
     static func kilometresToMiles(_ text: String) -> String {
         let lower = text.lowercased()
-        guard lower.contains("km") || lower.contains("км") || lower.contains("kilomet") else { return text }
+        let hasKilometres = lower.contains("km") || lower.contains("км") || lower.contains("kilomet")
+            || lower.contains("километр")
+        guard hasKilometres else { return text }
         guard !milesWord.containsMatch(in: text) else { return text }
         var out = text
         for match in kilometres.matches(in: text).reversed() {
             let whole = match.groupOrEmpty(1).replacingOccurrences(of: ",", with: "")
             guard let value = Double(whole + match.groupOrEmpty(2)), value > 0 else { continue }
-            let miles = Int((value / kilometresPerMile).rounded())
+            // Int(exactly:) also refuses 2^63, which `<= Double(Int.max)` lets through and then traps on.
+            guard let miles = Int(exactly: (value / kilometresPerMile).rounded()), miles > 0 else { continue }
             out.replaceSubrange(match.range, with: "\(miles) mi")
         }
         return out
@@ -106,10 +113,34 @@ public enum TextDecoding {
         return String(scalars)
     }
 
-    /// Windows-1251 decodes any byte string. Only trust it when letters come out Cyrillic.
+    /// Windows-1251 decodes any byte string. Only trust it when whole words come out Russian/Ukrainian:
+    /// a word of two or more Cyrillic letters with no Latin letter in it. A lone lookalike ("48×40" -> "48Ч40",
+    /// "€100" -> "Ђ100") or a Latin word with one accented letter ("été" -> "йtй") is Windows-1252, not 1251.
     private static func looksCyrillic(_ text: String) -> Bool {
-        let cyrillic = text.unicodeScalars.filter { (0x0400...0x04FF).contains($0.value) }.count
-        let letters = text.unicodeScalars.filter { $0.properties.isAlphabetic }.count
-        return cyrillic > 0 && cyrillic * 2 >= letters - text.unicodeScalars.filter(\.isASCII).count
+        var cyrillicWords = 0
+        var mixedWords = 0
+        var cyrillic = 0
+        var latin = 0
+        func flush() {
+            if cyrillic >= 2 && latin == 0 { cyrillicWords += 1 } else if cyrillic > 0 && latin > 0 { mixedWords += 1 }
+            cyrillic = 0
+            latin = 0
+        }
+        for scalar in text.unicodeScalars {
+            if isRussianOrUkrainian(scalar) {
+                cyrillic += 1
+            } else if scalar.properties.isAlphabetic {
+                latin += 1
+            } else {
+                flush()
+            }
+        }
+        flush()
+        return cyrillicWords > 0 && cyrillicWords > mixedWords
+    }
+
+    private static func isRussianOrUkrainian(_ scalar: Unicode.Scalar) -> Bool {
+        (0x0410...0x044F).contains(scalar.value)
+            || [0x0401, 0x0451, 0x0404, 0x0406, 0x0407, 0x0454, 0x0456, 0x0457, 0x0490, 0x0491].contains(scalar.value)
     }
 }

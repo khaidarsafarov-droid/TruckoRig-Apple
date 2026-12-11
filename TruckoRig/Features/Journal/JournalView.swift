@@ -17,6 +17,8 @@ struct JournalView: View {
     @State private var paywallEntry: PaywallEntry?
     @State private var showSurvey = false
     @State private var isChoosingShareFormat = false
+    /// Period report "Include maintenance" toggle. ON by default.
+    @AppStorage("periodReport.includeMaintenance") private var reportIncludesMaintenance = true
     @State private var isShowingCalendar = false
     @State private var isShowingMonthPicker = false
     @State private var shareActivity: PeriodReportActivity?
@@ -315,6 +317,18 @@ struct JournalView: View {
                 }
             }
             Button("journal.share.text") { queueShare(.text) }
+            Button(
+                reportIncludesMaintenance
+                    ? LocalizedStringKey("journal.share.maintenance.on")
+                    : LocalizedStringKey("journal.share.maintenance.off")
+            ) {
+                reportIncludesMaintenance.toggle()
+                // The dialog closes on any tap; bring it back with the new setting.
+                Task { @MainActor in
+                    try? await Task.sleep(nanoseconds: 350_000_000)
+                    isChoosingShareFormat = true
+                }
+            }
             Button("action.cancel", role: .cancel) {}
         }
         .sheet(item: $shareActivity) { activity in
@@ -351,6 +365,16 @@ struct JournalView: View {
         let rpm = progress.totalMiles > 0
             ? USMoneyFormat.rpmPerMile(progress.currentGross / progress.totalMiles, system: system)
             : "—"
+        // "Est. net" for the same week, only when the week holds a fuel/expense/maintenance record.
+        let estNet: Double? = {
+            guard let start = week.startDate(of: ref) else { return nil }
+            let first = FinanceDate.of(date: start, zone: week.calendar.timeZone)
+            let totals = FinanceMetrics.totals(
+                appState.catalog.financeRecords(week: week),
+                FinanceWindow(start: first, end: first.adding(days: 6))
+            )
+            return totals.hasCostRecords ? Double(totals.estOperatingNetCents) / 100 : nil
+        }()
         return HomeWeekHeroCard(
             weekNumber: ref.weekNumber,
             rangeCaption: caption,
@@ -362,7 +386,8 @@ struct JournalView: View {
             measurementSystem: system,
             loadCount: progress.loadsCount,
             dayLabels: narrowDays(week: week, ref: ref),
-            elapsedDays: week.daysElapsed()
+            elapsedDays: week.daysElapsed(),
+            estNet: estNet
         )
     }
 
@@ -602,6 +627,8 @@ struct JournalView: View {
             loads: loads,
             diesel: appState.catalog.diesel,
             expenses: appState.catalog.expenses,
+            maintenance: appState.catalog.maintenanceArchive,
+            includeMaintenance: reportIncludesMaintenance,
             driverName: appState.catalog.profile?.name ?? "",
             weeklyGoal: settings.weeklyGoal,
             languageCode: AppLocale.resolvedCode(for: settings.language),

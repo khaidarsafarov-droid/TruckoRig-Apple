@@ -77,7 +77,7 @@ enum UITestDriver {
     static func openTool(_ app: XCUIApplication, _ id: String, titles: [String]) {
         let journal = app.tabBars.buttons["Journal"]
         if journal.exists { journal.tap() }
-        let menu = any(app, "uitest.menu")
+        let menu = any(app, "journalToolsMenu")
         XCTAssertTrue(reveal(menu, in: app), app.debugDescription)
         menu.tap()
         let labeled = app.buttons[titles[0]].firstMatch

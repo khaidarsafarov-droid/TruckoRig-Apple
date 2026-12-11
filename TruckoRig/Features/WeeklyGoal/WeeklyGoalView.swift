@@ -95,6 +95,7 @@ struct WeeklyGoalView: View {
                 // Re-plans the Thursday / Saturday reminders with the new goal and switch.
                 WidgetBridge.publishWeek(
                     loads: appState.catalog.loads,
+                    finance: appState.catalog.financeRecords(week: appState.settings.truckingWeek),
                     settings: appState.settings,
                     premium: goalUnlocked
                 )
@@ -113,6 +114,7 @@ struct WeeklyGoalView: View {
                 }
                 WidgetBridge.publishWeek(
                     loads: appState.catalog.loads,
+                    finance: appState.catalog.financeRecords(week: appState.settings.truckingWeek),
                     settings: appState.settings,
                     premium: goalUnlocked
                 )
@@ -219,27 +221,46 @@ struct WeeklyGoalView: View {
 
     private var viewMode: Binding<GoalViewMode> {
         Binding(
-            get: { GoalViewMode(rawValue: viewModeRaw) ?? .gross },
+            get: { GoalViewMode(saved: viewModeRaw) },
             set: { viewModeRaw = $0.rawValue }
         )
     }
 
-    /// Fuel bought in the goal's week (same trucking week as the loads).
+    /// Fuel bought in the goal's week (same trucking week as the loads), by fill date.
     private func weekDiesel(_ progress: WeeklyGoalProgress) -> Double {
         let ref = WeekRef(weekNumber: progress.weekNumber, year: progress.year)
         return appState.catalog.diesel
-            .filter { calendar.week(for: $0.date) == ref }
+            .filter { calendar.week(for: $0.fillDate.noon(in: calendar.calendar.timeZone)) == ref }
             .reduce(0) { $0 + $1.totalCost }
+    }
+
+    /// Est. Operating Net of the goal's week, from the shared finance engine.
+    private func weekNet(_ progress: WeeklyGoalProgress) -> Double {
+        let ref = WeekRef(weekNumber: progress.weekNumber, year: progress.year)
+        guard let start = calendar.startDate(of: ref) else { return progress.currentGross }
+        let first = FinanceDate.of(date: start, zone: calendar.calendar.timeZone)
+        let window = FinanceWindow(start: first, end: first.adding(days: 6))
+        let records = appState.catalog.financeRecords(week: calendar)
+        return Double(FinanceMetrics.totals(records, window).estOperatingNetCents) / 100
     }
 
     /// The header and pace switch basis; the day plan stays on gross (it is built from loads).
     private func headerProgress(_ progress: WeeklyGoalProgress) -> WeeklyGoalProgress {
-        guard viewMode.wrappedValue == .afterDiesel else { return progress }
-        return GoalNetMath.afterDiesel(progress, weekDiesel: weekDiesel(progress))
+        switch viewMode.wrappedValue {
+        case .gross: return progress
+        case .afterDiesel: return GoalNetMath.afterDiesel(progress, weekDiesel: weekDiesel(progress))
+        case .afterAllCosts: return GoalNetMath.afterAllCosts(progress, weekNet: weekNet(progress))
+        }
     }
 
     private func heroBasis(_ progress: WeeklyGoalProgress) -> GoalHeroBasis {
-        GoalHeroBasis(mode: viewMode, weekDiesel: weekDiesel(progress), fixedCosts: fixedCosts, grossProgress: progress)
+        GoalHeroBasis(
+            mode: viewMode,
+            weekDiesel: weekDiesel(progress),
+            fixedCosts: fixedCosts,
+            grossProgress: progress,
+            weekNet: viewMode.wrappedValue == .afterAllCosts ? weekNet(progress) : nil
+        )
     }
 
     private func startEditing() {

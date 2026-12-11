@@ -69,9 +69,10 @@ enum MaintenanceReminderCenter {
             quietEndHour: settings.quietEndHour,
             allowMissingWeek: settings.notifyMissingWeek,
             allowMaintenance: settings.notifyMaintenance,
+            // A week marked "Off duty" on the paycheck screen needs no reminder either.
             hasPaycheckForLastWeek: appState.catalog.paychecks.contains {
                 $0.weekNumber == previous.weekNumber && $0.year == previous.year
-            },
+            } || settings.paycheckOffDutyWeeks.contains(PaycheckOffDuty.key(for: previous, trucking: week) ?? ""),
             dieselEntriesLastWeek: dieselCount(in: previous, week: week, fills: appState.catalog.diesel),
             alreadyNotifiedMissingWeek: settings.missingNotifiedWeek == weekKey,
             missingWeekNumber: previous.weekNumber,
@@ -160,26 +161,8 @@ enum MaintenanceReminderCenter {
         appState.reloadJournal(.maintenance)
     }
 
-    /// Marks the service done and, when it repeats, files the next occurrence.
-    static func complete(_ task: MaintenanceTask, in appState: AppState, now: Date = Date()) {
-        let next = MaintenanceReminderSchedule.nextTask(
-            after: task,
-            now: now,
-            calendar: appState.settings.truckingWeek.calendar
-        )
-        MaintenanceSnoozeStore.clear(task.id)
-        let repository = appState.financeRepository()
-        do {
-            try repository.complete(task, now: now)
-            if let next {
-                try repository.addTask(next)
-            }
-        } catch {
-            appState.noteJournalFailure(error)
-        }
-    }
-
-    /// Delivers the same alert again tomorrow. Quiet hours still shift the fire time.
+    /// The notification's Snooze: delivers the same alert again tomorrow. Quiet hours still shift the
+    /// fire time. (The card's ⋯ Snooze moves the target instead, see `MaintenanceSnooze`.)
     static func snooze(taskID: String, in appState: AppState, now: Date = Date()) {
         guard var task = appState.catalog.maintenance.first(where: { $0.id == taskID }) else { return }
         let millis = Int64(now.timeIntervalSince1970 * 1000)
@@ -200,7 +183,8 @@ enum MaintenanceReminderCenter {
         }
         guard let task = appState.catalog.maintenance.first(where: { $0.id == taskID }) else { return }
         if action == MaintenanceAlertPoster.doneAction {
-            complete(task, in: appState)
+            // "Done" opens the app on the short service form: odometer, cost, photos.
+            appState.openMaintenance(doneTaskID: task.id)
             return
         }
         if action == MaintenanceAlertPoster.snoozeAction {

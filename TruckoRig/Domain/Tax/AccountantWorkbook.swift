@@ -62,16 +62,22 @@ public struct AccountantWorkbookDiesel: Equatable, Sendable {
     }
 }
 
+/// Every other-expense row is listed with its reimbursement status; only `none` is deductible.
 public struct AccountantWorkbookExpense: Equatable, Sendable {
     public var date: String
     public var description: String
     public var amount: MoneyCents
+    /// `none`, `pending` or `reimbursed`.
+    public var status: String
 
-    public init(date: String, description: String, amount: MoneyCents) {
+    public init(date: String, description: String, amount: MoneyCents, status: String = "none") {
         self.date = date
         self.description = description
         self.amount = amount
+        self.status = status
     }
+
+    public var isDeductible: Bool { ReimbursementStatus(raw: status).isOutOfPocket }
 }
 
 public struct AccountantWorkbookMaintenance: Equatable, Sendable {
@@ -232,7 +238,7 @@ public struct AccountantWorkbookCopy: Equatable, Sendable {
         maintenanceSheet: "ТО",
         maintenanceHeader: ["Дата ТО", "Услуга", "Описание", "Сумма, USD"],
         expensesSheet: "Прочие",
-        expensesHeader: ["Дата", "Описание", "Сумма, USD"],
+        expensesHeader: ["Дата", "Описание", "Сумма, USD", "Статус"],
         total: "ИТОГО",
         perDiemDayOne: "дн.",
         perDiemDayOther: "дн.",
@@ -273,7 +279,7 @@ public struct AccountantWorkbookCopy: Equatable, Sendable {
         maintenanceSheet: "Entretien",
         maintenanceHeader: ["Date d'entretien", "Service", "Description", "Montant, USD"],
         expensesSheet: "Autres",
-        expensesHeader: ["Date", "Description", "Montant, USD"],
+        expensesHeader: ["Date", "Description", "Montant, USD", "Statut"],
         total: "TOTAL",
         perDiemDayOne: "jour",
         perDiemDayOther: "jours",
@@ -315,7 +321,7 @@ public struct AccountantWorkbookCopy: Equatable, Sendable {
         maintenanceSheet: "Maintenance",
         maintenanceHeader: ["Service date", "Service", "Description", "Amount, USD"],
         expensesSheet: "Other",
-        expensesHeader: ["Date", "Description", "Amount, USD"],
+        expensesHeader: ["Date", "Description", "Amount, USD", "Status"],
         total: "TOTAL",
         perDiemDayOne: "day",
         perDiemDayOther: "days",
@@ -357,7 +363,7 @@ public struct AccountantWorkbookCopy: Equatable, Sendable {
         maintenanceSheet: "Mantenimiento",
         maintenanceHeader: ["Fecha de servicio", "Servicio", "Descripción", "Monto, USD"],
         expensesSheet: "Otros",
-        expensesHeader: ["Fecha", "Descripción", "Monto, USD"],
+        expensesHeader: ["Fecha", "Descripción", "Monto, USD", "Estado"],
         total: "TOTAL",
         perDiemDayOne: "día",
         perDiemDayOther: "días",
@@ -520,8 +526,9 @@ public enum AccountantWorkbook {
             rows.append([.text(copy.maintenanceSum), money(maintenanceTotal)])
         }
         if sections.contains(.expenses) {
-            let expenseTotal = input.expenses.reduce(MoneyCents.zero) { $0 + $1.amount }
-            rows.append([.text(copy.expenseCount), integer(input.expenses.count)])
+            let deductible = input.expenses.filter(\.isDeductible)
+            let expenseTotal = deductible.reduce(MoneyCents.zero) { $0 + $1.amount }
+            rows.append([.text(copy.expenseCount), integer(deductible.count)])
             rows.append([.text(copy.expenseSum), money(expenseTotal)])
         }
         rows.append([.blank, .blank])
@@ -616,12 +623,13 @@ public enum AccountantWorkbook {
     private static func expensesSheet(_ input: AccountantWorkbookInput, copy: AccountantWorkbookCopy) -> XlsxSheet {
         let header = copy.expensesHeader.map { XlsxCell.text($0) }
         let body = input.expenses.sorted { $0.date < $1.date }.map { expense -> [XlsxCell] in
-            [isoDate(expense.date), .text(expense.description), money(expense.amount)]
+            [isoDate(expense.date), .text(expense.description), money(expense.amount), .text(expense.status)]
         }
-        let total = input.expenses.reduce(MoneyCents.zero) { $0 + $1.amount }
+        // Totals count only deductible (status `none`) rows; pending/reimbursed are listed, not summed.
+        let total = input.expenses.filter(\.isDeductible).reduce(MoneyCents.zero) { $0 + $1.amount }
         return XlsxSheet(
             name: copy.expensesSheet,
-            rows: [header] + body + [[.text(copy.total), .blank, money(total)]],
+            rows: [header] + body + [[.text(copy.total), .blank, money(total), .blank]],
             headerRow: true
         )
     }

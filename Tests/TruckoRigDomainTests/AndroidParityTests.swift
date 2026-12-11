@@ -208,6 +208,23 @@ final class BrokerRateTemplateEngineTests: XCTestCase {
         XCTAssertNotNil(BrokerRateTemplateEngine.parseOne(short, reference: reference))
     }
 
+    func testWeightAndAShortDecimalOnTheTotalLineStayTheDollarAmount() {
+        let text = """
+        TQL
+        Load Information
+        PO# 8844221
+        Total Weight: 42000 lbs, $1,850.5
+        Pick Ups
+        Address: 100 Main St Dallas, TX 75001
+        Deliveries
+        Address: 200 Oak Ave Denver, CO 80202
+        """
+        let load = BrokerRateTemplateEngine.parseOne(text, reference: reference)
+        XCTAssertEqual(load?.totalRate ?? 0, 1850.5, accuracy: 0.001)
+        let weightOnly = text.replacingOccurrences(of: ", $1,850.5", with: "")
+        XCTAssertNil(BrokerRateTemplateEngine.parseOne(weightOnly, reference: reference))
+    }
+
     func testTaughtLabelsLoseToAmazonRelay() {
         let taught = TaughtBrokerTemplate(tripLabel: "PO#", rateLabel: "Total")
         let mixed = """

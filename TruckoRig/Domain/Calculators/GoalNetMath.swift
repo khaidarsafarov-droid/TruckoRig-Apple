@@ -1,9 +1,15 @@
 import Foundation
 
-/// Header basis: gross, or gross minus this week's diesel (Android `GoalViewMode`).
+/// Header basis (Android `GoalViewMode`): gross, gross minus this week's diesel, or the week's
+/// Est. Operating Net ("After all costs"). An unknown saved value reads as gross.
 public enum GoalViewMode: String, Sendable, CaseIterable {
     case gross
     case afterDiesel
+    case afterAllCosts
+
+    public init(saved: String?) {
+        self = saved.flatMap(GoalViewMode.init(rawValue:)) ?? .gross
+    }
 }
 
 /// Weekly breakeven mark on the header.
@@ -19,8 +25,18 @@ public struct GoalBreakeven: Equatable, Sendable {
 /// The goal amount stays as entered; only the earned side changes basis.
 public enum GoalNetMath {
     public static func afterDiesel(_ progress: WeeklyGoalProgress, weekDiesel: Double) -> WeeklyGoalProgress {
+        withEarned(progress, earned: progress.currentGross - max(0, weekDiesel))
+    }
+
+    /// "After all costs": the earned side is the week's Est. Operating Net (FinanceMetrics).
+    public static func afterAllCosts(_ progress: WeeklyGoalProgress, weekNet: Double) -> WeeklyGoalProgress {
+        withEarned(progress, earned: weekNet)
+    }
+
+    /// Re-bases the header on `earned`. The goal amount stays as entered.
+    public static func withEarned(_ progress: WeeklyGoalProgress, earned: Double) -> WeeklyGoalProgress {
         var out = progress
-        let net = progress.currentGross - max(0, weekDiesel)
+        let net = earned
         let target = progress.targetAmount
         let met = target > 0 && net >= target
         // Zero gross-basis pace means a past week, unless the gross goal was already met.
@@ -44,7 +60,7 @@ public enum GoalNetMath {
     }
 
     /// Nil without fixed costs. Gross mode: fixed + diesel must be covered by gross.
-    /// After-diesel mode: fixed costs must be covered by gross − diesel.
+    /// After-diesel and after-all-costs modes: fixed costs must be covered by the earned side.
     public static func breakeven(
         earned: Double,
         fixedCosts: Double,

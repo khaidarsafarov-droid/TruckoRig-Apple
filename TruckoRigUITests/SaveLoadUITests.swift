@@ -27,7 +27,7 @@ final class SaveLoadUITests: XCTestCase {
 
         let addLoad = button(app, id: "journal.addLoad", labels: ["Add load", "Добавить рейс"])
         if !addLoad.waitForExistence(timeout: 20) {
-            app.buttons["uitest.menu"].tap()
+            app.buttons["journalToolsMenu"].tap()
         }
         XCTAssertTrue(addLoad.waitForExistence(timeout: 8), app.debugDescription)
         addLoad.tap()

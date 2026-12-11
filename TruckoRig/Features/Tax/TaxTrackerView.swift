@@ -35,8 +35,9 @@ struct TaxTrackerView: View {
         appState.catalog.loads.filter { $0.year == year }
     }
 
+    /// Fuel by its own fill date's year (never an instant).
     private var dieselThisYear: [Diesel] {
-        appState.catalog.diesel.filter { TaxYearFilter.includes(date: $0.date, year: year, calendar: calendar) }
+        appState.catalog.diesel.filter { $0.fillDate.year == year }
     }
 
     private var maintenanceThisYear: Double {
@@ -46,19 +47,22 @@ struct TaxTrackerView: View {
             .reduce(0) { $0 + $1.amount.dollars }
     }
 
+    /// Deductible other expenses: this year by business date, status `none` only.
     private var expensesThisYear: Double {
-        expensesThisYearRows.reduce(0) { $0 + $1.amount.dollars }
+        expensesThisYearRows.filter(\.isDeductible).reduce(0) { $0 + $1.amount.dollars }
     }
 
+    /// Every row of the year with its status; the accountant sheet totals only deductible rows.
     private var expensesThisYearRows: [AccountantWorkbookExpense] {
         appState.catalog.expenses
-            .filter { TaxYearFilter.includes(date: $0.date, year: year, calendar: calendar) }
-            .sorted { $0.date < $1.date }
+            .filter { $0.financeDate.year == year }
+            .sorted { $0.dateISO < $1.dateISO }
             .map { expense in
                 AccountantWorkbookExpense(
-                    date: DateUtils.isoDay(expense.date),
+                    date: expense.dateISO,
                     description: expense.expenseDescription,
-                    amount: MoneyCents.fromDollars(expense.amount)
+                    amount: MoneyCents(cents: expense.amountCents),
+                    status: expense.reimbStatus.rawValue
                 )
             }
     }
@@ -116,7 +120,7 @@ struct TaxTrackerView: View {
         let calendar = Calendar.current
         let year = calendar.component(.year, from: Date())
         let total = appState.catalog.diesel
-            .filter { calendar.component(.year, from: $0.date) == year }
+            .filter { $0.fillDate.year == year }
             .reduce(0) { $0 + $1.totalCost }
         guard total > 0 else { return nil }
         return String(localized: "premium.teaser.tax \(USMoneyFormat.currency(total, fractionDigits: 0))")

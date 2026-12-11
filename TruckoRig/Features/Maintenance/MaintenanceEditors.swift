@@ -20,64 +20,100 @@ struct MaintenanceNotificationDeniedCard: View {
     }
 }
 
-/// New mileage or date reminder. Validation matches `MaintenanceTaskDraft`.
+/// New or edited reminder. Repeat is explicit: every N mi and/or every N days, both optional.
+/// Validation matches `MaintenanceTaskDraft`.
 struct MaintenanceTaskEditor: View {
+    @State var draft: MaintenanceTaskDraft
+    var editing: MaintenanceTask?
     var onSave: (MaintenanceTask) throws -> Void
 
     @Environment(\.dismiss) private var dismiss
     @Environment(AppState.self) private var appState
 
-    @State private var title = ""
     @State private var start = Date()
     @State private var due = Date()
-    @State private var reminderType = MaintenanceReminderType.miles
+    @State private var hasDueDate = false
     @State private var interval = ""
     @State private var odometer = ""
     @State private var errorKey: String?
     @State private var isSaving = false
+    @State private var loaded = false
 
     private var system: MeasurementSystem { appState.settings.measurementSystem }
+    private var calendar: Calendar { appState.settings.truckingWeek.calendar }
+    private var format: MaintenanceFormat { MaintenanceFormat(system: system, calendar: calendar) }
+
+    private var repeatDistanceTitle: LocalizedStringKey {
+        switch system {
+        case .miles: return "maintenance.repeat.miles"
+        case .kilometers: return "maintenance.repeat.kilometers"
+        }
+    }
+
+    private var editorTitle: LocalizedStringKey {
+        editing == nil ? "maintenance.add.task" : "maintenance.edit.task"
+    }
+
+    private var repeatDays: Int? {
+        guard let value = Int(draft.repeatDays.trimmingCharacters(in: .whitespacesAndNewlines)), value > 0 else {
+            return nil
+        }
+        return value
+    }
 
     var body: some View {
         NavigationStack {
             Form {
-                SoftTextField(
-                    title: "maintenance.field.title",
-                    text: $title,
-                    placeholder: "maintenance.field.titleHint",
-                    fieldID: "qa.maintenance.title"
-                )
-                DatePicker("maintenance.field.date", selection: $start, displayedComponents: .date)
-                Picker("maintenance.add.task", selection: $reminderType) {
-                    Text(UnitCopy.maintenanceBasis(system))
-                        .tag(MaintenanceReminderType.miles)
-                    Text("maintenance.byDate").tag(MaintenanceReminderType.date)
-                }
-                .pickerStyle(.segmented)
-                if reminderType == .miles {
+                Section {
                     SoftTextField(
-                        title: UnitCopy.maintenanceInterval(system),
-                        text: $interval,
-                        keyboard: .decimalPad,
-                        fieldID: "qa.maintenance.interval"
+                        title: "maintenance.field.title",
+                        text: $draft.title,
+                        placeholder: "maintenance.field.titleHint"
                     )
-                } else {
-                    DatePicker("maintenance.dueDate", selection: $due, displayedComponents: .date)
+                    DatePicker("maintenance.field.lastService", selection: $start, displayedComponents: .date)
+                    SoftTextField(
+                        title: UnitCopy.maintenanceOdometer(system),
+                        text: $odometer,
+                        keyboard: .numberPad
+                    )
                 }
-                SoftTextField(
-                    title: UnitCopy.maintenanceOdometer(system),
-                    text: $odometer,
-                    keyboard: .decimalPad,
-                    fieldID: "qa.maintenance.odometer"
-                )
+                Section {
+                    SoftTextField(
+                        title: repeatDistanceTitle,
+                        text: $interval,
+                        placeholder: "maintenance.optional",
+                        keyboard: .numberPad
+                    )
+                    SoftTextField(
+                        title: "maintenance.repeat.days",
+                        text: $draft.repeatDays,
+                        placeholder: "maintenance.optional",
+                        keyboard: .numberPad
+                    )
+                    Toggle("maintenance.due.toggle", isOn: $hasDueDate)
+                        .tint(Color.forestPrimary)
+                    if hasDueDate {
+                        DatePicker("maintenance.dueDate", selection: $due, displayedComponents: .date)
+                    }
+                    if let target = targetLine {
+                        Text(target)
+                            .font(.appCaption)
+                            .foregroundStyle(Color.forestTextSecondary)
+                    }
+                } footer: {
+                    Text("maintenance.repeat.footer")
+                }
                 if let errorKey {
                     Text(LocalizedStringKey(errorKey))
                         .font(.appCaption)
                         .foregroundStyle(Color.forestError)
                 }
             }
-            .navigationTitle("maintenance.add.task")
+            .navigationTitle(editorTitle)
             .navigationBarTitleDisplayMode(.inline)
+            .onAppear(perform: load)
+            .onChange(of: start) { _, _ in syncDueDate() }
+            .onChange(of: draft.repeatDays) { _, _ in syncDueDate() }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("action.cancel") { dismiss() }
@@ -85,26 +121,58 @@ struct MaintenanceTaskEditor: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("action.save") { save() }
                         .disabled(isSaving)
-                        .accessibilityIdentifier("qa.form.save")
                 }
             }
         }
+    }
+
+    /// "Next due at 442,150 mi" when an odometer and a mile interval are typed.
+    private var targetLine: String? {
+        let storedOdometer = DecimalInput.parse(format.storageText(odometer))
+        let storedInterval = DecimalInput.parse(format.storageText(interval))
+        guard let base = storedOdometer, let step = storedInterval, step > 0 else { return nil }
+        return String(localized: "maintenance.target.next \(format.distance(base + step))")
+    }
+
+    private func load() {
+        guard !loaded else { return }
+        loaded = true
+        start = MaintenanceMileage.parseDay(draft.startDate, calendar: calendar) ?? Date()
+        if let saved = MaintenanceMileage.parseDay(draft.dueDate, calendar: calendar) {
+            due = saved
+            hasDueDate = true
+        } else {
+            due = calendar.date(byAdding: .month, value: 1, to: start) ?? start
+        }
+        interval = editing == nil ? draft.intervalMiles : displayText(draft.intervalMiles)
+        odometer = editing == nil ? draft.odometerAtStart : displayText(draft.odometerAtStart)
+        if editing == nil { syncDueDate() }
+    }
+
+    /// Saved values are stored miles; the fields show the driver's unit.
+    private func displayText(_ stored: String) -> String {
+        guard let miles = DecimalInput.parse(stored) else { return stored }
+        return format.fieldText(miles)
+    }
+
+    private func syncDueDate() {
+        guard loaded, let days = repeatDays,
+              let next = calendar.date(byAdding: .day, value: days, to: start) else { return }
+        due = next
+        hasDueDate = true
     }
 
     private func save() {
         guard !isSaving else { return }
         isSaving = true
         defer { isSaving = false }
-        let calendar = appState.settings.truckingWeek.calendar
-        let draft = MaintenanceTaskDraft(
-            title: title,
-            startDate: MaintenanceMileage.isoDay(start, calendar: calendar),
-            reminderType: reminderType,
-            intervalMiles: UnitEntry.storageDistanceText(interval, system: system),
-            odometerAtStart: UnitEntry.storageDistanceText(odometer, system: system),
-            dueDate: reminderType == .date ? MaintenanceMileage.isoDay(due, calendar: calendar) : ""
-        )
-        switch draft.validated(nowMillis: Int64(Date().timeIntervalSince1970 * 1000)) {
+        draft.startDate = MaintenanceMileage.isoDay(start, calendar: calendar)
+        draft.intervalMiles = format.storageText(interval)
+        draft.odometerAtStart = format.storageText(odometer)
+        draft.dueDate = hasDueDate ? MaintenanceMileage.isoDay(due, calendar: calendar) : ""
+        draft.reminderType = draft.intervalMiles.trimmingCharacters(in: .whitespaces).isEmpty ? .date : .miles
+        let now = Int64(Date().timeIntervalSince1970 * 1000)
+        switch draft.validated(nowMillis: now, editing: editing, calendar: calendar) {
         case .success(let task):
             do {
                 try onSave(task)
@@ -118,60 +186,144 @@ struct MaintenanceTaskEditor: View {
     }
 }
 
-/// Completed service lines, entered by hand or filled from a receipt scan.
+/// Photos picked in a form before the record exists. Saved as JPEG copies on Save.
+struct MaintenancePendingPhotos: View {
+    @Binding var images: [UIImage]
+
+    @State private var showsSource = false
+    @State private var showsCamera = false
+    @State private var showsLibrary = false
+
+    var body: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: Spacing.tight) {
+                ForEach(Array(images.enumerated()), id: \.offset) { index, image in
+                    ZStack(alignment: .topTrailing) {
+                        Image(uiImage: image)
+                            .resizable()
+                            .scaledToFill()
+                            .frame(width: 64, height: 64)
+                            .clipShape(RoundedRectangle(cornerRadius: 8))
+                        Button {
+                            images.remove(at: index)
+                        } label: {
+                            Image(systemName: "xmark.circle.fill")
+                                .symbolRenderingMode(.hierarchical)
+                                .foregroundStyle(Color.forestText)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("action.delete")
+                    }
+                }
+                Button {
+                    showsSource = true
+                } label: {
+                    Image(systemName: "photo.badge.plus")
+                        .font(.title3)
+                        .foregroundStyle(Color.forestPrimary)
+                        .frame(width: 64, height: 64)
+                        .background(RoundedRectangle(cornerRadius: 8).stroke(Color.forestPrimary, lineWidth: 1))
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("maintenance.photo.add")
+            }
+        }
+        .confirmationDialog("maintenance.photo.add", isPresented: $showsSource, titleVisibility: .visible) {
+            Button("maintenance.camera") { showsCamera = true }
+            Button("maintenance.gallery") { showsLibrary = true }
+            Button("action.cancel", role: .cancel) {}
+        }
+        .sheet(isPresented: $showsCamera) {
+            MaintenancePhotoCameraSheet { image in images.append(image) }
+        }
+        .sheet(isPresented: $showsLibrary) {
+            MaintenancePhotoLibraryPicker { picked in images.append(contentsOf: picked) }
+        }
+    }
+
+    static func jpegs(_ images: [UIImage]) -> [Data] {
+        images.compactMap { $0.jpegData(compressionQuality: 0.85) }
+    }
+}
+
+/// One shop visit typed by hand: shop, date, odometer, category, as many lines as needed, and a
+/// running total. A new visit can take photos here; a saved visit manages them in its detail view.
 struct MaintenanceArchiveEditor: View {
     @State var draft: MaintenanceArchiveDraft
-    var onSave: ([MaintenanceArchiveEntry]) throws -> Void
-    var onScan: () -> Void
+    var isEditing = false
+    var onSave: ([MaintenanceArchiveEntry], [Data]) throws -> Void
 
     @Environment(\.dismiss) private var dismiss
     @Environment(AppState.self) private var appState
 
     @State private var serviceDate = Date()
+    @State private var odometer = ""
+    @State private var photos: [UIImage] = []
     @State private var errorKey: String?
     @State private var isSaving = false
+
+    private var format: MaintenanceFormat {
+        MaintenanceFormat(appState.settings)
+    }
 
     var body: some View {
         NavigationStack {
             Form {
-                if draft.photoPath != nil {
-                    Text("maintenance.receipt.review")
+                Section {
+                    SoftTextField(
+                        title: "maintenance.shop",
+                        text: $draft.serviceName,
+                        placeholder: "maintenance.shop.hint"
+                    )
+                    DatePicker("maintenance.when", selection: $serviceDate, displayedComponents: .date)
+                    SoftTextField(
+                        title: UnitCopy.maintenanceOdometer(appState.settings.measurementSystem),
+                        text: $odometer,
+                        placeholder: "maintenance.optional",
+                        keyboard: .numberPad
+                    )
+                    Picker("maintenance.category", selection: $draft.category) {
+                        ForEach(MaintenanceCategory.allCases, id: \.self) { category in
+                            Text(category.titleKey).tag(category)
+                        }
+                    }
+                }
+                Section {
+                    ForEach($draft.lines) { $line in
+                        lineFields($line)
+                    }
+                    Button("maintenance.add.line") {
+                        draft.lines.append(MaintenanceArchiveLineDraft())
+                    }
+                    Text(linesTotal(draft.totalCents().dollars))
                         .font(.appHeadline)
-                    Text("maintenance.receipt.hint")
-                        .font(.appCaption)
-                        .foregroundStyle(Color.forestTextSecondary)
+                        .foregroundStyle(Color.forestPrimary)
+                } header: {
+                    Text("maintenance.items")
                 }
-                Button(scanTitle) {
-                    dismiss()
-                    onScan()
+                if !isEditing {
+                    Section {
+                        MaintenancePendingPhotos(images: $photos)
+                    } header: {
+                        Text("maintenance.photos")
+                    }
                 }
-                SoftTextField(
-                    title: "maintenance.shop",
-                    text: $draft.serviceName,
-                    placeholder: "maintenance.shop.hint",
-                    fieldID: "qa.maintenance.shop"
-                )
-                DatePicker("maintenance.when", selection: $serviceDate, displayedComponents: .date)
-                ForEach($draft.lines) { $line in
-                    lineFields($line)
-                }
-                Button("maintenance.add.line") {
-                    draft.lines.append(MaintenanceArchiveLineDraft())
-                }
-                Text(linesTotal(draftTotal))
-                    .font(.appHeadline)
-                    .foregroundStyle(Color.forestError)
                 if let errorKey {
                     Text(LocalizedStringKey(errorKey))
                         .font(.appCaption)
                         .foregroundStyle(Color.forestError)
                 }
             }
-            .navigationTitle(archiveTitle)
+            .navigationTitle(isEditing
+                ? LocalizedStringKey("maintenance.edit.visit")
+                : LocalizedStringKey("maintenance.add.archive"))
             .navigationBarTitleDisplayMode(.inline)
             .onAppear {
                 let calendar = appState.settings.truckingWeek.calendar
                 serviceDate = MaintenanceMileage.parseDay(draft.serviceDate, calendar: calendar) ?? Date()
+                if let miles = DecimalInput.parse(draft.odometer) {
+                    odometer = format.fieldText(miles)
+                }
             }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -180,7 +332,6 @@ struct MaintenanceArchiveEditor: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("action.save") { save() }
                         .disabled(isSaving)
-                        .accessibilityIdentifier("qa.form.save")
                 }
             }
         }
@@ -188,13 +339,8 @@ struct MaintenanceArchiveEditor: View {
 
     private func lineFields(_ line: Binding<MaintenanceArchiveLineDraft>) -> some View {
         VStack(alignment: .leading) {
-            SoftTextField(title: "maintenance.line.name", text: line.description, fieldID: "qa.maintenance.line")
-            SoftTextField(
-                title: "maintenance.line.price",
-                text: line.amount,
-                keyboard: .decimalPad,
-                fieldID: "qa.maintenance.price"
-            )
+            SoftTextField(title: "maintenance.line.name", text: line.description)
+            SoftTextField(title: "maintenance.line.price", text: line.amount, keyboard: .decimalPad)
             if draft.lines.count > 1 {
                 Button("action.delete", role: .destructive) {
                     draft.lines.removeAll { $0.id == line.wrappedValue.id }
@@ -204,35 +350,266 @@ struct MaintenanceArchiveEditor: View {
         }
     }
 
-    private var scanTitle: LocalizedStringKey {
-        draft.photoPath == nil ? "maintenance.scan" : "maintenance.retake"
-    }
-
-    private var archiveTitle: LocalizedStringKey {
-        draft.photoPath == nil ? "maintenance.add.archive" : "maintenance.receipt.review"
-    }
-
-    private var draftTotal: Double {
-        draft.filledLines().compactMap { $0.parsedAmount() }.reduce(0, +)
-    }
-
     private func save() {
         guard !isSaving else { return }
         isSaving = true
         defer { isSaving = false }
         let calendar = appState.settings.truckingWeek.calendar
         draft.serviceDate = MaintenanceMileage.isoDay(serviceDate, calendar: calendar)
+        draft.odometer = format.storageText(odometer)
         if let failure = draft.validationError() {
-            errorKey = failure.catalogKey
+            errorKey = failure.catalogKey(system: appState.settings.measurementSystem)
             return
         }
         let entries = draft.toEntries(createdAt: Int64(Date().timeIntervalSince1970 * 1000))
         do {
-            try onSave(entries)
+            try onSave(entries, MaintenancePendingPhotos.jpegs(photos))
             dismiss()
         } catch {
             errorKey = "maintenance.error.save"
         }
+    }
+}
+
+/// "Done": logs the service and restarts the reminder from the odometer typed here.
+struct MaintenanceDoneSheet: View {
+    var task: MaintenanceTask
+    /// Estimated odometer now, in miles. Prefills the field and drives the soft warning.
+    var estimate: Int64?
+    var onSave: (MaintenanceDoneDraft.Outcome, [Data]) throws -> Void
+
+    @Environment(\.dismiss) private var dismiss
+    @Environment(AppState.self) private var appState
+
+    @State private var draft = MaintenanceDoneDraft(doneDate: "")
+    @State private var doneDate = Date()
+    @State private var odometer = ""
+    @State private var photos: [UIImage] = []
+    @State private var errorKey: String?
+    @State private var isSaving = false
+    @State private var loaded = false
+
+    private var system: MeasurementSystem { appState.settings.measurementSystem }
+    private var calendar: Calendar { appState.settings.truckingWeek.calendar }
+    private var format: MaintenanceFormat { MaintenanceFormat(system: system, calendar: calendar) }
+
+    /// The form's values in storage units.
+    private var current: MaintenanceDoneDraft {
+        var copy = draft
+        copy.doneDate = MaintenanceMileage.isoDay(doneDate, calendar: calendar)
+        copy.odometer = format.storageText(odometer)
+        return copy
+    }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    DatePicker("maintenance.done.date", selection: $doneDate, in: ...Date(), displayedComponents: .date)
+                    VStack(alignment: .leading, spacing: 4) {
+                        SoftTextField(
+                            title: UnitCopy.maintenanceOdometer(system),
+                            text: $odometer,
+                            keyboard: .numberPad
+                        )
+                        if let estimate {
+                            Text(String(localized: "maintenance.done.estimate \(format.distance(Double(estimate)))"))
+                                .font(.appCaption)
+                                .foregroundStyle(Color.forestTextSecondary)
+                        }
+                        ForEach(current.warnings(task: task, estimate: estimate), id: \.self) { warning in
+                            Label(warningKey(warning), systemImage: "exclamationmark.triangle.fill")
+                                .font(.appCaption)
+                                .foregroundStyle(Color.forestWarning)
+                        }
+                    }
+                } header: {
+                    Text(task.title)
+                }
+                Section {
+                    SoftTextField(
+                        title: "maintenance.done.cost",
+                        text: $draft.cost,
+                        placeholder: "maintenance.optional",
+                        keyboard: .decimalPad
+                    )
+                    SoftTextField(
+                        title: "maintenance.shop",
+                        text: $draft.shop,
+                        placeholder: "maintenance.shop.hint"
+                    )
+                    ForEach($draft.lines) { $line in
+                        VStack(alignment: .leading) {
+                            SoftTextField(title: "maintenance.line.name", text: $line.description)
+                            SoftTextField(title: "maintenance.line.price", text: $line.amount, keyboard: .decimalPad)
+                            Button("action.delete", role: .destructive) {
+                                draft.lines.removeAll { $0.id == line.id }
+                            }
+                            .font(.appCaption)
+                        }
+                    }
+                    Button("maintenance.add.item") {
+                        draft.lines.append(MaintenanceArchiveLineDraft())
+                    }
+                    Text(linesTotal(current.totalCents().dollars))
+                        .font(.appHeadline)
+                        .foregroundStyle(Color.forestPrimary)
+                }
+                Section {
+                    MaintenancePendingPhotos(images: $photos)
+                } header: {
+                    Text("maintenance.photos")
+                }
+                if MaintenanceRollover.repeats(task) {
+                    Section {
+                        Toggle("maintenance.done.scheduleNext", isOn: $draft.scheduleNext)
+                            .tint(Color.forestPrimary)
+                        if draft.scheduleNext, let next = nextLine {
+                            Text(next)
+                                .font(.appCaption)
+                                .foregroundStyle(Color.forestTextSecondary)
+                        }
+                    }
+                }
+                if let errorKey {
+                    Text(LocalizedStringKey(errorKey))
+                        .font(.appCaption)
+                        .foregroundStyle(Color.forestError)
+                }
+            }
+            .navigationTitle("maintenance.done.title")
+            .navigationBarTitleDisplayMode(.inline)
+            .onAppear(perform: load)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("action.cancel") { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("action.save") { save() }
+                        .disabled(isSaving)
+                }
+            }
+        }
+    }
+
+    /// "Next: 442,150 mi · Jun 9, 2027"
+    private var nextLine: String? {
+        let preview = MaintenanceRollover.next(
+            after: task,
+            doneDate: current.doneDate,
+            odometer: current.parsedOdometer(),
+            nowMillis: 0,
+            calendar: calendar
+        )
+        var parts: [String] = []
+        if let step = preview.intervalMiles, step > 0, let base = current.parsedOdometer() {
+            parts.append(format.distance(base + step))
+        }
+        if (preview.repeatIntervalDays ?? 0) > 0, let due = preview.dueDate {
+            parts.append(format.date(due))
+        }
+        guard !parts.isEmpty else { return nil }
+        return String(localized: "maintenance.done.next \(parts.joined(separator: " · "))")
+    }
+
+    private func warningKey(_ warning: MaintenanceDoneDraft.Warning) -> LocalizedStringKey {
+        switch warning {
+        case .belowPrevious: return "maintenance.done.warning.below"
+        case .farFromEstimate: return "maintenance.done.warning.far"
+        }
+    }
+
+    private func load() {
+        guard !loaded else { return }
+        loaded = true
+        let today = MaintenanceMileage.isoDay(Date(), calendar: calendar)
+        draft = MaintenanceDoneDraft(task: task, today: today, estimate: estimate)
+        if let estimate { odometer = format.fieldText(Double(estimate)) }
+    }
+
+    private func save() {
+        guard !isSaving else { return }
+        isSaving = true
+        defer { isSaving = false }
+        let form = current
+        if let failure = form.validationError(task: task) {
+            errorKey = failure.catalogKey(system: system)
+            return
+        }
+        let now = Int64(Date().timeIntervalSince1970 * 1000)
+        guard let outcome = form.apply(to: task, nowMillis: now, calendar: calendar) else {
+            errorKey = "maintenance.error.save"
+            return
+        }
+        do {
+            try onSave(outcome, MaintenancePendingPhotos.jpegs(photos))
+            FeedbackManager.play(.navSelect)
+            dismiss()
+        } catch {
+            errorKey = "maintenance.error.save"
+        }
+    }
+}
+
+/// "Update odometer": the truck's real reading. Later estimates start from it.
+struct MaintenanceOdometerSheet: View {
+    var estimate: Int64?
+    var onSave: (OdometerCalibration) -> Void
+
+    @Environment(\.dismiss) private var dismiss
+    @Environment(AppState.self) private var appState
+
+    @State private var text = ""
+    @State private var invalid = false
+
+    private var format: MaintenanceFormat {
+        MaintenanceFormat(appState.settings)
+    }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    SoftTextField(
+                        title: UnitCopy.maintenanceOdometer(appState.settings.measurementSystem),
+                        text: $text,
+                        keyboard: .numberPad
+                    )
+                    if let estimate {
+                        Text(String(localized: "maintenance.done.estimate \(format.distance(Double(estimate)))"))
+                            .font(.appCaption)
+                            .foregroundStyle(Color.forestTextSecondary)
+                    }
+                    if invalid {
+                        Text(LocalizedStringKey(UnitCopy.maintenanceOdometerError(appState.settings.measurementSystem)))
+                            .font(.appCaption)
+                            .foregroundStyle(Color.forestError)
+                    }
+                } footer: {
+                    Text("maintenance.odometer.footer")
+                }
+            }
+            .navigationTitle("maintenance.odometer.update")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("action.cancel") { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("action.save") { save() }
+                }
+            }
+        }
+    }
+
+    private func save() {
+        let now = Int64(Date().timeIntervalSince1970 * 1000)
+        guard let calibration = MaintenanceOdometer.calibration(text: format.storageText(text), nowMillis: now) else {
+            invalid = true
+            return
+        }
+        onSave(calibration)
+        dismiss()
     }
 }
 
@@ -245,134 +622,28 @@ extension MaintenanceTaskDraft.Failure {
         case .invalidOdometer:
             return UnitCopy.maintenanceOdometerError(system)
         case .invalidDueDate: return "maintenance.error.due"
+        case .invalidRepeatDays: return "maintenance.error.repeatDays"
         }
     }
 }
 
 extension MaintenanceArchiveDraft.Failure {
-    var catalogKey: String {
+    func catalogKey(system: MeasurementSystem) -> String {
         switch self {
         case .emptyLines: return "maintenance.error.lines"
         case .emptyDescription: return "maintenance.error.description"
         case .invalidAmount: return "maintenance.error.amount"
+        case .invalidOdometer: return UnitCopy.maintenanceOdometerError(system)
         }
     }
 }
 
-struct ReceiptViewer: View {
-    var relativePath: String
-    var store: MediaStore
-    @Environment(\.dismiss) private var dismiss
-
-    var body: some View {
-        NavigationStack {
-            Group {
-                if let image = store.receiptImage(relativePath: relativePath) {
-                    Image(uiImage: image)
-                        .resizable()
-                        .scaledToFit()
-                        .accessibilityLabel("maintenance.receipt.photo")
-                } else {
-                    Text("maintenance.error.save")
-                }
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .forestBackground()
-            .navigationTitle("maintenance.receipt.photo")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("action.cancel") { dismiss() }
-                }
-            }
-        }
-    }
-}
-
-struct ReceiptCameraSheet: View {
-    var onImage: (UIImage) -> Void
-    @Environment(\.dismiss) private var dismiss
-    @State private var captureID = 0
-
-    var body: some View {
-        NavigationStack {
-            ZStack {
-                if CameraPreviewController.isCameraAvailable {
-                    CameraCaptureController(
-                        flash: .off,
-                        captureID: captureID,
-                        onImage: { image in
-                            onImage(image)
-                            dismiss()
-                        },
-                        onFailure: {}
-                    )
-                    .ignoresSafeArea()
-                } else {
-                    Text("camera.unavailable")
-                        .foregroundStyle(Color.forestTextSecondary)
-                }
-            }
-            .forestBackground()
-            .navigationTitle("maintenance.camera")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("action.cancel") { dismiss() }
-                }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button {
-                        captureID += 1
-                    } label: {
-                        Image(systemName: "record.circle")
-                    }
-                    .disabled(!CameraPreviewController.isCameraAvailable)
-                }
-            }
-        }
-    }
-}
-
-struct ReceiptLibraryPicker: UIViewControllerRepresentable {
-    var onImage: (Data, UIImage) -> Void
-    @Environment(\.dismiss) private var dismiss
-
-    func makeUIViewController(context: Context) -> UIImagePickerController {
-        let picker = UIImagePickerController()
-        picker.sourceType = .photoLibrary
-        picker.delegate = context.coordinator
-        return picker
-    }
-
-    func updateUIViewController(_ uiViewController: UIImagePickerController, context: Context) {}
-
-    func makeCoordinator() -> Coordinator {
-        Coordinator(onImage: onImage, dismiss: dismiss)
-    }
-
-    final class Coordinator: NSObject, UIImagePickerControllerDelegate, UINavigationControllerDelegate {
-        var onImage: (Data, UIImage) -> Void
-        var dismiss: DismissAction
-
-        init(onImage: @escaping (Data, UIImage) -> Void, dismiss: DismissAction) {
-            self.onImage = onImage
-            self.dismiss = dismiss
-        }
-
-        func imagePickerController(
-            _ picker: UIImagePickerController,
-            didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey: Any]
-        ) {
-            let image = (info[.originalImage] as? UIImage) ?? UIImage()
-            let data = (info[.imageURL] as? URL).flatMap { try? Data(contentsOf: $0) }
-                ?? image.jpegData(compressionQuality: 0.92)
-                ?? Data()
-            onImage(data, image)
-            dismiss()
-        }
-
-        func imagePickerControllerDidCancel(_ picker: UIImagePickerController) {
-            dismiss()
+extension MaintenanceDoneDraft.Failure {
+    func catalogKey(system: MeasurementSystem) -> String {
+        switch self {
+        case .invalidOdometer, .missingOdometer: return UnitCopy.maintenanceOdometerError(system)
+        case .invalidAmount: return "maintenance.error.amount"
+        case .emptyDescription: return "maintenance.error.description"
         }
     }
 }

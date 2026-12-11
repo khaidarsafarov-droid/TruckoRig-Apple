@@ -1,264 +1,542 @@
+import ImageIO
 import SwiftUI
 import UIKit
 
-/// Parking, scales, wash and other costs, with an optional receipt photo and a CSV share.
+/// Other expenses: period pills, "My cost" hero, category chips, search, receipt cards,
+/// soft delete with Undo, and a share menu (text free; CSV and receipts ZIP with Premium).
 struct MiscExpenseListView: View {
 
     @Environment(AppState.self) private var appState
+
+    @State private var period: ExpensePeriod = .month
+    @State private var step = 0
+    @State private var category: ExpenseCategory?
+    @State private var pendingOnly = false
+    @State private var search = ""
     @State private var editing: MiscExpense?
     @State private var isAdding = false
     @State private var pendingDelete: MiscExpense?
-    @State private var exportURL: ExportedBackup?
-    @State private var statusMessage: String?
+    @State private var viewer: ExpenseReceiptItem?
+    @State private var shareFile: ExportedBackup?
+    @State private var shareText: ExpenseShareText?
+    @State private var paywallEntry: PaywallEntry?
+    @State private var errorMessage: String?
+    @State private var isExporting = false
+    private var undo: ExpenseUndoController { ExpenseUndoController.shared }
 
-    private var expenses: [MiscExpense] { appState.catalog.expenses }
-    private var total: Double { expenses.reduce(0) { $0 + $1.amount } }
+    private var today: FinanceDate { FinanceDate.of(date: Date()) }
+    private var weekStart: FinanceWeekStart { appState.settings.weekStart.financeWeekStart }
+
+    /// Everything not waiting on an Undo toast.
+    private var allExpenses: [MiscExpense] {
+        let hidden = undo.hiddenIDs
+        return appState.catalog.expenses.filter { !hidden.contains($0.id) }
+    }
+
+    private var loadRefs: [UUID: String] {
+        Dictionary(appState.catalog.loads.map { ($0.id, $0.tripId) }, uniquingKeysWith: { first, _ in first })
+    }
+
+    private func periodWindow(_ expenses: [MiscExpense]) -> FinanceWindow {
+        let dates = expenses.map(\.financeDate)
+        return FinanceMetrics.window(
+            kind: period.kind,
+            anchor: today,
+            step: step,
+            weekStart: weekStart,
+            earliest: dates.min(),
+            latest: dates.max()
+        )
+    }
 
     var body: some View {
+        let expenses = allExpenses
+        let window = periodWindow(expenses)
+        let inPeriod = period == .all ? expenses : expenses.filter { window.contains($0.financeDate) }
+        let refs = loadRefs
+        let filter = ExpenseListFilter(
+            window: nil,
+            category: category,
+            pendingOnly: pendingOnly,
+            search: search
+        )
+        let rows = inPeriod.filter { filter.matches(filterRow($0, refs: refs)) }
+        let summary = FinanceMetrics.expenseSummary(inPeriod.map(FinanceRecordsBuilder.financeExpense), nil)
+        let title = ExpenseFormat.title(period, window: window, today: today)
+
         List {
-            Section {
-                Text("expense.hint")
-                    .font(.appCaption)
-                    .foregroundStyle(Color.forestTextSecondary)
-                Text("expense.total \(Formatters.moneyPrecise(total))")
-                    .font(.appHeadline)
-                    .accessibilityIdentifier("qa.expense.total")
-            }
-            .listRowBackground(Color.clear)
-
-            ForEach(expenses) { expense in
-                Button { editing = expense } label: { row(expense) }
-                    .buttonStyle(.borderless)
-                    .accessibilityIdentifier("qa.expense.row")
-                    .listRowBackground(Color.forestCard)
-                    .swipeActions {
-                        Button(role: .destructive) { pendingDelete = expense } label: {
-                            Label("action.delete", systemImage: "trash")
-                        }
-                    }
-            }
-
             if expenses.isEmpty {
                 EmptyStateView(
                     systemImage: "receipt",
                     title: "expense.empty.title",
                     message: "expense.empty.message",
                     actionTitle: "expense.add",
-                    action: { isAdding = true },
-                    actionIdentifier: "qa.expense.add"
+                    action: { isAdding = true }
                 )
                 .listRowBackground(Color.clear)
+            } else {
+                Section {
+                    periodBar(title: title)
+                }
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets())
+
+                Section {
+                    ExpenseHeroCard(title: title, summary: summary, pendingOnly: $pendingOnly)
+                }
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets())
+
+                Section {
+                    categoryChips
+                }
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets())
+
+                if rows.isEmpty {
+                    VStack(spacing: Spacing.tight) {
+                        Text("expense.empty.period \(title)")
+                            .font(.appCallout)
+                            .foregroundStyle(Color.forestTextSecondary)
+                        if filter.narrowsList {
+                            Button("expense.filter.clear") { clearFilters() }
+                                .buttonStyle(.softSecondary)
+                        }
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, Spacing.section)
+                    .listRowBackground(Color.clear)
+                }
+
+                ForEach(rows) { expense in
+                    Button { editing = expense } label: {
+                        ExpenseCard(
+                            expense: expense,
+                            loadRef: expense.loadId.flatMap { refs[$0] },
+                            receiptURL: media.resolveReceipt(expense.receiptFileName),
+                            onOpenReceipt: { url in viewer = ExpenseReceiptItem(url: url) }
+                        )
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("expenseRow")
+                    .listRowBackground(Color.forestCard)
+                    .swipeActions(edge: .trailing) {
+                        Button(role: .destructive) { pendingDelete = expense } label: {
+                            Label("action.delete", systemImage: "trash")
+                        }
+                    }
+                }
             }
         }
         .listStyle(.insetGrouped)
         .scrollContentBackground(.hidden)
         .forestBackground()
+        .searchable(text: $search, prompt: Text("expense.search"))
+        .safeAreaInset(edge: .bottom) { bottomBar }
         .navigationTitle("screen.expenses")
         .toolbar {
-            ToolbarItem(placement: .topBarLeading) {
-                Button { share() } label: {
-                    Label("expense.send", systemImage: "square.and.arrow.up")
-                }
-                .accessibilityLabel("expense.send")
-            }
             ToolbarItem(placement: .topBarTrailing) {
-                Button { isAdding = true } label: {
-                    Label("expense.add", systemImage: "plus")
-                }
-                .accessibilityLabel("expense.add")
-                .accessibilityIdentifier("qa.expense.add")
+                shareMenu(rows: inPeriod, summary: summary, window: window, title: title)
             }
         }
+        .overlay {
+            if isExporting { LoadingOverlay() }
+        }
         .sheet(isPresented: $isAdding) { MiscExpenseEditor(expense: nil) }
-        .sheet(item: $editing) { expense in MiscExpenseEditor(expense: expense) }
-        .sheet(item: $exportURL) { export in ShareSheet(items: [export.url]) }
+        .sheet(item: $editing) { expense in
+            MiscExpenseEditor(expense: expense, onDelete: { softDelete($0) })
+        }
+        .sheet(item: $viewer) { item in ExpenseReceiptViewer(item: item) }
+        .sheet(item: $shareFile) { file in ShareSheet(items: [file.url]) }
+        .sheet(item: $shareText) { text in ShareSheet(items: [text.text]) }
+        .sheet(item: $paywallEntry) { entry in
+            PremiumPaywallSheet(entry: entry, onClose: { paywallEntry = nil })
+        }
         .confirmationDialog(
             "expense.delete.title",
             isPresented: .isPresented($pendingDelete),
-            titleVisibility: .visible
-        ) {
-            Button("action.delete", role: .destructive) { deletePending() }
+            titleVisibility: .visible,
+            presenting: pendingDelete
+        ) { expense in
+            Button("action.delete", role: .destructive) { softDelete(expense) }
             Button("action.cancel", role: .cancel) {}
-        } message: {
+        } message: { _ in
             Text("expense.delete.message")
         }
         .alert(
             "error.title",
-            isPresented: .isPresented($statusMessage),
+            isPresented: .isPresented($errorMessage),
             actions: { Button("action.ok") {} },
-            message: { Text(statusMessage ?? "") }
+            message: { Text(errorMessage ?? "") }
         )
     }
 
-    private func row(_ expense: MiscExpense) -> some View {
-        HStack {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(expense.expenseDescription)
-                    .font(.appBodyMedium)
-                    .foregroundStyle(Color.forestText)
-                Text(DateUtils.mediumDate(expense.date))
-                    .font(.appCaption)
-                    .foregroundStyle(Color.forestTextSecondary)
-                if expense.receiptFileName != nil {
-                    Label("expense.receipt.attached", systemImage: "paperclip")
-                        .font(.appCaption)
-                        .foregroundStyle(Color.forestTextSecondary)
+    private var media: MediaStore { MediaStore(scope: appState.persistence.scope) }
+
+    private func filterRow(_ expense: MiscExpense, refs: [UUID: String]) -> ExpenseListFilter.Row {
+        ExpenseListFilter.Row(
+            date: expense.financeDate,
+            category: expense.category,
+            reimbStatus: expense.reimbStatus,
+            description: expense.expenseDescription,
+            categoryLabel: ExpenseFormat.label(expense.category),
+            loadRef: expense.loadId.flatMap { refs[$0] },
+            amountCents: expense.amountCents
+        )
+    }
+
+    // MARK: - Period bar and chips
+
+    private func periodBar(title: String) -> some View {
+        VStack(spacing: Spacing.tight) {
+            Picker("expense.period", selection: $period) {
+                ForEach(ExpensePeriod.allCases) { item in
+                    Text(item.label).tag(item)
                 }
             }
-            Spacer()
-            Text(Formatters.moneyPrecise(expense.amount))
-                .font(.appNumber)
+            .pickerStyle(.segmented)
+            .onChange(of: period) { step = 0 }
+
+            if period != .all {
+                HStack {
+                    Button { step -= 1 } label: {
+                        Image(systemName: "chevron.left").frame(width: 44, height: 44)
+                    }
+                    .accessibilityLabel("expense.period.previous")
+                    Spacer()
+                    Text(title)
+                        .font(.appBodyMedium)
+                        .foregroundStyle(Color.forestText)
+                    Spacer()
+                    Button { step += 1 } label: {
+                        Image(systemName: "chevron.right").frame(width: 44, height: 44)
+                    }
+                    .disabled(step >= 0)
+                    .accessibilityLabel("expense.period.next")
+                }
                 .foregroundStyle(Color.forestPrimary)
+            }
+        }
+        .padding(.vertical, 4)
+    }
+
+    private var categoryChips: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: Spacing.tight) {
+                chip(Text("expense.filter.all"), symbol: nil, selected: category == nil) { category = nil }
+                ForEach(ExpenseCategory.allCases, id: \.self) { item in
+                    let selected = category == item
+                    chip(Text(ExpenseFormat.label(item)), symbol: ExpenseFormat.symbol(item), selected: selected) {
+                        category = category == item ? nil : item
+                    }
+                }
+            }
+            .padding(.vertical, 4)
         }
     }
 
-    private func share() {
-        guard !expenses.isEmpty else {
-            statusMessage = String(localized: "expense.send.empty")
+    private func chip(_ text: Text, symbol: String?, selected: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 4) {
+                if let symbol { Image(systemName: symbol).accessibilityHidden(true) }
+                text
+            }
+            .font(.appCaptionMedium)
+            .foregroundStyle(selected ? Color.forestOnPrimary : Color.forestText)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 8)
+            .background(selected ? AnyShapeStyle(Color.forestPrimary) : AnyShapeStyle(Color.forestCard), in: Capsule())
+            .overlay(Capsule().stroke(Color.forestPrimary.opacity(selected ? 0 : 0.35), lineWidth: 1))
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+
+    private func clearFilters() {
+        category = nil
+        pendingOnly = false
+        search = ""
+    }
+
+    // MARK: - Bottom bar
+
+    private var bottomBar: some View {
+        VStack(spacing: Spacing.tight) {
+            if undo.pending != nil {
+                HStack {
+                    Text("expense.deleted")
+                        .font(.appBodyMedium)
+                        .foregroundStyle(Color.forestText)
+                    Spacer()
+                    Button("expense.undo") { undo.undo() }
+                        .font(.appBodyMedium)
+                        .foregroundStyle(Color.forestPrimary)
+                        .accessibilityIdentifier("expensesUndo")
+                }
+                .padding(.horizontal, Spacing.standard)
+                .padding(.vertical, 12)
+                .background(
+                    Color.forestCard,
+                    in: RoundedRectangle(cornerRadius: Spacing.cardRadius, style: .continuous)
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: Spacing.cardRadius, style: .continuous)
+                        .stroke(Color.forestSeparator, lineWidth: 1)
+                )
+                .shadow(color: .black.opacity(0.25), radius: 8, y: 4)
+                .transition(.move(edge: .bottom).combined(with: .opacity))
+            }
+            HStack {
+                Spacer()
+                Button { isAdding = true } label: {
+                    Image(systemName: "plus")
+                        .font(.system(size: 24, weight: .semibold))
+                        .foregroundStyle(Color.goldOnGold)
+                        .frame(width: 60, height: 60)
+                        .background(
+                            LinearGradient(
+                                colors: [Color.goldStart, Color.goldEnd],
+                                startPoint: .topLeading,
+                                endPoint: .bottomTrailing
+                            ),
+                            in: Circle()
+                        )
+                        .shadow(color: .black.opacity(0.3), radius: 8, y: 4)
+                }
+                .accessibilityLabel("expense.add")
+                .accessibilityIdentifier("expensesAdd")
+            }
+        }
+        .padding(.horizontal, Spacing.standard)
+        .padding(.bottom, Spacing.tight)
+    }
+
+    // MARK: - Share
+
+    private func shareMenu(
+        rows: [MiscExpense], summary: ExpenseSummary, window: FinanceWindow, title: String
+    ) -> some View {
+        let premium = appState.premium.isActive
+        return Menu {
+            Button {
+                let csv = ExpenseExport.csvRows(rows, loadRefs: loadRefs)
+                shareText = ExpenseShareText(text: ExpenseExport.summaryText(title: title, summary: summary, rows: csv))
+            } label: {
+                Label("expense.share.text", systemImage: "text.alignleft")
+            }
+            Button { exportFile(rows: rows, window: window, zip: false) } label: {
+                Label("expense.share.csv", systemImage: premium ? "tablecells" : "lock.fill")
+            }
+            .accessibilityIdentifier("expensesShareCsv")
+            Button { exportFile(rows: rows, window: window, zip: true) } label: {
+                Label("expense.share.zip", systemImage: premium ? "doc.zipper" : "lock.fill")
+            }
+        } label: {
+            Label("expense.share", systemImage: "square.and.arrow.up")
+        }
+        .disabled(rows.isEmpty)
+        .accessibilityLabel("expense.share")
+        .accessibilityIdentifier("expensesShare")
+    }
+
+    private func exportFile(rows: [MiscExpense], window: FinanceWindow, zip: Bool) {
+        guard appState.premium.isActive else {
+            paywallEntry = .export
             return
         }
-        let rows = expenses.map { expense in
-            (
-                date: iso(expense.date),
-                description: expense.expenseDescription,
-                amount: expense.amount,
-                receipt: expense.receiptFileName == nil ? "" : "yes"
-            )
+        let csvRows = ExpenseExport.csvRows(rows, loadRefs: loadRefs)
+        let name = ExpenseRecordRules.csvFileName(kind: period.kind, window: window, today: today)
+        var receiptURLs: [Int: URL] = [:]
+        if zip {
+            let store = media
+            for (index, expense) in rows.enumerated() {
+                if let url = store.resolveReceipt(expense.receiptFileName) { receiptURLs[index] = url }
+            }
         }
-        let csv = MiscExpenseFields.csv(rows: rows)
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent("truckorig-expenses.csv")
-        do {
-            try csv.write(to: url, atomically: true, encoding: .utf8)
-            exportURL = ExportedBackup(url: url)
-        } catch {
-            statusMessage = error.localizedDescription
+        isExporting = true
+        Task {
+            let result = await Task.detached(priority: .userInitiated) { () -> Result<URL, Error> in
+                Result {
+                    if zip {
+                        return try ExpenseExport.writeZIP(rows: csvRows, receiptURLs: receiptURLs, csvName: name)
+                    }
+                    return try ExpenseExport.writeCSV(rows: csvRows, fileName: name)
+                }
+            }.value
+            isExporting = false
+            switch result {
+            case .success(let url): shareFile = ExportedBackup(url: url)
+            case .failure(let error): errorMessage = error.localizedDescription
+            }
         }
     }
 
-    private func deletePending() {
-        guard let expense = pendingDelete else { return }
-        pendingDelete = nil
-        do { try appState.financeRepository().delete(expense) } catch { statusMessage = error.localizedDescription }
-    }
+    // MARK: - Delete
 
-    private func iso(_ date: Date) -> String {
-        let parts = Calendar.current.dateComponents([.year, .month, .day], from: date)
-        return String(format: "%04d-%02d-%02d", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)
+    private func softDelete(_ expense: MiscExpense) {
+        let repository = appState.financeRepository()
+        let store = media
+        let catalog = appState.catalog
+        undo.start(expense.id) {
+            do {
+                try repository.delete(expense)
+            } catch {
+                return
+            }
+            let name = expense.receiptFileName
+            let shared = catalog.expenses.contains { $0.id != expense.id && $0.receiptFileName == name }
+            if !shared { store.deleteReceipt(named: name) }
+        }
     }
 }
 
-struct MiscExpenseEditor: View {
-    let expense: MiscExpense?
+struct ExpenseShareText: Identifiable {
+    let text: String
+    var id: String { text }
+}
 
-    @Environment(AppState.self) private var appState
-    @Environment(\.dismiss) private var dismiss
-
-    @State private var amount: Double
-    @State private var descriptionText: String
-    @State private var date: Date
-    @State private var receiptFileName: String?
-    @State private var pendingImage: UIImage?
-    @State private var errorMessage: String?
-    @State private var isSaving = false
-
-    init(expense: MiscExpense?, photo: UIImage? = nil) {
-        self.expense = expense
-        _amount = State(initialValue: expense?.amount ?? 0)
-        _descriptionText = State(initialValue: expense?.expenseDescription ?? "")
-        _date = State(initialValue: expense?.date ?? Date())
-        _receiptFileName = State(initialValue: expense?.receiptFileName)
-        _pendingImage = State(initialValue: photo)
-    }
+/// "My cost" for the period in gold, total logged and entry count, and the amber pending pill.
+struct ExpenseHeroCard: View {
+    let title: String
+    let summary: ExpenseSummary
+    @Binding var pendingOnly: Bool
 
     var body: some View {
-        NavigationStack {
-            Form {
-                SoftNumberField(title: "expense.amount", value: $amount, fieldID: "qa.expense.amount")
-                SoftTextField(
-                    title: "expense.description",
-                    text: $descriptionText,
-                    placeholder: "expense.description.hint",
-                    fieldID: "qa.expense.description"
-                )
-                DatePicker("expense.date", selection: $date, displayedComponents: .date)
-                Section("expense.receipt") {
-                    Text("expense.receipt.hint")
+        VStack(alignment: .leading, spacing: Spacing.tight) {
+            Text("expense.hero.myCostFor \(title)")
+                .font(.appCallout)
+                .foregroundStyle(Color.forestTextSecondary)
+            Text(ExpenseFormat.money(summary.myCostCents))
+                .font(.appNumberLarge)
+                .foregroundStyle(Color.forestPrimary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+            Text("expense.hero.total \(ExpenseFormat.money(summary.totalLoggedCents)) \(summary.entryCount)")
+                .font(.appCaption)
+                .foregroundStyle(Color.forestTextSecondary)
+            if summary.pendingCents > 0 {
+                Button { pendingOnly.toggle() } label: {
+                    Label {
+                        Text("expense.hero.pending \(ExpenseFormat.money(summary.pendingCents))")
+                    } icon: {
+                        Image(systemName: pendingOnly ? "checkmark.circle.fill" : "clock")
+                    }
+                    .font(.appCaptionMedium)
+                    .foregroundStyle(Color.forestWarning)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 5)
+                    .background(Color.forestWarning.opacity(pendingOnly ? 0.28 : 0.14), in: Capsule())
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(pendingOnly ? .isSelected : [])
+            }
+        }
+        .padding(Spacing.standard)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color.forestCard, in: RoundedRectangle(cornerRadius: Spacing.cardLargeRadius, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: Spacing.cardLargeRadius, style: .continuous)
+                .stroke(Color.forestPrimary.opacity(0.6), lineWidth: 1)
+        )
+    }
+}
+
+/// One expense: date and category, amount, description, load pill, status chip and receipt thumb.
+struct ExpenseCard: View {
+    let expense: MiscExpense
+    let loadRef: String?
+    let receiptURL: URL?
+    let onOpenReceipt: (URL) -> Void
+
+    var body: some View {
+        HStack(alignment: .top, spacing: Spacing.tight) {
+            Image(systemName: ExpenseFormat.symbol(expense.category))
+                .font(.system(size: 18))
+                .foregroundStyle(Color.forestPrimary)
+                .frame(width: 32, height: 32)
+                .background(Color.forestPrimary.opacity(0.12), in: Circle())
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(alignment: .firstTextBaseline) {
+                    Text(ExpenseFormat.shortDate(expense.financeDate) + " · " + ExpenseFormat.label(expense.category))
                         .font(.appCaption)
                         .foregroundStyle(Color.forestTextSecondary)
-                    ReceiptCaptureButtons { image in
-                        pendingImage = image
-                        receiptFileName = receiptFileName ?? "pending"
-                    }
-                    if pendingImage != nil || receiptFileName != nil {
-                        Label("expense.receipt.attached", systemImage: "checkmark.circle")
-                        Button("expense.receipt.remove", role: .destructive) {
-                            pendingImage = nil
-                            receiptFileName = nil
-                        }
-                    }
+                        .lineLimit(1)
+                    Spacer()
+                    Text(ExpenseFormat.money(expense.amountCents))
+                        .font(.appNumber)
+                        .foregroundStyle(expense.isOutOfPocket ? Color.forestPrimary : Color.forestTextSecondary)
                 }
-                if let errorMessage {
-                    Text(errorMessage).font(.appCaption).foregroundStyle(Color.forestError)
+                if !expense.expenseDescription.isEmpty {
+                    Text(expense.expenseDescription)
+                        .font(.appBodyMedium)
+                        .foregroundStyle(Color.forestText)
+                        .lineLimit(2)
+                }
+                HStack(spacing: 6) {
+                    if let loadRef {
+                        pill(Text(loadRef), symbol: "shippingbox", tint: .forestPrimary)
+                    }
+                    if expense.reimbStatus != .none {
+                        pill(
+                            Text(ExpenseFormat.status(expense.reimbStatus)),
+                            symbol: expense.reimbStatus == .pending ? "clock" : "checkmark.circle",
+                            tint: ExpenseFormat.statusTint(expense.reimbStatus)
+                        )
+                    }
+                    if expense.receiptFileName != nil && receiptURL == nil {
+                        pill(Text("expense.receipt.missing"), symbol: "exclamationmark.triangle", tint: .forestWarning)
+                    }
                 }
             }
-            .navigationTitle(expense == nil ? "expense.add" : "expense.edit")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("action.save") { save() }
-                        .disabled(isSaving)
-                        .accessibilityIdentifier("qa.form.save")
+            if let receiptURL {
+                Button { onOpenReceipt(receiptURL) } label: {
+                    ExpenseReceiptThumb(url: receiptURL)
                 }
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("action.cancel") { dismiss() }
-                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("expense.receipt.open")
             }
         }
+        .padding(.vertical, 4)
+        .contentShape(Rectangle())
     }
 
-    private func save() {
-        guard !isSaving else { return }
-        isSaving = true
-        defer { isSaving = false }
-        let iso = {
-            let parts = Calendar.current.dateComponents([.year, .month, .day], from: date)
-            return String(format: "%04d-%02d-%02d", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)
-        }()
-        if let failure = MiscExpenseFields.validate(
-            amountText: String(amount),
-            description: descriptionText,
-            dateISO: iso
-        ) {
-            switch failure {
-            case .amount: errorMessage = String(localized: "expense.error.amount")
-            case .description: errorMessage = String(localized: "expense.error.description")
-            case .date: errorMessage = String(localized: "expense.error.date")
-            }
-            return
-        }
-        let fileName = storedReceiptName()
-        do {
-            let repository = appState.financeRepository()
-            if let expense {
-                try repository.update(
-                    expense, amount: amount, description: descriptionText, date: date, receiptFileName: fileName
-                )
+    private func pill(_ text: Text, symbol: String, tint: Color) -> some View {
+        Label { text.lineLimit(1) } icon: { Image(systemName: symbol) }
+            .font(.appCaptionMedium)
+            .foregroundStyle(tint)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 3)
+            .background(tint.opacity(0.14), in: Capsule())
+    }
+}
+
+/// Small receipt preview decoded without loading the full image.
+struct ExpenseReceiptThumb: View {
+    let url: URL
+    var size: CGFloat = 52
+
+    var body: some View {
+        Group {
+            if let image = Self.thumbnail(url, maxPixel: size * 3) {
+                Image(uiImage: image).resizable().scaledToFill()
             } else {
-                try repository.addExpense(
-                    amount: amount, description: descriptionText, date: date, receiptFileName: fileName
-                )
+                Image(systemName: "photo").foregroundStyle(Color.forestTextSecondary)
             }
-            dismiss()
-        } catch {
-            errorMessage = error.localizedDescription
         }
+        .frame(width: size, height: size)
+        .clipShape(RoundedRectangle(cornerRadius: Spacing.chipRadius, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: Spacing.chipRadius).stroke(Color.forestSeparator))
     }
 
-    private func storedReceiptName() -> String? {
-        if let pendingImage {
-            let store = MediaStore(scope: appState.persistence.scope)
-            return try? store.saveJPEG(pendingImage)
-        }
-        return receiptFileName == "pending" ? nil : receiptFileName
+    static func thumbnail(_ url: URL, maxPixel: CGFloat) -> UIImage? {
+        guard let source = CGImageSourceCreateWithURL(url as CFURL, nil) else { return nil }
+        let options: [CFString: Any] = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceThumbnailMaxPixelSize: maxPixel,
+        ]
+        guard let image = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary) else { return nil }
+        return UIImage(cgImage: image)
     }
 }
