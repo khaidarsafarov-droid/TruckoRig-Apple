@@ -93,7 +93,7 @@ enum MaintenanceAlertPoster {
         #endif
     }
 
-    private static func mileageLoads(_ appState: AppState, week: TruckingWeek) -> [MaintenanceMileage.LoadInput] {
+    static func mileageLoads(_ appState: AppState, week: TruckingWeek) -> [MaintenanceMileage.LoadInput] {
         appState.catalog.loads.map { load in
             MaintenanceMileage.LoadInput(
                 tripId: load.tripId,
