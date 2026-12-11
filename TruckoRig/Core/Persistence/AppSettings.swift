@@ -51,6 +51,7 @@ final class AppSettings {
         self.smartNotificationLastRun = lastRun > 0 ? Date(timeIntervalSince1970: lastRun) : nil
         self.missingNotifiedWeek = Self.read(defaults, scope, .missingNotifiedWeek, default: "")
         self.paycheckOffDutyWeeks = Self.read(defaults, scope, .paycheckOffDutyWeeks, default: [String]())
+        self.odometerCalibration = Self.readCalibration(defaults, scope)
         self.onboardingComplete = Self.read(defaults, scope, .onboardingComplete, default: false)
         self.appLockEnabled = Self.read(defaults, scope, .appLockEnabled, default: false)
         if UITestLaunch.isEnabled {
@@ -124,6 +125,20 @@ final class AppSettings {
     /// Week-start days (`yyyy-MM-dd`) marked "Off duty" on the paycheck screen. Sorted, unique.
     var paycheckOffDutyWeeks: [String] {
         didSet { write(.paycheckOffDutyWeeks, paycheckOffDutyWeeks) }
+    }
+    /// ТО "Update odometer": the truck's real reading and when it was typed.
+    var odometerCalibration: OdometerCalibration? {
+        didSet {
+            let valueKey = Self.storageKey(scope, .odometerCalibrationValue)
+            let atKey = Self.storageKey(scope, .odometerCalibrationAt)
+            if let odometerCalibration {
+                defaults.set(odometerCalibration.value, forKey: valueKey)
+                defaults.set(odometerCalibration.at, forKey: atKey)
+            } else {
+                defaults.removeObject(forKey: valueKey)
+                defaults.removeObject(forKey: atKey)
+            }
+        }
     }
 
     // MARK: - Derived
@@ -205,6 +220,7 @@ final class AppSettings {
         smartNotificationLastRun = nil
         missingNotifiedWeek = ""
         paycheckOffDutyWeeks = []
+        odometerCalibration = nil
         onboardingComplete = false
     }
 
@@ -230,6 +246,8 @@ final class AppSettings {
         case smartNotificationLastRun
         case missingNotifiedWeek
         case paycheckOffDutyWeeks = "paycheck_off_duty_weeks"
+        case odometerCalibrationValue = "odometer_calibration_value"
+        case odometerCalibrationAt = "odometer_calibration_at"
         case onboardingComplete
         case appLockEnabled = "app_lock_enabled"
     }
@@ -244,6 +262,14 @@ final class AppSettings {
 
     private static func read<T>(_ defaults: UserDefaults, _ scope: AccountScope, _ key: Key, default fallback: T) -> T {
         defaults.object(forKey: storageKey(scope, key)) as? T ?? fallback
+    }
+
+    private static func readCalibration(_ defaults: UserDefaults, _ scope: AccountScope) -> OdometerCalibration? {
+        let stored = defaults.object(forKey: storageKey(scope, .odometerCalibrationValue)) as? NSNumber
+        guard let value = stored?.int64Value, value > 0
+        else { return nil }
+        let at = (defaults.object(forKey: storageKey(scope, .odometerCalibrationAt)) as? NSNumber)?.int64Value ?? 0
+        return OdometerCalibration(value: value, at: at)
     }
 
     private static func readThemeMode(_ defaults: UserDefaults, _ scope: AccountScope) -> AppThemeMode {

@@ -15,6 +15,8 @@ struct BackupJournalPlan {
     var pendingSettings: BackupAppSettings?
     /// Applied with the settings. `nil`: the file has no list and the phone keeps its own.
     var pendingOffDutyWeeks: [String]? = nil
+    /// Applied with the settings. `nil`: the file has none and the phone keeps its own.
+    var pendingOdometerCalibration: BackupOdometerCalibration? = nil
     var identityBook: BackupIdentityBook = BackupIdentityBook()
 }
 
@@ -75,7 +77,10 @@ enum BackupJournalMapper {
             perDiemOverrides: graph.perDiemOverrides.map {
                 BackupPerDiemOverride(date: $0.isoDate, included: $0.included)
             },
-            paycheckOffDutyWeeks: settings.paycheckOffDutyWeeks
+            paycheckOffDutyWeeks: settings.paycheckOffDutyWeeks,
+            odometerCalibration: settings.odometerCalibration.map {
+                BackupOdometerCalibration(value: $0.value, at: $0.at)
+            }
         )
     }
 
@@ -118,6 +123,7 @@ enum BackupJournalMapper {
             },
             pendingSettings: backup.appSettings,
             pendingOffDutyWeeks: backup.paycheckOffDutyWeeks,
+            pendingOdometerCalibration: backup.odometerCalibration,
             identityBook: book
         )
     }
@@ -134,6 +140,9 @@ enum BackupJournalMapper {
         }
         if let weeks = plan.pendingOffDutyWeeks {
             settings.paycheckOffDutyWeeks = Array(Set(weeks.filter(PaycheckOffDuty.isWeekKey))).sorted()
+        }
+        if let calibration = plan.pendingOdometerCalibration, calibration.value > 0, calibration.at > 0 {
+            settings.odometerCalibration = OdometerCalibration(value: calibration.value, at: calibration.at)
         }
         identity.save(book)
     }
@@ -631,7 +640,9 @@ enum BackupJournalMapper {
             completedAt: task.completedAt,
             notifiedAt: task.notifiedAt,
             createdAt: task.createdAt,
-            updatedAt: task.updatedAt
+            updatedAt: task.updatedAt,
+            repeatIntervalDays: task.repeatIntervalDays,
+            snoozeMiles: task.snoozeMiles > 0 ? task.snoozeMiles : nil
         )
     }
 
@@ -649,7 +660,9 @@ enum BackupJournalMapper {
             completedAt: task.completedAt,
             notifiedAt: task.notifiedAt,
             createdAt: task.createdAt,
-            updatedAt: task.updatedAt
+            updatedAt: task.updatedAt,
+            repeatIntervalDays: task.repeatIntervalDays,
+            snoozeMiles: max(0, task.snoozeMiles ?? 0)
         )
     }
 
@@ -668,7 +681,9 @@ enum BackupJournalMapper {
             amount: Double(entry.amount.cents) / 100,
             photoPath: entry.photoPath,
             ocrText: entry.ocrText,
-            createdAt: entry.createdAt
+            createdAt: entry.createdAt,
+            odometer: entry.odometer,
+            category: entry.category
         )
     }
 
@@ -684,7 +699,9 @@ enum BackupJournalMapper {
             amount: MoneyCents.fromDollars(entry.amount),
             photoPath: entry.photoPath,
             ocrText: entry.ocrText,
-            createdAt: entry.createdAt
+            createdAt: entry.createdAt,
+            odometer: entry.odometer,
+            category: MaintenanceCategory(raw: entry.category).rawValue
         )
     }
 

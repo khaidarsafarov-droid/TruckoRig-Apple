@@ -27,6 +27,8 @@ public struct BackupData: Equatable, Sendable {
     /// Week-start days (`yyyy-MM-dd`) the driver marked "Off duty" on the paycheck screen.
     /// `nil`: the file does not carry the list and restore keeps the phone's.
     public var paycheckOffDutyWeeks: [String]?
+    /// Optional. `nil` when the file has no calibration; restore then keeps the phone's.
+    public var odometerCalibration: BackupOdometerCalibration?
 
     public init(
         schemaVersion: Int = 0,
@@ -44,7 +46,8 @@ public struct BackupData: Equatable, Sendable {
         miscExpenses: [BackupMiscExpense]? = nil,
         perDiemOverrides: [BackupPerDiemOverride]? = nil,
         trialStartedAt: Int64? = nil,
-        paycheckOffDutyWeeks: [String]? = nil
+        paycheckOffDutyWeeks: [String]? = nil,
+        odometerCalibration: BackupOdometerCalibration? = nil
     ) {
         self.schemaVersion = schemaVersion
         self.version = version
@@ -62,6 +65,7 @@ public struct BackupData: Equatable, Sendable {
         self.perDiemOverrides = perDiemOverrides
         self.trialStartedAt = trialStartedAt
         self.paycheckOffDutyWeeks = paycheckOffDutyWeeks
+        self.odometerCalibration = odometerCalibration
     }
 }
 
@@ -125,6 +129,7 @@ public struct BackupJournal: Equatable, Sendable {
     public var miscExpenses: [BackupMiscExpense]
     public var perDiemOverrides: [BackupPerDiemOverride]
     public var paycheckOffDutyWeeks: [String]?
+    public var odometerCalibration: BackupOdometerCalibration?
 
     public init(
         loads: [BackupLoad] = [],
@@ -135,7 +140,8 @@ public struct BackupJournal: Equatable, Sendable {
         appSettings: BackupAppSettings? = nil,
         miscExpenses: [BackupMiscExpense] = [],
         perDiemOverrides: [BackupPerDiemOverride] = [],
-        paycheckOffDutyWeeks: [String]? = nil
+        paycheckOffDutyWeeks: [String]? = nil,
+        odometerCalibration: BackupOdometerCalibration? = nil
     ) {
         self.loads = loads
         self.paychecks = paychecks
@@ -146,6 +152,7 @@ public struct BackupJournal: Equatable, Sendable {
         self.miscExpenses = miscExpenses
         self.perDiemOverrides = perDiemOverrides
         self.paycheckOffDutyWeeks = paycheckOffDutyWeeks
+        self.odometerCalibration = odometerCalibration
     }
 }
 

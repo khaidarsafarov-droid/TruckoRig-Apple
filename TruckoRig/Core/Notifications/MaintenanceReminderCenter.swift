@@ -161,34 +161,8 @@ enum MaintenanceReminderCenter {
         appState.reloadJournal(.maintenance)
     }
 
-    /// Marks the service done and, when it repeats, files the next occurrence.
-    static func complete(_ task: MaintenanceTask, in appState: AppState, now: Date = Date()) {
-        let week = appState.settings.truckingWeek
-        let estimated = MaintenanceMileage.progress(
-            task: task,
-            loads: MaintenanceAlertPoster.mileageLoads(appState, week: week),
-            today: now,
-            week: week
-        ).estimatedOdometer
-        let next = MaintenanceReminderSchedule.nextTask(
-            after: task,
-            now: now,
-            calendar: week.calendar,
-            estimatedOdometer: estimated
-        )
-        MaintenanceSnoozeStore.clear(task.id)
-        let repository = appState.financeRepository()
-        do {
-            try repository.complete(task, now: now)
-            if let next {
-                try repository.addTask(next)
-            }
-        } catch {
-            appState.noteJournalFailure(error)
-        }
-    }
-
-    /// Delivers the same alert again tomorrow. Quiet hours still shift the fire time.
+    /// The notification's Snooze: delivers the same alert again tomorrow. Quiet hours still shift the
+    /// fire time. (The card's ⋯ Snooze moves the target instead, see `MaintenanceSnooze`.)
     static func snooze(taskID: String, in appState: AppState, now: Date = Date()) {
         guard var task = appState.catalog.maintenance.first(where: { $0.id == taskID }) else { return }
         let millis = Int64(now.timeIntervalSince1970 * 1000)
@@ -209,7 +183,8 @@ enum MaintenanceReminderCenter {
         }
         guard let task = appState.catalog.maintenance.first(where: { $0.id == taskID }) else { return }
         if action == MaintenanceAlertPoster.doneAction {
-            complete(task, in: appState)
+            // "Done" opens the app on the short service form: odometer, cost, photos.
+            appState.openMaintenance(doneTaskID: task.id)
             return
         }
         if action == MaintenanceAlertPoster.snoozeAction {

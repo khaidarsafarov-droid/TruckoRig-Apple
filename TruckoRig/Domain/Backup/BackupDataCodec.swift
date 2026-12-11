@@ -50,6 +50,12 @@ public enum BackupDataCodec {
         if let weeks = backup.paycheckOffDutyWeeks {
             fields.append(("paycheckOffDutyWeeks", array(weeks.map(BackupJSON.escape))))
         }
+        if let calibration = backup.odometerCalibration {
+            fields.append(("odometerCalibration", object([
+                ("value", String(calibration.value)),
+                ("at", String(calibration.at)),
+            ])))
+        }
         return object(fields)
     }
 
@@ -115,7 +121,8 @@ public enum BackupDataCodec {
             miscExpenses: try optionalArray(root["miscExpenses"], encode: expense),
             perDiemOverrides: try optionalArray(root["perDiemOverrides"], encode: perDiemOverride),
             trialStartedAt: int64(root["trialStartedAt"]).flatMap { $0 > 0 ? $0 : nil },
-            paycheckOffDutyWeeks: offDutyWeeks(root["paycheckOffDutyWeeks"])
+            paycheckOffDutyWeeks: offDutyWeeks(root["paycheckOffDutyWeeks"]),
+            odometerCalibration: calibration(root["odometerCalibration"])
         )
     }
 
@@ -158,6 +165,9 @@ public enum BackupDataCodec {
         }
         if let weeks = backup.paycheckOffDutyWeeks {
             next.paycheckOffDutyWeeks = weeks
+        }
+        if let calibration = backup.odometerCalibration {
+            next.odometerCalibration = calibration
         }
         return .replaced(next)
     }
@@ -326,6 +336,12 @@ public enum BackupDataCodec {
             fields.append(("odometerAtStart", BackupJSON.renderDouble(odometer)))
         }
         if let dueDate = task.dueDate { fields.append(("dueDate", BackupJSON.escape(dueDate))) }
+        if let days = task.repeatIntervalDays {
+            // Both names: `intervalDays` is the shared one, `repeatIntervalDays` is read by older Android builds.
+            fields.append(("intervalDays", String(days)))
+            fields.append(("repeatIntervalDays", String(days)))
+        }
+        if let snooze = task.snoozeMiles, snooze > 0 { fields.append(("snoozeMiles", String(snooze))) }
         fields.append(("isCompleted", bool(task.isCompleted)))
         if let completedAt = task.completedAt { fields.append(("completedAt", String(completedAt))) }
         if let notifiedAt = task.notifiedAt { fields.append(("notifiedAt", String(notifiedAt))) }
@@ -345,6 +361,8 @@ public enum BackupDataCodec {
         if let photoPath = entry.photoPath { fields.append(("photoPath", BackupJSON.escape(photoPath))) }
         if let ocrText = entry.ocrText { fields.append(("ocrText", BackupJSON.escape(ocrText))) }
         fields.append(("createdAt", String(entry.createdAt)))
+        if let odometer = entry.odometer { fields.append(("odometer", String(odometer))) }
+        if let category = entry.category { fields.append(("category", BackupJSON.escape(category))) }
         return object(fields)
     }
 
@@ -599,7 +617,10 @@ public enum BackupDataCodec {
             completedAt: int64(row["completedAt"]),
             notifiedAt: int64(row["notifiedAt"]),
             createdAt: int64(row["createdAt"]) ?? 0,
-            updatedAt: int64(row["updatedAt"]) ?? 0
+            updatedAt: int64(row["updatedAt"]) ?? 0,
+            repeatIntervalDays: (wholeNumber(row["intervalDays"]) ?? wholeNumber(row["repeatIntervalDays"]))
+                .flatMap { $0 > 0 && $0 <= 36_500 ? Int($0) : nil },
+            snoozeMiles: wholeNumber(row["snoozeMiles"]).map { max(0, $0) }
         )
     }
 
@@ -613,8 +634,25 @@ public enum BackupDataCodec {
             amount: double(row["amount"]) ?? 0,
             photoPath: string(row["photoPath"]),
             ocrText: string(row["ocrText"]),
-            createdAt: int64(row["createdAt"]) ?? 0
+            createdAt: int64(row["createdAt"]) ?? 0,
+            odometer: wholeNumber(row["odometer"]).flatMap { $0 >= 0 && $0 < 100_000_000 ? Int($0) : nil },
+            category: string(row["category"])
         )
+    }
+
+    /// `{ "value": miles, "at": millis }`. Anything else reads as absent.
+    private static func calibration(_ value: Any?) -> BackupOdometerCalibration? {
+        guard let row = value as? [String: Any],
+              let miles = wholeNumber(row["value"]), miles > 0, miles < 100_000_000,
+              let at = wholeNumber(row["at"]), at > 0
+        else { return nil }
+        return BackupOdometerCalibration(value: miles, at: at)
+    }
+
+    /// An integer, or a whole-ish double (Gson may write `427150.0`).
+    private static func wholeNumber(_ value: Any?) -> Int64? {
+        guard let number = double(value), number.isFinite, abs(number) < 9e15 else { return nil }
+        return Int64(number.rounded(.toNearestOrAwayFromZero))
     }
 
     private static func expense(_ value: Any) throws -> BackupMiscExpense {
