@@ -308,18 +308,28 @@ final class AppDatabase {
 
     /// v12 backfill. Internal so the migration test can pin a zone.
     static func backfillExpensesReports(_ db: Database, zone: TimeZone) throws {
-        let expenses = try Row.fetchAll(db, sql: "SELECT id, amount, date, updatedAt FROM misc_expense")
+        let expenses = try Row.fetchAll(
+            db,
+            sql: "SELECT id, amount, date, updatedAt, receiptFileName FROM misc_expense"
+        )
         for row in expenses {
             let id: String = row["id"]
             let dollars: Double = row["amount"] ?? 0
             let seconds: Double = row["date"] ?? 0
             let updated: Double = row["updatedAt"] ?? seconds
+            // Receipts are stored by bare file name from v12 on (Android does the same).
+            let storedReceipt: String? = row["receiptFileName"]
+            let receipt = ExpenseRecordRules.receiptName(storedReceipt)
             try db.execute(
-                sql: "UPDATE misc_expense SET amountCents = ?, dateISO = ?, createdAt = ? WHERE id = ?",
+                sql: """
+                UPDATE misc_expense SET amountCents = ?, dateISO = ?, createdAt = ?, receiptFileName = ?
+                WHERE id = ?
+                """,
                 arguments: [
                     LegacyExpenseMigration.cents(fromDollars: dollars),
                     LegacyExpenseMigration.localDate(epochSeconds: seconds, zone: zone),
                     updated,
+                    receipt,
                     id,
                 ]
             )
