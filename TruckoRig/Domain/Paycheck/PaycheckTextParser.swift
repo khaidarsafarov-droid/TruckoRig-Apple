@@ -62,6 +62,10 @@ public enum PaycheckTextParser {
     private static let weekStartPattern = Rx(#"(?:Week\s*Start|Period\s*(?:Start|Beginning|Begin)|Cutoff\s*Date|Week\s*(?:Beginning|Of))\s*[:\s]*([^\n]+)"#)
     private static let weekEndPattern = Rx(#"(?:Week\s*End(?:ing)?|Period\s*End(?:ing)?)\s*[:\s]*([^\n]+)"#)
     private static let periodRangePattern = Rx(#"(?:Pay\s*Period|Settlement\s*Period|Statement\s*Period)\s*[:\s]*([^\n]+)"#)
+    /// "Week: 11/23 - 11/29", "Period: 11/24 to 11/30", "за неделю 30.11 - 06.12". Used only with two dates.
+    private static let weekRangePattern = Rx(
+        #"(?:\bPeriod\b|\bWeek\b|за\s+неделю|период)(?!\s*(?:End|Start|Begin|Of))\s*[:\s]*([^\n]+)"#
+    )
     private static let periodDateToken = Rx(#"\b(\d{4}-\d{2}-\d{2}|\d{1,2}[./-]\d{1,2}[./-]\d{2,4})\b"#, options: [])
     private static let fileWeekRange = Rx(#"(\d{1,2}[./]\d{1,2})[-–](\d{1,2}[./]\d{1,2})"#, options: [])
     private static let methodNet = Rx(#"\d{1,3}\s*%[^\d$]{0,12}[$S]?\s*"# + moneyNumber, options: [.caseInsensitive, .dotMatchesLineSeparators])
@@ -114,13 +118,16 @@ public enum PaycheckTextParser {
         guard let netAmount, netAmount > 0 else { return nil }
 
         let grossAmount = labeledMoney(hay, grossPattern)
-        let periodDates = periodRangePattern.firstMatch(in: hay).map { datesIn($0.groupOrEmpty(1), defaultYear: defaultYear) } ?? []
+        let periodDates = periodDates(hay, defaultYear: defaultYear)
+        let loadSpan = PaycheckLoadSpan.span(text, defaultYear: defaultYear)
         let fileWeek = weekFromFileName(fileName, defaultYear: defaultYear)
         let weekStart = normalized(weekStartPattern.firstMatch(in: hay)?.group(1), defaultYear: defaultYear)
             ?? periodDates.first
+            ?? loadSpan?.0
             ?? fileWeek?.0
         let weekEnd = normalized(weekEndPattern.firstMatch(in: hay)?.group(1), defaultYear: defaultYear)
             ?? periodDates.dropFirst().first
+            ?? loadSpan?.1
             ?? fileWeek?.1
         let driverName = driverPattern.firstMatch(in: text)?.group(1)
         let deductions = amountAfter(hay, #"Total\s*Deductions"#)
@@ -229,6 +236,16 @@ public enum PaycheckTextParser {
         return DecimalInput.parse(trimmed) ?? 0
     }
 
+    /// "Pay Period" dates, else a two-date "Week:" / "Period:" / "за неделю" range. Same as Android.
+    private static func periodDates(_ hay: String, defaultYear: Int) -> [String] {
+        let labeled = periodRangePattern.firstMatch(in: hay)
+            .map { datesIn($0.groupOrEmpty(1), defaultYear: defaultYear) } ?? []
+        if !labeled.isEmpty { return labeled }
+        let range = weekRangePattern.firstMatch(in: hay)
+            .map { datesIn($0.groupOrEmpty(1), defaultYear: defaultYear) } ?? []
+        return range.count >= 2 ? range : []
+    }
+
     private static func datesIn(_ raw: String, defaultYear: Int) -> [String] {
         periodDateToken.matches(in: raw).compactMap { match in
             let normalized = ReceiptDateParser.normalize(match.group(1), defaultYear: defaultYear)
@@ -247,6 +264,26 @@ public enum PaycheckTextParser {
     private static func normalized(_ raw: String?, defaultYear: Int) -> String? {
         let value = ReceiptDateParser.normalize(raw, defaultYear: defaultYear)
         return value.count >= 10 ? value : nil
+    }
+}
+
+/// Earliest and latest work dates on a statement, same as Android `PaycheckStatementFields.loadDateSpan`.
+/// The settlement date line and everything after the Deductions header stay out.
+enum PaycheckLoadSpan {
+    private static let deductionsHeader = Rx(#"\bDeductions\b"#)
+    private static let settlementDateLine = #"(?i)Settlement\s*Date\s*[:\s]*[^\n]+"#
+    private static let dateToken = Rx(#"\b(\d{1,2}[./-]\d{1,2}[./-]\d{2,4})\b"#, options: [])
+
+    static func span(_ text: String, defaultYear: Int) -> (String, String)? {
+        let cut = deductionsHeader.firstMatch(in: text)?.range.lowerBound ?? text.endIndex
+        let head = String(text[..<cut])
+            .replacingOccurrences(of: settlementDateLine, with: "", options: .regularExpression)
+        let dates = Set(dateToken.matches(in: head).compactMap { match -> String? in
+            let value = ReceiptDateParser.normalize(match.group(1), defaultYear: defaultYear)
+            return value.count >= 10 ? value : nil
+        }).sorted()
+        guard let first = dates.first, let last = dates.last else { return nil }
+        return (first, last)
     }
 }
 

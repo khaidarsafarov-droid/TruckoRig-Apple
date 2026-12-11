@@ -1,0 +1,622 @@
+{
+  "comment": "Shared with Android truckerload/app/src/test/resources/receipt_vectors.json. Keep both files identical. Amounts are cents, gallons and price per gallon are thousandths.",
+  "reference": "2026-12-11",
+  "timeZone": "UTC",
+  "vectors": [
+    {
+      "id": "pilot_basic",
+      "kind": "diesel",
+      "text": "PILOT TRAVEL CENTER #123\nALLENTOWN, PA\nDATE: 12/09/2026 14:22\nDIESEL #2\n112.345 GAL @ $3.899/GAL\nFUEL TOTAL $438.02\nTHANK YOU",
+      "expect": {
+        "date": "2026-12-09",
+        "gallonsMilli": "112345",
+        "ppgMilli": "3899",
+        "totalCents": "43802"
+      }
+    },
+    {
+      "id": "loves_total_amount",
+      "kind": "diesel",
+      "text": "LOVE'S #456\nMEMPHIS TN\n12/01/2026 06:10\nPUMP 07 DIESEL\nGALLONS 98.500\nPRICE/GAL $3.759\nTOTAL AMOUNT $370.26",
+      "expect": {
+        "date": "2026-12-01",
+        "gallonsMilli": "98500",
+        "ppgMilli": "3759",
+        "totalCents": "37026"
+      }
+    },
+    {
+      "id": "ta_amount_due",
+      "kind": "diesel",
+      "text": "TA PETRO\nTRANSACTION DATE: 11/28/2026\nULSD 150.000 GAL\nPPG $3.499 /GAL\nAMOUNT DUE $524.85",
+      "expect": {
+        "date": "2026-11-28",
+        "gallonsMilli": "150000",
+        "ppgMilli": "3499",
+        "totalCents": "52485"
+      }
+    },
+    {
+      "id": "flying_j_sale_total",
+      "kind": "diesel",
+      "text": "FLYING J #789\nDate: 2026-11-15\nDiesel\n75.25 gal\n@ $4.019 per gal\nSale Total: $302.43",
+      "expect": {
+        "date": "2026-11-15",
+        "gallonsMilli": "75250",
+        "ppgMilli": "4019",
+        "totalCents": "30243"
+      }
+    },
+    {
+      "id": "pump_display_only",
+      "kind": "diesel",
+      "text": "GALLONS\n45.230\nPRICE/GAL\n$3.899",
+      "expect": {
+        "gallonsMilli": "45230",
+        "ppgMilli": "3899",
+        "totalCents": "17635"
+      }
+    },
+    {
+      "id": "inline_gal_slash",
+      "kind": "diesel",
+      "text": "102.450 GAL\n$3.459 / GAL",
+      "expect": {
+        "gallonsMilli": "102450",
+        "ppgMilli": "3459",
+        "totalCents": "35437"
+      }
+    },
+    {
+      "id": "discount_price",
+      "kind": "diesel",
+      "text": "PILOT #55\nDATE 12/05/2026\nDIESEL 120.000 GAL\nPRICE $4.099/GAL\nDISCOUNT PRICE $3.899/GAL\nFUEL TOTAL $467.88",
+      "expect": {
+        "date": "2026-12-05",
+        "gallonsMilli": "120000",
+        "ppgMilli": "4099",
+        "totalCents": "46788"
+      }
+    },
+    {
+      "id": "comma_thousands",
+      "kind": "diesel",
+      "text": "CAT SCALE FUEL\nDate: 12/02/2026\nDIESEL 260.000 GAL @ $3.950/GAL\nTOTAL AMOUNT $1,027.00",
+      "expect": {
+        "date": "2026-12-02",
+        "gallonsMilli": "260000",
+        "ppgMilli": "3950",
+        "totalCents": "102700"
+      }
+    },
+    {
+      "id": "ru_receipt",
+      "kind": "diesel",
+      "text": "АЗС ЛУКОЙЛ\nДата: 10.12.2026\nДИЗЕЛЬ 50.000 гл\nИтого: 189.50",
+      "expect": {
+        "date": "2026-12-10",
+        "gallonsMilli": "50000",
+        "ppgMilli": "3790",
+        "totalCents": "18950"
+      }
+    },
+    {
+      "id": "def_receipt",
+      "kind": "diesel",
+      "text": "PILOT #77\nDate: 12/03/2026\nDEF 10.000 GAL @ $3.199/GAL\nFUEL TOTAL $31.99",
+      "expect": {
+        "date": "2026-12-03",
+        "gallonsMilli": "10000",
+        "ppgMilli": "3199",
+        "totalCents": "3199"
+      }
+    },
+    {
+      "id": "no_fuel_word_relay",
+      "kind": "diesel",
+      "text": "Relay load T-12345\nTotal 512 miles\nTotal $1,450.00",
+      "expect": {
+        "totalCents": "145000"
+      }
+    },
+    {
+      "id": "two_digit_year",
+      "kind": "diesel",
+      "text": "SPEEDWAY\nDATE 12/07/26\nDIESEL 60.000 GAL @ $3.999/GAL\nFUEL TOTAL $239.94",
+      "expect": {
+        "date": "2026-12-07",
+        "gallonsMilli": "60000",
+        "ppgMilli": "3999",
+        "totalCents": "23994"
+      }
+    },
+    {
+      "id": "total_line_sale",
+      "kind": "diesel",
+      "text": "SHELL\n12/06/2026\nDIESEL\n80.000 GAL\nSALE $319.92",
+      "expect": {
+        "date": "2026-12-06",
+        "gallonsMilli": "80000",
+        "ppgMilli": "3999",
+        "totalCents": "31992"
+      }
+    },
+    {
+      "id": "ppu_label",
+      "kind": "diesel",
+      "text": "CASEY'S\nDate: 12/04/2026\nDIESEL 33.333 GAL\nPPU $3.999/G\nFUEL SALE $133.30",
+      "expect": {
+        "date": "2026-12-04",
+        "gallonsMilli": "33333",
+        "ppgMilli": "3999",
+        "totalCents": "13330"
+      }
+    },
+    {
+      "id": "pump_total",
+      "kind": "diesel",
+      "text": "KWIK TRIP\nDATE: 12/08/2026\nPUMP TOTAL $210.00\nDIESEL 55.000 GAL",
+      "expect": {
+        "date": "2026-12-08",
+        "gallonsMilli": "55000",
+        "ppgMilli": "3818",
+        "totalCents": "21000"
+      }
+    },
+    {
+      "id": "reefer_fuel",
+      "kind": "diesel",
+      "text": "PILOT\nDate: 12/09/2026\nREEFER FUEL 25.000 GAL @ $3.500/GAL\nFUEL TOTAL $87.50",
+      "expect": {
+        "date": "2026-12-09",
+        "gallonsMilli": "25000",
+        "ppgMilli": "3500",
+        "totalCents": "8750"
+      }
+    },
+    {
+      "id": "ocr_o_for_zero",
+      "kind": "diesel",
+      "text": "PILOT\nDATE: 12/09/2026\nDIESEL 1O0.000 GAL @ $3.899/GAL\nFUEL TOTAL $389.9O",
+      "expect": {
+        "date": "2026-12-09",
+        "gallonsMilli": "100000",
+        "ppgMilli": "3899",
+        "totalCents": "38990"
+      }
+    },
+    {
+      "id": "just_total",
+      "kind": "diesel",
+      "text": "DIESEL\nDate: 11/30/2026\nTotal Amount: $250.00",
+      "expect": {
+        "date": "2026-11-30",
+        "totalCents": "25000"
+      }
+    },
+    {
+      "id": "gallons_label_colon",
+      "kind": "diesel",
+      "text": "Sapp Bros\nDate: 12/01/2026\nGallons: 88.88\nPrice: $3.75/gal\nTotal Amount $333.30",
+      "expect": {
+        "date": "2026-12-01",
+        "gallonsMilli": "88880",
+        "ppgMilli": "3750",
+        "totalCents": "33330"
+      }
+    },
+    {
+      "id": "missing_date",
+      "kind": "diesel",
+      "text": "PILOT #900\nDIESEL 40.000 GAL @ $3.800/GAL\nFUEL TOTAL $152.00",
+      "expect": {
+        "gallonsMilli": "40000",
+        "ppgMilli": "3800",
+        "totalCents": "15200"
+      }
+    },
+    {
+      "id": "big_fill",
+      "kind": "diesel",
+      "text": "LOVE'S\nDATE 11/20/2026\nDIESEL 210.123 GAL @ $3.659/GAL\nFUEL TOTAL $768.84",
+      "expect": {
+        "date": "2026-11-20",
+        "gallonsMilli": "210123",
+        "ppgMilli": "3659",
+        "totalCents": "76884"
+      }
+    },
+    {
+      "id": "amount_label_line",
+      "kind": "diesel",
+      "text": "AMBEST\n11/22/2026\nDIESEL 70.000 GAL\nAMOUNT $266.00",
+      "expect": {
+        "date": "2026-11-22",
+        "gallonsMilli": "70000",
+        "ppgMilli": "3800",
+        "totalCents": "26600"
+      }
+    },
+    {
+      "id": "pu_del_labels",
+      "kind": "load",
+      "text": "Rate Confirmation\nPickup: ABC Foods, Allentown, PA\nDate: 12/10/2026 08:00\nDelivery: XYZ Market, Dallas, TX\nDate: 12/14/2026 14:00\nRate: $2,400.00",
+      "expect": {
+        "date": "2026-12-14"
+      }
+    },
+    {
+      "id": "pickup_only",
+      "kind": "load",
+      "text": "Pickup: ABC Foods, Allentown, PA\nDate: 12/10/2026 08:00\nRate: $1,800.00",
+      "expect": {
+        "date": "2026-12-10",
+        "pickupOnly": "true"
+      }
+    },
+    {
+      "id": "multi_stop_last_wins",
+      "kind": "load",
+      "text": "Pickup 12/08/2026 Reading, PA\nStop 2 Delivery 12/09/2026 Columbus, OH\nStop 3 Delivery 12/11/2026 Chicago, IL",
+      "expect": {
+        "date": "2026-12-11"
+      }
+    },
+    {
+      "id": "delivery_before_pickup_ignored",
+      "kind": "load",
+      "text": "Pickup: ABC Foods\nDate: 12/10/2026\nDelivery: XYZ Market\nDate: 12/01/2026",
+      "expect": {
+        "date": "2026-12-10",
+        "pickupOnly": "true"
+      }
+    },
+    {
+      "id": "instruction_line_skipped",
+      "kind": "load",
+      "text": "Pickup: ABC Foods\nDate: 12/10/2026\nDelivery instructions: call 1 hour ahead\nConsignee: XYZ Market\n12/12/2026 07:30",
+      "expect": {
+        "date": "2026-12-12"
+      }
+    },
+    {
+      "id": "shipper_consignee",
+      "kind": "load",
+      "text": "SHIPPER: Acme Steel, Gary IN\nShip date 12/05/2026\nCONSIGNEE: Builders Supply, Atlanta GA\nDeliver by 12/07/2026",
+      "expect": {
+        "date": "2026-12-07"
+      }
+    },
+    {
+      "id": "numbered_stops",
+      "kind": "load",
+      "text": "1) Phoenix, AZ 12/03/2026 07:30\n2) Las Vegas, NV 12/04/2026 15:00",
+      "expect": {
+        "date": "2026-12-04"
+      }
+    },
+    {
+      "id": "receiver_window",
+      "kind": "load",
+      "text": "Origin: Fresno, CA\nPick up 12/01/2026\nReceiver: Costco DC, Tracy CA\nAppointment 12/02/2026 06:00",
+      "expect": {
+        "date": "2026-12-02"
+      }
+    },
+    {
+      "id": "drop_off",
+      "kind": "load",
+      "text": "Pick up: 12/06/2026 Laredo TX\nDrop off: 12/09/2026 Joliet IL",
+      "expect": {
+        "date": "2026-12-09"
+      }
+    },
+    {
+      "id": "final_stop",
+      "kind": "load",
+      "text": "Pickup 11/30/2026 Savannah GA\nFinal stop 12/02/2026 Charlotte NC",
+      "expect": {
+        "date": "2026-12-02"
+      }
+    },
+    {
+      "id": "transit_over_30_days",
+      "kind": "load",
+      "text": "Pickup: ABC\nDate: 10/01/2026\nDelivery: XYZ\nDate: 12/01/2026",
+      "expect": {
+        "date": "2026-10-01",
+        "pickupOnly": "true"
+      }
+    },
+    {
+      "id": "no_dates",
+      "kind": "load",
+      "text": "Rate Confirmation\nBroker: Fast Freight\nRate: $1,200.00",
+      "expect": {}
+    },
+    {
+      "id": "iso_dates",
+      "kind": "load",
+      "text": "Pickup: 2026-12-02 Dallas, TX\nDelivery: 2026-12-04 Denver, CO",
+      "expect": {
+        "date": "2026-12-04"
+      }
+    },
+    {
+      "id": "same_day",
+      "kind": "load",
+      "text": "Pickup: 12/09/2026 08:00 Newark NJ\nDelivery: 12/09/2026 17:00 Philadelphia PA",
+      "expect": {
+        "date": "2026-12-09"
+      }
+    },
+    {
+      "id": "pickup_label_shipper_only",
+      "kind": "load",
+      "text": "Shipper: Kraft, Champaign IL\nPU 12/07/2026",
+      "expect": {
+        "date": "2026-12-07",
+        "pickupOnly": "true"
+      }
+    },
+    {
+      "id": "simple_net_gross",
+      "kind": "paycheck",
+      "text": "ACME TRUCKING\nSettlement for week ending 12/05/2026\nGross Pay: $3,250.00\nDeductions: $412.50\nNet Pay: $2,837.50",
+      "expect": {
+        "date": "2026-12-05",
+        "grossCents": "325000",
+        "netCents": "283750",
+        "weekEndDate": "2026-12-05"
+      }
+    },
+    {
+      "id": "net_only",
+      "kind": "paycheck",
+      "text": "Driver pay statement\nPay period 11/23/2026 - 11/29/2026\nNet Pay $2,100.00",
+      "expect": {
+        "date": "2026-11-29",
+        "netCents": "210000",
+        "weekEndDate": "2026-11-29"
+      }
+    },
+    {
+      "id": "take_home",
+      "kind": "paycheck",
+      "text": "Weekly settlement\nWeek ending 11/21/2026\nGross $4,000.00\nTake home pay $3,100.25",
+      "expect": {
+        "date": "2026-11-21",
+        "netCents": "310025",
+        "weekEndDate": "2026-11-21"
+      }
+    },
+    {
+      "id": "check_amount",
+      "kind": "paycheck",
+      "text": "Pay Date: 12/04/2026\nPeriod: 11/24/2026 to 11/30/2026\nGross Earnings: $2,950.00\nNet Pay: $2,301.17",
+      "expect": {
+        "date": "2026-11-30",
+        "grossCents": "295000",
+        "netCents": "230117",
+        "weekEndDate": "2026-11-30"
+      }
+    },
+    {
+      "id": "ru_statement",
+      "kind": "paycheck",
+      "text": "Расчёт за неделю 30.11.2026 - 06.12.2026\nНачислено: $3 000.00\nК выплате: $2 450.00",
+      "expect": {
+        "date": "2026-12-06",
+        "netCents": "245000",
+        "weekEndDate": "2026-12-06"
+      }
+    },
+    {
+      "id": "no_numbers",
+      "kind": "paycheck",
+      "text": "Thank you for driving with us",
+      "expect": {}
+    },
+    {
+      "id": "pilot_lowercase",
+      "kind": "diesel",
+      "text": "pilot travel center\ndate: 12/10/2026\ndiesel 90.000 gal @ $3.800/gal\nfuel total $342.00",
+      "expect": {
+        "date": "2026-12-10",
+        "gallonsMilli": "90000",
+        "ppgMilli": "3800",
+        "totalCents": "34200"
+      }
+    },
+    {
+      "id": "loves_dash_date",
+      "kind": "diesel",
+      "text": "LOVE'S\nDATE 2026-12-03\nDIESEL 66.600 GAL\nPRICE/GAL $3.600\nTOTAL AMOUNT $239.76",
+      "expect": {
+        "date": "2026-12-03",
+        "gallonsMilli": "66600",
+        "ppgMilli": "3600",
+        "totalCents": "23976"
+      }
+    },
+    {
+      "id": "petro_total_amount_spaces",
+      "kind": "diesel",
+      "text": "PETRO\nDate : 11/27/2026\nDIESEL  101.000  GAL\nTotal Amount :  $ 404.00",
+      "expect": {
+        "date": "2026-11-27",
+        "gallonsMilli": "101000",
+        "ppgMilli": "4000",
+        "totalCents": "40400"
+      }
+    },
+    {
+      "id": "fuel_amount_label",
+      "kind": "diesel",
+      "text": "BP\n12/02/2026\nDIESEL 45.000 GAL @ $4.100/GAL\nFUEL AMOUNT $184.50",
+      "expect": {
+        "date": "2026-12-02",
+        "gallonsMilli": "45000",
+        "ppgMilli": "4100",
+        "totalCents": "18450"
+      }
+    },
+    {
+      "id": "sale_amount_label",
+      "kind": "diesel",
+      "text": "MARATHON\nDate 12/01/2026\nDiesel 52.000 gal\nSale Amount $205.40",
+      "expect": {
+        "date": "2026-12-01",
+        "gallonsMilli": "52000",
+        "ppgMilli": "3950",
+        "totalCents": "20540"
+      }
+    },
+    {
+      "id": "gals_short",
+      "kind": "diesel",
+      "text": "QT\nDATE 11/29/2026\nDSL 77.700 GALS @ $3.700\nFUEL TOTAL $287.49",
+      "expect": {
+        "date": "2026-11-29",
+        "gallonsMilli": "77700",
+        "ppgMilli": "3700",
+        "totalCents": "28749"
+      }
+    },
+    {
+      "id": "price_two_decimals",
+      "kind": "diesel",
+      "text": "CIRCLE K\n12/05/2026\nDIESEL 50.00 GAL @ $3.90/GAL\nFUEL TOTAL $195.00",
+      "expect": {
+        "date": "2026-12-05",
+        "gallonsMilli": "50000",
+        "ppgMilli": "3900",
+        "totalCents": "19500"
+      }
+    },
+    {
+      "id": "ulsd_amount_due",
+      "kind": "diesel",
+      "text": "WAWA\nTrans Date: 12/06/2026\nULSD 60.500 GAL\nAMOUNT DUE $229.90",
+      "expect": {
+        "date": "2026-12-06",
+        "gallonsMilli": "60500",
+        "ppgMilli": "3800",
+        "totalCents": "22990"
+      }
+    },
+    {
+      "id": "only_total_and_gallons",
+      "kind": "diesel",
+      "text": "DIESEL 80.000 GAL\nFUEL TOTAL $300.00\nDATE 12/07/2026",
+      "expect": {
+        "date": "2026-12-07",
+        "gallonsMilli": "80000",
+        "ppgMilli": "3750",
+        "totalCents": "30000"
+      }
+    },
+    {
+      "id": "ru_total_itogo_comma",
+      "kind": "diesel",
+      "text": "АЗС\nДата: 05.12.2026\nДизель 40,000 гл\nИтого: 152,00",
+      "expect": {
+        "date": "2026-12-05",
+        "gallonsMilli": "40000",
+        "ppgMilli": "3800",
+        "totalCents": "15200"
+      }
+    },
+    {
+      "id": "delivery_window_iso",
+      "kind": "load",
+      "text": "Pickup window: 2026-12-01 08:00-12:00\nDelivery window: 2026-12-03 06:00-10:00",
+      "expect": {
+        "date": "2026-12-03"
+      }
+    },
+    {
+      "id": "del_short_code",
+      "kind": "load",
+      "text": "PU 12/04/2026 Atlanta GA\nDEL 12/06/2026 Miami FL",
+      "expect": {
+        "date": "2026-12-06"
+      }
+    },
+    {
+      "id": "consignee_next_line",
+      "kind": "load",
+      "text": "Shipper\nGeneral Mills, Minneapolis MN\n12/02/2026\nConsignee\nWalmart DC, Bentonville AR\n12/04/2026",
+      "expect": {
+        "date": "2026-12-04"
+      }
+    },
+    {
+      "id": "stop_hash_numbers",
+      "kind": "load",
+      "text": "Stop #1 Pickup 12/05/2026 Houston TX\nStop #2 Delivery 12/06/2026 San Antonio TX",
+      "expect": {
+        "date": "2026-12-06"
+      }
+    },
+    {
+      "id": "delivered_word",
+      "kind": "load",
+      "text": "Picked up 12/01/2026 in Omaha NE\nDelivered 12/03/2026 in Denver CO",
+      "expect": {
+        "date": "2026-12-03"
+      }
+    },
+    {
+      "id": "pickup_with_reference_number",
+      "kind": "load",
+      "text": "Load #998877\nPickup: 12/08/2026\nRef 123456\nDelivery: 12/10/2026",
+      "expect": {
+        "date": "2026-12-10"
+      }
+    },
+    {
+      "id": "net_with_settlement_date",
+      "kind": "paycheck",
+      "text": "Settlement Date: 12/02/2026\nWeek: 11/23/2026 - 11/29/2026\nTotal Gross: $3,600.00\nNet Pay: $2,880.00",
+      "expect": {
+        "date": "2026-11-29",
+        "grossCents": "360000",
+        "netCents": "288000",
+        "weekEndDate": "2026-11-29"
+      }
+    },
+    {
+      "id": "amount_paid_label",
+      "kind": "paycheck",
+      "text": "Driver: John Doe\nWeek ending 12/06/2026\nGross pay $2,500.00\nNet pay $1,990.00",
+      "expect": {
+        "date": "2026-12-06",
+        "grossCents": "250000",
+        "netCents": "199000",
+        "weekEndDate": "2026-12-06"
+      }
+    },
+    {
+      "id": "deductions_list",
+      "kind": "paycheck",
+      "text": "Week ending 11/14/2026\nGross Pay $3,100.00\nFuel advance -$200.00\nInsurance -$150.00\nNet Pay $2,750.00",
+      "expect": {
+        "date": "2026-11-14",
+        "grossCents": "310000",
+        "netCents": "275000",
+        "weekEndDate": "2026-11-14"
+      }
+    },
+    {
+      "id": "net_pay_no_gross",
+      "kind": "paycheck",
+      "text": "Statement 11/07/2026\nNet Pay: $1,234.56",
+      "expect": {
+        "date": "2026-11-07",
+        "netCents": "123456",
+        "weekEndDate": "2026-11-07"
+      }
+    }
+  ]
+}

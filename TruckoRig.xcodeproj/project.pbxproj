@@ -254,6 +254,7 @@
 		CFB67FE3DE27D7421733E4BC /* RateMapEngine.swift */ = {isa = PBXBuildFile; fileRef = ED585083866AF47262B824CB /* RateMapEngine.swift */; };
 		7D902C1ACF0A94132BAB3C7B /* RateMapPrefs.swift */ = {isa = PBXBuildFile; fileRef = FCC30E5BB528CF174C8F033F /* RateMapPrefs.swift */; };
 		9A186BE72C200226986F26A9 /* ReceiptKindClassifier.swift */ = {isa = PBXBuildFile; fileRef = 36A6A01FAC6EB6FFDDC4977B /* ReceiptKindClassifier.swift */; };
+		E6A37D0FCA3DB1A901A4698F /* ReceiptParsingEngine.swift */ = {isa = PBXBuildFile; fileRef = 15F870CFFD6159679F2D5581 /* ReceiptParsingEngine.swift */; };
 		178C97B43782483CF548C962 /* PeriodReport.swift */ = {isa = PBXBuildFile; fileRef = C73D31A58C7FCA611A5344A3 /* PeriodReport.swift */; };
 		5B98BF4D0F70F9C7D5C7917E /* PeriodReportCopy.swift */ = {isa = PBXBuildFile; fileRef = 9EB1129D1682843697FA15AC /* PeriodReportCopy.swift */; };
 		62B63782F75609D80A9BA2F4 /* PeriodReportModels.swift */ = {isa = PBXBuildFile; fileRef = 6F3F8D84BEAB20C4362705CC /* PeriodReportModels.swift */; };
@@ -571,6 +572,7 @@
 		8A0E3D50630B06CD4132216D /* RateMapEngine.swift */ = {isa = PBXBuildFile; fileRef = ED585083866AF47262B824CB /* RateMapEngine.swift */; };
 		25A51F4F8DF62FDBAD002BDB /* RateMapPrefs.swift */ = {isa = PBXBuildFile; fileRef = FCC30E5BB528CF174C8F033F /* RateMapPrefs.swift */; };
 		3CB376D9D779CBFF72C3DA28 /* ReceiptKindClassifier.swift */ = {isa = PBXBuildFile; fileRef = 36A6A01FAC6EB6FFDDC4977B /* ReceiptKindClassifier.swift */; };
+		1DBBC3C5DE863CA9BBF02B6D /* ReceiptParsingEngine.swift */ = {isa = PBXBuildFile; fileRef = 15F870CFFD6159679F2D5581 /* ReceiptParsingEngine.swift */; };
 		A4D6D5DA972EDCAFC4210333 /* PeriodReport.swift */ = {isa = PBXBuildFile; fileRef = C73D31A58C7FCA611A5344A3 /* PeriodReport.swift */; };
 		E16F4E3A3CB77A6A7E953900 /* PeriodReportCopy.swift */ = {isa = PBXBuildFile; fileRef = 9EB1129D1682843697FA15AC /* PeriodReportCopy.swift */; };
 		F194395D6B5C41E2992B23C4 /* PeriodReportModels.swift */ = {isa = PBXBuildFile; fileRef = 6F3F8D84BEAB20C4362705CC /* PeriodReportModels.swift */; };
@@ -957,6 +959,7 @@
 		ED585083866AF47262B824CB /* RateMapEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "RateMapEngine.swift"; sourceTree = "<group>"; };
 		FCC30E5BB528CF174C8F033F /* RateMapPrefs.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "RateMapPrefs.swift"; sourceTree = "<group>"; };
 		36A6A01FAC6EB6FFDDC4977B /* ReceiptKindClassifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ReceiptKindClassifier.swift"; sourceTree = "<group>"; };
+		15F870CFFD6159679F2D5581 /* ReceiptParsingEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ReceiptParsingEngine.swift"; sourceTree = "<group>"; };
 		C73D31A58C7FCA611A5344A3 /* PeriodReport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PeriodReport.swift"; sourceTree = "<group>"; };
 		9EB1129D1682843697FA15AC /* PeriodReportCopy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PeriodReportCopy.swift"; sourceTree = "<group>"; };
 		6F3F8D84BEAB20C4362705CC /* PeriodReportModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PeriodReportModels.swift"; sourceTree = "<group>"; };
@@ -1824,6 +1827,7 @@
 			isa = PBXGroup;
 			children = (
 				36A6A01FAC6EB6FFDDC4977B /* ReceiptKindClassifier.swift */,
+				15F870CFFD6159679F2D5581 /* ReceiptParsingEngine.swift */,
 			);
 			path = "Receipts";
 			sourceTree = "<group>";
@@ -2818,6 +2822,7 @@
 				CFB67FE3DE27D7421733E4BC /* RateMapEngine.swift */,
 				7D902C1ACF0A94132BAB3C7B /* RateMapPrefs.swift */,
 				9A186BE72C200226986F26A9 /* ReceiptKindClassifier.swift */,
+				E6A37D0FCA3DB1A901A4698F /* ReceiptParsingEngine.swift */,
 				178C97B43782483CF548C962 /* PeriodReport.swift */,
 				5B98BF4D0F70F9C7D5C7917E /* PeriodReportCopy.swift */,
 				62B63782F75609D80A9BA2F4 /* PeriodReportModels.swift */,
@@ -3124,6 +3129,7 @@
 				8A0E3D50630B06CD4132216D /* RateMapEngine.swift */,
 				25A51F4F8DF62FDBAD002BDB /* RateMapPrefs.swift */,
 				3CB376D9D779CBFF72C3DA28 /* ReceiptKindClassifier.swift */,
+				1DBBC3C5DE863CA9BBF02B6D /* ReceiptParsingEngine.swift */,
 				A4D6D5DA972EDCAFC4210333 /* PeriodReport.swift */,
 				E16F4E3A3CB77A6A7E953900 /* PeriodReportCopy.swift */,
 				F194395D6B5C41E2992B23C4 /* PeriodReportModels.swift */,
