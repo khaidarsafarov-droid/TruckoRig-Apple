@@ -18,6 +18,9 @@ public struct MaintenanceTask: Equatable, Identifiable, Sendable {
     public var intervalMiles: Double?
     public var odometerAtStart: Double?
     public var dueDate: String?
+    /// Explicit repeat in days (Android `repeatIntervalDays`). `nil` or 0: the date does not repeat.
+    /// With `intervalMiles` also set the reminder is due on whichever comes first.
+    public var repeatIntervalDays: Int?
     public var isCompleted: Bool
     public var completedAt: Int64?
     public var notifiedAt: Int64?
@@ -36,7 +39,8 @@ public struct MaintenanceTask: Equatable, Identifiable, Sendable {
         completedAt: Int64? = nil,
         notifiedAt: Int64? = nil,
         createdAt: Int64 = 0,
-        updatedAt: Int64 = 0
+        updatedAt: Int64 = 0,
+        repeatIntervalDays: Int? = nil
     ) {
         self.id = id
         self.title = title
@@ -45,6 +49,7 @@ public struct MaintenanceTask: Equatable, Identifiable, Sendable {
         self.intervalMiles = intervalMiles
         self.odometerAtStart = odometerAtStart
         self.dueDate = dueDate
+        self.repeatIntervalDays = repeatIntervalDays
         self.isCompleted = isCompleted
         self.completedAt = completedAt
         self.notifiedAt = notifiedAt
@@ -67,6 +72,10 @@ public struct MaintenanceArchiveEntry: Equatable, Identifiable, Sendable {
     public var photoPath: String?
     public var ocrText: String?
     public var createdAt: Int64
+    /// Truck odometer at the visit, whole miles. Every line of a visit carries the same value.
+    public var odometer: Int?
+    /// `MaintenanceCategory` raw value. Every line of a visit carries the same value.
+    public var category: String
 
     public init(
         id: String = UUID().uuidString,
@@ -76,7 +85,9 @@ public struct MaintenanceArchiveEntry: Equatable, Identifiable, Sendable {
         amount: MoneyCents,
         photoPath: String? = nil,
         ocrText: String? = nil,
-        createdAt: Int64 = 0
+        createdAt: Int64 = 0,
+        odometer: Int? = nil,
+        category: String = MaintenanceCategory.other.rawValue
     ) {
         self.id = id
         self.serviceName = serviceName
@@ -86,6 +97,55 @@ public struct MaintenanceArchiveEntry: Equatable, Identifiable, Sendable {
         self.photoPath = photoPath
         self.ocrText = ocrText
         self.createdAt = createdAt
+        self.odometer = odometer
+        self.category = category
+    }
+}
+
+/// History filter group of a visit. Raw values are the backup `category` strings on both platforms.
+public enum MaintenanceCategory: String, CaseIterable, Sendable, Equatable {
+    case oil
+    case tires
+    case inspection
+    case repair
+    case other
+
+    /// Unknown or blank strings read as `other`.
+    public init(raw: String?) {
+        let key = raw?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() ?? ""
+        self = MaintenanceCategory(rawValue: key) ?? .other
+    }
+
+    /// Category guessed from a reminder title, used when "Done" files the visit.
+    public static func infer(fromTitle title: String) -> MaintenanceCategory {
+        let text = title.lowercased()
+        let groups: [(MaintenanceCategory, [String])] = [
+            (.oil, [
+                "oil", "масл", "filter", "фильтр", "lube", "смазк", "huile", "aceite", "vidange", "pm ", "pm-",
+                "grease",
+            ]),
+            (.tires, ["tire", "tyre", "шин", "колес", "резин", "pneu", "neumát", "llanta"]),
+            (.inspection, ["inspect", "dot", "инспек", "осмотр", "провер", "техосмотр", "contrôle", "inspección"]),
+            (.repair, ["repair", "ремонт", "fix", "brake", "тормоз", "réparation", "reparación", "frein", "freno"]),
+        ]
+        for (category, words) in groups where words.contains(where: { text.contains($0) }) {
+            return category
+        }
+        if text == "pm" || text.hasPrefix("pm ") { return .oil }
+        return .other
+    }
+}
+
+/// The driver's real odometer reading at a moment. Later loads are added on top of it.
+public struct OdometerCalibration: Equatable, Sendable {
+    /// Whole miles.
+    public var value: Int64
+    /// Epoch millis when the reading was entered.
+    public var at: Int64
+
+    public init(value: Int64, at: Int64) {
+        self.value = value
+        self.at = at
     }
 }
 
@@ -100,6 +160,8 @@ public struct MaintenanceProgress: Equatable, Sendable {
     public var isDue: Bool
     public var loadsCounted: Int
     public var progressFraction: Double
+    /// Target minus estimated odometer, negative once overdue. `nil` for a date-only reminder.
+    public var signedMilesRemaining: Double?
 
     public init(
         task: MaintenanceTask,
@@ -110,7 +172,8 @@ public struct MaintenanceProgress: Equatable, Sendable {
         daysRemaining: Int64?,
         isDue: Bool,
         loadsCounted: Int = 0,
-        progressFraction: Double = 0
+        progressFraction: Double = 0,
+        signedMilesRemaining: Double? = nil
     ) {
         self.task = task
         self.milesDrivenSinceStart = milesDrivenSinceStart
@@ -121,6 +184,7 @@ public struct MaintenanceProgress: Equatable, Sendable {
         self.isDue = isDue
         self.loadsCounted = loadsCounted
         self.progressFraction = progressFraction
+        self.signedMilesRemaining = signedMilesRemaining
     }
 }
 
@@ -134,8 +198,14 @@ public struct MaintenanceVisit: Equatable, Sendable {
     public var createdAt: Int64
     public var lines: [MaintenanceArchiveEntry]
 
-    public var total: Double { lines.reduce(MoneyCents.zero) { $0 + $1.amount }.dollars }
+    public var total: Double { totalCents.dollars }
+    public var totalCents: MoneyCents { lines.reduce(MoneyCents.zero) { $0 + $1.amount } }
     public var ids: [String] { lines.map(\.id) }
+    /// First odometer stored on any line.
+    public var odometer: Int? { lines.lazy.compactMap(\.odometer).first }
+    public var category: MaintenanceCategory {
+        MaintenanceCategory(raw: lines.first { MaintenanceCategory(raw: $0.category) != .other }?.category)
+    }
 
     public init(
         shopName: String,

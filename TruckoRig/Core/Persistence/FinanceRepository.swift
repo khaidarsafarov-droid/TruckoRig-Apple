@@ -220,6 +220,63 @@ struct FinanceRepository {
         saved(.maintenance)
     }
 
+    /// Files the visit from the "Done" form and restarts or closes the reminder.
+    /// Photos are copied into the app's folder first; nothing is kept if the write fails.
+    func logService(
+        entries: [MaintenanceArchiveEntry],
+        task: MaintenanceTask,
+        photos: [Data] = [],
+        store: MediaStore
+    ) throws {
+        guard !entries.isEmpty else { return }
+        let paths = try writePhotos(photos, store: store)
+        let joined = paths.isEmpty ? nil : MaintenancePhotoPaths.join(paths)
+        let withPhotos = entries.map { entry -> MaintenanceArchiveEntry in
+            var copy = entry
+            if let joined { copy.photoPath = joined }
+            return copy
+        }
+        do {
+            try database.logService(entries: withPhotos, task: task)
+        } catch {
+            for path in paths { store.deleteReceipt(relativePath: path) }
+            throw error
+        }
+        saved(.maintenance)
+    }
+
+    /// A new visit typed by hand, with photos picked in the same form.
+    func addVisit(_ entries: [MaintenanceArchiveEntry], photos: [Data], store: MediaStore) throws {
+        guard !entries.isEmpty else { return }
+        let paths = try writePhotos(photos, store: store)
+        var rows = entries
+        if !paths.isEmpty {
+            let existing = MaintenancePhotoPaths.split(entries.first?.photoPath)
+            let joined = MaintenancePhotoPaths.join(existing + paths)
+            for index in rows.indices { rows[index].photoPath = joined }
+        }
+        do {
+            try database.replaceArchives(ids: [], with: rows)
+        } catch {
+            for path in paths { store.deleteReceipt(relativePath: path) }
+            throw error
+        }
+        saved(.maintenance)
+    }
+
+    private func writePhotos(_ photos: [Data], store: MediaStore) throws -> [String] {
+        var paths: [String] = []
+        do {
+            for jpeg in photos {
+                paths.append(try store.writeReceipt(data: jpeg, fileName: "maintenance_\(UUID().uuidString).jpg"))
+            }
+        } catch {
+            for path in paths { store.deleteReceipt(relativePath: path) }
+            throw error
+        }
+        return paths
+    }
+
     func addArchive(_ entries: [MaintenanceArchiveEntry]) throws {
         guard !entries.isEmpty else { return }
         for entry in entries {

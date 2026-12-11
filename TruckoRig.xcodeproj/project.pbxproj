@@ -157,6 +157,7 @@
 		262C265EFD1DC3509C54223C /* MaintenanceMileage.swift */ = {isa = PBXBuildFile; fileRef = 800504AC56F6EABFD67BE63B /* MaintenanceMileage.swift */; };
 		B5C98623FAD9EA8EAB92E92E /* MaintenanceModels.swift */ = {isa = PBXBuildFile; fileRef = 0875DD2F7E84D2E8599FF469 /* MaintenanceModels.swift */; };
 		A1C4873AFD3FFB31AC3F4124 /* MaintenancePhotoPaths.swift */ = {isa = PBXBuildFile; fileRef = 261E894C1B16551A22A45F6A /* MaintenancePhotoPaths.swift */; };
+		6D12A18B7772EA3E92A48E75 /* MaintenanceService.swift */ = {isa = PBXBuildFile; fileRef = BA19C0EF365551AD75CD4C12 /* MaintenanceService.swift */; };
 		CA8ACB9E495C4E3C07380084 /* CrowdMapAggregator.swift */ = {isa = PBXBuildFile; fileRef = 2312523487B12A0A692A5520 /* CrowdMapAggregator.swift */; };
 		A4292F555DFC28F3761833C6 /* MapModels.swift */ = {isa = PBXBuildFile; fileRef = E9B6FE24C5C474C04FB9AE8C /* MapModels.swift */; };
 		FCDFD814B101492355F988D0 /* MapMoney.swift */ = {isa = PBXBuildFile; fileRef = 3719D8E23771B2BE98F43C6D /* MapMoney.swift */; };
@@ -293,8 +294,10 @@
 		D84CBA8F7494E2A888E1C5D1 /* LoadDetailActions.swift */ = {isa = PBXBuildFile; fileRef = D70195CA58DD8E9B9D6C97BB /* LoadDetailActions.swift */; };
 		1374C865E85F31496DDF26D7 /* LoadDetailView.swift */ = {isa = PBXBuildFile; fileRef = DF8E50CF01F773C5FE9615F2 /* LoadDetailView.swift */; };
 		ECCF0493E3AA1C2E9B506A7C /* MaintenanceEditors.swift */ = {isa = PBXBuildFile; fileRef = A985697984F0ED74BEC23274 /* MaintenanceEditors.swift */; };
+		A49B7209D80A731612A0FB26 /* MaintenanceFormatting.swift */ = {isa = PBXBuildFile; fileRef = 44B398B678975848392DFEC0 /* MaintenanceFormatting.swift */; };
 		90DA2D7AF8C3725CD8BD9AB1 /* MaintenanceListView.swift */ = {isa = PBXBuildFile; fileRef = BC5B7C245920F2DFC117552A /* MaintenanceListView.swift */; };
 		48ED74555A00C37B999EB617 /* MaintenancePhotoViews.swift */ = {isa = PBXBuildFile; fileRef = 83AB7FD6DA914711C0DBB55B /* MaintenancePhotoViews.swift */; };
+		F858400DE0ABB35C1C8C08FA /* MaintenanceVisitDetailView.swift */ = {isa = PBXBuildFile; fileRef = 56FE5C2D5A4BCEBA93D20879 /* MaintenanceVisitDetailView.swift */; };
 		FF4DB6B13AB89375AEF56E26 /* GoogleHeatmapMap.swift */ = {isa = PBXBuildFile; fileRef = 8A0DE863C70B128604D46983 /* GoogleHeatmapMap.swift */; };
 		E8095A13DE7FCA49AB14BD49 /* MapLoadAdapter.swift */ = {isa = PBXBuildFile; fileRef = BEF78EAAE5F55D9E061833B1 /* MapLoadAdapter.swift */; };
 		C3FBCE5BCEEFAC78F83EEE47 /* MapScreen.swift */ = {isa = PBXBuildFile; fileRef = CD2A03EDAA28854A389520B6 /* MapScreen.swift */; };
@@ -437,6 +440,7 @@
 		CDC74122105781460EF2BB15 /* MaintenanceMileage.swift */ = {isa = PBXBuildFile; fileRef = 800504AC56F6EABFD67BE63B /* MaintenanceMileage.swift */; };
 		48FF384C6B0A5B6F8E535D2C /* MaintenanceModels.swift */ = {isa = PBXBuildFile; fileRef = 0875DD2F7E84D2E8599FF469 /* MaintenanceModels.swift */; };
 		C826A4A518194E9E995BAFDC /* MaintenancePhotoPaths.swift */ = {isa = PBXBuildFile; fileRef = 261E894C1B16551A22A45F6A /* MaintenancePhotoPaths.swift */; };
+		0CBF7CB329F78A6E50B3B234 /* MaintenanceService.swift */ = {isa = PBXBuildFile; fileRef = BA19C0EF365551AD75CD4C12 /* MaintenanceService.swift */; };
 		D4FE1410D05F2BDB99F98813 /* CrowdMapAggregator.swift */ = {isa = PBXBuildFile; fileRef = 2312523487B12A0A692A5520 /* CrowdMapAggregator.swift */; };
 		335FEB7EFC8E219BF5FD905E /* MapModels.swift */ = {isa = PBXBuildFile; fileRef = E9B6FE24C5C474C04FB9AE8C /* MapModels.swift */; };
 		751EA49CDB3AA183E38E09A3 /* MapMoney.swift */ = {isa = PBXBuildFile; fileRef = 3719D8E23771B2BE98F43C6D /* MapMoney.swift */; };
@@ -794,6 +798,7 @@
 		800504AC56F6EABFD67BE63B /* MaintenanceMileage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MaintenanceMileage.swift"; sourceTree = "<group>"; };
 		0875DD2F7E84D2E8599FF469 /* MaintenanceModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MaintenanceModels.swift"; sourceTree = "<group>"; };
 		261E894C1B16551A22A45F6A /* MaintenancePhotoPaths.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MaintenancePhotoPaths.swift"; sourceTree = "<group>"; };
+		BA19C0EF365551AD75CD4C12 /* MaintenanceService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MaintenanceService.swift"; sourceTree = "<group>"; };
 		2312523487B12A0A692A5520 /* CrowdMapAggregator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CrowdMapAggregator.swift"; sourceTree = "<group>"; };
 		E9B6FE24C5C474C04FB9AE8C /* MapModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MapModels.swift"; sourceTree = "<group>"; };
 		3719D8E23771B2BE98F43C6D /* MapMoney.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MapMoney.swift"; sourceTree = "<group>"; };
@@ -930,8 +935,10 @@
 		D70195CA58DD8E9B9D6C97BB /* LoadDetailActions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "LoadDetailActions.swift"; sourceTree = "<group>"; };
 		DF8E50CF01F773C5FE9615F2 /* LoadDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "LoadDetailView.swift"; sourceTree = "<group>"; };
 		A985697984F0ED74BEC23274 /* MaintenanceEditors.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MaintenanceEditors.swift"; sourceTree = "<group>"; };
+		44B398B678975848392DFEC0 /* MaintenanceFormatting.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MaintenanceFormatting.swift"; sourceTree = "<group>"; };
 		BC5B7C245920F2DFC117552A /* MaintenanceListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MaintenanceListView.swift"; sourceTree = "<group>"; };
 		83AB7FD6DA914711C0DBB55B /* MaintenancePhotoViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MaintenancePhotoViews.swift"; sourceTree = "<group>"; };
+		56FE5C2D5A4BCEBA93D20879 /* MaintenanceVisitDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MaintenanceVisitDetailView.swift"; sourceTree = "<group>"; };
 		8A0DE863C70B128604D46983 /* GoogleHeatmapMap.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GoogleHeatmapMap.swift"; sourceTree = "<group>"; };
 		BEF78EAAE5F55D9E061833B1 /* MapLoadAdapter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MapLoadAdapter.swift"; sourceTree = "<group>"; };
 		CD2A03EDAA28854A389520B6 /* MapScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MapScreen.swift"; sourceTree = "<group>"; };
@@ -1522,6 +1529,7 @@
 				800504AC56F6EABFD67BE63B /* MaintenanceMileage.swift */,
 				0875DD2F7E84D2E8599FF469 /* MaintenanceModels.swift */,
 				261E894C1B16551A22A45F6A /* MaintenancePhotoPaths.swift */,
+				BA19C0EF365551AD75CD4C12 /* MaintenanceService.swift */,
 			);
 			path = "Maintenance";
 			sourceTree = "<group>";
@@ -1886,8 +1894,10 @@
 			isa = PBXGroup;
 			children = (
 				A985697984F0ED74BEC23274 /* MaintenanceEditors.swift */,
+				44B398B678975848392DFEC0 /* MaintenanceFormatting.swift */,
 				BC5B7C245920F2DFC117552A /* MaintenanceListView.swift */,
 				83AB7FD6DA914711C0DBB55B /* MaintenancePhotoViews.swift */,
+				56FE5C2D5A4BCEBA93D20879 /* MaintenanceVisitDetailView.swift */,
 			);
 			path = "Maintenance";
 			sourceTree = "<group>";
@@ -2549,6 +2559,7 @@
 				262C265EFD1DC3509C54223C /* MaintenanceMileage.swift */,
 				B5C98623FAD9EA8EAB92E92E /* MaintenanceModels.swift */,
 				A1C4873AFD3FFB31AC3F4124 /* MaintenancePhotoPaths.swift */,
+				6D12A18B7772EA3E92A48E75 /* MaintenanceService.swift */,
 				CA8ACB9E495C4E3C07380084 /* CrowdMapAggregator.swift */,
 				A4292F555DFC28F3761833C6 /* MapModels.swift */,
 				FCDFD814B101492355F988D0 /* MapMoney.swift */,
@@ -2685,8 +2696,10 @@
 				D84CBA8F7494E2A888E1C5D1 /* LoadDetailActions.swift */,
 				1374C865E85F31496DDF26D7 /* LoadDetailView.swift */,
 				ECCF0493E3AA1C2E9B506A7C /* MaintenanceEditors.swift */,
+				A49B7209D80A731612A0FB26 /* MaintenanceFormatting.swift */,
 				90DA2D7AF8C3725CD8BD9AB1 /* MaintenanceListView.swift */,
 				48ED74555A00C37B999EB617 /* MaintenancePhotoViews.swift */,
+				F858400DE0ABB35C1C8C08FA /* MaintenanceVisitDetailView.swift */,
 				FF4DB6B13AB89375AEF56E26 /* GoogleHeatmapMap.swift */,
 				E8095A13DE7FCA49AB14BD49 /* MapLoadAdapter.swift */,
 				C3FBCE5BCEEFAC78F83EEE47 /* MapScreen.swift */,
@@ -2818,6 +2831,7 @@
 				CDC74122105781460EF2BB15 /* MaintenanceMileage.swift */,
 				48FF384C6B0A5B6F8E535D2C /* MaintenanceModels.swift */,
 				C826A4A518194E9E995BAFDC /* MaintenancePhotoPaths.swift */,
+				0CBF7CB329F78A6E50B3B234 /* MaintenanceService.swift */,
 				D4FE1410D05F2BDB99F98813 /* CrowdMapAggregator.swift */,
 				335FEB7EFC8E219BF5FD905E /* MapModels.swift */,
 				751EA49CDB3AA183E38E09A3 /* MapMoney.swift */,

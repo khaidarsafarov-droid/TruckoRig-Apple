@@ -210,6 +210,8 @@ enum WidgetPresentation: String, Identifiable {
     case addLoad
     case addPaycheck
     case analytics
+    /// A ТО alert: the maintenance screen, with the "Done" form when the alert's Done was tapped.
+    case maintenance
 
     var id: String { rawValue }
 }
@@ -257,6 +259,10 @@ private struct WidgetPresentationCover: View {
             PaycheckEditorView(paycheck: nil)
         case .analytics:
             AnalyticsView()
+        case .maintenance:
+            NavigationStack {
+                MaintenanceListView(showsClose: true)
+            }
         }
     }
 }

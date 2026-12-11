@@ -144,6 +144,7 @@ struct MaintenanceDTO: Equatable {
     var intervalMiles: Double?
     var odometerAtStart: Double?
     var dueDate: String?
+    var repeatIntervalDays: Int?
     var isCompleted: Bool
     var completedAt: Int64?
     var notifiedAt: Int64?
@@ -161,6 +162,7 @@ struct MaintenanceDTO: Equatable {
         intervalMiles = task.intervalMiles
         odometerAtStart = task.odometerAtStart
         dueDate = task.dueDate
+        repeatIntervalDays = task.repeatIntervalDays
         isCompleted = task.isCompleted
         completedAt = task.completedAt
         notifiedAt = task.notifiedAt
@@ -183,7 +185,8 @@ struct MaintenanceDTO: Equatable {
             completedAt: completedAt,
             notifiedAt: notifiedAt,
             createdAt: createdAt,
-            updatedAt: updatedAt
+            updatedAt: updatedAt,
+            repeatIntervalDays: repeatIntervalDays
         )
     }
 }
@@ -197,6 +200,8 @@ struct MaintenanceArchiveDTO: Equatable {
     var photoPath: String?
     var ocrText: String?
     var createdAt: Int64
+    var odometer: Int?
+    var category: String?
     var isDeleted: Bool
 
     init(entry: MaintenanceArchiveEntry, isDeleted: Bool = false) {
@@ -208,6 +213,8 @@ struct MaintenanceArchiveDTO: Equatable {
         photoPath = entry.photoPath
         ocrText = entry.ocrText
         createdAt = entry.createdAt
+        odometer = entry.odometer
+        category = entry.category
         self.isDeleted = isDeleted
     }
 
@@ -220,7 +227,9 @@ struct MaintenanceArchiveDTO: Equatable {
             amount: MoneyCents(cents: amountCents),
             photoPath: photoPath,
             ocrText: ocrText,
-            createdAt: createdAt
+            createdAt: createdAt,
+            odometer: odometer,
+            category: MaintenanceCategory(raw: category).rawValue
         )
     }
 }
@@ -272,7 +281,7 @@ extension AccountSnapshot: Codable {
 
 extension MaintenanceDTO: Codable {
     private enum CodingKeys: String, CodingKey {
-        case id, title, startDate, reminderType, intervalMiles, odometerAtStart, dueDate
+        case id, title, startDate, reminderType, intervalMiles, odometerAtStart, dueDate, repeatIntervalDays
         case isCompleted, completedAt, notifiedAt, createdAt, updatedAt, isDeleted
         case dueOdometer, completedDate, cost, notes, isArchived
     }
@@ -288,6 +297,7 @@ extension MaintenanceDTO: Codable {
             intervalMiles = try container.decodeIfPresent(Double.self, forKey: .intervalMiles)
             odometerAtStart = try container.decodeIfPresent(Double.self, forKey: .odometerAtStart)
             dueDate = try container.decodeIfPresent(String.self, forKey: .dueDate)
+            repeatIntervalDays = try container.decodeIfPresent(Int.self, forKey: .repeatIntervalDays)
             isCompleted = try container.decodeIfPresent(Bool.self, forKey: .isCompleted) ?? false
             completedAt = try container.decodeIfPresent(Int64.self, forKey: .completedAt)
             notifiedAt = try container.decodeIfPresent(Int64.self, forKey: .notifiedAt)
@@ -327,6 +337,7 @@ extension MaintenanceDTO: Codable {
         try container.encodeIfPresent(intervalMiles, forKey: .intervalMiles)
         try container.encodeIfPresent(odometerAtStart, forKey: .odometerAtStart)
         try container.encodeIfPresent(dueDate, forKey: .dueDate)
+        try container.encodeIfPresent(repeatIntervalDays, forKey: .repeatIntervalDays)
         try container.encode(isCompleted, forKey: .isCompleted)
         try container.encodeIfPresent(completedAt, forKey: .completedAt)
         try container.encodeIfPresent(notifiedAt, forKey: .notifiedAt)
@@ -339,6 +350,7 @@ extension MaintenanceDTO: Codable {
 extension MaintenanceArchiveDTO: Codable {
     private enum CodingKeys: String, CodingKey {
         case id, serviceName, serviceDate, description, amountCents, photoPath, ocrText, createdAt, isDeleted
+        case odometer, category
     }
 
     init(from decoder: Decoder) throws {
@@ -351,6 +363,8 @@ extension MaintenanceArchiveDTO: Codable {
         photoPath = try container.decodeIfPresent(String.self, forKey: .photoPath)
         ocrText = try container.decodeIfPresent(String.self, forKey: .ocrText)
         createdAt = try container.decodeIfPresent(Int64.self, forKey: .createdAt) ?? 0
+        odometer = try container.decodeIfPresent(Int.self, forKey: .odometer)
+        category = try container.decodeIfPresent(String.self, forKey: .category)
         isDeleted = try container.decodeIfPresent(Bool.self, forKey: .isDeleted) ?? false
     }
 }

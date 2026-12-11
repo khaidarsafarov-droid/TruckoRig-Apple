@@ -20,17 +20,18 @@ extension AppDatabase {
         try execute(db, """
         INSERT INTO maintenance_task (
             id, title, startDate, reminderType, intervalMiles, odometerAtStart, dueDate,
-            isCompleted, completedAt, notifiedAt, createdAt, updatedAt
-        ) VALUES (\(marks(12)))
+            isCompleted, completedAt, notifiedAt, createdAt, updatedAt, repeatIntervalDays
+        ) VALUES (\(marks(13)))
         ON CONFLICT(id) DO UPDATE SET
             title = excluded.title, startDate = excluded.startDate, reminderType = excluded.reminderType,
             intervalMiles = excluded.intervalMiles, odometerAtStart = excluded.odometerAtStart,
             dueDate = excluded.dueDate, isCompleted = excluded.isCompleted, completedAt = excluded.completedAt,
-            notifiedAt = excluded.notifiedAt, createdAt = excluded.createdAt, updatedAt = excluded.updatedAt
+            notifiedAt = excluded.notifiedAt, createdAt = excluded.createdAt, updatedAt = excluded.updatedAt,
+            repeatIntervalDays = excluded.repeatIntervalDays
         """, [
             task.id, task.title, task.startDate, task.reminderType.rawValue, task.intervalMiles,
             task.odometerAtStart, task.dueDate, task.isCompleted ? 1 : 0, task.completedAt,
-            task.notifiedAt, task.createdAt, task.updatedAt,
+            task.notifiedAt, task.createdAt, task.updatedAt, task.repeatIntervalDays,
         ])
     }
 
@@ -38,15 +39,18 @@ extension AppDatabase {
     static func upsert(_ db: Database, _ entry: MaintenanceArchiveEntry) throws {
         try execute(db, """
         INSERT INTO maintenance_archive (
-            id, serviceName, serviceDate, description, amountCents, photoPath, ocrText, createdAt
-        ) VALUES (\(marks(8)))
+            id, serviceName, serviceDate, description, amountCents, photoPath, ocrText, createdAt,
+            odometer, category
+        ) VALUES (\(marks(10)))
         ON CONFLICT(id) DO UPDATE SET
             serviceName = excluded.serviceName, serviceDate = excluded.serviceDate,
             description = excluded.description, amountCents = excluded.amountCents,
-            photoPath = excluded.photoPath, ocrText = excluded.ocrText, createdAt = excluded.createdAt
+            photoPath = excluded.photoPath, ocrText = excluded.ocrText, createdAt = excluded.createdAt,
+            odometer = excluded.odometer, category = excluded.category
         """, [
             entry.id, entry.serviceName, entry.serviceDate, entry.description, entry.amount.cents,
-            entry.photoPath, entry.ocrText, entry.createdAt,
+            entry.photoPath, entry.ocrText, entry.createdAt, entry.odometer,
+            MaintenanceCategory(raw: entry.category).rawValue,
         ])
     }
 
@@ -65,7 +69,8 @@ extension AppDatabase {
             completedAt: int64(row, "completedAt"),
             notifiedAt: int64(row, "notifiedAt"),
             createdAt: int64(row, "createdAt") ?? 0,
-            updatedAt: int64(row, "updatedAt") ?? 0
+            updatedAt: int64(row, "updatedAt") ?? 0,
+            repeatIntervalDays: int64(row, "repeatIntervalDays").flatMap { $0 > 0 ? Int($0) : nil }
         )
     }
 
@@ -79,7 +84,23 @@ extension AppDatabase {
             amount: MoneyCents(cents: int64(row, "amountCents") ?? 0),
             photoPath: string(row, "photoPath"),
             ocrText: string(row, "ocrText"),
-            createdAt: int64(row, "createdAt") ?? 0
+            createdAt: int64(row, "createdAt") ?? 0,
+            odometer: int64(row, "odometer").map { Int($0) },
+            category: MaintenanceCategory(raw: string(row, "category")).rawValue
         )
+    }
+
+    /// One-time: date reminders used to repeat by the span between start and due. That span
+    /// becomes the explicit `repeatIntervalDays`, so the reminder keeps repeating the same way.
+    static func deriveRepeatIntervals(_ db: Database) throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = .current
+        for task in try fetchMaintenanceTasks(db) {
+            guard let days = MaintenanceIntervalMigration.derivedRepeatDays(task, calendar: calendar) else { continue }
+            try db.execute(
+                sql: "UPDATE maintenance_task SET repeatIntervalDays = ? WHERE id = ?",
+                arguments: [days, task.id]
+            )
+        }
     }
 }

@@ -77,6 +77,8 @@ final class AppState {
 
     /// Screen a widget deep link asked to open. Cleared when the cover dismisses.
     var pendingPresentation: WidgetPresentation?
+    /// Set by a ТО alert's "Done": the maintenance screen opens this reminder's Done form once.
+    var pendingMaintenanceDoneTaskID: String?
 
     /// A file opened from Files, Mail, or Telegram that was not a load.
     var pendingOpenedFile: OpenedInboundFile?
@@ -559,9 +561,18 @@ final class AppState {
             if catalog.loads.contains(where: { $0.id == id }) {
                 highlightedLoadIDs = [id]
             }
-        case .trial, .maintenance:
+        case .maintenance:
+            openMaintenance(doneTaskID: nil)
+        case .trial:
             break
         }
+    }
+
+    /// Opens the ТО screen over the tabs. With a task id the "Done" form opens on it.
+    func openMaintenance(doneTaskID: String?) {
+        pendingMaintenanceDoneTaskID = doneTaskID
+        selectedTab = .journal
+        pendingPresentation = .maintenance
     }
 
     /// Settings → Delete all data (Android `AccountDeletionService`, G4-13).

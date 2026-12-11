@@ -8,6 +8,8 @@ public struct BackupMaintenanceTask: Equatable, Sendable {
     public var intervalMiles: Double?
     public var odometerAtStart: Double?
     public var dueDate: String?
+    /// Android `repeatIntervalDays`. `nil`: no day repeat.
+    public var repeatIntervalDays: Int?
     public var isCompleted: Bool
     public var completedAt: Int64?
     public var notifiedAt: Int64?
@@ -26,7 +28,8 @@ public struct BackupMaintenanceTask: Equatable, Sendable {
         completedAt: Int64? = nil,
         notifiedAt: Int64? = nil,
         createdAt: Int64 = 0,
-        updatedAt: Int64 = 0
+        updatedAt: Int64 = 0,
+        repeatIntervalDays: Int? = nil
     ) {
         self.id = id
         self.title = title
@@ -35,6 +38,7 @@ public struct BackupMaintenanceTask: Equatable, Sendable {
         self.intervalMiles = intervalMiles
         self.odometerAtStart = odometerAtStart
         self.dueDate = dueDate
+        self.repeatIntervalDays = repeatIntervalDays
         self.isCompleted = isCompleted
         self.completedAt = completedAt
         self.notifiedAt = notifiedAt
@@ -53,6 +57,10 @@ public struct BackupMaintenanceArchive: Equatable, Sendable {
     public var photoPath: String?
     public var ocrText: String?
     public var createdAt: Int64
+    /// Whole miles at the visit. Absent in older files.
+    public var odometer: Int?
+    /// `oil`, `tires`, `inspection`, `repair` or `other`. Absent in older files (reads as `other`).
+    public var category: String?
 
     public init(
         id: Int64 = 0,
@@ -62,7 +70,9 @@ public struct BackupMaintenanceArchive: Equatable, Sendable {
         amount: Double = 0,
         photoPath: String? = nil,
         ocrText: String? = nil,
-        createdAt: Int64 = 0
+        createdAt: Int64 = 0,
+        odometer: Int? = nil,
+        category: String? = nil
     ) {
         self.id = id
         self.serviceName = serviceName
@@ -72,5 +82,19 @@ public struct BackupMaintenanceArchive: Equatable, Sendable {
         self.photoPath = photoPath
         self.ocrText = ocrText
         self.createdAt = createdAt
+        self.odometer = odometer
+        self.category = category
+    }
+}
+
+/// Top-level `odometerCalibration { value, at }`: the driver's last real odometer reading
+/// (whole miles) and when it was entered (epoch millis).
+public struct BackupOdometerCalibration: Equatable, Sendable {
+    public var value: Int64
+    public var at: Int64
+
+    public init(value: Int64 = 0, at: Int64 = 0) {
+        self.value = value
+        self.at = at
     }
 }

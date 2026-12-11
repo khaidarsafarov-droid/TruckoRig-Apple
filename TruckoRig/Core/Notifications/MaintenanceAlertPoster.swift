@@ -17,7 +17,13 @@ enum MaintenanceAlertPoster {
         let tasks = appState.catalog.maintenance
         var progressByID: [String: MaintenanceProgress] = [:]
         for task in tasks {
-            progressByID[task.id] = MaintenanceMileage.progress(task: task, loads: loads, today: now, week: week)
+            progressByID[task.id] = MaintenanceMileage.progress(
+                task: task,
+                loads: loads,
+                today: now,
+                week: week,
+                calibration: settings.odometerCalibration
+            )
         }
         let fires = MaintenanceReminderSchedule.plan(
             tasks: tasks,
