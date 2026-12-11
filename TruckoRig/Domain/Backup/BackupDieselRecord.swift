@@ -16,6 +16,8 @@ public struct BackupDiesel: Equatable, Sendable {
     public var rawExtractedText: String
     public var sourceFileName: String?
     public var addedAt: Int64
+    /// Local `yyyy-MM-dd` of the fill. Missing = local date of `addedAt`.
+    public var fillDate: String?
 
     public init(
         id: Int = 0,
@@ -31,7 +33,8 @@ public struct BackupDiesel: Equatable, Sendable {
         location: String? = nil,
         rawExtractedText: String = "",
         sourceFileName: String? = nil,
-        addedAt: Int64 = 0
+        addedAt: Int64 = 0,
+        fillDate: String? = nil
     ) {
         self.id = id
         self.weekNumber = weekNumber
@@ -47,5 +50,6 @@ public struct BackupDiesel: Equatable, Sendable {
         self.rawExtractedText = rawExtractedText
         self.sourceFileName = sourceFileName
         self.addedAt = addedAt
+        self.fillDate = fillDate
     }
 }

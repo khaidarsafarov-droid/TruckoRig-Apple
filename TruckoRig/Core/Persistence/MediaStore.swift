@@ -133,6 +133,25 @@ struct MediaStore {
         return "\(Self.receiptsDirectoryName)/\(name)"
     }
 
+    /// The one receipt resolver: a bare file name (or any legacy `receipts/x`, absolute or
+    /// `file://` path) -> the file of that name in this account's `receipts/` folder, if present.
+    func resolveReceipt(_ stored: String?) -> URL? {
+        guard let name = ExpenseRecordRules.receiptName(stored) else { return nil }
+        return receiptFile(relativePath: "\(Self.receiptsDirectoryName)/\(name)")
+    }
+
+    /// Saves a receipt JPEG and returns the bare file name (other expenses store names, not paths).
+    func saveReceiptJPEGName(_ image: UIImage, quality: CGFloat = 0.8) throws -> String {
+        let relative = try saveJPEG(image, quality: quality)
+        return ExpenseRecordRules.receiptName(relative) ?? relative
+    }
+
+    /// Removes a receipt by its stored name (or legacy path). Missing files are ignored.
+    func deleteReceipt(named stored: String?) {
+        guard let url = resolveReceipt(stored) else { return }
+        try? FileManager.default.removeItem(at: url)
+    }
+
     func receiptFile(relativePath: String) -> URL? {
         guard let url = MediaPathRules.url(relative: relativePath, under: root),
               FileManager.default.fileExists(atPath: url.path) else { return nil }

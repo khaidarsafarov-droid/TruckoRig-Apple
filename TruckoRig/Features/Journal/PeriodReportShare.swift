@@ -35,6 +35,8 @@ enum PeriodReportShare {
         loads: [Load],
         diesel: [Diesel],
         expenses: [MiscExpense],
+        maintenance: [MaintenanceArchiveEntry] = [],
+        includeMaintenance: Bool = true,
         driverName: String,
         weeklyGoal: Double,
         languageCode: String,
@@ -42,21 +44,33 @@ enum PeriodReportShare {
         week: TruckingWeek,
         generatedAt: Date
     ) -> PeriodReportRequest {
-        PeriodReportRequest(
+        // Every cost goes by its OWN business date (noon in the report's zone).
+        let zone = week.calendar.timeZone
+        return PeriodReportRequest(
             driverName: driverName,
             scope: scope,
             loads: loads.map(loadInput),
             fuel: diesel.map {
-                PeriodReportFuelFill(totalCost: $0.totalCost, gallons: $0.gallons, date: $0.date)
+                PeriodReportFuelFill(totalCost: $0.totalCost, gallons: $0.gallons, date: $0.fillDate.noon(in: zone))
             },
             expenses: expenses.map {
-                PeriodReportExpense(amount: $0.amount, date: $0.date)
+                PeriodReportExpense(
+                    amount: $0.amount,
+                    date: $0.financeDate.noon(in: zone),
+                    isOutOfPocket: $0.isOutOfPocket,
+                    isPending: $0.reimbStatus == .pending
+                )
             },
             weeklyGoal: weeklyGoal,
             generatedAt: generatedAt,
             language: PeriodReportLanguage.from(code: languageCode),
             measurementSystem: measurementSystem,
-            week: week
+            week: week,
+            maintenance: maintenance.compactMap { entry in
+                guard let day = FinanceDate(iso: String(entry.serviceDate.prefix(10))) else { return nil }
+                return PeriodReportMaintenance(amount: entry.amount.dollars, date: day.noon(in: zone))
+            },
+            includeMaintenance: includeMaintenance
         )
     }
 

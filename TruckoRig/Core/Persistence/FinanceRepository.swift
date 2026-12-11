@@ -210,6 +210,10 @@ struct FinanceRepository {
         fill.pricePerGallon = pricePerGallon > 0 ? pricePerGallon : (gallons > 0 ? totalCost / gallons : 0)
         fill.location = location?.nonEmpty
         fill.state = state?.nonEmpty
+        if date != fill.date {
+            // A new picker value is the new fill date. An edit that keeps the date keeps fillDateISO.
+            fill.fillDateISO = FinanceDate.of(date: date).iso
+        }
         fill.date = date
         fill.odometer = odometer
         fill.discountPricePerGallon = discountPricePerGallon
@@ -250,24 +254,33 @@ struct FinanceRepository {
     }
 
     @discardableResult
-    func addExpense(amount: Double, description: String, date: Date, receiptFileName: String?) throws -> MiscExpense {
+    func addExpense(_ draft: MiscExpenseDraft, now: Date = Date()) throws -> MiscExpense {
         let expense = MiscExpense(
-            amount: amount,
-            expenseDescription: description.trimmingCharacters(in: .whitespacesAndNewlines),
-            date: date,
-            receiptFileName: receiptFileName
+            amountCents: draft.amountCents,
+            expenseDescription: draft.description.trimmingCharacters(in: .whitespacesAndNewlines),
+            dateISO: draft.date.iso,
+            category: draft.category,
+            reimbStatus: draft.reimbStatus,
+            loadId: draft.loadId,
+            receiptFileName: draft.receiptFileName,
+            createdAt: now,
+            updatedAt: now
         )
         try database.save(expense)
         saved(.expenses)
         return expense
     }
 
-    func update(_ expense: MiscExpense, amount: Double, description: String, date: Date, receiptFileName: String?) throws {
-        expense.amount = amount
-        expense.expenseDescription = description.trimmingCharacters(in: .whitespacesAndNewlines)
-        expense.date = date
-        expense.receiptFileName = receiptFileName
-        expense.updatedAt = Date()
+    /// Keeps `id` and `createdAt`; only `updatedAt` moves.
+    func update(_ expense: MiscExpense, with draft: MiscExpenseDraft, now: Date = Date()) throws {
+        expense.amountCents = draft.amountCents
+        expense.expenseDescription = draft.description.trimmingCharacters(in: .whitespacesAndNewlines)
+        expense.dateISO = draft.date.iso
+        expense.category = draft.category
+        expense.reimbStatus = draft.reimbStatus
+        expense.loadId = draft.loadId
+        expense.receiptFileName = ExpenseRecordRules.receiptName(draft.receiptFileName)
+        expense.updatedAt = now
         try database.save(expense)
         saved(.expenses)
     }

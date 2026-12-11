@@ -14,7 +14,8 @@ extension AppDatabase {
 
 
     static func fetchExpenses(_ db: Database) throws -> [MiscExpense] {
-        try Row.fetchAll(db, sql: "SELECT * FROM misc_expense ORDER BY date DESC").map(expense(from:))
+        try Row.fetchAll(db, sql: "SELECT * FROM misc_expense ORDER BY dateISO DESC, createdAt DESC")
+            .map(expense(from:))
     }
 
 
@@ -50,32 +51,43 @@ extension AppDatabase {
         try execute(db, """
         INSERT INTO diesel (
             id, gallons, totalCost, pricePerGallon, location, state, date, odometer, updatedAt,
-            discountPricePerGallon, rawText, receiptFileName, sourceFileName
-        ) VALUES (\(marks(13)))
+            discountPricePerGallon, rawText, receiptFileName, sourceFileName, fillDateISO
+        ) VALUES (\(marks(14)))
         ON CONFLICT(id) DO UPDATE SET
             gallons = excluded.gallons, totalCost = excluded.totalCost, pricePerGallon = excluded.pricePerGallon,
             location = excluded.location, state = excluded.state, date = excluded.date,
             odometer = excluded.odometer, updatedAt = excluded.updatedAt,
             discountPricePerGallon = excluded.discountPricePerGallon, rawText = excluded.rawText,
-            receiptFileName = excluded.receiptFileName, sourceFileName = excluded.sourceFileName
+            receiptFileName = excluded.receiptFileName, sourceFileName = excluded.sourceFileName,
+            fillDateISO = excluded.fillDateISO
         """, [
             fill.id.uuidString, fill.gallons, fill.totalCost, fill.pricePerGallon, fill.location, fill.state,
             fill.date.timeIntervalSince1970, fill.odometer, fill.updatedAt.timeIntervalSince1970,
             fill.discountPricePerGallon, fill.rawText, fill.receiptFileName, fill.sourceFileName,
+            fill.fillDateISO,
         ])
     }
 
 
+    /// Writes the new columns. `amount` and `date` keep a mirror so a downgrade still reads sane rows.
     static func upsert(_ db: Database, _ expense: MiscExpense) throws {
         try execute(db, """
-        INSERT INTO misc_expense (id, amount, expenseDescription, date, receiptFileName, updatedAt)
-        VALUES (\(marks(6)))
+        INSERT INTO misc_expense (
+            id, amount, expenseDescription, date, receiptFileName, updatedAt,
+            amountCents, dateISO, createdAt, category, reimbStatus, loadId
+        )
+        VALUES (\(marks(12)))
         ON CONFLICT(id) DO UPDATE SET
             amount = excluded.amount, expenseDescription = excluded.expenseDescription,
-            date = excluded.date, receiptFileName = excluded.receiptFileName, updatedAt = excluded.updatedAt
+            date = excluded.date, receiptFileName = excluded.receiptFileName, updatedAt = excluded.updatedAt,
+            amountCents = excluded.amountCents, dateISO = excluded.dateISO, category = excluded.category,
+            reimbStatus = excluded.reimbStatus, loadId = excluded.loadId,
+            createdAt = COALESCE(misc_expense.createdAt, excluded.createdAt)
         """, [
             expense.id.uuidString, expense.amount, expense.expenseDescription,
             expense.date.timeIntervalSince1970, expense.receiptFileName, expense.updatedAt.timeIntervalSince1970,
+            expense.amountCents, expense.dateISO, expense.createdAt.timeIntervalSince1970,
+            expense.category.rawValue, expense.reimbStatus.rawValue, expense.loadId?.uuidString,
         ])
     }
 
@@ -115,19 +127,27 @@ extension AppDatabase {
             rawText: string(row, "rawText"),
             receiptFileName: string(row, "receiptFileName"),
             sourceFileName: string(row, "sourceFileName"),
+            fillDateISO: string(row, "fillDateISO"),
             updatedAt: date(row, "updatedAt") ?? Date(timeIntervalSince1970: 0)
         )
     }
 
 
     static func expense(from row: Row) -> MiscExpense {
-        MiscExpense(
+        let updated = date(row, "updatedAt") ?? Date(timeIntervalSince1970: 0)
+        let legacyDate = date(row, "date") ?? updated
+        return MiscExpense(
             id: uuid(row, "id") ?? UUID(),
-            amount: double(row, "amount") ?? 0,
+            amountCents: int64(row, "amountCents") ?? FinanceMetrics.cents(fromDollars: double(row, "amount") ?? 0),
             expenseDescription: string(row, "expenseDescription") ?? "",
-            date: date(row, "date") ?? Date(timeIntervalSince1970: 0),
+            dateISO: string(row, "dateISO").flatMap { FinanceDate(iso: $0)?.iso }
+                ?? FinanceDate.of(date: legacyDate).iso,
+            category: ExpenseCategory(raw: string(row, "category")),
+            reimbStatus: ReimbursementStatus(raw: string(row, "reimbStatus")),
+            loadId: uuid(row, "loadId"),
             receiptFileName: string(row, "receiptFileName"),
-            updatedAt: date(row, "updatedAt") ?? Date(timeIntervalSince1970: 0)
+            createdAt: date(row, "createdAt") ?? updated,
+            updatedAt: updated
         )
     }
 
