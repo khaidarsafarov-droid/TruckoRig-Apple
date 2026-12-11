@@ -34,26 +34,30 @@ public enum ParserInput {
 
     static let kilometresPerMile = 1.609344
 
+    /// `mi` counts only after a digit. A bare `MI` is Michigan, not a miles figure.
     private static let milesWord = Rx(
-        "(?<![\\p{L}])(?:miles?|mi|millas|milles|миль|мили|милі|mil)(?![\\p{L}])"
+        "(?<![\\p{L}])(?:miles?|millas|milles|миль|мили|милі|mil)(?![\\p{L}])|(?<=\\d)\\s*mi(?![\\p{L}])"
     )
     private static let kilometres = Rx(
         "(?<![\\d.,/])(\\d{1,3}(?:,\\d{3})+|\\d+)(\\.\\d+)?[\\t ]*" +
-            "(?:km|kms|kilomet(?:er|re)s?|км|километр(?:а|ов)?)(?![\\p{L}])"
+            "(?:km|kms|kilomet(?:er|re)s?|км|километр(?:а|ов|ы)?)(?![\\p{L}])"
     )
 
     /// `Distance: 1,609 km` becomes `Distance: 1000 mi` when the text has no miles figure of its own.
     /// When both units appear, the miles win and nothing is rewritten.
     static func kilometresToMiles(_ text: String) -> String {
         let lower = text.lowercased()
-        guard lower.contains("km") || lower.contains("км") || lower.contains("kilomet") else { return text }
+        let hasKilometres = lower.contains("km") || lower.contains("км") || lower.contains("kilomet")
+            || lower.contains("километр")
+        guard hasKilometres else { return text }
         guard !milesWord.containsMatch(in: text) else { return text }
         var out = text
         for match in kilometres.matches(in: text).reversed() {
             let whole = match.groupOrEmpty(1).replacingOccurrences(of: ",", with: "")
             guard let value = Double(whole + match.groupOrEmpty(2)), value > 0 else { continue }
-            let miles = Int((value / kilometresPerMile).rounded())
-            out.replaceSubrange(match.range, with: "\(miles) mi")
+            let miles = (value / kilometresPerMile).rounded()
+            guard miles.isFinite, miles <= Double(Int.max) else { continue }
+            out.replaceSubrange(match.range, with: "\(Int(miles)) mi")
         }
         return out
     }
@@ -107,9 +111,11 @@ public enum TextDecoding {
     }
 
     /// Windows-1251 decodes any byte string. Only trust it when letters come out Cyrillic.
+    /// One Cyrillic lookalike inside a Latin word is not a Windows-1251 file.
+    /// At least half of the letters have to be Cyrillic.
     private static func looksCyrillic(_ text: String) -> Bool {
         let cyrillic = text.unicodeScalars.filter { (0x0400...0x04FF).contains($0.value) }.count
         let letters = text.unicodeScalars.filter { $0.properties.isAlphabetic }.count
-        return cyrillic > 0 && cyrillic * 2 >= letters - text.unicodeScalars.filter(\.isASCII).count
+        return letters > 0 && cyrillic * 2 >= letters
     }
 }
