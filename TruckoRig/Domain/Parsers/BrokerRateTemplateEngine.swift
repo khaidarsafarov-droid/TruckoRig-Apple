@@ -162,9 +162,7 @@ public enum BrokerRateTemplateEngine {
         guard !label.isEmpty else { return nil }
         var found: Double?
         for line in text.components(separatedBy: "\n") where line.range(of: label, options: .caseInsensitive) != nil {
-            let amounts = allGroups(#"\$?\s*([\d,]+(?:\.\d{2})?)"#, in: line)
-                .map(NumberParsing.parseMoney)
-                .filter { $0 > 0 }
+            let amounts = amountsOnMoneyLine(line)
             if let last = amounts.last { found = last }
         }
         return found
@@ -173,9 +171,23 @@ public enum BrokerRateTemplateEngine {
     private static func moneyAfter(_ label: String, _ text: String) -> Double? {
         guard let range = text.range(of: label, options: .caseInsensitive) else { return nil }
         let rest = String(text[range.upperBound...].prefix { $0 != "\n" })
-        guard let raw = firstGroup(#"\$?\s*([\d,]+(?:\.\d{2})?)"#, in: rest) else { return nil }
+        guard let raw = firstGroup(#"\$?\s*([\d,]+(?:\.\d{1,2})?)"#, in: rest) else { return nil }
         let value = NumberParsing.parseMoney(raw)
         return value > 0 ? value : nil
+    }
+
+    /// A dollar amount wins. A weight with no dollar sign is not the rate. One decimal stays whole.
+    private static func amountsOnMoneyLine(_ line: String) -> [Double] {
+        let marked = allGroups(#"\$\s*([\d,]+(?:\.\d{1,2})?)"#, in: line)
+            .map(NumberParsing.parseMoney)
+            .filter { $0 > 0 }
+        if !marked.isEmpty { return marked }
+        if line.range(of: #"weight|\bwgt\b|\blbs?\b"#, options: [.regularExpression, .caseInsensitive]) != nil {
+            return []
+        }
+        return allGroups(#"\$?\s*([\d,]+(?:\.\d{1,2})?)"#, in: line)
+            .map(NumberParsing.parseMoney)
+            .filter { $0 > 0 }
     }
 
     private static func scope(_ text: String, _ section: String?) -> String {
