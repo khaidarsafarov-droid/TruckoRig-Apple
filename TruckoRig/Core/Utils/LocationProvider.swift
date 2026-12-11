@@ -34,11 +34,21 @@ final class LocationProvider: NSObject {
     /// Current location, or `nil` when permission is missing or the fix does not arrive.
     ///
     /// A photo without coordinates is still worth keeping, so this never throws or blocks capture.
+    /// The fix waits at most this long (Android `CameraViewModel.GPS_TIMEOUT_MS`); then the last known fix,
+    /// or none, is used so saving a photo never hangs on a weak signal in a steel trailer.
+    static let fixTimeout: Duration = .milliseconds(2_500)
+
     func currentLocation() async -> CLLocation? {
         guard isAuthorized else { return nil }
         return await withCheckedContinuation { continuation in
             continuations.append(continuation)
             manager.requestLocation()
+            Task { @MainActor [weak self] in
+                try? await Task.sleep(for: Self.fixTimeout)
+                guard let self, !self.continuations.isEmpty else { return }
+                AppLog.media.notice("Location fix timed out")
+                self.resume(with: self.lastLocation)
+            }
         }
     }
 

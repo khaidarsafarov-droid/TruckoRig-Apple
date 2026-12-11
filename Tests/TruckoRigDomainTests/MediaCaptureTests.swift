@@ -99,7 +99,7 @@ final class MediaCaptureTests: XCTestCase {
         )
         XCTAssertEqual(lines, [
             "T-9",
-            "21.07.2026 08:05",
+            "07/21/2026 8:05 AM",
             "—",
             "Неизвестно",
             "Неизвестно",

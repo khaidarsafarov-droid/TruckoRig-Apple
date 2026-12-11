@@ -8,11 +8,17 @@ struct AddLoadView: View {
     @Environment(\.dismiss) private var dismiss
 
     var initialText: String? = nil
+    /// A scan the Scanner already saved ("Create load from scan"): its text is parsed and the row is linked.
+    var scannedSource: LoadSourceFile? = nil
     @State private var viewModel = AddLoadViewModel()
     @State private var editingStop: StopEditTarget?
     @State private var relayFocused = false
     @State private var isImportingDocument = false
     @State private var documentMessage: String?
+    @State private var source: LoadSourceFile?
+    @State private var isReadingDocument = false
+    /// The draft date when it came from a pickup-only document; the notice hides once the driver changes it.
+    @State private var pickupOnlyDate: Date?
 
     var body: some View {
         @Bindable var model = viewModel
@@ -32,12 +38,24 @@ struct AddLoadView: View {
                     }
 
                     Section {
+                        Text("load.document.hint")
+                            .font(.appCaption)
+                            .foregroundStyle(Color.forestTextSecondary)
+                        ReceiptCaptureButtons { image in
+                            Task { await importSource { await LoadSourceReader.read(image: image) } }
+                        }
                         Button("load.document.import") { isImportingDocument = true }
+                        if isReadingDocument { ProgressView("load.document.reading") }
                         if let documentMessage {
                             Text(documentMessage)
                                 .font(.appCaption)
                                 .foregroundStyle(Color.forestTextSecondary)
                         }
+                        LoadDocumentNotices(
+                            draftDate: viewModel.draft.date,
+                            pickupOnlyDate: pickupOnlyDate,
+                            hasSource: source != nil
+                        )
                     }
 
                     LoadFormFields(draft: $model.draft, missing: viewModel.missingFields)
@@ -106,6 +124,10 @@ struct AddLoadView: View {
             )
             .loadingOverlay(viewModel.isSaving, message: "status.saving")
             .onAppear {
+                if let scannedSource, source == nil {
+                    Task { await importSource { scannedSource } }
+                    return
+                }
                 guard let initialText, !initialText.isEmpty, viewModel.relayText.isEmpty else { return }
                 viewModel.importInboundText(initialText)
             }
@@ -120,31 +142,39 @@ struct AddLoadView: View {
     }
 
     private func importDocument(_ result: Result<[URL], Error>) {
-        switch result {
-        case .failure:
-            // The driver closed the picker. The form stays as it was.
-            break
-        case .success(let urls):
-            guard let url = urls.first else { return }
-            viewModel.replaceWithDocument()
-            do {
-                let text = try LoadDocumentText.read(url: url)
-                guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
-                    documentMessage = String(localized: "load.document.empty")
-                    return
-                }
-                viewModel.relayText = text
-                viewModel.parseRelayText()
-                documentMessage = String(localized: "load.document.imported")
-            } catch {
-                documentMessage = String(localized: "load.document.empty")
-            }
+        // A failure means the driver closed the picker. The form stays as it was.
+        guard case .success(let urls) = result, let url = urls.first else { return }
+        Task { await importSource { await LoadSourceReader.read(url: url) } }
+    }
+
+    /// Reads a picked file, a photo or a handed-over scan, fills the form and dates the load by delivery.
+    private func importSource(_ read: () async -> LoadSourceFile?) async {
+        isReadingDocument = true
+        documentMessage = nil
+        let file = await read()
+        isReadingDocument = false
+        guard let file, !file.text.isEmpty else {
+            source = nil
+            pickupOnlyDate = nil
+            documentMessage = String(localized: "load.document.empty")
+            return
         }
+        viewModel.replaceWithDocument()
+        viewModel.relayText = file.text
+        viewModel.parseRelayText()
+        source = file
+        let business = LoadBusinessDate.resolve(text: file.text, draftDate: viewModel.draft.date)
+        viewModel.draft.date = business.date
+        pickupOnlyDate = business.pickupOnly ? business.date : nil
+        documentMessage = String(localized: "load.document.imported")
     }
 
     private func save() {
         let repository = appState.loadRepository()
         if viewModel.save(using: repository) {
+            if let source, let load = viewModel.savedLoad {
+                LoadSourceAttachment.attach(source, to: load, appState: appState)
+            }
             dismiss()
         }
     }
