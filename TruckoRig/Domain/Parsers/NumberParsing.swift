@@ -8,42 +8,16 @@ public enum NumberParsing {
     /// A bare comma is only treated as a thousands separator when the tail is not a 1–2 digit
     /// fraction, otherwise `2500,50` would come back as 250050.
     public static func parseMoney(_ raw: String?) -> Double {
-        guard var text = raw?.trimmingCharacters(in: .whitespacesAndNewlines), !text.isEmpty else { return 0 }
-        text = text.replacingOccurrences(of: "$", with: "")
-            .replacingOccurrences(of: " ", with: "")
-            .replacingOccurrences(of: "\u{00A0}", with: "")
-        guard !text.isEmpty else { return 0 }
-
-        let hasDot = text.contains(".")
-        let hasComma = text.contains(",")
-        if hasDot && hasComma {
-            // Whichever separator comes last is the decimal one.
-            if let lastDot = text.lastIndex(of: "."), let lastComma = text.lastIndex(of: ",") {
-                if lastComma > lastDot {
-                    text = text.replacingOccurrences(of: ".", with: "")
-                    text = text.replacingOccurrences(of: ",", with: ".")
-                } else {
-                    text = text.replacingOccurrences(of: ",", with: "")
-                }
-            }
-        } else if hasComma {
-            let fraction = text.split(separator: ",").last.map(String.init) ?? ""
-            let isDecimalComma = text.filter { $0 == "," }.count == 1 && (1...2).contains(fraction.count)
-            text = isDecimalComma
-                ? text.replacingOccurrences(of: ",", with: ".")
-                : text.replacingOccurrences(of: ",", with: "")
-        }
-
-        return Double(text) ?? 0
+        DecimalInput.parse(raw, kind: .amount) ?? 0
     }
 
     public static func parseMiles(_ raw: String?) -> Double {
         guard let raw else { return 0 }
-        let cleaned = raw
-            .replacingOccurrences(of: "mi", with: "", options: [.caseInsensitive])
-            .replacingOccurrences(of: ",", with: "")
-            .trimmingCharacters(in: .whitespacesAndNewlines)
-        return Double(cleaned) ?? 0
+        var text = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        if let range = text.range(of: #"(?i)(?<=\d)\s*(?:miles|mile|mi)\.?\s*$"#, options: .regularExpression) {
+            text.removeSubrange(range)
+        }
+        return DecimalInput.parse(text, kind: .miles) ?? 0
     }
 
     private static let absurdMilesThreshold: Double = 10_000
