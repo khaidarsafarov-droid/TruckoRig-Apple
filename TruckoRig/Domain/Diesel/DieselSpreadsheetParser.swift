@@ -382,6 +382,8 @@ public enum DieselSpreadsheetParser {
         if let productLabel, !isDieselProduct(productLabel) { return nil }
 
         let date = columns.date.flatMap { parseDateCell(row.indices.contains($0) ? row[$0] : nil) }
+        // A sheet that has a date column does not import a row that left it blank.
+        if columns.date != nil && date == nil { return nil }
         let location = joinLocation(
             name: columns.location.flatMap { cellAt(row, $0) },
             city: columns.city.flatMap { cellAt(row, $0) },

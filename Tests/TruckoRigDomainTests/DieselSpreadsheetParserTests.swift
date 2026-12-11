@@ -59,6 +59,22 @@ final class DieselSpreadsheetParserTests: XCTestCase {
         XCTAssertEqual(result.fills[0].totalAmount, 150, accuracy: 0.01)
     }
 
+    func testParseDropsARowWhoseDateCellIsBlank() throws {
+        let rows = [
+            ["Date", "Location", "Gallons", "Amount"],
+            ["2026-08-18", "Pilot", "40.0", "150.00"],
+            ["", "Love's", "10.0", "40.00"],
+        ]
+        let result = try DieselSpreadsheetParser.parse(
+            rows: rows,
+            fileName: "driver_2026-08-17-2026-08-23.xlsx",
+            week: week,
+            metricFallback: false
+        )
+        XCTAssertEqual(result.fills.count, 1)
+        XCTAssertEqual(result.fills[0].totalAmount, 150, accuracy: 0.01)
+    }
+
     func testParseDateCellReadsExcelSerial() {
         XCTAssertEqual(DieselSpreadsheetParser.parseDateCell("46293.795138888891"), "2026-09-28")
         XCTAssertEqual(DieselSpreadsheetParser.parseDateCell("46299.75"), "2026-10-04")
