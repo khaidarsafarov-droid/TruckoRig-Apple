@@ -89,7 +89,9 @@ public enum CSVExportParser {
     // MARK: - Import
 
     public static func parse(_ csv: String) -> [LoadCSVRecord] {
-        let rows = tokenize(csv)
+        var text = csv
+        if text.hasPrefix("\u{FEFF}") { text.removeFirst() }
+        let rows = tokenize(text, delimiter: delimiter(of: text))
         guard let headerRow = rows.first else { return [] }
         let columns = headerRow.map { normalizeHeader($0) }
 
@@ -127,8 +129,18 @@ public enum CSVExportParser {
             .replacingOccurrences(of: "\u{FEFF}", with: "")
     }
 
+    /// Comma when the file uses commas. Otherwise a semicolon or tab export.
+    static func delimiter(of csv: String) -> Character {
+        let head = csv.split(whereSeparator: \.isNewline).first.map(String.init) ?? csv
+        let commas = head.filter { $0 == "," }.count
+        if commas > 0 { return "," }
+        if head.contains(";") { return ";" }
+        if head.contains("\t") { return "\t" }
+        return ","
+    }
+
     /// Splits CSV text into rows of fields, honouring quotes and doubled escapes.
-    static func tokenize(_ csv: String) -> [[String]] {
+    static func tokenize(_ csv: String, delimiter: Character = ",") -> [[String]] {
         var rows: [[String]] = []
         var row: [String] = []
         var field = ""
@@ -168,7 +180,7 @@ public enum CSVExportParser {
 
             switch character {
             case "\"": inQuotes = true
-            case ",": endField()
+            case delimiter: endField()
             case "\n": endRow()
             case "\r": break
             default: field.append(character)
