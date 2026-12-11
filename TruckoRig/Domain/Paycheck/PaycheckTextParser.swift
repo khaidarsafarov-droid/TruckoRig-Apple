@@ -118,20 +118,15 @@ public enum PaycheckTextParser {
         guard let netAmount, netAmount > 0 else { return nil }
 
         let grossAmount = labeledMoney(hay, grossPattern)
-        let periodDates = periodRangePattern.firstMatch(in: hay).map { datesIn($0.groupOrEmpty(1), defaultYear: defaultYear) } ?? []
-        let weekRange = weekRangePattern.firstMatch(in: hay)
-            .map { datesIn($0.groupOrEmpty(1), defaultYear: defaultYear) } ?? []
-        let rangeDates = weekRange.count >= 2 ? weekRange : []
+        let periodDates = periodDates(hay, defaultYear: defaultYear)
         let loadSpan = PaycheckLoadSpan.span(text, defaultYear: defaultYear)
         let fileWeek = weekFromFileName(fileName, defaultYear: defaultYear)
         let weekStart = normalized(weekStartPattern.firstMatch(in: hay)?.group(1), defaultYear: defaultYear)
             ?? periodDates.first
-            ?? rangeDates.first
             ?? loadSpan?.0
             ?? fileWeek?.0
         let weekEnd = normalized(weekEndPattern.firstMatch(in: hay)?.group(1), defaultYear: defaultYear)
             ?? periodDates.dropFirst().first
-            ?? rangeDates.dropFirst().first
             ?? loadSpan?.1
             ?? fileWeek?.1
         let driverName = driverPattern.firstMatch(in: text)?.group(1)
@@ -239,6 +234,16 @@ public enum PaycheckTextParser {
             }
         }
         return DecimalInput.parse(trimmed) ?? 0
+    }
+
+    /// "Pay Period" dates, else a two-date "Week:" / "Period:" / "за неделю" range. Same as Android.
+    private static func periodDates(_ hay: String, defaultYear: Int) -> [String] {
+        let labeled = periodRangePattern.firstMatch(in: hay)
+            .map { datesIn($0.groupOrEmpty(1), defaultYear: defaultYear) } ?? []
+        if !labeled.isEmpty { return labeled }
+        let range = weekRangePattern.firstMatch(in: hay)
+            .map { datesIn($0.groupOrEmpty(1), defaultYear: defaultYear) } ?? []
+        return range.count >= 2 ? range : []
     }
 
     private static func datesIn(_ raw: String, defaultYear: Int) -> [String] {
