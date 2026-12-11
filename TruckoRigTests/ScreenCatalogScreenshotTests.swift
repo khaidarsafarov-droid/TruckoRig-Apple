@@ -79,7 +79,10 @@ final class ScreenCatalogScreenshotTests: XCTestCase {
         try await shoot("20-paycheck-editor", PaycheckEditorView(paycheck: nil), appState)
         try await shoot("21-diesel-editor", DieselEditorView(fill: nil), appState)
         try await shoot("22-expense-editor", MiscExpenseEditor(expense: nil), appState)
-        try await shoot("23-maintenance-editor", MaintenanceTaskEditor { _ in }, appState)
+        try await shoot("23-maintenance-editor", MaintenanceTaskEditor(
+                draft: MaintenanceTaskDraft(startDate: "2026-10-20", dueDate: "2026-11-20"),
+                editing: nil
+            ) { _ in }, appState)
         try await shoot("24-widget-settings", WidgetSettingsView(), appState)
         try await shoot("25-goal-editor", GoalEditorShot(), appState)
     }
