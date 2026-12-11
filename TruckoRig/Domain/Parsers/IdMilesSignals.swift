@@ -74,7 +74,11 @@ enum IdMilesSignals {
     static func miles(_ raw: String) -> (value: Double, loaded: Bool)? {
         let text = foldMixedScript(raw)
         if let value = loadedMiles.firstMatch(in: text).flatMap({ parse($0.groupOrEmpty(1)) }) { return (value, true) }
-        if let value = labeledMiles.matches(in: text).lazy.compactMap({ parse($0.groupOrEmpty(1)) }).first {
+        if let value = labeledMiles.matches(in: text).lazy.compactMap({ match -> Double? in
+            let slice = String(text[match.range])
+            if slice.hasPrefix("MI-") { return nil }
+            return parse(match.groupOrEmpty(1))
+        }).first {
             return (value, false)
         }
         return fscPerMile.firstMatch(in: text).flatMap { parse($0.groupOrEmpty(1)) }.map { ($0, false) }
