@@ -25,7 +25,6 @@ struct InboundPresentedRoute: Identifiable {
         case addDiesel(location: String, receipt: String?, text: String?)
         case addPaycheck(text: String, source: String?)
         case expense(UIImage)
-        case maintenance
         case gallery
     }
 }
@@ -87,9 +86,6 @@ final class AppState {
 
     /// Zip, exe, and other files the journals do not read.
     var showUnsupportedFile = false
-
-    /// Photo the maintenance screen should OCR into the archive dialog.
-    var pendingMaintenanceImage: UIImage?
 
     /// Loads just imported from the share sheet. The journal draws a gold stroke until this clears.
     var highlightedLoadIDs: Set<UUID> = []
@@ -531,9 +527,6 @@ final class AppState {
             if let image = UIImage(data: bytes) {
                 pendingRoute = InboundPresentedRoute(kind: .expense(image))
             }
-        case .maintenance:
-            pendingMaintenanceImage = UIImage(data: bytes)
-            pendingRoute = InboundPresentedRoute(kind: .maintenance)
         case .galleryTruck, .galleryOther:
             let category: ScanDocumentCategory = destination == .galleryTruck ? .truck : .other
             let media = mediaRepository(store: store)

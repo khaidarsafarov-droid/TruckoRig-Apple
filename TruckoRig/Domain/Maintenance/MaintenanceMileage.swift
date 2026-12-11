@@ -236,14 +236,15 @@ public enum MaintenanceMileage {
 public enum MaintenanceVisits {
     public static func group(_ entries: [MaintenanceArchiveEntry]) -> [MaintenanceVisit] {
         let grouped = Dictionary(grouping: entries) { entry in
-            VisitKey(date: entry.serviceDate, photoPath: entry.photoPath ?? "", createdAt: entry.createdAt)
+            VisitKey(date: entry.serviceDate, createdAt: entry.createdAt)
         }
         return grouped.map { key, lines in
             let ordered = lines.sorted { $0.id < $1.id }
             return MaintenanceVisit(
                 shopName: ordered.first { !$0.serviceName.trimmingCharacters(in: .whitespaces).isEmpty }?.serviceName ?? "",
                 serviceDate: key.date,
-                photoPath: ordered.first { !($0.photoPath ?? "").isEmpty }?.photoPath,
+                photoPaths: ordered.lazy.map { MaintenancePhotoPaths.split($0.photoPath) }
+                    .first { !$0.isEmpty } ?? [],
                 createdAt: key.createdAt,
                 lines: ordered
             )
@@ -256,7 +257,6 @@ public enum MaintenanceVisits {
 
     private struct VisitKey: Hashable {
         var date: String
-        var photoPath: String
         var createdAt: Int64
     }
 }

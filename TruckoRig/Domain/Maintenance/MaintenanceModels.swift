@@ -54,6 +54,10 @@ public struct MaintenanceTask: Equatable, Identifiable, Sendable {
 }
 
 /// One saved service line. Several lines entered together form a visit.
+///
+/// `photoPath` holds the visit's photo paths (see `MaintenancePhotoPaths`). Photos are only
+/// stored and shown. `ocrText` belongs to receipts read by older versions; it stays in the data
+/// so nothing is lost, but nothing writes it any more.
 public struct MaintenanceArchiveEntry: Equatable, Identifiable, Sendable {
     public var id: String
     public var serviceName: String
@@ -120,11 +124,13 @@ public struct MaintenanceProgress: Equatable, Sendable {
     }
 }
 
-/// One shop visit: several saved services that were entered (or scanned) together.
+/// One shop visit: several saved services that were typed in together.
+/// Its cost is the sum of the line prices.
 public struct MaintenanceVisit: Equatable, Sendable {
     public var shopName: String
     public var serviceDate: String
-    public var photoPath: String?
+    /// Relative paths of the visit's photos, in the order they were added.
+    public var photoPaths: [String]
     public var createdAt: Int64
     public var lines: [MaintenanceArchiveEntry]
 
@@ -134,13 +140,13 @@ public struct MaintenanceVisit: Equatable, Sendable {
     public init(
         shopName: String,
         serviceDate: String,
-        photoPath: String?,
+        photoPaths: [String] = [],
         createdAt: Int64,
         lines: [MaintenanceArchiveEntry]
     ) {
         self.shopName = shopName
         self.serviceDate = serviceDate
-        self.photoPath = photoPath
+        self.photoPaths = photoPaths
         self.createdAt = createdAt
         self.lines = lines
     }

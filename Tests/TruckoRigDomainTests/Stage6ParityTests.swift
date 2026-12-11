@@ -137,22 +137,6 @@ final class Stage6ParityTests: XCTestCase {
         XCTAssertEqual(ReceiptKindClassifier.classify("hello"), .unknown)
     }
 
-    func testServiceReceiptPrefersGrandTotalAndSplitsLines() {
-        let text = """
-        Love's
-        Oil change 45.00
-        Subtotal $45.00
-        Tax $3.60
-        Grand Total $48.60
-        Date: 03/15/2026
-        """
-        let parsed = ServiceReceiptParser.parse(text, defaultDate: "2026-01-01")
-        XCTAssertEqual(parsed.amount ?? 0, 48.60, accuracy: 0.001)
-        XCTAssertEqual(parsed.date, "2026-03-15")
-        XCTAssertEqual(parsed.serviceName, "Love's")
-        XCTAssertEqual(parsed.lineItems, [ServiceReceiptLine(description: "Oil change", amount: 45)])
-    }
-
     func testPaycheckReadsNetGrossAndSpacedCents() {
         let text = """
         Driver Settlement

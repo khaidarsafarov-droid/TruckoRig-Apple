@@ -15359,93 +15359,6 @@
         }
       }
     },
-    "maintenance.receipt.review": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Review receipt"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Revisar recibo"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Проверьте чек"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vérifier le reçu"
-          }
-        }
-      }
-    },
-    "maintenance.receipt.hint": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Add jobs and prices. You can photograph a receipt — each line is recognized separately."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Agrega trabajos y precios. Puedes fotografiar un recibo: cada línea se reconoce por separado."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Добавьте работы и цены. Можно сфотографировать чек — каждая позиция распознается отдельно."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ajoutez les travaux et les prix. Vous pouvez photographier un reçu — chaque ligne est reconnue séparément."
-          }
-        }
-      }
-    },
-    "maintenance.hasReceipt": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Receipt on file"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Recibo en archivo"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Есть чек"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Reçu au dossier"
-          }
-        }
-      }
-    },
     "maintenance.field.title": {
       "extractionState": "manual",
       "localizations": {
@@ -15992,147 +15905,31 @@
         }
       }
     },
-    "maintenance.ocr": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Reading receipt…"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Leyendo recibo…"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Распознавание чека…"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lecture du reçu…"
-          }
-        }
-      }
-    },
-    "maintenance.retake": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Choose another photo"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Elegir otra foto"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Другое фото"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Choisir une autre photo"
-          }
-        }
-      }
-    },
-    "maintenance.scan.title": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Scan receipt"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Escanear recibo"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Скан чека"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Numériser le reçu"
-          }
-        }
-      }
-    },
-    "maintenance.scan.hint": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Use the camera or a gallery photo. Text is recognized with ML Kit."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Usa la cámara o una foto de la galería. El texto se reconoce con ML Kit."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Камера или фото из галереи. Текст распознаётся через ML Kit."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Utilisez la caméra ou une photo de la galerie. Le texte est reconnu avec ML Kit."
-          }
-        }
-      }
-    },
     "maintenance.receipt.photo": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Receipt photo"
+            "value": "Photo"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Foto del recibo"
+            "value": "Foto"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Фото чека"
+            "value": "Фото"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Photo du reçu"
+            "value": "Photo"
           }
         }
       }
@@ -16220,6 +16017,122 @@
           "stringUnit": {
             "state": "translated",
             "value": "Quand"
+          }
+        }
+      }
+    },
+    "maintenance.edit.visit": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit visit"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Editar visita"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Изменить визит"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modifier la visite"
+          }
+        }
+      }
+    },
+    "maintenance.photo.add": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add photo"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agregar foto"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Добавить фото"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter une photo"
+          }
+        }
+      }
+    },
+    "maintenance.photo.delete.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete this photo?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Eliminar esta foto?"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Удалить это фото?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer cette photo ?"
+          }
+        }
+      }
+    },
+    "maintenance.photo.delete.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The photo is removed from this visit and from this phone."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La foto se elimina de esta visita y de este teléfono."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Фото будет удалено из этого визита и с этого телефона."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La photo est retirée de cette visite et de ce téléphone."
           }
         }
       }
@@ -16336,35 +16249,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Total : $%@"
-          }
-        }
-      }
-    },
-    "maintenance.scan": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Scan receipt"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Escanear recibo"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Распознать чек"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Reconnaître le reçu"
           }
         }
       }
@@ -28273,15 +28157,6 @@
         "es": { "stringUnit": { "state": "translated", "value": "No se pudo guardar el documento compartido. Sigue en espera y se intentará de nuevo." } },
         "ru": { "stringUnit": { "state": "translated", "value": "Не удалось сохранить документ. Он остался во входящих и будет повторён." } },
         "fr": { "stringUnit": { "state": "translated", "value": "Le document partagé n'a pas pu être enregistré. Il reste en attente et sera réessayé." } }
-      }
-    },
-    "share.kind.maintenance": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Maintenance" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Mantenimiento" } },
-        "fr": { "stringUnit": { "state": "translated", "value": "Entretien" } },
-        "ru": { "stringUnit": { "state": "translated", "value": "ТО" } }
       }
     },
     "share.kind.truck": {

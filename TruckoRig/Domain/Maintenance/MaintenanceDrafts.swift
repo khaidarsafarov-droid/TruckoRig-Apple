@@ -71,7 +71,7 @@ public struct MaintenanceTaskDraft: Equatable, Sendable {
 }
 
 public struct MaintenanceArchiveLineDraft: Equatable, Sendable, Identifiable {
-    /// Editor row identity. Amount and description stay the equality, so a receipt line
+    /// Editor row identity. Amount and description stay the equality, so a line
     /// still matches after the screen rebuilds it.
     public var id: UUID
     public var description: String
@@ -90,26 +90,51 @@ public struct MaintenanceArchiveLineDraft: Equatable, Sendable, Identifiable {
     public func parsedAmount() -> Double? { DecimalInput.parse(amount) }
 }
 
-/// Port of `ArchiveDraft`.
+/// One shop visit typed by hand: any number of lines, each with its own name and price.
+/// The visit total is the sum of the line prices.
+///
+/// `photoPath` (the visit's photo list) and `ocrText` are only carried through when a saved
+/// visit is edited, so its photos stay attached.
 public struct MaintenanceArchiveDraft: Equatable, Sendable {
     public var serviceName: String
     public var serviceDate: String
     public var lines: [MaintenanceArchiveLineDraft]
     public var photoPath: String?
     public var ocrText: String?
+    /// Creation stamp of the visit being edited. Keeping it keeps the visit grouped.
+    public var createdAt: Int64?
 
     public init(
         serviceName: String = "",
         serviceDate: String,
         lines: [MaintenanceArchiveLineDraft] = [MaintenanceArchiveLineDraft()],
         photoPath: String? = nil,
-        ocrText: String? = nil
+        ocrText: String? = nil,
+        createdAt: Int64? = nil
     ) {
         self.serviceName = serviceName
         self.serviceDate = serviceDate
         self.lines = lines
         self.photoPath = photoPath
         self.ocrText = ocrText
+        self.createdAt = createdAt
+    }
+
+    /// Opens a saved visit for editing. Each saved line becomes one editable row.
+    public init(visit: MaintenanceVisit) {
+        self.init(
+            serviceName: visit.shopName,
+            serviceDate: visit.serviceDate,
+            lines: visit.lines.map {
+                MaintenanceArchiveLineDraft(
+                    description: $0.description,
+                    amount: $0.amount.cents == 0 ? "0" : MaintenanceArchiveDraft.formatAmount($0.amount.dollars)
+                )
+            },
+            photoPath: MaintenancePhotoPaths.join(visit.photoPaths),
+            ocrText: visit.lines.compactMap(\.ocrText).first,
+            createdAt: visit.createdAt
+        )
     }
 
     public enum Failure: String, Equatable, Sendable {
@@ -135,6 +160,15 @@ public struct MaintenanceArchiveDraft: Equatable, Sendable {
         return nil
     }
 
+    /// Sum of the filled line prices, in cents, as it will be saved. Lines that do not parse
+    /// count as zero, so the running total never fails while the driver is typing.
+    public func totalCents() -> MoneyCents {
+        filledLines().reduce(MoneyCents.zero) { total, line in
+            guard let amount = line.parsedAmount(), amount >= 0 else { return total }
+            return total + MoneyCents.fromDollars(amount)
+        }
+    }
+
     public func toEntries(createdAt: Int64) -> [MaintenanceArchiveEntry] {
         guard validationError() == nil else { return [] }
         return filledLines().map { line in
@@ -145,7 +179,7 @@ public struct MaintenanceArchiveDraft: Equatable, Sendable {
                 amount: MoneyCents.fromDollars(line.parsedAmount() ?? 0),
                 photoPath: photoPath,
                 ocrText: ocrText,
-                createdAt: createdAt
+                createdAt: self.createdAt ?? createdAt
             )
         }
     }

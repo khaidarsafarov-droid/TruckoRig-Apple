@@ -499,10 +499,23 @@ final class AppDatabase {
         try queue.write { try Self.upsert($0, entry) }
     }
 
-    /// Deletes archive rows and returns receipt paths that no remaining row still uses.
+    /// Replaces the rows of one visit with the edited rows in a single write, so a failure
+    /// leaves the old visit as it was. Receipt files are not touched.
+    func replaceArchives(ids: [String], with entries: [MaintenanceArchiveEntry]) throws {
+        try queue.write { db in
+            for id in ids {
+                try db.execute(sql: "DELETE FROM maintenance_archive WHERE id = ?", arguments: [id])
+            }
+            for entry in entries {
+                try Self.upsert(db, entry)
+            }
+        }
+    }
+
+    /// Deletes archive rows and returns photo paths that no remaining row still uses.
     func deleteArchives(ids: [String]) throws -> [String] {
         try queue.write { db in
-            let paths = try ids.compactMap { id -> String? in
+            let stored = try ids.compactMap { id -> String? in
                 try String.fetchOne(
                     db,
                     sql: "SELECT photoPath FROM maintenance_archive WHERE id = ?",
@@ -512,16 +525,43 @@ final class AppDatabase {
             for id in ids {
                 try db.execute(sql: "DELETE FROM maintenance_archive WHERE id = ?", arguments: [id])
             }
-            return try paths.filter { path in
-                guard !path.isEmpty else { return false }
-                let stillUsed = try Int.fetchOne(
-                    db,
-                    sql: "SELECT COUNT(*) FROM maintenance_archive WHERE photoPath = ?",
-                    arguments: [path]
-                ) ?? 0
-                return stillUsed == 0
-            }
+            return try Self.unusedArchivePhotos(db, candidates: stored.flatMap(MaintenancePhotoPaths.split))
         }
+    }
+
+    /// Sets the photo list on every line of one visit. `change` gets the visit's current list
+    /// and returns the new one. Returns paths that no row uses after the change.
+    func updateArchivePhotos(
+        ids: [String],
+        change: ([String]) -> [String]
+    ) throws -> [String] {
+        try queue.write { db in
+            var before: [String] = []
+            for id in ids {
+                let stored = try String.fetchOne(
+                    db,
+                    sql: "SELECT photoPath FROM maintenance_archive WHERE id = ?",
+                    arguments: [id]
+                )
+                let current = MaintenancePhotoPaths.split(stored)
+                before.append(contentsOf: current)
+                try db.execute(
+                    sql: "UPDATE maintenance_archive SET photoPath = ? WHERE id = ?",
+                    arguments: [MaintenancePhotoPaths.join(change(current)), id]
+                )
+            }
+            return try Self.unusedArchivePhotos(db, candidates: before)
+        }
+    }
+
+    private static func unusedArchivePhotos(_ db: Database, candidates: [String]) throws -> [String] {
+        let remaining = try String.fetchAll(
+            db,
+            sql: "SELECT photoPath FROM maintenance_archive WHERE photoPath IS NOT NULL"
+        )
+        let used = Set(remaining.flatMap(MaintenancePhotoPaths.split))
+        var seen = Set<String>()
+        return candidates.filter { !used.contains($0) && seen.insert($0).inserted }
     }
 
     func save(_ photo: Photo) throws {

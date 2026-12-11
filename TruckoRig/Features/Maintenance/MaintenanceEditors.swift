@@ -114,11 +114,12 @@ struct MaintenanceTaskEditor: View {
     }
 }
 
-/// Completed service lines, entered by hand or filled from a receipt scan.
+/// One shop visit typed by hand: as many lines as needed, each with a name and a price, and a
+/// running total for the visit.
 struct MaintenanceArchiveEditor: View {
     @State var draft: MaintenanceArchiveDraft
+    var isEditing = false
     var onSave: ([MaintenanceArchiveEntry]) throws -> Void
-    var onScan: () -> Void
 
     @Environment(\.dismiss) private var dismiss
     @Environment(AppState.self) private var appState
@@ -130,17 +131,6 @@ struct MaintenanceArchiveEditor: View {
     var body: some View {
         NavigationStack {
             Form {
-                if draft.photoPath != nil {
-                    Text("maintenance.receipt.review")
-                        .font(.appHeadline)
-                    Text("maintenance.receipt.hint")
-                        .font(.appCaption)
-                        .foregroundStyle(Color.forestTextSecondary)
-                }
-                Button(scanTitle) {
-                    dismiss()
-                    onScan()
-                }
                 SoftTextField(
                     title: "maintenance.shop",
                     text: $draft.serviceName,
@@ -162,7 +152,9 @@ struct MaintenanceArchiveEditor: View {
                         .foregroundStyle(Color.forestError)
                 }
             }
-            .navigationTitle(archiveTitle)
+            .navigationTitle(isEditing
+                ? LocalizedStringKey("maintenance.edit.visit")
+                : LocalizedStringKey("maintenance.add.archive"))
             .navigationBarTitleDisplayMode(.inline)
             .onAppear {
                 let calendar = appState.settings.truckingWeek.calendar
@@ -193,17 +185,7 @@ struct MaintenanceArchiveEditor: View {
         }
     }
 
-    private var scanTitle: LocalizedStringKey {
-        draft.photoPath == nil ? "maintenance.scan" : "maintenance.retake"
-    }
-
-    private var archiveTitle: LocalizedStringKey {
-        draft.photoPath == nil ? "maintenance.add.archive" : "maintenance.receipt.review"
-    }
-
-    private var draftTotal: Double {
-        draft.filledLines().compactMap { $0.parsedAmount() }.reduce(0, +)
-    }
+    private var draftTotal: Double { draft.totalCents().dollars }
 
     private func save() {
         guard !isSaving else { return }
@@ -244,124 +226,6 @@ extension MaintenanceArchiveDraft.Failure {
         case .emptyLines: return "maintenance.error.lines"
         case .emptyDescription: return "maintenance.error.description"
         case .invalidAmount: return "maintenance.error.amount"
-        }
-    }
-}
-
-struct ReceiptViewer: View {
-    var relativePath: String
-    var store: MediaStore
-    @Environment(\.dismiss) private var dismiss
-
-    var body: some View {
-        NavigationStack {
-            Group {
-                if let image = store.receiptImage(relativePath: relativePath) {
-                    Image(uiImage: image)
-                        .resizable()
-                        .scaledToFit()
-                        .accessibilityLabel("maintenance.receipt.photo")
-                } else {
-                    Text("maintenance.error.save")
-                }
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .forestBackground()
-            .navigationTitle("maintenance.receipt.photo")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("action.cancel") { dismiss() }
-                }
-            }
-        }
-    }
-}
-
-struct ReceiptCameraSheet: View {
-    var onImage: (UIImage) -> Void
-    @Environment(\.dismiss) private var dismiss
-    @State private var captureID = 0
-
-    var body: some View {
-        NavigationStack {
-            ZStack {
-                if CameraPreviewController.isCameraAvailable {
-                    CameraCaptureController(
-                        flash: .off,
-                        captureID: captureID,
-                        onImage: { image in
-                            onImage(image)
-                            dismiss()
-                        },
-                        onFailure: {}
-                    )
-                    .ignoresSafeArea()
-                } else {
-                    Text("camera.unavailable")
-                        .foregroundStyle(Color.forestTextSecondary)
-                }
-            }
-            .forestBackground()
-            .navigationTitle("maintenance.camera")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("action.cancel") { dismiss() }
-                }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button {
-                        captureID += 1
-                    } label: {
-                        Image(systemName: "record.circle")
-                    }
-                    .disabled(!CameraPreviewController.isCameraAvailable)
-                }
-            }
-        }
-    }
-}
-
-struct ReceiptLibraryPicker: UIViewControllerRepresentable {
-    var onImage: (Data, UIImage) -> Void
-    @Environment(\.dismiss) private var dismiss
-
-    func makeUIViewController(context: Context) -> UIImagePickerController {
-        let picker = UIImagePickerController()
-        picker.sourceType = .photoLibrary
-        picker.delegate = context.coordinator
-        return picker
-    }
-
-    func updateUIViewController(_ uiViewController: UIImagePickerController, context: Context) {}
-
-    func makeCoordinator() -> Coordinator {
-        Coordinator(onImage: onImage, dismiss: dismiss)
-    }
-
-    final class Coordinator: NSObject, UIImagePickerControllerDelegate, UINavigationControllerDelegate {
-        var onImage: (Data, UIImage) -> Void
-        var dismiss: DismissAction
-
-        init(onImage: @escaping (Data, UIImage) -> Void, dismiss: DismissAction) {
-            self.onImage = onImage
-            self.dismiss = dismiss
-        }
-
-        func imagePickerController(
-            _ picker: UIImagePickerController,
-            didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey: Any]
-        ) {
-            let image = (info[.originalImage] as? UIImage) ?? UIImage()
-            let data = (info[.imageURL] as? URL).flatMap { try? Data(contentsOf: $0) }
-                ?? image.jpegData(compressionQuality: 0.92)
-                ?? Data()
-            onImage(data, image)
-            dismiss()
-        }
-
-        func imagePickerControllerDidCancel(_ picker: UIImagePickerController) {
-            dismiss()
         }
     }
 }

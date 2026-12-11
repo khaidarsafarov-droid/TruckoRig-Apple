@@ -161,7 +161,7 @@ final class MaintenanceLogicTests: XCTestCase {
         XCTAssertEqual(progress.progressFraction, 1_502 / 20_000, accuracy: 0.0001)
     }
 
-    func testVisitsGroupByDatePhotoAndCreatedAt() {
+    func testVisitsGroupByDateAndCreatedAt() {
         let created: Int64 = 1_700_000_000_000
         let entries = [
             line("1", "VALVE ADJUSTMENT", 500, created),
@@ -464,75 +464,5 @@ final class SmartNotificationTests: XCTestCase {
             russian: russian,
             french: french
         )
-    }
-}
-
-final class ServiceReceiptParserTests: XCTestCase {
-
-    func testPrefersGrandTotalOverLineItemsAndSubtotal() {
-        let text = """
-        Love's Truck Tire Care
-        Oil change + filters
-        Date: 07/15/2026
-        Labor $999.00
-        Filter $45.00
-        Subtotal $180.00
-        Tax $20.00
-        Grand Total: $200.00
-        Thank you
-        """
-        let result = ServiceReceiptParser.parse(text, defaultDate: "2026-01-01")
-        XCTAssertEqual(result.amount ?? 0, 200, accuracy: 0.01)
-        XCTAssertEqual(result.date, "2026-07-15")
-        XCTAssertTrue(result.serviceName?.localizedCaseInsensitiveContains("Love") == true)
-        XCTAssertEqual(result.descriptionHint, "Oil change + filters")
-    }
-
-    func testRussianItogoAndInvoiceLines() {
-        let russian = """
-        Автосервис Север
-        Замена масла
-        Дата: 15.07.2026
-        Итого: 450.50
-        """
-        let parsed = ServiceReceiptParser.parse(russian, defaultDate: "2026-01-01")
-        XCTAssertEqual(parsed.amount ?? 0, 450.50, accuracy: 0.01)
-        XCTAssertEqual(parsed.date, "2026-07-15")
-        XCTAssertEqual(parsed.serviceName, "Автосервис Север")
-        XCTAssertEqual(parsed.descriptionHint, "Замена масла")
-
-        let invoice = """
-        Invoice Date: 08/25/2026
-        Due Date: 08/25/2026
-        Item Description Unit Price Quantity Tax Amount
-        VALVE ADJUSTMENT 500.00 1.00 500.00
-        OIL FILTER 43.12 1.00 43.12
-        FUEL FILTER 92.31 1.00 92.31
-        OIL 15.40 198.21 1.00 198.21
-        PM IOL CHANGE 180.00 1.00 180.00
-        FILTER AIR MOUNT 24.11 2.00 48.22
-        SHOP SUPLIES 23.00 1.00 23.00
-        Subtotal 1084.86
-        Total 1084.86
-        Amount Paid 0.00
-        Balance Due 1084.86
-        """
-        let rows = ServiceReceiptParser.parse(invoice, defaultDate: "2026-01-01")
-        XCTAssertEqual(rows.amount ?? 0, 1084.86, accuracy: 0.01)
-        XCTAssertEqual(rows.date, "2026-08-25")
-        XCTAssertEqual(rows.lineItems.count, 7)
-        XCTAssertEqual(rows.lineItems[0].description, "VALVE ADJUSTMENT")
-        XCTAssertEqual(rows.lineItems[0].amount, 500, accuracy: 0.01)
-        XCTAssertEqual(rows.lineItems[3].description, "OIL 15.40")
-        XCTAssertEqual(rows.lineItems[3].amount, 198.21, accuracy: 0.01)
-        XCTAssertEqual(rows.lineItems[5].description, "FILTER AIR MOUNT")
-        XCTAssertEqual(rows.lineItems[5].amount, 48.22, accuracy: 0.01)
-    }
-
-    func testBlankReceiptKeepsTheDefaultDate() {
-        let result = ServiceReceiptParser.parse("   ", defaultDate: "2026-07-26")
-        XCTAssertNil(result.amount)
-        XCTAssertEqual(result.date, "2026-07-26")
-        XCTAssertTrue(result.lineItems.isEmpty)
     }
 }

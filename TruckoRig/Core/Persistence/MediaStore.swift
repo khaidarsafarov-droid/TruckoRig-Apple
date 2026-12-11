@@ -144,6 +144,23 @@ struct MediaStore {
         return UIImage(contentsOfFile: url.path)
     }
 
+    /// Small preview of a stored receipt or attached photo, decoded without loading the full image.
+    func receiptThumbnail(relativePath: String, maxPixel: CGFloat = 200) -> UIImage? {
+        guard let url = receiptFile(relativePath: relativePath),
+              let source = CGImageSourceCreateWithURL(url as CFURL, nil)
+        else { return nil }
+        let options: [CFString: Any] = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceShouldCacheImmediately: true,
+            kCGImageSourceThumbnailMaxPixelSize: maxPixel,
+        ]
+        guard let cgImage = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary) else {
+            return receiptImage(relativePath: relativePath)
+        }
+        return UIImage(cgImage: cgImage)
+    }
+
     func deleteReceipt(relativePath: String) {
         guard let url = receiptFile(relativePath: relativePath) else { return }
         try? FileManager.default.removeItem(at: url)
