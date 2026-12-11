@@ -150,6 +150,7 @@
 		6EE1F9E812DFDEAC75631811 /* DieselSpreadsheetParser.swift */ = {isa = PBXBuildFile; fileRef = 0123B17475F7A20911E8CEF4 /* DieselSpreadsheetParser.swift */; };
 		9F956CC21B448984C4D9A8A5 /* DieselTextParser.swift */ = {isa = PBXBuildFile; fileRef = 44394B990D387738A91B47BE /* DieselTextParser.swift */; };
 		4186ACF2930E8683185DD1E2 /* XlsxTableReader.swift */ = {isa = PBXBuildFile; fileRef = D43530B898A47869FE846190 /* XlsxTableReader.swift */; };
+		2B2BB4D6C2C270AFA00463FC /* OCRImageRules.swift */ = {isa = PBXBuildFile; fileRef = 54B034C701D0153ED908561A /* OCRImageRules.swift */; };
 		4F46A45A152202C924056870 /* OCRPageSelection.swift */ = {isa = PBXBuildFile; fileRef = 07BB23DF87682078A841303A /* OCRPageSelection.swift */; };
 		818D56CE36AC99EC19BC0335 /* OfficeXMLText.swift */ = {isa = PBXBuildFile; fileRef = 27E5DB35DBB2A0F2871847D4 /* OfficeXMLText.swift */; };
 		68D67CA07FB9A92E02357C20 /* MiscExpenseFields.swift */ = {isa = PBXBuildFile; fileRef = 8BEF209E6DCD4B75692C8158 /* MiscExpenseFields.swift */; };
@@ -468,6 +469,7 @@
 		E45383B7367495BF4A56F4AE /* DieselSpreadsheetParser.swift */ = {isa = PBXBuildFile; fileRef = 0123B17475F7A20911E8CEF4 /* DieselSpreadsheetParser.swift */; };
 		528108D0A6A5A61AB5957DC2 /* DieselTextParser.swift */ = {isa = PBXBuildFile; fileRef = 44394B990D387738A91B47BE /* DieselTextParser.swift */; };
 		914EF882A535F3E9EE2CD43C /* XlsxTableReader.swift */ = {isa = PBXBuildFile; fileRef = D43530B898A47869FE846190 /* XlsxTableReader.swift */; };
+		3E77BF85727E1BBA95DE8C73 /* OCRImageRules.swift */ = {isa = PBXBuildFile; fileRef = 54B034C701D0153ED908561A /* OCRImageRules.swift */; };
 		23104096CD28CBF0EDA89B41 /* OCRPageSelection.swift */ = {isa = PBXBuildFile; fileRef = 07BB23DF87682078A841303A /* OCRPageSelection.swift */; };
 		6FE30C72BA92E86AEC1C4BB8 /* OfficeXMLText.swift */ = {isa = PBXBuildFile; fileRef = 27E5DB35DBB2A0F2871847D4 /* OfficeXMLText.swift */; };
 		949385342224F4B22CC91367 /* MiscExpenseFields.swift */ = {isa = PBXBuildFile; fileRef = 8BEF209E6DCD4B75692C8158 /* MiscExpenseFields.swift */; };
@@ -855,6 +857,7 @@
 		0123B17475F7A20911E8CEF4 /* DieselSpreadsheetParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DieselSpreadsheetParser.swift"; sourceTree = "<group>"; };
 		44394B990D387738A91B47BE /* DieselTextParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DieselTextParser.swift"; sourceTree = "<group>"; };
 		D43530B898A47869FE846190 /* XlsxTableReader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "XlsxTableReader.swift"; sourceTree = "<group>"; };
+		54B034C701D0153ED908561A /* OCRImageRules.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "OCRImageRules.swift"; sourceTree = "<group>"; };
 		07BB23DF87682078A841303A /* OCRPageSelection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "OCRPageSelection.swift"; sourceTree = "<group>"; };
 		27E5DB35DBB2A0F2871847D4 /* OfficeXMLText.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "OfficeXMLText.swift"; sourceTree = "<group>"; };
 		8BEF209E6DCD4B75692C8158 /* MiscExpenseFields.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MiscExpenseFields.swift"; sourceTree = "<group>"; };
@@ -1603,6 +1606,7 @@
 		68CCE7BBDB237080DBE197A3 /* Documents */ = {
 			isa = PBXGroup;
 			children = (
+				54B034C701D0153ED908561A /* OCRImageRules.swift */,
 				07BB23DF87682078A841303A /* OCRPageSelection.swift */,
 				27E5DB35DBB2A0F2871847D4 /* OfficeXMLText.swift */,
 			);
@@ -2718,6 +2722,7 @@
 				6EE1F9E812DFDEAC75631811 /* DieselSpreadsheetParser.swift */,
 				9F956CC21B448984C4D9A8A5 /* DieselTextParser.swift */,
 				4186ACF2930E8683185DD1E2 /* XlsxTableReader.swift */,
+				2B2BB4D6C2C270AFA00463FC /* OCRImageRules.swift */,
 				4F46A45A152202C924056870 /* OCRPageSelection.swift */,
 				818D56CE36AC99EC19BC0335 /* OfficeXMLText.swift */,
 				68D67CA07FB9A92E02357C20 /* MiscExpenseFields.swift */,
@@ -3025,6 +3030,7 @@
 				E45383B7367495BF4A56F4AE /* DieselSpreadsheetParser.swift */,
 				528108D0A6A5A61AB5957DC2 /* DieselTextParser.swift */,
 				914EF882A535F3E9EE2CD43C /* XlsxTableReader.swift */,
+				3E77BF85727E1BBA95DE8C73 /* OCRImageRules.swift */,
 				23104096CD28CBF0EDA89B41 /* OCRPageSelection.swift */,
 				6FE30C72BA92E86AEC1C4BB8 /* OfficeXMLText.swift */,
 				949385342224F4B22CC91367 /* MiscExpenseFields.swift */,
