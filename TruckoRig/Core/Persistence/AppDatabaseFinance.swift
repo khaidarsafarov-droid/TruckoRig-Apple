@@ -27,19 +27,21 @@ extension AppDatabase {
         try execute(db, """
         INSERT INTO paycheck (
             id, amount, date, company, notes, weekNumber, year, updatedAt,
-            grossAmount, driverName, rawText, sourceFileName
+            grossAmount, driverName, rawText, sourceFileName, deductions, miles, settlementDate
         )
-        VALUES (\(marks(12)))
+        VALUES (\(marks(15)))
         ON CONFLICT(id) DO UPDATE SET
             amount = excluded.amount, date = excluded.date, company = excluded.company,
             notes = excluded.notes, weekNumber = excluded.weekNumber, year = excluded.year,
             updatedAt = excluded.updatedAt, grossAmount = excluded.grossAmount,
             driverName = excluded.driverName, rawText = excluded.rawText,
-            sourceFileName = excluded.sourceFileName
+            sourceFileName = excluded.sourceFileName, deductions = excluded.deductions,
+            miles = excluded.miles, settlementDate = excluded.settlementDate
         """, [
             paycheck.id.uuidString, paycheck.amount, paycheck.date.timeIntervalSince1970, paycheck.company,
             paycheck.notes, paycheck.weekNumber, paycheck.year, paycheck.updatedAt.timeIntervalSince1970,
             paycheck.grossAmount, paycheck.driverName, paycheck.rawText, paycheck.sourceFileName,
+            paycheck.deductions, paycheck.miles, paycheck.settlementDate?.timeIntervalSince1970,
         ])
     }
 
@@ -91,7 +93,10 @@ extension AppDatabase {
             driverName: string(row, "driverName"),
             rawText: string(row, "rawText"),
             sourceFileName: string(row, "sourceFileName"),
-            updatedAt: date(row, "updatedAt") ?? Date(timeIntervalSince1970: 0)
+            updatedAt: date(row, "updatedAt") ?? Date(timeIntervalSince1970: 0),
+            deductions: double(row, "deductions"),
+            miles: double(row, "miles"),
+            settlementDate: date(row, "settlementDate")
         )
     }
 

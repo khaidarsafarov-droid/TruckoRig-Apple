@@ -69,9 +69,10 @@ enum MaintenanceReminderCenter {
             quietEndHour: settings.quietEndHour,
             allowMissingWeek: settings.notifyMissingWeek,
             allowMaintenance: settings.notifyMaintenance,
+            // A week marked "Off duty" on the paycheck screen needs no reminder either.
             hasPaycheckForLastWeek: appState.catalog.paychecks.contains {
                 $0.weekNumber == previous.weekNumber && $0.year == previous.year
-            },
+            } || settings.paycheckOffDutyWeeks.contains(PaycheckOffDuty.key(for: previous, trucking: week) ?? ""),
             dieselEntriesLastWeek: dieselCount(in: previous, week: week, fills: appState.catalog.diesel),
             alreadyNotifiedMissingWeek: settings.missingNotifiedWeek == weekKey,
             missingWeekNumber: previous.weekNumber,

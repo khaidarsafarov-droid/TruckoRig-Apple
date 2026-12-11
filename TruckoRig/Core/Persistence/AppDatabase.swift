@@ -68,6 +68,11 @@ final class AppDatabase {
         self.queue = queue
     }
 
+    /// Schema tests only (`AppDatabaseSchemaChecks`): wraps a queue that is already migrated.
+    convenience init(probeQueue: DatabaseQueue) {
+        self.init(queue: probeQueue)
+    }
+
     static func open(at url: URL, passphrase: Data) throws -> AppDatabase {
         try FileManager.default.createDirectory(
             at: url.deletingLastPathComponent(),
@@ -109,7 +114,14 @@ final class AppDatabase {
 
     // MARK: - Schema
 
+    static let paycheckSettlementMigration = "v11_paycheck_settlement"
+
     private func migrate() throws {
+        try Self.makeMigrator().migrate(queue)
+    }
+
+    /// Every schema step in order. Internal so tests can stop at an older version.
+    static func makeMigrator() -> DatabaseMigrator {
         var migrator = DatabaseMigrator()
         migrator.registerMigration("v1") { db in
             try Self.createSchema(db)
@@ -263,7 +275,16 @@ final class AppDatabase {
                 table.add(column: "snoozeMiles", .integer).notNull().defaults(to: 0)
             }
         }
-        try migrator.migrate(queue)
+        // Paycheck redesign: settlement fields the statement parser reads. Additive, all nullable;
+        // existing rows keep their pay date (`date`) and read the new fields as absent.
+        migrator.registerMigration(Self.paycheckSettlementMigration) { db in
+            try db.alter(table: "paycheck") { table in
+                table.add(column: "deductions", .double)
+                table.add(column: "miles", .double)
+                table.add(column: "settlementDate", .double)
+            }
+        }
+        return migrator
     }
 
     // MARK: - Reads

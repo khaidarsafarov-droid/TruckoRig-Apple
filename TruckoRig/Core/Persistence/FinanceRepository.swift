@@ -25,6 +25,21 @@ struct FinanceRepository {
 
     // MARK: - Paychecks
 
+    /// Everything the paycheck editor saves. One shape for add and edit.
+    struct PaycheckInput {
+        var amount: Double
+        var date: Date
+        var company: String?
+        var notes: String?
+        var grossAmount: Double?
+        var driverName: String?
+        var rawText: String?
+        var sourceFileName: String?
+        var deductions: Double?
+        var miles: Double?
+        var settlementDate: Date?
+    }
+
     @discardableResult
     func addPaycheck(
         amount: Double,
@@ -36,17 +51,39 @@ struct FinanceRepository {
         rawText: String? = nil,
         sourceFileName: String? = nil
     ) throws -> Paycheck {
-        let paycheck = Paycheck(
+        try addPaycheck(PaycheckInput(
             amount: amount,
             date: date,
-            company: company?.nonEmpty,
-            notes: notes?.nonEmpty,
+            company: company,
+            notes: notes,
             grossAmount: grossAmount,
-            driverName: driverName?.nonEmpty,
+            driverName: driverName,
             rawText: rawText,
             sourceFileName: sourceFileName
+        ))
+    }
+
+    /// Saves a new paycheck. `replacing` rows (the same week's old paycheck) are deleted in the
+    /// same write, so nothing of theirs (gross, file) carries over.
+    @discardableResult
+    func addPaycheck(_ input: PaycheckInput, replacing: [Paycheck] = []) throws -> Paycheck {
+        let paycheck = Paycheck(
+            amount: input.amount,
+            date: input.date,
+            company: input.company?.nonEmpty,
+            notes: input.notes?.nonEmpty,
+            grossAmount: Self.positive(input.grossAmount),
+            driverName: input.driverName?.nonEmpty,
+            rawText: input.rawText,
+            sourceFileName: input.sourceFileName?.nonEmpty,
+            deductions: Self.positive(input.deductions),
+            miles: Self.positive(input.miles),
+            settlementDate: input.settlementDate
         )
         paycheck.refreshWeek(week: week)
+        for old in replacing where old.id != paycheck.id {
+            try database.delete(old)
+        }
         try database.save(paycheck)
         saved(.paychecks)
         return paycheck
@@ -63,16 +100,43 @@ struct FinanceRepository {
         rawText: String? = nil,
         sourceFileName: String? = nil
     ) throws {
-        paycheck.amount = amount
-        paycheck.date = date
-        paycheck.company = company?.nonEmpty
-        paycheck.notes = notes?.nonEmpty
-        paycheck.grossAmount = grossAmount
-        paycheck.driverName = driverName?.nonEmpty
-        paycheck.rawText = rawText
-        paycheck.sourceFileName = sourceFileName
+        try update(paycheck, with: PaycheckInput(
+            amount: amount,
+            date: date,
+            company: company,
+            notes: notes,
+            grossAmount: grossAmount,
+            driverName: driverName,
+            rawText: rawText,
+            sourceFileName: sourceFileName,
+            deductions: paycheck.deductions,
+            miles: paycheck.miles,
+            settlementDate: paycheck.settlementDate
+        ))
+    }
+
+    /// Edits a paycheck. The pay date is whatever the driver picked; it is never replaced by
+    /// "now". The pay week moves only when the pay date itself changed.
+    func update(_ paycheck: Paycheck, with input: PaycheckInput, replacing: [Paycheck] = []) throws {
+        let dateChanged = paycheck.date != input.date
+        paycheck.amount = input.amount
+        paycheck.date = input.date
+        paycheck.company = input.company?.nonEmpty
+        paycheck.notes = input.notes?.nonEmpty
+        paycheck.grossAmount = Self.positive(input.grossAmount)
+        paycheck.driverName = input.driverName?.nonEmpty
+        paycheck.rawText = input.rawText
+        paycheck.sourceFileName = input.sourceFileName?.nonEmpty
+        paycheck.deductions = Self.positive(input.deductions)
+        paycheck.miles = Self.positive(input.miles)
+        paycheck.settlementDate = input.settlementDate
         paycheck.updatedAt = Date()
-        paycheck.refreshWeek(week: week)
+        if dateChanged || paycheck.weekNumber <= 0 || paycheck.year <= 0 {
+            paycheck.refreshWeek(week: week)
+        }
+        for old in replacing where old.id != paycheck.id {
+            try database.delete(old)
+        }
         try database.save(paycheck)
         saved(.paychecks)
     }
@@ -80,6 +144,17 @@ struct FinanceRepository {
     func delete(_ paycheck: Paycheck) throws {
         try database.delete(paycheck)
         saved(.paychecks)
+    }
+
+    /// Undo for a delete: writes the same row back, id and pay date unchanged.
+    func restore(_ paycheck: Paycheck) throws {
+        try database.save(paycheck)
+        saved(.paychecks)
+    }
+
+    private static func positive(_ value: Double?) -> Double? {
+        guard let value, value.isFinite, value > 0 else { return nil }
+        return value
     }
 
     // MARK: - Diesel

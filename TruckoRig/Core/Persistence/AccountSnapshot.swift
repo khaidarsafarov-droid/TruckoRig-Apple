@@ -116,6 +116,9 @@ struct PaycheckDTO: Codable, Equatable {
     var driverName: String?
     var rawText: String?
     var sourceFileName: String?
+    var deductions: Double?
+    var miles: Double?
+    var settlementDate: Date?
 }
 
 struct DieselDTO: Codable, Equatable {
