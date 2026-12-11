@@ -556,6 +556,21 @@ final class AppDatabase {
         )
     }
 
+    // Tax profile and payments (v13). `queue` is private, so these live here, not in AppDatabaseTax.
+    func saveTaxSettings(_ settings: TaxSettings) throws {
+        try queue.write { db in try Self.upsertTaxSettings(db, settings) }
+    }
+
+    func saveTaxPayment(_ payment: TaxPayment) throws {
+        try queue.write { db in try Self.upsertTaxPayment(db, payment) }
+    }
+
+    func deleteTaxPayment(id: String) throws {
+        try queue.write { db in
+            try db.execute(sql: "DELETE FROM tax_payments WHERE id = ?", arguments: [id])
+        }
+    }
+
     func save(_ paycheck: Paycheck) throws {
         try queue.write { try Self.upsert($0, paycheck) }
     }
