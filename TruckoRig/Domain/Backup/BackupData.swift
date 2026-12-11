@@ -85,7 +85,7 @@ public struct BackupMiscExpense: Equatable, Sendable {
     public var receiptFileName: String?
     public var category: String?
     public var reimbStatus: String?
-    /// Id of the linked load in the same file's `loads[]`, as text. Written as a number when numeric.
+    /// Id of the linked load in the same file's `loads[]` (a string there). A numeric value also reads.
     public var loadId: String?
     public var createdAt: Int64
     public var updatedAt: Int64
@@ -173,7 +173,9 @@ public struct ExpenseBackupModel: Equatable, Sendable {
             category: ExpenseCategory(raw: row.category),
             reimbStatus: ReimbursementStatus(raw: row.reimbStatus),
             loadId: (loadId?.isEmpty ?? true) ? nil : loadId,
-            receiptFileName: ExpenseRecordRules.receiptName(fileName: row.receiptFileName, photoPath: row.receiptPhotoPath),
+            receiptFileName: ExpenseRecordRules.receiptName(
+                fileName: row.receiptFileName, photoPath: row.receiptPhotoPath
+            ),
             createdAtMillis: created,
             updatedAtMillis: row.updatedAt
         )

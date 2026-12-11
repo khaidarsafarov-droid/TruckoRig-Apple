@@ -376,10 +376,8 @@ public enum BackupDataCodec {
         ]
         if let category = nonEmpty(expense.category) { fields.append(("category", BackupJSON.escape(category))) }
         if let status = nonEmpty(expense.reimbStatus) { fields.append(("reimbStatus", BackupJSON.escape(status))) }
-        if let loadId = nonEmpty(expense.loadId) {
-            let numeric = loadId.allSatisfy { ("0"..."9").contains($0) } && Int64(loadId) != nil
-            fields.append(("loadId", numeric ? loadId : BackupJSON.escape(loadId)))
-        }
+        // Backup load ids are strings (`loads[].id`), so the link is written as a string too.
+        if let loadId = nonEmpty(expense.loadId) { fields.append(("loadId", BackupJSON.escape(loadId))) }
         if let name = expense.receiptFileName { fields.append(("receiptFileName", BackupJSON.escape(name))) }
         if let path = expense.receiptPhotoPath { fields.append(("receiptPhotoPath", BackupJSON.escape(path))) }
         fields.append(("createdAt", String(expense.createdAt)))

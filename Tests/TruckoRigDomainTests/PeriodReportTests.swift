@@ -92,6 +92,7 @@ final class PeriodReportTests: XCTestCase {
             "Average rate",
             "Fuel",
             "Expenses",
+            "Maintenance",
             "Penalties",
             "Net",
             "Goal",
@@ -235,7 +236,7 @@ final class PeriodReportTests: XCTestCase {
         XCTAssertFalse(text.contains("Driver:"))
     }
 
-    func testMonthIncludesOverlappingLoadsAndScalesTheGoal() {
+    func testMonthCountsLoadsByTheirOwnDateAndScalesTheGoalByDays() {
         let october = PeriodReportLoadInput(
             tripId: "T-OCT",
             rate: 999,
@@ -278,7 +279,8 @@ final class PeriodReportTests: XCTestCase {
         XCTAssertEqual(report.totals.fuel, 30)
         XCTAssertEqual(report.totals.expenses, 12)
         XCTAssertEqual(report.totals.net, 258)
-        XCTAssertEqual(report.totals.goalTarget, 5_000)
+        // Weekly goal x 30 days / 7 (spec: same on Android).
+        XCTAssertEqual(report.totals.goalTarget, 4_285.71)
         XCTAssertEqual(report.fileStem, "TruckoRig-2026-11")
         XCTAssertEqual(report.loads[0].lines.first { $0.label == "Status" }?.value, "Dispute open")
         XCTAssertTrue(report.periodTitle.contains("2026"))
@@ -621,5 +623,59 @@ final class PeriodReportTests: XCTestCase {
             }
             search = found.upperBound
         }
+    }
+}
+
+/// Expenses redesign: Est. Operating Net in the period report.
+final class PeriodReportOperatingNetTests: XCTestCase {
+    private let week = TruckingWeek(weekStart: .sunday, timeZone: testTimeZone)
+
+    private func request(includeMaintenance: Bool) -> PeriodReportRequest {
+        let load = PeriodReportLoadInput(
+            tripId: "T-1",
+            rate: 2_000,
+            loadedMiles: 500,
+            emptyMiles: 0,
+            filedOn: makeDate(2026, 11, 10),
+            pickupAt: makeDate(2026, 11, 10),
+            deliveryAt: makeDate(2026, 11, 12),
+            weekNumber: 1,
+            year: 2026,
+            penalties: [PeriodReportPenalty(summary: "Late", amount: 50)]
+        )
+        return PeriodReportRequest(
+            driverName: "",
+            scope: .month(year: 2026, month: 11),
+            loads: [load],
+            fuel: [PeriodReportFuelFill(totalCost: 400, gallons: 100, date: makeDate(2026, 11, 11))],
+            expenses: [
+                PeriodReportExpense(amount: 30, date: makeDate(2026, 11, 12)),
+                PeriodReportExpense(amount: 175, date: makeDate(2026, 11, 13), isOutOfPocket: false, isPending: true),
+                PeriodReportExpense(amount: 99, date: makeDate(2026, 11, 14), isOutOfPocket: false),
+            ],
+            weeklyGoal: 0,
+            generatedAt: makeDate(2026, 11, 30),
+            language: .english,
+            measurementSystem: .miles,
+            week: week,
+            maintenance: [PeriodReportMaintenance(amount: 120, date: makeDate(2026, 11, 20))],
+            includeMaintenance: includeMaintenance
+        )
+    }
+
+    func testNetSubtractsPenaltiesFuelOutOfPocketAndMaintenance() {
+        let report = PeriodReportBuilder.build(request(includeMaintenance: true))
+        XCTAssertEqual(report.totals.net, 2_000 - 50 - 400 - 30 - 120)
+        XCTAssertEqual(report.totals.expenses, 30)
+        XCTAssertEqual(report.totals.pendingExcluded, 175)
+        XCTAssertTrue(report.summary.contains { $0.label == "Net" })
+        XCTAssertTrue(report.summary.contains { $0.label == "Excl. pending reimb." && $0.value == "$175.00" })
+    }
+
+    func testMaintenanceToggleOffRelabelsTheNetLine() {
+        let report = PeriodReportBuilder.build(request(includeMaintenance: false))
+        XCTAssertEqual(report.totals.net, 2_000 - 50 - 400 - 30)
+        XCTAssertTrue(report.summary.contains { $0.label == "Net (selected costs)" })
+        XCTAssertFalse(report.summary.contains { $0.label == "Maintenance" })
     }
 }

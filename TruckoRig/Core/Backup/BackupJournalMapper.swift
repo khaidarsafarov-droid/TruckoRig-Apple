@@ -73,7 +73,12 @@ enum BackupJournalMapper {
             maintenanceTasks: tasks,
             maintenanceArchive: archive,
             appSettings: exportSettings(settings, extra: book.settingsExtra),
-            miscExpenses: exportExpenses(graph.expenses),
+            miscExpenses: exportExpenses(
+                graph.expenses,
+                loadIds: Dictionary(
+                    zip(graph.loads.map(\.id), loads.map(\.id)), uniquingKeysWith: { first, _ in first }
+                )
+            ),
             perDiemOverrides: graph.perDiemOverrides.map {
                 BackupPerDiemOverride(date: $0.isoDate, included: $0.included)
             },
@@ -117,7 +122,9 @@ enum BackupJournalMapper {
             replaceMaintenance: BackupDataCodec.carriesMaintenance(backup),
             maintenanceTasks: tasks,
             maintenanceArchive: archive,
-            miscExpenses: backup.miscExpenses.map { rows in rows.map(importExpense) },
+            miscExpenses: backup.miscExpenses.map { rows in
+                rows.map { importExpense($0, loadUUIDs: book.loadUUIDByAndroid) }
+            },
             perDiemOverrides: backup.perDiemOverrides.map { rows in
                 rows.filter { !$0.date.isEmpty }.map { PerDiemOverride(isoDate: $0.date, included: $0.included) }
             },
@@ -150,35 +157,46 @@ enum BackupJournalMapper {
     // MARK: - Misc expenses
 
     /// Android ids are positive Ints. They are derived from the iOS UUID, which travels as `uuid`.
-    private static func exportExpenses(_ expenses: [MiscExpense]) -> [BackupMiscExpense] {
+    /// `loadId` is the linked load's id in this file's `loads[]`; a link to a missing load is dropped.
+    private static func exportExpenses(_ expenses: [MiscExpense], loadIds: [UUID: String]) -> [BackupMiscExpense] {
         var saved: [String: Int] = [:]
         var used = Set<Int>()
         return expenses.sorted { $0.id.uuidString < $1.id.uuidString }.map { expense in
-            BackupMiscExpense(
-                id: BackupIdentity.positiveInt(for: expense.id.uuidString, saved: &saved, used: &used),
-                amountCents: MoneyCents.fromDollars(expense.amount).cents,
+            let model = ExpenseBackupModel(
+                amountCents: expense.amountCents,
                 description: expense.expenseDescription,
-                date: isoDay(expense.date),
-                receiptPhotoPath: expense.receiptFileName,
-                createdAt: millis(expense.updatedAt),
-                updatedAt: millis(expense.updatedAt),
+                date: expense.financeDate,
+                category: expense.category,
+                reimbStatus: expense.reimbStatus,
+                loadId: expense.loadId.flatMap { loadIds[$0] },
+                receiptFileName: ExpenseRecordRules.receiptName(expense.receiptFileName),
+                createdAtMillis: millis(expense.createdAt),
+                updatedAtMillis: millis(expense.updatedAt)
+            )
+            return model.backupRow(
+                id: BackupIdentity.positiveInt(for: expense.id.uuidString, saved: &saved, used: &used),
                 uuid: expense.id.uuidString
             )
         }
     }
 
-    private static func importExpense(_ row: BackupMiscExpense) -> MiscExpense {
+    /// Spec read rules: defaults, bare receipt name (resolved by name on this phone), createdAt kept.
+    private static func importExpense(_ row: BackupMiscExpense, loadUUIDs: [String: String]) -> MiscExpense {
         let id = row.uuid.flatMap(UUID.init(uuidString:))
             ?? BackupIdentity.deterministicUUID("misc-expense-\(row.id)")
-        // An Android path names a file on that phone; only an iOS file name is kept.
-        let receipt = row.receiptPhotoPath.flatMap { $0.contains("/") ? nil : blankToNil($0) }
+        let model = ExpenseBackupModel(row: row, zone: .current)
         return MiscExpense(
             id: id,
-            amount: Double(row.amountCents) / 100,
-            expenseDescription: row.description,
-            date: noon(row.date) ?? instant(row.createdAt) ?? Date(timeIntervalSince1970: 0),
-            receiptFileName: receipt,
-            updatedAt: instant(row.updatedAt) ?? instant(row.createdAt) ?? Date(timeIntervalSince1970: 0)
+            amountCents: model.amountCents,
+            expenseDescription: model.description,
+            dateISO: model.date.iso,
+            category: model.category,
+            reimbStatus: model.reimbStatus,
+            loadId: model.loadId.flatMap { loadUUIDs[$0] }.flatMap(UUID.init(uuidString:)),
+            receiptFileName: model.receiptFileName,
+            createdAt: instant(model.createdAtMillis) ?? Date(timeIntervalSince1970: 0),
+            updatedAt: instant(model.updatedAtMillis) ?? instant(model.createdAtMillis)
+                ?? Date(timeIntervalSince1970: 0)
         )
     }
 
@@ -580,7 +598,8 @@ enum BackupJournalMapper {
             location: blankToNil(fill.location),
             rawExtractedText: fill.rawText ?? "",
             sourceFileName: blankToNil(fill.sourceFileName),
-            addedAt: extra.addedAt ?? millis(fill.updatedAt)
+            addedAt: extra.addedAt ?? millis(fill.updatedAt),
+            fillDate: fill.fillDateISO
         )
     }
 
@@ -600,7 +619,11 @@ enum BackupJournalMapper {
         extra.weekEndDate = fill.weekEndDate
         extra.addedAt = fill.addedAt
         book.dieselExtras[id.uuidString] = extra
-        let date = noon(fill.weekStartDate) ?? instant(fill.addedAt) ?? now
+        // `fillDate` missing (older files) = local date of `addedAt`.
+        let fillDate = fill.fillDate.flatMap { FinanceDate(iso: $0) }
+            ?? (fill.addedAt > 0 ? FinanceDate.of(epochMillis: fill.addedAt, zone: .current) : nil)
+        let date = fill.fillDate.flatMap { FinanceDate(iso: $0)?.noon() }
+            ?? noon(fill.weekStartDate) ?? instant(fill.addedAt) ?? now
         let price = fill.pricePerGallonThousandths.map { Double($0) / 1000 } ?? 0
         return Diesel(
             id: id,
@@ -615,6 +638,7 @@ enum BackupJournalMapper {
             rawText: blankToNil(fill.rawExtractedText),
             receiptFileName: extra.receiptFileName,
             sourceFileName: fill.sourceFileName,
+            fillDateISO: (fillDate ?? FinanceDate.of(date: date)).iso,
             updatedAt: instant(fill.addedAt) ?? date
         )
     }

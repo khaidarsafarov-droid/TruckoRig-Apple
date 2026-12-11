@@ -328,7 +328,8 @@ public enum FinanceMetrics {
         var bestBucket: FinanceBucket?
         if !windowLoads.isEmpty {
             for bucket in buckets {
-                let gross = windowLoads.filter { bucket.window.contains($0.businessDate) }.reduce(0) { $0 + $1.rateCents }
+                let gross = windowLoads.filter { bucket.window.contains($0.businessDate) }
+                    .reduce(0) { $0 + $1.rateCents }
                 if best == nil || gross > (best ?? 0) {
                     best = gross
                     bestBucket = bucket

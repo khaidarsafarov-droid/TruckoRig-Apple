@@ -136,6 +136,8 @@ struct DieselDTO: Codable, Equatable {
     var rawText: String?
     var receiptFileName: String?
     var sourceFileName: String?
+    /// Local fill date. Absent in snapshots from older builds.
+    var fillDateISO: String?
 }
 
 /// Android `MaintenanceTask` fields. A stage-1 backup (no `reminderType`) is converted on decode.
@@ -397,6 +399,8 @@ extension JSONDecoder {
 }
 
 
+/// `amount` and `date` stay for older builds. Newer builds read the optional cents/date fields
+/// first; a snapshot written by an older build reads them as absent.
 struct MiscExpenseDTO: Codable, Equatable {
     var id: UUID
     var amount: Double
@@ -405,6 +409,12 @@ struct MiscExpenseDTO: Codable, Equatable {
     var receiptFileName: String?
     var updatedAt: Date
     var isDeleted: Bool = false
+    var amountCents: Int64?
+    var dateISO: String?
+    var createdAt: Date?
+    var category: String?
+    var reimbStatus: String?
+    var loadId: UUID?
 }
 
 struct PerDiemOverrideDTO: Codable, Equatable {

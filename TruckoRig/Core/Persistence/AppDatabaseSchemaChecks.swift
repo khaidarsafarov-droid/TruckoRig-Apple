@@ -35,4 +35,12 @@ struct SchemaProbe {
     func paychecks() throws -> [Paycheck] {
         try queue.read { db in try AppDatabase.fetchPaychecks(db) }
     }
+
+    func expenses() throws -> [MiscExpense] {
+        try queue.read { db in try AppDatabase.fetchExpenses(db) }
+    }
+
+    func diesel() throws -> [Diesel] {
+        try queue.read { db in try AppDatabase.fetchDiesel(db) }
+    }
 }

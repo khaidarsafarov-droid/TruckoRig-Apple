@@ -133,7 +133,9 @@ public enum ExpenseRecordRules {
     }
 
     /// ZIP entry for a receipt: `receipts/<date>_<category>_<cents>_<n>.jpg`.
-    public static func receiptZipEntry(date: FinanceDate, category: ExpenseCategory, amountCents: Int64, index: Int) -> String {
+    public static func receiptZipEntry(
+        date: FinanceDate, category: ExpenseCategory, amountCents: Int64, index: Int
+    ) -> String {
         "receipts/\(date.iso)_\(category.rawValue)_\(amountCents)_\(index).jpg"
     }
 

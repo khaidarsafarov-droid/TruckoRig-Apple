@@ -22,6 +22,9 @@ struct PeriodReportCopy: Equatable, Sendable {
     var expenses: String
     var penalties: String
     var net: String
+    var netSelectedCosts: String
+    var maintenance: String
+    var pendingExcluded: String
     var weeklyGoal: String
     var goalProgress: String
     var goalOf: String
@@ -128,6 +131,9 @@ struct PeriodReportCopy: Equatable, Sendable {
         expenses: "Expenses",
         penalties: "Penalties",
         net: "Net",
+        netSelectedCosts: "Net (selected costs)",
+        maintenance: "Maintenance",
+        pendingExcluded: "Excl. pending reimb.",
         weeklyGoal: "Goal",
         goalProgress: "Goal progress",
         goalOf: "of",
@@ -197,6 +203,9 @@ struct PeriodReportCopy: Equatable, Sendable {
         expenses: "Расходы",
         penalties: "Штрафы",
         net: "Чистыми",
+        netSelectedCosts: "Чистыми (выбранные расходы)",
+        maintenance: "ТО",
+        pendingExcluded: "Без ожидающих возмещения",
         weeklyGoal: "Цель",
         goalProgress: "Прогресс цели",
         goalOf: "из",
@@ -266,6 +275,9 @@ struct PeriodReportCopy: Equatable, Sendable {
         expenses: "Dépenses",
         penalties: "Pénalités",
         net: "Net",
+        netSelectedCosts: "Net (coûts choisis)",
+        maintenance: "Entretien",
+        pendingExcluded: "Hors remb. en attente",
         weeklyGoal: "Objectif",
         goalProgress: "Progression",
         goalOf: "sur",
@@ -335,6 +347,9 @@ struct PeriodReportCopy: Equatable, Sendable {
         expenses: "Gastos",
         penalties: "Penalizaciones",
         net: "Neto",
+        netSelectedCosts: "Neto (costos elegidos)",
+        maintenance: "Mantenimiento",
+        pendingExcluded: "Excl. reemb. pendiente",
         weeklyGoal: "Meta",
         goalProgress: "Progreso de la meta",
         goalOf: "de",

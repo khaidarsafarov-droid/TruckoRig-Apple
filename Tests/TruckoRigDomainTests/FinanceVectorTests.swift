@@ -56,7 +56,10 @@ final class FinanceVectorTests: XCTestCase {
     // MARK: - Parsing helpers
 
     private func date(_ value: Any?, _ context: String = "") throws -> FinanceDate {
-        try XCTUnwrap((value as? String).flatMap(FinanceDate.init(iso:)), "bad date \(String(describing: value)) \(context)")
+        try XCTUnwrap(
+            (value as? String).flatMap(FinanceDate.init(iso:)),
+            "bad date \(String(describing: value)) \(context)"
+        )
     }
 
     private func optionalDate(_ value: Any?) -> FinanceDate? {
@@ -126,7 +129,9 @@ final class FinanceVectorTests: XCTestCase {
                 grossCents: int64(item["grossCents"])
             )
         }
-        return FinanceRecords(loads: loads, fuel: fuel, expenses: expenses, maintenance: maintenance, paychecks: paychecks)
+        return FinanceRecords(
+            loads: loads, fuel: fuel, expenses: expenses, maintenance: maintenance, paychecks: paychecks
+        )
     }
 
     private func fuelRecord(_ item: JSON) throws -> FinanceFuel {
@@ -142,7 +147,8 @@ final class FinanceVectorTests: XCTestCase {
         [
             "loadCount": total.loadCount, "grossCents": total.grossCents, "penaltiesCents": total.penaltiesCents,
             "miles": total.miles, "fuelCents": total.fuelCents, "otherExpensesCents": total.otherExpensesCents,
-            "pendingExcludedCents": total.pendingExcludedCents, "reimbursedExcludedCents": total.reimbursedExcludedCents,
+            "pendingExcludedCents": total.pendingExcludedCents,
+            "reimbursedExcludedCents": total.reimbursedExcludedCents,
             "maintenanceCents": total.maintenanceCents, "estOperatingNetCents": total.estOperatingNetCents,
             "paychecksNetCents": total.paychecksNetCents, "paycheckCount": total.paycheckCount,
         ]
@@ -158,7 +164,10 @@ final class FinanceVectorTests: XCTestCase {
     }
 
     /// Every expected key must exist in `actual` with an equal value (numbers compared as Double).
-    private func assertMatches(_ actual: JSON, _ expected: JSON, _ context: String, file: StaticString = #filePath, line: UInt = #line) {
+    private func assertMatches(
+        _ actual: JSON, _ expected: JSON, _ context: String,
+        file: StaticString = #filePath, line: UInt = #line
+    ) {
         for (key, want) in expected {
             guard let got = actual[key] else {
                 XCTFail("\(context): missing key \(key)", file: file, line: line)
@@ -243,7 +252,9 @@ final class FinanceVectorTests: XCTestCase {
 
     private func weeklyChart(_ input: JSON, _ expected: JSON) throws {
         let start = try weekStart(input["weekStartDay"])
-        let window = FinanceMetrics.window(kind: try kind(input["kind"]), anchor: try date(input["anchor"]), step: 0, weekStart: start)
+        let window = FinanceMetrics.window(
+            kind: try kind(input["kind"]), anchor: try date(input["anchor"]), step: 0, weekStart: start
+        )
         XCTAssertEqual(window.start.iso, expected["start"] as? String)
         XCTAssertEqual(window.end.iso, expected["end"] as? String)
         let recs = try records(input["records"])
@@ -253,7 +264,8 @@ final class FinanceVectorTests: XCTestCase {
         let series = FinanceMetrics.grossByBucket(recs, buckets: buckets)
         XCTAssertEqual(series, (expected["grossByBucketCents"] as? [NSNumber])?.map(\.int64Value))
         let last = try XCTUnwrap(buckets.last)
-        XCTAssertEqual(FinanceMetrics.loads(in: recs, last.window).count, Int(int64(expected["lastBucketLoadCount"]) ?? -1))
+        let lastCount = Int(int64(expected["lastBucketLoadCount"]) ?? -1)
+        XCTAssertEqual(FinanceMetrics.loads(in: recs, last.window).count, lastCount)
         XCTAssertEqual(series.last, int64(expected["lastBucketGrossCents"]))
     }
 
@@ -277,17 +289,22 @@ final class FinanceVectorTests: XCTestCase {
         let edits = try XCTUnwrap(input["edits"] as? [JSON])
         let queries = try XCTUnwrap(input["periodQueries"] as? [JSON])
         for (index, edit) in edits.enumerated() {
-            fill = fill.edited(totalCents: int64(edit["totalCents"]) ?? fill.totalCents, fillDate: optionalDate(edit["fillDate"]))
+            fill = fill.edited(
+                totalCents: int64(edit["totalCents"]) ?? fill.totalCents,
+                fillDate: optionalDate(edit["fillDate"])
+            )
             let want = try XCTUnwrap(expected["afterEdit\(index + 1)"] as? JSON)
             XCTAssertEqual(fill.fillDate.iso, want["fillDate"] as? String)
             XCTAssertEqual(fill.addedAtMillis, int64(want["addedAtMs"]))
             XCTAssertEqual(fill.totalCents, int64(want["totalCents"]))
             let wantPeriods = try XCTUnwrap(expected["afterEdit\(index + 1)Periods"] as? JSON)
-            let recs = FinanceRecords(fuel: [FinanceFuel(id: "F1", fillDate: fill.fillDate, totalCents: fill.totalCents)])
+            let fuel = FinanceFuel(id: "F1", fillDate: fill.fillDate, totalCents: fill.totalCents)
+            let recs = FinanceRecords(fuel: [fuel])
             for query in queries {
                 let name = try XCTUnwrap(query["name"] as? String)
                 let window = FinanceWindow(start: try date(query["start"]), end: try date(query["end"]))
-                assertMatches(totalsJSON(FinanceMetrics.totals(recs, window)), try XCTUnwrap(wantPeriods[name] as? JSON), name)
+                let want = try XCTUnwrap(wantPeriods[name] as? JSON)
+                assertMatches(totalsJSON(FinanceMetrics.totals(recs, window)), want, name)
             }
         }
     }
@@ -360,7 +377,8 @@ final class FinanceVectorTests: XCTestCase {
             let extraPrior = FinanceMetrics.prior(kind: extraKind, of: extraWindow)
             let extraNet = FinanceMetrics.totals(recs, extraWindow).estOperatingNetCents
             let extraPriorNet = extraPrior.map { FinanceMetrics.totals(recs, $0).estOperatingNetCents } ?? 0
-            let delta = extraPrior == nil ? nil : FinanceMetrics.deltaTenthsPercent(net: extraNet, priorNet: extraPriorNet)
+            let delta = extraPrior == nil
+                ? nil : FinanceMetrics.deltaTenthsPercent(net: extraNet, priorNet: extraPriorNet)
             assertMatches(["deltaTenthsPercent": delta as Any], try XCTUnwrap(extras[name] as? JSON), name)
         }
         XCTAssertNil(FinanceMetrics.prior(kind: .all, of: window), "All has no prior")
@@ -422,7 +440,8 @@ final class FinanceVectorTests: XCTestCase {
         for row in try XCTUnwrap(input["dates"] as? [JSON]) {
             let name = try XCTUnwrap(row["name"] as? String)
             let zone = try XCTUnwrap(TimeZone(identifier: try XCTUnwrap(row["zone"] as? String)))
-            let local = LegacyExpenseMigration.localDate(epochMillis: try XCTUnwrap(int64(row["instantMs"])), zone: zone)
+            let millis = try XCTUnwrap(int64(row["instantMs"]))
+            let local = LegacyExpenseMigration.localDate(epochMillis: millis, zone: zone)
             XCTAssertEqual(local, dates[name] as? String, name)
         }
         let amounts = try XCTUnwrap(input["amounts"] as? [JSON]).map { double($0["legacyDollars"]) ?? -1 }
@@ -473,7 +492,9 @@ final class FinanceVectorTests: XCTestCase {
         let zone = try XCTUnwrap(TimeZone(identifier: try XCTUnwrap(input["iosDeviceZone"] as? String)))
         let androidRows = try XCTUnwrap(input["androidRows"] as? [JSON])
         // Android file -> iOS import (real codec).
-        let file = try JSONSerialization.data(withJSONObject: ["schemaVersion": 2, "version": 2, "loads": [], "miscExpenses": androidRows])
+        let file = try JSONSerialization.data(
+            withJSONObject: ["schemaVersion": 2, "version": 2, "loads": [], "miscExpenses": androidRows]
+        )
         let imported = try BackupDataCodec.decode(String(decoding: file, as: UTF8.self))
         let models = try XCTUnwrap(imported.miscExpenses).map { ExpenseBackupModel(row: $0, zone: zone) }
         let wantModels = try XCTUnwrap(expected["iosModels"] as? [JSON])

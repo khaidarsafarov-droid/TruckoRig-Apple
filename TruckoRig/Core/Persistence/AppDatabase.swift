@@ -115,6 +115,7 @@ final class AppDatabase {
     // MARK: - Schema
 
     static let paycheckSettlementMigration = "v11_paycheck_settlement"
+    static let expensesReportsMigration = "v12_expenses_reports"
 
     private func migrate() throws {
         try Self.makeMigrator().migrate(queue)
@@ -284,7 +285,54 @@ final class AppDatabase {
                 table.add(column: "settlementDate", .double)
             }
         }
+        // Expenses + My numbers redesign. Additive: old `amount`/`date` columns stay, unread.
+        // Cents = round_half_away(dollars x 100); dates = local date of the stored instant in the
+        // device zone at upgrade time; createdAt = updatedAt (the old rows never stored one).
+        migrator.registerMigration(Self.expensesReportsMigration) { db in
+            try db.alter(table: "misc_expense") { table in
+                table.add(column: "amountCents", .integer).notNull().defaults(to: 0)
+                table.add(column: "dateISO", .text).notNull().defaults(to: "")
+                table.add(column: "createdAt", .double)
+                table.add(column: "category", .text).notNull().defaults(to: ExpenseCategory.other.rawValue)
+                table.add(column: "reimbStatus", .text).notNull().defaults(to: ReimbursementStatus.none.rawValue)
+                table.add(column: "loadId", .text)
+            }
+            try db.alter(table: "diesel") { table in
+                table.add(column: "fillDateISO", .text).notNull().defaults(to: "")
+            }
+            try Self.backfillExpensesReports(db, zone: .current)
+            try db.create(index: "diesel_fillDateISO", on: "diesel", columns: ["fillDateISO"], ifNotExists: true)
+        }
         return migrator
+    }
+
+    /// v12 backfill. Internal so the migration test can pin a zone.
+    static func backfillExpensesReports(_ db: Database, zone: TimeZone) throws {
+        let expenses = try Row.fetchAll(db, sql: "SELECT id, amount, date, updatedAt FROM misc_expense")
+        for row in expenses {
+            let id: String = row["id"]
+            let dollars: Double = row["amount"] ?? 0
+            let seconds: Double = row["date"] ?? 0
+            let updated: Double = row["updatedAt"] ?? seconds
+            try db.execute(
+                sql: "UPDATE misc_expense SET amountCents = ?, dateISO = ?, createdAt = ? WHERE id = ?",
+                arguments: [
+                    LegacyExpenseMigration.cents(fromDollars: dollars),
+                    LegacyExpenseMigration.localDate(epochSeconds: seconds, zone: zone),
+                    updated,
+                    id,
+                ]
+            )
+        }
+        let fills = try Row.fetchAll(db, sql: "SELECT id, date FROM diesel")
+        for row in fills {
+            let id: String = row["id"]
+            let seconds: Double = row["date"] ?? 0
+            try db.execute(
+                sql: "UPDATE diesel SET fillDateISO = ? WHERE id = ?",
+                arguments: [LegacyExpenseMigration.localDate(epochSeconds: seconds, zone: zone), id]
+            )
+        }
     }
 
     // MARK: - Reads

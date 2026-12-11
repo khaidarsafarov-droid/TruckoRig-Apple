@@ -126,10 +126,13 @@ enum SnapshotApplier {
                     rawText: dto.rawText,
                     receiptFileName: dto.receiptFileName,
                     sourceFileName: dto.sourceFileName,
+                    fillDateISO: dto.fillDateISO,
                     updatedAt: dto.updatedAt
                 )
             },
             update: { local, dto in
+                local.fillDateISO = dto.fillDateISO.flatMap { FinanceDate(iso: $0)?.iso }
+                    ?? FinanceDate.of(date: dto.date).iso
                 local.gallons = dto.gallons
                 local.totalCost = dto.totalCost
                 local.pricePerGallon = dto.pricePerGallon
@@ -195,18 +198,27 @@ enum SnapshotApplier {
                 make: { dto in
                     MiscExpense(
                         id: dto.id,
-                        amount: dto.amount,
+                        amountCents: dto.amountCents ?? FinanceMetrics.cents(fromDollars: dto.amount),
                         expenseDescription: dto.expenseDescription,
-                        date: dto.date,
+                        dateISO: dto.dateISO ?? FinanceDate.of(date: dto.date).iso,
+                        category: ExpenseCategory(raw: dto.category),
+                        reimbStatus: ReimbursementStatus(raw: dto.reimbStatus),
+                        loadId: dto.loadId,
                         receiptFileName: dto.receiptFileName,
+                        createdAt: dto.createdAt ?? dto.updatedAt,
                         updatedAt: dto.updatedAt
                     )
                 },
                 update: { local, dto in
-                    local.amount = dto.amount
+                    local.amountCents = dto.amountCents ?? FinanceMetrics.cents(fromDollars: dto.amount)
                     local.expenseDescription = dto.expenseDescription
-                    local.date = dto.date
-                    local.receiptFileName = dto.receiptFileName
+                    local.dateISO = dto.dateISO.flatMap { FinanceDate(iso: $0)?.iso }
+                        ?? FinanceDate.of(date: dto.date).iso
+                    local.category = ExpenseCategory(raw: dto.category)
+                    local.reimbStatus = ReimbursementStatus(raw: dto.reimbStatus)
+                    local.loadId = dto.loadId
+                    local.receiptFileName = ExpenseRecordRules.receiptName(dto.receiptFileName)
+                    if let created = dto.createdAt { local.createdAt = created }
                     local.updatedAt = dto.updatedAt
                     try database.save(local)
                 }

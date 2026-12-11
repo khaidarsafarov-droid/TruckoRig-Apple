@@ -87,6 +87,7 @@ struct RootView: View {
             .onChange(of: appState.settings.language) { _, _ in
                 WidgetBridge.publishWeek(
                     loads: appState.catalog.loads,
+                    finance: appState.catalog.financeRecords(week: appState.settings.truckingWeek),
                     settings: appState.settings,
                     premium: appState.premium.isActive
                 )
@@ -94,6 +95,7 @@ struct RootView: View {
             .onChange(of: appState.settings.weekStart) { _, _ in
                 WidgetBridge.publishWeek(
                     loads: appState.catalog.loads,
+                    finance: appState.catalog.financeRecords(week: appState.settings.truckingWeek),
                     settings: appState.settings,
                     premium: appState.premium.isActive
                 )

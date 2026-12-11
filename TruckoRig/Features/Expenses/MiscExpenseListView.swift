@@ -233,14 +233,19 @@ struct MiscExpenseEditor: View {
         let fileName = storedReceiptName()
         do {
             let repository = appState.financeRepository()
+            let draft = MiscExpenseDraft(
+                amountCents: FinanceMetrics.cents(fromDollars: amount),
+                description: descriptionText,
+                date: FinanceDate.of(date: date),
+                category: expense?.category ?? .other,
+                reimbStatus: expense?.reimbStatus ?? .none,
+                loadId: expense?.loadId,
+                receiptFileName: fileName
+            )
             if let expense {
-                try repository.update(
-                    expense, amount: amount, description: descriptionText, date: date, receiptFileName: fileName
-                )
+                try repository.update(expense, with: draft)
             } else {
-                try repository.addExpense(
-                    amount: amount, description: descriptionText, date: date, receiptFileName: fileName
-                )
+                try repository.addExpense(draft)
             }
             dismiss()
         } catch {

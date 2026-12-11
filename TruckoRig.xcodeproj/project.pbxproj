@@ -37,6 +37,7 @@
 		6C9EC042C1B663153AB93DD7 /* Load+Draft.swift */ = {isa = PBXBuildFile; fileRef = 44EBD7CB526739C08D38CE85 /* Load+Draft.swift */; };
 		EDF489F272A3E75DA719A3EB /* Load.swift */ = {isa = PBXBuildFile; fileRef = 5745DCC5C428C8B566C2FEFA /* Load.swift */; };
 		034F3262AEA80FFF5C38050A /* MiscExpense.swift */ = {isa = PBXBuildFile; fileRef = B764C0A10296FBB19F599F49 /* MiscExpense.swift */; };
+		B76CD29F4694DFC996F1C328 /* MiscExpenseDraft.swift */ = {isa = PBXBuildFile; fileRef = D3E9651A4EDBB903D94DF94E /* MiscExpenseDraft.swift */; };
 		BBCF56B7557C72A07742BDF7 /* Paycheck.swift */ = {isa = PBXBuildFile; fileRef = 109231C03923EA598EBD3571 /* Paycheck.swift */; };
 		9C89BE4CF18B6D7484CCD301 /* Penalty.swift */ = {isa = PBXBuildFile; fileRef = 6F07A4172F24C1C37A6603BF /* Penalty.swift */; };
 		36107F6D84E24D8F457E88F2 /* Photo.swift */ = {isa = PBXBuildFile; fileRef = 58A888E0ED9328C63568EB39 /* Photo.swift */; };
@@ -102,6 +103,7 @@
 		534B6A2BDED296BB69268497 /* AppLog.swift */ = {isa = PBXBuildFile; fileRef = 79E3F919905E7EC566301483 /* AppLog.swift */; };
 		D907770F18D07E8A6FC2EA34 /* BackgroundTaskOnce.swift */ = {isa = PBXBuildFile; fileRef = B0FC5B865A0F4C6C1C11D403 /* BackgroundTaskOnce.swift */; };
 		3FE6E37D81E1733805CB6835 /* DateUtils.swift */ = {isa = PBXBuildFile; fileRef = A2CB2D6B64A9C53B569292E9 /* DateUtils.swift */; };
+		BAABD607D8E49D385F9D1721 /* FinanceRecordsBuilder.swift */ = {isa = PBXBuildFile; fileRef = B4A3695B6572503517DDED62 /* FinanceRecordsBuilder.swift */; };
 		40721081B2854BE9A2DB0B99 /* LocationProvider.swift */ = {isa = PBXBuildFile; fileRef = 96504B9424D3E602FA85310E /* LocationProvider.swift */; };
 		B3DEF67D94C5A632591B98CD /* OCRService.swift */ = {isa = PBXBuildFile; fileRef = E2B035AF781CC96577EF33A1 /* OCRService.swift */; };
 		553B8278C13DBCED044A9B21 /* StringUtils.swift */ = {isa = PBXBuildFile; fileRef = C438ECB4AB213A39EAE5C7E4 /* StringUtils.swift */; };
@@ -577,6 +579,7 @@
 		B62E97EEA50E15943D9B5BB3 /* DateFormatCacheTests.swift */ = {isa = PBXBuildFile; fileRef = ECA68A40924FB86CCC9F2B91 /* DateFormatCacheTests.swift */; };
 		6247BB683169494C6B36A700 /* EditLoadRoundTripTests.swift */ = {isa = PBXBuildFile; fileRef = A5FD89269DC169C691F2A901 /* EditLoadRoundTripTests.swift */; };
 		2E4801860170A42AFFC101B0 /* EncryptedStorageTests.swift */ = {isa = PBXBuildFile; fileRef = 952652FDC1BDB5C490DB198A /* EncryptedStorageTests.swift */; };
+		08DFE1388C9C50EC1E250541 /* ExpensesReportsStoreTests.swift */ = {isa = PBXBuildFile; fileRef = D9543F42CAB9964B8FE65112 /* ExpensesReportsStoreTests.swift */; };
 		47F6D44E7427AC01610001EE /* GoalPercentScreenshotTests.swift */ = {isa = PBXBuildFile; fileRef = E126AD03D5292D7F308814B2 /* GoalPercentScreenshotTests.swift */; };
 		1BB577DD4A824CB360EC7467 /* ICloudBackupTests.swift */ = {isa = PBXBuildFile; fileRef = 6511DF39B7B8E45287539E86 /* ICloudBackupTests.swift */; };
 		4642AF0070CC137D07B08CE0 /* ICloudMediaBackupTests.swift */ = {isa = PBXBuildFile; fileRef = 9595EDD8D59EE79E652EAB60 /* ICloudMediaBackupTests.swift */; };
@@ -696,6 +699,7 @@
 		44EBD7CB526739C08D38CE85 /* Load+Draft.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Load+Draft.swift"; sourceTree = "<group>"; };
 		5745DCC5C428C8B566C2FEFA /* Load.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Load.swift"; sourceTree = "<group>"; };
 		B764C0A10296FBB19F599F49 /* MiscExpense.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MiscExpense.swift"; sourceTree = "<group>"; };
+		D3E9651A4EDBB903D94DF94E /* MiscExpenseDraft.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MiscExpenseDraft.swift"; sourceTree = "<group>"; };
 		109231C03923EA598EBD3571 /* Paycheck.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Paycheck.swift"; sourceTree = "<group>"; };
 		6F07A4172F24C1C37A6603BF /* Penalty.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Penalty.swift"; sourceTree = "<group>"; };
 		58A888E0ED9328C63568EB39 /* Photo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Photo.swift"; sourceTree = "<group>"; };
@@ -761,6 +765,7 @@
 		79E3F919905E7EC566301483 /* AppLog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppLog.swift"; sourceTree = "<group>"; };
 		B0FC5B865A0F4C6C1C11D403 /* BackgroundTaskOnce.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "BackgroundTaskOnce.swift"; sourceTree = "<group>"; };
 		A2CB2D6B64A9C53B569292E9 /* DateUtils.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DateUtils.swift"; sourceTree = "<group>"; };
+		B4A3695B6572503517DDED62 /* FinanceRecordsBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FinanceRecordsBuilder.swift"; sourceTree = "<group>"; };
 		96504B9424D3E602FA85310E /* LocationProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "LocationProvider.swift"; sourceTree = "<group>"; };
 		E2B035AF781CC96577EF33A1 /* OCRService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "OCRService.swift"; sourceTree = "<group>"; };
 		C438ECB4AB213A39EAE5C7E4 /* StringUtils.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "StringUtils.swift"; sourceTree = "<group>"; };
@@ -1044,6 +1049,7 @@
 		ECA68A40924FB86CCC9F2B91 /* DateFormatCacheTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DateFormatCacheTests.swift"; sourceTree = "<group>"; };
 		A5FD89269DC169C691F2A901 /* EditLoadRoundTripTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "EditLoadRoundTripTests.swift"; sourceTree = "<group>"; };
 		952652FDC1BDB5C490DB198A /* EncryptedStorageTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "EncryptedStorageTests.swift"; sourceTree = "<group>"; };
+		D9543F42CAB9964B8FE65112 /* ExpensesReportsStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ExpensesReportsStoreTests.swift"; sourceTree = "<group>"; };
 		06D8BAC7C7FDB04CC014C660 /* long-text.pdf */ = {isa = PBXFileReference; lastKnownFileType = image.pdf; path = "long-text.pdf"; sourceTree = "<group>"; };
 		114E5BA909A27D322AB07E55 /* pixel.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "pixel.jpg"; sourceTree = "<group>"; };
 		A9D1F4655CBC1AFBECAAF8BF /* rejected.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "rejected.jpg"; sourceTree = "<group>"; };
@@ -1282,6 +1288,7 @@
 				44EBD7CB526739C08D38CE85 /* Load+Draft.swift */,
 				5745DCC5C428C8B566C2FEFA /* Load.swift */,
 				B764C0A10296FBB19F599F49 /* MiscExpense.swift */,
+				D3E9651A4EDBB903D94DF94E /* MiscExpenseDraft.swift */,
 				109231C03923EA598EBD3571 /* Paycheck.swift */,
 				6F07A4172F24C1C37A6603BF /* Penalty.swift */,
 				58A888E0ED9328C63568EB39 /* Photo.swift */,
@@ -1410,6 +1417,7 @@
 				79E3F919905E7EC566301483 /* AppLog.swift */,
 				B0FC5B865A0F4C6C1C11D403 /* BackgroundTaskOnce.swift */,
 				A2CB2D6B64A9C53B569292E9 /* DateUtils.swift */,
+				B4A3695B6572503517DDED62 /* FinanceRecordsBuilder.swift */,
 				96504B9424D3E602FA85310E /* LocationProvider.swift */,
 				E2B035AF781CC96577EF33A1 /* OCRService.swift */,
 				C438ECB4AB213A39EAE5C7E4 /* StringUtils.swift */,
@@ -2168,6 +2176,7 @@
 				ECA68A40924FB86CCC9F2B91 /* DateFormatCacheTests.swift */,
 				A5FD89269DC169C691F2A901 /* EditLoadRoundTripTests.swift */,
 				952652FDC1BDB5C490DB198A /* EncryptedStorageTests.swift */,
+				D9543F42CAB9964B8FE65112 /* ExpensesReportsStoreTests.swift */,
 				E126AD03D5292D7F308814B2 /* GoalPercentScreenshotTests.swift */,
 				6511DF39B7B8E45287539E86 /* ICloudBackupTests.swift */,
 				9595EDD8D59EE79E652EAB60 /* ICloudMediaBackupTests.swift */,
@@ -2489,6 +2498,7 @@
 				6C9EC042C1B663153AB93DD7 /* Load+Draft.swift */,
 				EDF489F272A3E75DA719A3EB /* Load.swift */,
 				034F3262AEA80FFF5C38050A /* MiscExpense.swift */,
+				B76CD29F4694DFC996F1C328 /* MiscExpenseDraft.swift */,
 				BBCF56B7557C72A07742BDF7 /* Paycheck.swift */,
 				9C89BE4CF18B6D7484CCD301 /* Penalty.swift */,
 				36107F6D84E24D8F457E88F2 /* Photo.swift */,
@@ -2554,6 +2564,7 @@
 				534B6A2BDED296BB69268497 /* AppLog.swift */,
 				D907770F18D07E8A6FC2EA34 /* BackgroundTaskOnce.swift */,
 				3FE6E37D81E1733805CB6835 /* DateUtils.swift */,
+				BAABD607D8E49D385F9D1721 /* FinanceRecordsBuilder.swift */,
 				40721081B2854BE9A2DB0B99 /* LocationProvider.swift */,
 				B3DEF67D94C5A632591B98CD /* OCRService.swift */,
 				553B8278C13DBCED044A9B21 /* StringUtils.swift */,
@@ -3023,6 +3034,7 @@
 				B62E97EEA50E15943D9B5BB3 /* DateFormatCacheTests.swift */,
 				6247BB683169494C6B36A700 /* EditLoadRoundTripTests.swift */,
 				2E4801860170A42AFFC101B0 /* EncryptedStorageTests.swift */,
+				08DFE1388C9C50EC1E250541 /* ExpensesReportsStoreTests.swift */,
 				47F6D44E7427AC01610001EE /* GoalPercentScreenshotTests.swift */,
 				1BB577DD4A824CB360EC7467 /* ICloudBackupTests.swift */,
 				4642AF0070CC137D07B08CE0 /* ICloudMediaBackupTests.swift */,

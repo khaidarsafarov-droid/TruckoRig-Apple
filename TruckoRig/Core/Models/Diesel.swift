@@ -18,6 +18,8 @@ final class Diesel: Identifiable {
     var receiptFileName: String?
     /// Spreadsheet or photo the fill was imported from. Rows that share a file share a reporting week.
     var sourceFileName: String?
+    /// Local `yyyy-MM-dd` of the fill, set at save from the picker. Never recomputed from an instant.
+    var fillDateISO: String
     var updatedAt: Date
 
     init(
@@ -33,6 +35,7 @@ final class Diesel: Identifiable {
         rawText: String? = nil,
         receiptFileName: String? = nil,
         sourceFileName: String? = nil,
+        fillDateISO: String? = nil,
         updatedAt: Date = Date()
     ) {
         self.id = id
@@ -50,6 +53,9 @@ final class Diesel: Identifiable {
         self.rawText = rawText
         self.receiptFileName = receiptFileName
         self.sourceFileName = sourceFileName
+        self.fillDateISO = fillDateISO.flatMap { FinanceDate(iso: $0)?.iso } ?? FinanceDate.of(date: date).iso
         self.updatedAt = updatedAt
     }
+
+    var fillDate: FinanceDate { FinanceDate(iso: fillDateISO) ?? FinanceDate.of(date: date) }
 }
