@@ -145,6 +145,27 @@ jobs:
             --only-testing TruckoRigUITests \
             --no-build
 
+      - name: Collect UI test crash reports
+        if: always()
+        run: |
+          set -u
+          out="$RUNNER_TEMP/ui-crash-reports"
+          mkdir -p "$out"
+          find "$HOME/Library/Logs/DiagnosticReports" -name 'TruckoRig*' -newermt '-2 hours' -exec cp {} "$out/" \; 2>/dev/null || true
+          find "$HOME/Library/Logs/CoreSimulator" -name '*.ips' -newermt '-2 hours' -exec cp {} "$out/" \; 2>/dev/null || true
+          if [[ -d "$RUNNER_TEMP/ui.xcresult" ]]; then
+            xcrun xcresulttool get test-results summary --path "$RUNNER_TEMP/ui.xcresult" > "$out/ui-summary.json" 2>&1 || true
+          fi
+          ls -la "$out"
+
+      - name: Upload UI test crash reports
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: ui-crash-reports
+          path: ${{ runner.temp }}/ui-crash-reports
+          if-no-files-found: warn
+
       - name: Unit tests on iPad
         run: |
           set -euo pipefail
