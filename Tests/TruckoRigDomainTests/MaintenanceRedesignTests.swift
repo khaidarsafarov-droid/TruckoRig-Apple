@@ -689,4 +689,37 @@ final class MaintenanceRedesignTests: XCTestCase {
         XCTAssertNil(try decode(#"{"value":0,"at":5}"#))
         XCTAssertNil(try decode(#"{"value":120000}"#))
     }
+
+    // MARK: - ТО whole-word rule (Android fix 979d39c9)
+
+    func testRussianTOCountsAsOilOnlyAsAWholeWord() {
+        for title in ["ТО", "ТО-1", "ТО-2", "то-2 плановое", "(то)", "то 1", "ТО2"] {
+            XCTAssertEqual(MaintenanceCategory.infer(fromTitle: title), .oil, title)
+        }
+        XCTAssertEqual(MaintenanceCategory.infer(fromTitle: "авто-шины"), .tires)
+        XCTAssertEqual(MaintenanceCategory.infer(fromTitle: "автоэлектрика"), .other)
+        XCTAssertEqual(MaintenanceCategory.infer(fromTitle: "Тормоза"), .repair)
+        XCTAssertEqual(MaintenanceCategory.infer(fromTitle: "Тормозные колодки"), .repair)
+        XCTAssertEqual(MaintenanceCategory.infer(fromTitle: "Авто-ТО"), .oil)
+    }
+
+    // MARK: - Done rows: "title — cost" only when a cost was typed (same as Android)
+
+    func testDoneSkipsTheZeroCostRowOnlyWhenItemsExistAndNoCostIsTyped() throws {
+        let task = oilTask()
+        var draft = MaintenanceDoneDraft(task: task, today: "2026-12-10", estimate: 115_000)
+        draft.lines = [MaintenanceArchiveLineDraft(description: "Air filter", amount: "40")]
+        var outcome = try XCTUnwrap(draft.apply(to: task, nowMillis: 1, calendar: calendar))
+        XCTAssertEqual(outcome.entries.map(\.description), ["Air filter"])
+
+        draft.cost = "350"
+        outcome = try XCTUnwrap(draft.apply(to: task, nowMillis: 1, calendar: calendar))
+        XCTAssertEqual(outcome.entries.map(\.description), ["Oil change", "Air filter"])
+        XCTAssertEqual(outcome.entries.map(\.amount.cents), [35_000, 4_000])
+
+        draft.cost = ""
+        draft.lines = []
+        outcome = try XCTUnwrap(draft.apply(to: task, nowMillis: 1, calendar: calendar))
+        XCTAssertEqual(outcome.entries.map(\.description), ["Oil change"], "no items: the title row is always kept")
+    }
 }

@@ -120,13 +120,40 @@ public enum MaintenanceCategory: String, CaseIterable, Sendable, Equatable {
         self = MaintenanceCategory(rawValue: key) ?? .other
     }
 
+    /// Russian "ТО" (техобслуживание): "то", "то-1", "то-2"…
+    private static let russianMaintenance = Array("то")
+
+    /// True when `word` occurs as a whole word, same as Android: the char before is missing or not a
+    /// letter/digit, and the char after is missing or not a letter ("то", "то-1", "(то)", not "авто-…").
+    /// Works in Unicode scalars, like Kotlin's UTF-16 chars for BMP text.
+    static func startsWord(_ text: String, _ word: [Character]) -> Bool {
+        let chars = Array(text.unicodeScalars)
+        let needle = word.flatMap { Array(String($0).unicodeScalars) }
+        guard !needle.isEmpty, chars.count >= needle.count else { return false }
+        for at in 0...(chars.count - needle.count) where Array(chars[at..<(at + needle.count)]) == needle {
+            let before = at > 0 ? chars[at - 1] : nil
+            let afterIndex = at + needle.count
+            let after = afterIndex < chars.count ? chars[afterIndex] : nil
+            let startOK = before.map { !isLetterOrDigit($0) } ?? true
+            let endOK = after.map { !$0.properties.isAlphabetic } ?? true
+            if startOK && endOK { return true }
+        }
+        return false
+    }
+
+    /// Kotlin `Char.isLetterOrDigit`: letters, letter numbers (Ⅰ) and decimal digits.
+    private static func isLetterOrDigit(_ scalar: Unicode.Scalar) -> Bool {
+        let type = scalar.properties.generalCategory
+        return scalar.properties.isAlphabetic || type == .letterNumber || type == .decimalNumber
+    }
+
     /// Category guessed from a reminder title (EN / RU / ES / FR keywords). Same lists and the same
     /// order (oil, tires, inspection, repair) as Android `MaintenanceCategory.infer`.
     public static func infer(fromTitle title: String) -> MaintenanceCategory {
         let text = title.lowercased()
         let groups: [(MaintenanceCategory, [String])] = [
             (.oil, [
-                "oil", "pm ", "pm-", "lube", "filter", "масл", "фильтр", "то-", "aceite", "lubric", "huile", "vidange",
+                "oil", "pm ", "pm-", "lube", "filter", "масл", "фильтр", "aceite", "lubric", "huile", "vidange",
             ]),
             (.tires, ["tire", "tyre", "шин", "резин", "llanta", "neumát", "neumat", "pneu"]),
             (.inspection, [
@@ -134,8 +161,9 @@ public enum MaintenanceCategory: String, CaseIterable, Sendable, Equatable {
             ]),
             (.repair, ["repair", "brake", "ремонт", "тормоз", "repar", "répar", "frein", "freno"]),
         ]
-        for (category, words) in groups where words.contains(where: { text.contains($0) }) {
-            return category
+        for (category, words) in groups {
+            if words.contains(where: { text.contains($0) }) { return category }
+            if category == .oil, startsWord(text, russianMaintenance) { return category }
         }
         return .other
     }

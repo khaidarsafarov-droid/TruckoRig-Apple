@@ -337,8 +337,12 @@ public struct MaintenanceDoneDraft: Equatable, Sendable {
                 category: category
             )
         }
-        var entries = [entry(task.title, mainAmount)]
+        // Same as Android: the "title — cost" row comes first. With items it is written only when a
+        // cost was typed, so a blank cost does not add a 0-amount row.
         let extra = MaintenanceArchiveDraft(serviceDate: doneDate, lines: lines)
+        let hasItems = !extra.filledLines().isEmpty
+        let costTyped = !cost.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        var entries = hasItems && !costTyped ? [] : [entry(task.title, mainAmount)]
         for line in extra.filledLines() {
             entries.append(entry(
                 line.description.trimmingCharacters(in: .whitespacesAndNewlines),
