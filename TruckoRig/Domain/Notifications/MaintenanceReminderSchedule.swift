@@ -79,10 +79,14 @@ public enum MaintenanceReminderSchedule {
     }
 
     /// The following oil change or dated service. A date with no gap between start and due does not repeat.
+    /// A miles task starts from the odometer estimated at this moment (`estimatedOdometer`), falling
+    /// back to the previous target. Its `createdAt` is the exact service moment: miles count only from
+    /// loads finished after it.
     public static func nextTask(
         after task: MaintenanceTask,
         now: Date,
-        calendar: Calendar
+        calendar: Calendar,
+        estimatedOdometer: Double? = nil
     ) -> MaintenanceTask? {
         let nowMillis = Int64(now.timeIntervalSince1970 * 1000)
         switch task.reminderType {
@@ -94,7 +98,7 @@ public enum MaintenanceReminderSchedule {
                 startDate: MaintenanceMileage.isoDay(now, calendar: calendar),
                 reminderType: .miles,
                 intervalMiles: interval,
-                odometerAtStart: base + interval,
+                odometerAtStart: estimatedOdometer ?? (base + interval),
                 createdAt: nowMillis,
                 updatedAt: nowMillis
             )

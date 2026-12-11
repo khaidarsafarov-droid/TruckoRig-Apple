@@ -58,107 +58,183 @@ final class MaintenanceLogicTests: XCTestCase {
         XCTAssertFalse(MaintenanceMileage.shouldNotify(notified))
     }
 
-    func testSameDayFinishCountsAndEarlierFinishDoesNot() {
+    // MARK: - Miles count only loads completed after the service moment
+
+    private func millis(_ date: Date) -> Int64 { MaintenanceMileage.millis(date) }
+
+    private func oilChange(startDate: String, createdAt: Date) -> MaintenanceTask {
+        MaintenanceTask(
+            title: "Oil change",
+            startDate: startDate,
+            reminderType: .miles,
+            intervalMiles: 15_000,
+            odometerAtStart: 930_293,
+            createdAt: millis(createdAt)
+        )
+    }
+
+    private func delLoad(
+        _ tripId: String,
+        _ miles: Double,
+        _ date: String,
+        _ lastDel: Date
+    ) -> MaintenanceMileage.LoadInput {
+        MaintenanceMileage.LoadInput(tripId: tripId, id: tripId, miles: miles, date: date, lastDeliveryAt: lastDel)
+    }
+
+    private func progress(
+        _ task: MaintenanceTask,
+        _ loads: [MaintenanceMileage.LoadInput],
+        now: Date
+    ) -> MaintenanceProgress {
+        MaintenanceMileage.progress(task: task, loads: loads, today: now, week: week)
+    }
+
+    /// Dec 10, 2026: oil change at 2:30 PM, a 618-mile load finished that morning, a 388-mile load tomorrow.
+    func testOilChangeTodayShowsZeroNotTheLoadFinishedBeforeIt() {
+        let task = oilChange(startDate: "2026-12-10", createdAt: makeDate(2026, 12, 10, 14, 30))
         let loads = [
-            load("T-OLD", 5_000, "2026-07-20", "2026-07-22"),
-            load("T-SAME-DAY", 1_778, "2026-07-24", "2026-07-24"),
-            load("T-B", 1_502, "2026-07-28", "2026-07-28"),
+            delLoad("T-FINISHED-AM", 618, "2026-12-08", makeDate(2026, 12, 10, 9, 15)),
+            delLoad("T-TOMORROW", 388, "2026-12-11", makeDate(2026, 12, 11, 18, 0)),
         ]
-        let snap = MaintenanceMileage.calculate(
-            baseOdometer: 878_030,
-            targetInterval: 20_000,
-            serviceDate: "2026-07-24",
-            loads: loads,
-            today: today,
-            week: week
-        )
-        XCTAssertEqual(snap.totalDrivenMiles, 3_280)
-        XCTAssertEqual(snap.currentOdometer, 881_310)
-        XCTAssertEqual(snap.targetOdometer, 898_030)
-        XCTAssertEqual(snap.remainingMiles, 16_720)
-        XCTAssertEqual(snap.loadCount, 2)
-        XCTAssertFalse(snap.isUrgent)
+        let p = progress(task, loads, now: makeDate(2026, 12, 10, 21, 0))
+        XCTAssertEqual(p.milesDrivenSinceStart, 0)
+        XCTAssertEqual(p.loadsCounted, 0)
+        XCTAssertEqual(p.estimatedOdometer, 930_293)
+        XCTAssertEqual(p.targetOdometer, 945_293)
+        XCTAssertEqual(p.milesRemaining, 15_000)
+        XCTAssertFalse(p.isDue)
     }
 
-    func testFinishDateNotStartWhenTripSpansService() {
-        let snap = MaintenanceMileage.calculate(
-            baseOdometer: 878_030,
-            targetInterval: 20_000,
-            serviceDate: "2026-07-24",
-            loads: [load("T-SPAN", 1_502, "2026-07-22", "2026-07-28")],
-            today: today,
-            week: week
-        )
-        XCTAssertEqual(snap.milesSinceService, 1_502)
-        XCTAssertEqual(snap.remainingMiles, 18_498)
+    func testTomorrowsLoadCountsOnceItIsFinished() {
+        let task = oilChange(startDate: "2026-12-10", createdAt: makeDate(2026, 12, 10, 14, 30))
+        let loads = [
+            delLoad("T-FINISHED-AM", 618, "2026-12-08", makeDate(2026, 12, 10, 9, 15)),
+            delLoad("T-TOMORROW", 388, "2026-12-11", makeDate(2026, 12, 11, 18, 0)),
+        ]
+        XCTAssertEqual(progress(task, loads, now: makeDate(2026, 12, 11, 17, 59)).milesDrivenSinceStart, 0)
+        let after = progress(task, loads, now: makeDate(2026, 12, 11, 18, 1))
+        XCTAssertEqual(after.milesDrivenSinceStart, 388)
+        XCTAssertEqual(after.loadsCounted, 1)
+        XCTAssertEqual(after.estimatedOdometer, 930_681)
+        XCTAssertEqual(after.milesRemaining, 14_612)
     }
 
-    func testFarFutureMisdatedEndIsDroppedAndSameWeekAheadOfTheClockCounts() {
-        let future = MaintenanceMileage.calculate(
-            baseOdometer: 100_000,
-            targetInterval: 5_000,
-            serviceDate: "2026-07-24",
-            loads: [
-                load("T-FUT", 200_000, "2026-12-01", "2026-12-01"),
-                load("T-OK", 800, "2026-07-26", "2026-07-26"),
-            ],
-            today: today,
-            week: week
-        )
-        XCTAssertEqual(future.milesSinceService, 800)
-
-        let midWeek = makeDate(2026, 7, 22, 12, 0)
-        let sameWeek = MaintenanceMileage.calculate(
-            baseOdometer: 100_000,
-            targetInterval: 20_000,
-            serviceDate: "2026-07-20",
-            loads: [load("T-WEEK", 1_502, "2026-07-25", "2026-07-25")],
-            today: midWeek,
-            week: week
-        )
-        XCTAssertEqual(sameWeek.milesSinceService, 1_502)
-        XCTAssertEqual(sameWeek.loadCount, 1)
+    func testSameDayLoadFinishedAfterServiceCountsAndBeforeServiceDoesNot() {
+        let task = oilChange(startDate: "2026-12-10", createdAt: makeDate(2026, 12, 10, 14, 30))
+        let loads = [
+            delLoad("T-BEFORE", 100, "2026-12-10", makeDate(2026, 12, 10, 14, 29)),
+            delLoad("T-AFTER", 200, "2026-12-10", makeDate(2026, 12, 10, 14, 31)),
+        ]
+        let p = progress(task, loads, now: makeDate(2026, 12, 10, 20, 0))
+        XCTAssertEqual(p.milesDrivenSinceStart, 200)
+        XCTAssertEqual(p.loadsCounted, 1)
     }
 
-    func testMilesStayWholeNumbersAndDuplicateTripIdsCountOnce() {
+    func testLoadStillInProgressCountsOnlyAfterItsDeliveryPasses() {
+        let task = oilChange(startDate: "2026-12-10", createdAt: makeDate(2026, 12, 10, 8, 0))
+        let loads = [delLoad("T-ROAD", 713, "2026-12-09", makeDate(2026, 12, 10, 23, 0))]
+        XCTAssertEqual(progress(task, loads, now: makeDate(2026, 12, 10, 21, 0)).milesDrivenSinceStart, 0)
+        XCTAssertEqual(progress(task, loads, now: makeDate(2026, 12, 10, 23, 30)).milesDrivenSinceStart, 713)
+    }
+
+    func testLoadFinishedBeforeTheServiceDayNeverCounts() {
+        let task = oilChange(startDate: "2026-12-10", createdAt: makeDate(2026, 12, 10, 14, 30))
+        let loads = [
+            delLoad("T-OLD", 900, "2026-12-07", makeDate(2026, 12, 9, 22, 0)),
+            load("T-OLD2", 800, "2026-12-07", "2026-12-09"),
+        ]
+        XCTAssertEqual(progress(task, loads, now: makeDate(2026, 12, 12, 9, 0)).loadsCounted, 0)
+    }
+
+    func testTypedFinishDayCountsFromTheDayAfterAndNeverInTheFuture() {
+        let task = oilChange(startDate: "2026-12-10", createdAt: makeDate(2026, 12, 10, 14, 30))
+        let loads = [
+            load("T-DAY11", 300, "2026-12-10", "2026-12-11"),
+            load("T-DAY14", 500, "2026-12-12", "2026-12-14"),
+        ]
+        let p = progress(task, loads, now: makeDate(2026, 12, 12, 9, 0))
+        XCTAssertEqual(p.milesDrivenSinceStart, 300)
+        XCTAssertEqual(p.loadsCounted, 1)
+    }
+
+    func testTypedFinishDayOnTheServiceDayUsesDeliveryTimeToOrderIt() {
+        let task = oilChange(startDate: "2026-12-10", createdAt: makeDate(2026, 12, 10, 14, 30))
+        func typed(_ id: String, _ miles: Double, _ del: Date?) -> MaintenanceMileage.LoadInput {
+            MaintenanceMileage.LoadInput(
+                tripId: id, id: id, miles: miles, date: "2026-12-09",
+                actualFinishDate: "2026-12-10", lastDeliveryAt: del
+            )
+        }
+        let loads = [
+            typed("T-EARLY", 100, makeDate(2026, 12, 10, 9, 0)),
+            typed("T-LATE", 200, makeDate(2026, 12, 10, 17, 0)),
+            typed("T-NOTIME", 400, nil),
+        ]
+        let p = progress(task, loads, now: makeDate(2026, 12, 10, 20, 0))
+        XCTAssertEqual(p.milesDrivenSinceStart, 200)
+        XCTAssertEqual(p.loadsCounted, 1)
+    }
+
+    func testDateOnlyLoadCountsFromTheDayAfterTheService() {
+        let task = oilChange(startDate: "2026-12-10", createdAt: makeDate(2026, 12, 10, 14, 30))
+        let loads = [
+            MaintenanceMileage.LoadInput(tripId: "T-D10", id: "T-D10", miles: 100, date: "2026-12-10"),
+            MaintenanceMileage.LoadInput(tripId: "T-D11", id: "T-D11", miles: 250, date: "2026-12-11"),
+            MaintenanceMileage.LoadInput(tripId: "T-D13", id: "T-D13", miles: 999, date: "2026-12-13"),
+        ]
+        XCTAssertEqual(progress(task, loads, now: makeDate(2026, 12, 12, 9, 0)).milesDrivenSinceStart, 250)
+    }
+
+    func testServiceMomentIsTheExactTimeWhenAddedOnTheServiceDay() {
+        let created = makeDate(2026, 12, 10, 14, 30)
+        let m = MaintenanceMileage.serviceMoment(
+            startDate: "2026-12-10", createdAtMillis: millis(created), calendar: week.calendar
+        )
+        XCTAssertEqual(m.atMillis, millis(created))
+        XCTAssertEqual(m.dayIso, "2026-12-10")
+        XCTAssertEqual(m.dayEndMillis, millis(makeDate(2026, 12, 11, 0, 0)))
+    }
+
+    func testBackDatedOrDateOnlyRecordFallsBackToTheEndOfThatDay() {
+        let created = makeDate(2026, 12, 10, 14, 30)
+        let m = MaintenanceMileage.serviceMoment(
+            startDate: "2026-12-08", createdAtMillis: millis(created), calendar: week.calendar
+        )
+        XCTAssertEqual(m.atMillis, millis(makeDate(2026, 12, 9, 0, 0)) - 1)
+        let task = oilChange(startDate: "2026-12-08", createdAt: created)
+        let loads = [
+            delLoad("T-LATE-D8", 111, "2026-12-08", makeDate(2026, 12, 8, 22, 0)),
+            delLoad("T-D9", 222, "2026-12-09", makeDate(2026, 12, 9, 10, 0)),
+        ]
+        XCTAssertEqual(progress(task, loads, now: created).milesDrivenSinceStart, 222)
+        let unparseable = MaintenanceMileage.serviceMoment(
+            startDate: "", createdAtMillis: millis(created), calendar: week.calendar
+        )
+        XCTAssertEqual(unparseable.atMillis, millis(created))
+    }
+
+    func testMilesStayWholeNumbersCapOutliersAndDuplicateTripIdsCountOnce() {
         XCTAssertEqual(MaintenanceMileage.milesAsLong(1_778.4), 1_778)
         XCTAssertEqual(MaintenanceMileage.milesAsLong(20_000), 15_000)
+        let service = MaintenanceMileage.serviceMoment(
+            startDate: "2026-07-24", createdAtMillis: millis(makeDate(2026, 7, 24, 8, 0)), calendar: week.calendar
+        )
         let snap = MaintenanceMileage.calculate(
             baseOdometer: 10,
             targetInterval: 100,
-            serviceDate: "2026-07-24",
+            service: service,
             loads: [
-                load("A", 1_500, "2026-07-25", "2026-07-25"),
-                load("A", 1_778, "2026-07-26", "2026-07-26"),
+                delLoad("A", 1_500, "2026-07-25", makeDate(2026, 7, 25, 10, 0)),
+                delLoad("A", 1_778, "2026-07-26", makeDate(2026, 7, 26, 10, 0)),
+                delLoad("HUGE", 99_999, "2026-07-27", makeDate(2026, 7, 27, 10, 0)),
             ],
-            today: today,
-            week: week
+            now: today,
+            calendar: week.calendar
         )
-        XCTAssertEqual(snap.milesSinceService, 1_500)
-        XCTAssertEqual(snap.loadCount, 1)
-    }
-
-    func testProgressMapsTheOilChangeScreenshot() {
-        let task = MaintenanceTask(
-            title: "Замена масло",
-            startDate: "2026-07-24",
-            reminderType: .miles,
-            intervalMiles: 20_000,
-            odometerAtStart: 878_030
-        )
-        let progress = MaintenanceMileage.progress(
-            task: task,
-            loads: [load("T-113Q6BJDT", 1_502, "2026-07-28", "2026-07-28")],
-            today: today,
-            week: week
-        )
-        XCTAssertEqual(progress.milesDrivenSinceStart, 1_502, accuracy: 0.01)
-        XCTAssertEqual(progress.estimatedOdometer ?? 0, 879_532, accuracy: 0.01)
-        XCTAssertEqual(progress.targetOdometer ?? 0, 898_030, accuracy: 0.01)
-        XCTAssertEqual(progress.milesRemaining ?? 0, 18_498, accuracy: 0.01)
-        XCTAssertEqual(progress.loadsCounted, 1)
-        XCTAssertFalse(progress.isDue)
-        XCTAssertEqual(progress.progressFraction, 1_502 / 20_000, accuracy: 0.0001)
+        XCTAssertEqual(snap.milesSinceService, 1_500 + 15_000)
+        XCTAssertEqual(snap.loadCount, 2)
+        XCTAssertTrue(snap.isUrgent)
     }
 
     func testVisitsGroupByDatePhotoAndCreatedAt() {
