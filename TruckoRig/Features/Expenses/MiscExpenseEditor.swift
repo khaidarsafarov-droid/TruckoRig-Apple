@@ -178,6 +178,7 @@ struct MiscExpenseEditor: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(selected ? .isSelected : [])
+                .accessibilityIdentifier("expenseCategory_\(item.rawValue)")
             }
         }
         .padding(.vertical, 4)

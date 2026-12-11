@@ -118,6 +118,7 @@ struct MiscExpenseListView: View {
                         )
                     }
                     .buttonStyle(.plain)
+                    .accessibilityIdentifier("expenseRow")
                     .listRowBackground(Color.forestCard)
                     .swipeActions(edge: .trailing) {
                         Button(role: .destructive) { pendingDelete = expense } label: {
