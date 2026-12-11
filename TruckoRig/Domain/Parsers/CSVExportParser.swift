@@ -89,7 +89,12 @@ public enum CSVExportParser {
     // MARK: - Import
 
     public static func parse(_ csv: String) -> [LoadCSVRecord] {
-        let rows = tokenize(csv)
+        var text = csv
+        if text.hasPrefix("\u{FEFF}") { text.removeFirst() }
+        // Excel and some exporters put blank lines above the header.
+        let rows = tokenize(text, delimiter: delimiter(of: text)).drop { row in
+            row.allSatisfy { $0.trimmingCharacters(in: .whitespaces).isEmpty }
+        }
         guard let headerRow = rows.first else { return [] }
         let columns = headerRow.map { normalizeHeader($0) }
 
@@ -106,18 +111,28 @@ public enum CSVExportParser {
             guard row.contains(where: { !$0.trimmingCharacters(in: .whitespaces).isEmpty }) else { return nil }
             let tripId = TripID.normalize(value(row, ["trip_id", "tripid", "trip"]))
             guard !tripId.isEmpty else { return nil }
+            // Android parity (CsvLoadParser): a row without a readable date or without a positive rate is skipped,
+            // instead of landing in the current week or importing as $0.
+            let rate = NumberParsing.parseMoney(value(row, ["total_rate", "rate", "gross"]))
+            guard rate > 0, let date = Self.importDate(value(row, ["date"])) else { return nil }
             return LoadCSVRecord(
                 tripId: tripId,
-                date: value(row, ["date"]),
+                date: date,
                 pointA: value(row, ["point_a", "pointa", "origin", "from"]),
                 pointB: value(row, ["point_b", "pointb", "destination", "to"]),
-                totalRate: NumberParsing.parseMoney(value(row, ["total_rate", "rate", "gross"])),
+                totalRate: rate,
                 totalMiles: NumberParsing.parseMiles(value(row, ["total_miles", "miles"])),
                 stopCount: Int(value(row, ["stops", "stop_count"])) ?? 0,
                 weekNumber: Int(value(row, ["week", "week_number"])) ?? 0,
                 year: Int(value(row, ["year"])) ?? 0
             )
         }
+    }
+
+    /// `YYYY-MM-DD` when the cell holds a date Android's `normalizeDate` would accept, else nil.
+    static func importDate(_ raw: String) -> String? {
+        let year = Calendar.current.component(.year, from: Date())
+        return StrictDateCore.parse(raw, defaultYear: year)?.iso
     }
 
     private static func normalizeHeader(_ raw: String) -> String {
@@ -127,8 +142,27 @@ public enum CSVExportParser {
             .replacingOccurrences(of: "\u{FEFF}", with: "")
     }
 
+    /// The separator used most often on the header line, counting only characters outside
+    /// quotes, so `"Total Rate, USD";"Дата"` is a semicolon export. Ties go to the comma.
+    static func delimiter(of csv: String) -> Character {
+        let head = csv.split(whereSeparator: \.isNewline)
+            .first { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
+            .map(String.init) ?? csv
+        var counts: [Character: Int] = [",": 0, ";": 0, "\t": 0]
+        var inQuotes = false
+        for character in head {
+            if character == "\"" {
+                inQuotes.toggle()
+            } else if !inQuotes, counts[character] != nil {
+                counts[character, default: 0] += 1
+            }
+        }
+        let best = [Character(","), ";", "\t"].max { (counts[$0] ?? 0) < (counts[$1] ?? 0) } ?? ","
+        return (counts[best] ?? 0) > (counts[","] ?? 0) ? best : ","
+    }
+
     /// Splits CSV text into rows of fields, honouring quotes and doubled escapes.
-    static func tokenize(_ csv: String) -> [[String]] {
+    static func tokenize(_ csv: String, delimiter: Character = ",") -> [[String]] {
         var rows: [[String]] = []
         var row: [String] = []
         var field = ""
@@ -168,8 +202,8 @@ public enum CSVExportParser {
 
             switch character {
             case "\"": inQuotes = true
-            case ",": endField()
-            case "\n": endRow()
+            case delimiter: endField()
+            case "\n", "\r\n": endRow()
             case "\r": break
             default: field.append(character)
             }
