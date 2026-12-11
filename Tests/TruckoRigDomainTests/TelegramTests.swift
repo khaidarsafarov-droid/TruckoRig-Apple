@@ -330,9 +330,11 @@ final class TelegramTests: XCTestCase {
         let html = """
         <div class="page_wrap"><div class="history">
         <div class="message default"><div class="from_name">Pilot Group</div>
-        <div class="text">Trip ID: T-KEEP1<br>Total Rate: 1800<br>Pu-address: A, Austin, TX<br>Del-address: B, Dallas, TX</div></div>
+        <div class="text">Trip ID: T-KEEP1<br>Total Rate: 1800<br>\
+        Pu-address: A, Austin, TX<br>Del-address: B, Dallas, TX</div></div>
         <div class="message default"><div class="from_name">Group</div>
-        <div class="text">Trip ID: T-DROP1<br>Total Rate: 900<br>Pu-address: A, Austin, TX<br>Del-address: B, Dallas, TX</div></div>
+        <div class="text">Trip ID: T-DROP1<br>Total Rate: 900<br>\
+        Pu-address: A, Austin, TX<br>Del-address: B, Dallas, TX</div></div>
         </div></div>
         """
         let messages = TelegramExportText.htmlMessages(html)
