@@ -21,14 +21,20 @@ public enum MoneyScan {
         while index < chars.count {
             if let found = marker(at: index, lower: lower, chars: chars) {
                 let numberStart = skipSpace(chars, found)
-                if let hit = number(chars, lower: lower, from: numberStart, kind: kind),
+                if let hit = number(chars, lower: lower, from: numberStart, kind: kind,
+                                    negativePrefix: hasMinusBefore(chars, index)),
                    !tailIsUnit(lower, from: hit.end) {
                     hits.append(hit.hit)
                     index = hit.end
                     continue
                 }
             }
-            if chars[index] == "(", let hit = accounting(chars, from: index, kind: kind) {
+            if chars[index] == "(", let hit = accounting(chars, lower: lower, from: index, kind: kind) {
+                hits.append(hit.hit)
+                index = hit.end
+                continue
+            }
+            if let hit = suffixCurrency(chars, lower: lower, from: index, kind: kind) {
                 hits.append(hit.hit)
                 index = hit.end
                 continue
@@ -58,7 +64,8 @@ public enum MoneyScan {
         _ chars: [Character],
         lower: [Character],
         from start: Int,
-        kind: NumberKind
+        kind: NumberKind,
+        negativePrefix: Bool = false
     ) -> (hit: MoneyHit, end: Int)? {
         var index = start
         if index < chars.count, chars[index] == "-" { index += 1 }
@@ -86,9 +93,13 @@ public enum MoneyScan {
         }
         guard seenDigit, bodyStart < index else { return nil }
         if looksLikeDate(chars, from: bodyStart, to: index) { return nil }
-        let token = String(chars[start..<index])
+        let bodyEnd = index
+        // `$50.00-` is a trailing-minus negative; `$1,500-2,000` is a range and stays positive.
+        if index < chars.count, chars[index] == "-", isTrailingSignEnd(chars, index + 1) { index += 1 }
+        var token = String(chars[start..<index])
+        if negativePrefix { token = "-" + token }
         guard let parsed = DecimalInput.parseDetailed(token, kind: kind) else { return nil }
-        if isIdentifier(chars, from: bodyStart, to: index) { return nil }
+        if isIdentifier(chars, from: bodyStart, to: bodyEnd) { return nil }
         let hit = MoneyHit(
             canonical: parsed.canonical,
             value: parsed.value,
@@ -100,13 +111,16 @@ public enum MoneyScan {
 
     private static func accounting(
         _ chars: [Character],
+        lower: [Character],
         from start: Int,
         kind: NumberKind
     ) -> (hit: MoneyHit, end: Int)? {
         guard chars[start] == "(" else { return nil }
         var index = start + 1
         while index < chars.count, chars[index] == " " { index += 1 }
-        let hadCurrency = marker(at: index, lower: Array(String(chars).lowercased()), chars: chars) != nil
+        // A truncated OCR line such as `Fuel (` has nothing after the parenthesis.
+        guard index < chars.count else { return nil }
+        let hadCurrency = marker(at: index, lower: lower, chars: chars) != nil
         if !hadCurrency, chars[index] != "-" { return nil }
         var end = index
         while end < chars.count, chars[end] != ")" { end += 1 }
@@ -119,6 +133,64 @@ public enum MoneyScan {
             confidence: parsed.confidence,
             warnings: parsed.warnings
         ), end + 1)
+    }
+
+    /// `2500 USD`, `1 800,00 EUR`: a number with the currency code after it.
+    private static func suffixCurrency(
+        _ chars: [Character],
+        lower: [Character],
+        from start: Int,
+        kind: NumberKind
+    ) -> (hit: MoneyHit, end: Int)? {
+        guard chars[start].isNumber else { return nil }
+        if start > 0 {
+            let previous = chars[start - 1]
+            if previous.isLetter || previous.isNumber || previous == "." || previous == "," || previous == "$" {
+                return nil
+            }
+        }
+        var end = start
+        while end < chars.count, chars[end].isNumber || chars[end] == "," || chars[end] == "." { end += 1 }
+        while end + 1 < chars.count, chars[end] == " ", chars[end + 1].isNumber {
+            end += 1
+            while end < chars.count, chars[end].isNumber || chars[end] == "," || chars[end] == "." { end += 1 }
+        }
+        var tokenEnd = end
+        if tokenEnd < chars.count, chars[tokenEnd] == "-" { tokenEnd += 1 }
+        let codeStart = skipSpace(chars, tokenEnd)
+        for code in ["usd", "cad", "eur"] where codeStart + code.count <= lower.count {
+            guard String(lower[codeStart..<(codeStart + code.count)]) == code else { continue }
+            let after = codeStart + code.count
+            if after < lower.count, lower[after].isLetter || lower[after].isNumber { continue }
+            if looksLikeDate(chars, from: start, to: end) { return nil }
+            if isIdentifier(chars, from: start, to: end) { return nil }
+            let negative = hasMinusBefore(chars, start)
+            let token = (negative ? "-" : "") + String(chars[start..<tokenEnd])
+            guard let parsed = DecimalInput.parseDetailed(token, kind: kind) else { return nil }
+            return (MoneyHit(
+                canonical: parsed.canonical,
+                value: parsed.value,
+                confidence: parsed.confidence,
+                warnings: parsed.warnings
+            ), after)
+        }
+        return nil
+    }
+
+    /// `-$450.00` or `- $450.00`: a minus right before the currency marker, not a hyphen inside a word.
+    private static func hasMinusBefore(_ chars: [Character], _ index: Int) -> Bool {
+        var cursor = index - 1
+        if cursor >= 0, chars[cursor] == " " { cursor -= 1 }
+        guard cursor >= 0, chars[cursor] == "-" else { return false }
+        if cursor == 0 { return true }
+        let before = chars[cursor - 1]
+        return !(before.isLetter || before.isNumber || before == "-")
+    }
+
+    private static func isTrailingSignEnd(_ chars: [Character], _ index: Int) -> Bool {
+        guard index < chars.count else { return true }
+        let next = chars[index]
+        return next.isWhitespace || next == "," || next == ";" || next == ")" || next == "|"
     }
 
     private static func looksLikeDate(_ chars: [Character], from start: Int, to end: Int) -> Bool {
