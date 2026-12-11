@@ -33,17 +33,21 @@ public enum ReceiptKindClassifier {
         (4, Rx(#"gallons?|\bgal\b|price\s*per\s*gal|PPG|PPU|л\.?\s*ДТ"#)),
         (2, Rx(#"Pilot|Love'?s|Flying\s*J|TA\s*Petro|Fuel"#)),
     ]
+    /// Diesel sold as fuel. `DIESEL EXH FLUID`, `BULK DIESEL DEF` and `DEF FOR DIESEL` are DEF.
     private static let dieselProduct = Rx(
-        #"\bulsd\b|#\s*[12]\s*diesel|diesel\s*#\s*[12]|\bdiesel\b(?!\s*exhaust)"#
+        #"\bulsd\b|#\s*[12]\s*diesel|diesel\s*#\s*[12]|(?<!def\s)(?<!def\sfor\s)\bdiesel\b(?!\s*(?:exh|def\b))"#
+            + #"|\bДТ\b|дизел"#
     )
     private static let defMarkers: [(Int, Rx)] = [
-        (8, Rx(#"diesel\s*exhaust\s*fluid|мочевин"#)),
+        (8, Rx(#"diesel\s*exh(?:aust)?\.?\s*fl(?:ui)?d|мочевин"#)),
         (7, Rx(#"\bad[\s\-]?blue\b|\bbluedef\b"#)),
         (6, Rx(#"\bDEF\b|\bAdBlue\b"#)),
         (4, Rx(#"DEF\s*fill|DEF\s*gal"#)),
     ]
 
-    public static func classify(_ text: String, fileName: String? = nil) -> ReceiptKind {
+    public static func classify(_ raw: String, fileName: String? = nil) -> ReceiptKind {
+        // OCR puts Cyrillic lookalikes into Latin words (`DIESЕL`), which would hide the product.
+        let text = OcrHomoglyphs.fold(raw)
         let scores = scoreMap(text, fileName: fileName)
         let order: [ReceiptKind] = [.load, .paycheck, .diesel, .def]
         var best = ReceiptKind.unknown
@@ -61,8 +65,9 @@ public enum ReceiptKindClassifier {
         let diesel = scores[.diesel] ?? 0
         let pay = scores[.paycheck] ?? 0
         if load >= 6 && load >= pay && load >= diesel && load >= def { return .load }
-        // A receipt that also sells diesel is a diesel fill. DEF-only text still wins on its own.
-        if def >= 6 && def >= diesel && !dieselProduct.containsMatch(in: text) { return .def }
+        // A receipt that also sells diesel is a diesel fill. DEF-only text (`BULK DIESEL DEF`,
+        // `DEF FOR DIESEL`) still wins on its own, even though it says "diesel".
+        if def >= 6 && !dieselProduct.containsMatch(in: text) { return .def }
         if pay >= diesel && pay >= def && pay >= 4 { return .paycheck }
         if diesel >= 4 { return .diesel }
         return best

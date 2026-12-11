@@ -68,9 +68,13 @@ public enum DieselTextParser {
         let totalAmount = DecimalInput.parse(totalRaw) ?? 0
         guard totalAmount > 0 else { return nil }
         let extra = DieselReceiptExtractor.extract(text)
-        let gallons = extra.gallons ?? gallonsPattern.firstMatch(in: text).flatMap { DecimalInput.parse($0.groupOrEmpty(1)) }
-        let ppg = extra.pricePerGallon ?? ppgPattern.firstMatch(in: text).flatMap { DecimalInput.parse($0.groupOrEmpty(1)) }
-        let verdict = verdict(gallons: gallons, price: ppg, total: totalAmount)
+        let gallons = extra.gallons ?? gallonsPattern.firstMatch(in: text).flatMap {
+            DecimalInput.parse($0.groupOrEmpty(1), kind: .quantity)
+        }
+        let ppg = extra.pricePerGallon ?? ppgPattern.firstMatch(in: text).flatMap {
+            DecimalInput.parse($0.groupOrEmpty(1), kind: .unitPrice)
+        }
+        let verdict = verdict(gallons: gallons, price: ppg, discount: extra.discountPricePerGallon, total: totalAmount)
         return DieselParseResult(
             date: findDate(text, defaultYear: defaultYear),
             totalAmount: totalAmount,
@@ -91,7 +95,12 @@ public enum DieselTextParser {
         let hasCue = fuelCue.containsMatch(in: text) || fields.vendor != nil || fields.gallons != nil
         guard hasCue else { return nil }
         let price = fields.pricePerGallon ?? fields.discountPricePerGallon
-        let verdict = verdict(gallons: fields.gallons, price: price, total: total)
+        let verdict = verdict(
+            gallons: fields.gallons,
+            price: price,
+            discount: fields.discountPricePerGallon,
+            total: total
+        )
         return DieselParseResult(
             date: findDate(text, defaultYear: defaultYear),
             totalAmount: total,
@@ -105,14 +114,19 @@ public enum DieselTextParser {
         )
     }
 
-    /// Gallons times the list price have to land on the total. A miss is "please check", not a quiet save.
+    /// Gallons times the list or the fleet discount price have to land on the total.
+    /// A miss is "please check", not a quiet save.
     private static func verdict(
         gallons: Double?,
         price: Double?,
+        discount: Double?,
         total: Double
     ) -> (confidence: String, decision: ParseDecision) {
-        let checked = gallons != nil && price != nil
-        let passed = checked && CrossCheck.product(gallons ?? 0, price ?? 0, equals: total)
+        let checked = gallons != nil && (price != nil || discount != nil)
+        let passed = checked && [price, discount].contains { candidate in
+            guard let candidate else { return false }
+            return CrossCheck.product(gallons ?? 0, candidate, equals: total)
+        }
         let assessment = ParseAssessment.assess(
             confidence: passed ? 0.95 : (checked ? 0.5 : 0.7),
             uncertainFields: passed ? [] : ["gallons", "pricePerGallon", "total"],

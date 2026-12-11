@@ -13,7 +13,7 @@
       "parser": "diesel",
       "year": 2026,
       "input": "Diesel\nGallons 100\nPrice $4.20 / gal\nDiscount price $3.80\nTotal Amount $380.00",
-      "expected": {"gallons": 100, "ppg": 4.2, "discount": 3.8, "totalAmount": 380, "decision": "needsReview"}
+      "expected": {"gallons": 100, "ppg": 4.2, "discount": 3.8, "totalAmount": 380, "decision": "autoAccept"}
     }
   ]
 }

@@ -21,7 +21,10 @@ enum OCRService {
     /// Recognises text in `image`. Returns `nil` when nothing legible was found.
     ///
     /// Recognised text is never logged: scans routinely carry names, addresses and rates.
-    static func recognizeText(in image: UIImage) async -> Recognition? {
+    /// `languageCorrection` is off only for fuel receipts, where it rewrites ULSD and mixes
+    /// Cyrillic lookalikes into Latin text. Rate confirmations, settlements and Russian
+    /// documents keep Vision's correction.
+    static func recognizeText(in image: UIImage, languageCorrection: Bool = true) async -> Recognition? {
         guard let cgImage = image.cgImage else { return nil }
 
         return await withCheckedContinuation { continuation in
@@ -53,8 +56,7 @@ enum OCRService {
             }
 
             request.recognitionLevel = .accurate
-            // Language correction rewrites ULSD and mixes Cyrillic lookalikes into Latin receipts.
-            request.usesLanguageCorrection = false
+            request.usesLanguageCorrection = languageCorrection
             request.recognitionLanguages = languages
 
             let handler = VNImageRequestHandler(cgImage: cgImage, orientation: image.cgImagePropertyOrientation)

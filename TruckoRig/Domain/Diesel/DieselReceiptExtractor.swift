@@ -83,10 +83,20 @@ public enum DieselReceiptExtractor {
     private static let totalCue = Rx(#"total|amount\s*due|итого|pump\s*total|fuel\s*sale|fuel\s*amount|sale\s*amount|\bsale\b|\bamt\b"#)
     private static let numberToken = Rx(#"(?<![\d.,])(\d[\d.,]*\d|\d)(?![\d.,])"#)
     /// `#2` counts as a fuel grade only next to the diesel words. `STORE #420` does not.
-    private static let fuelGrade = Rx(#"diesel\s*#\s*[12]|#\s*[12]\s*diesel|\bulsd\b"#)
-    private static let dieselProductLine = Rx(#"\bulsd\b|diesel\s*#\s*[12]|#\s*[12]\s*diesel|\bdiesel\b(?!\s*exhaust)"#)
-    private static let defItemLine = Rx(#"\bdef\b|ad[\s\-]?blue|exhaust\s*fluid"#)
-    private static let metaNumberLine = Rx(#"\b(?:pump|lane|store|card|auth|invoice|terminal|trans)\b"#)
+    private static let fuelGrade = Rx(#"(?:diesel|ulsd)\s*#\s*[12]|#\s*[12]\s*(?:diesel|ulsd)"#)
+    private static let dieselProductLine = Rx(
+        #"\bulsd\b|diesel\s*#\s*[12]|#\s*[12]\s*diesel|"#
+            + #"(?<!def\s)(?<!def\sfor\s)\bdiesel\b(?!\s*(?:exh|def\b))"#
+    )
+    private static let defItemLine = Rx(#"\bdef\b|ad[\s\-]?blue|blue[\s\-]?def|exhaust\s*fluid|exh\.?\s*fl|мочевин"#)
+    private static let metaNumberLine = Rx(
+        #"\b(?:pump|lane|store|card|auth|tran(?:s(?:action)?)?|invoice|terminal|seq|receipt|ticket|truck|"#
+            + #"unit(?!\s*price)|odo(?:meter)?|hub)\b"#
+    )
+    /// A DEF item's own quantity or price line, such as `8.500 GAL @ $3.499` under a bare `DEF` line.
+    private static let itemDetailLine = Rx(#"\bgal|@|ppg|ppu|price|qty"#)
+    /// `-$45.00` and `($45.00)` are refunds or discounts, not a gallon count, price or total.
+    private static let negativeLead = Rx(#"(?:-|\()\s*\$?\s*$"#)
 
     private static let knownStops: [(Rx, String)] = [
         (Rx(#"love'?s"#), "Love's Travel Stop"),
@@ -107,7 +117,8 @@ public enum DieselReceiptExtractor {
         (Rx(#"ambest"#), "Ambest"),
     ]
 
-    private static let gradeGallonsMax = 9.0
+    /// Only `#1` and `#2` are diesel grades, so only a 1 or 2 "gallon" reading can be the grade.
+    private static let gradeGallonsMax = 2.0
     private static let gallonsRange = 0.1...400.0
     private static let ppgRange = 0.5...12.0
     private static let totalRange = 1.0...8_000.0
@@ -115,15 +126,20 @@ public enum DieselReceiptExtractor {
     public static func extract(_ text: String) -> DieselReceiptFields {
         let raw = OcrHomoglyphs.fold(text.trimmingCharacters(in: .whitespacesAndNewlines))
         guard !raw.isEmpty else { return DieselReceiptFields() }
-        let lines = raw.split(whereSeparator: \.isNewline).map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+        let allLines = raw.split(whereSeparator: \.isNewline)
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+            .filter { !$0.isEmpty }
+        // DEF items never feed the diesel gallons, price or discount.
+        let lines = withoutDefItems(allLines)
+        let fuelText = lines.joined(separator: "\n")
 
-        var gallons = gallonsFromDieselLine(lines) ?? firstPositive(raw, gallonsInline, asGallons)
-        if gallons == nil && fuelProduct.containsMatch(in: raw) {
-            gallons = firstPositive(raw, qtyInline, asGallons)
+        var gallons = gallonsFromDieselLine(lines) ?? firstPositive(fuelText, gallonsInline, asGallons)
+        if gallons == nil && fuelProduct.containsMatch(in: fuelText) {
+            gallons = firstPositive(fuelText, qtyInline, asGallons)
         }
-        var ppg = firstPositive(raw, ppgInline, asPpg)
-        var discount = firstPositive(raw, discountInline, asPpg)
-        var total = firstPositive(raw, totalInline) { asTotal(DecimalInput.parse($0) ?? 0) }
+        var ppg = firstPositive(fuelText, ppgInline, asPpg)
+        var discount = firstPositive(fuelText, discountInline, asPpg)
+        var total = firstPositive(fuelText, totalInline) { asTotal(DecimalInput.parse($0) ?? 0) }
 
         let adjacent = harvestAdjacent(lines)
         if gallons == nil { gallons = adjacent.gallons }
@@ -252,17 +268,41 @@ public enum DieselReceiptExtractor {
         return convert(raw)
     }
 
+    /// Gallons on the diesel line itself, or on the line right under `DIESEL #2`.
     private static func gallonsFromDieselLine(_ lines: [String]) -> Double? {
-        let diesel = lines.filter { dieselProductLine.containsMatch(in: $0) && !defItemLine.containsMatch(in: $0) }
-        guard !diesel.isEmpty else { return nil }
-        for line in diesel {
-            if let value = firstPositive(line, gallonsInline, asGallons) { return value }
+        for index in lines.indices where dieselProductLine.containsMatch(in: lines[index]) {
+            if let value = firstPositive(lines[index], gallonsInline, asGallons) { return value }
+            if index + 1 < lines.count, !dieselProductLine.containsMatch(in: lines[index + 1]),
+               let value = firstPositive(lines[index + 1], gallonsInline, asGallons) {
+                return value
+            }
         }
         return nil
     }
 
+    /// Drops DEF lines and, under a bare `DEF` line, the item's own quantity and price lines.
+    private static func withoutDefItems(_ lines: [String]) -> [String] {
+        var kept: [String] = []
+        var inDefItem = false
+        for line in lines {
+            if defItemLine.containsMatch(in: line) {
+                inDefItem = !line.contains(where: \.isNumber)
+                continue
+            }
+            if inDefItem, itemDetailLine.containsMatch(in: line), !dieselProductLine.containsMatch(in: line),
+               !totalCue.containsMatch(in: line) {
+                continue
+            }
+            inDefItem = false
+            kept.append(line)
+        }
+        return kept
+    }
+
     private static func firstNumber(_ line: String, kind: NumberKind) -> Double? {
-        guard let raw = numberToken.firstMatch(in: line)?.group(1) else { return nil }
+        guard let match = numberToken.firstMatch(in: line), let raw = match.group(1) else { return nil }
+        let before = String(line[..<match.range.lowerBound])
+        if negativeLead.containsMatch(in: before) { return nil }
         return DecimalInput.parse(raw, kind: kind).flatMap { $0 > 0 ? $0 : nil }
     }
 
