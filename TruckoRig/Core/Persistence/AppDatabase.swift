@@ -356,6 +356,17 @@ final class AppDatabase {
     /// One trip, by its natural key. Stops, penalties, photos, and scans for that row only.
     ///
     /// The duplicate check before an insert uses this. It must not read the rest of the journal.
+    /// The newest scan row with this bare file name (a Scanner scan handed to Add Load), or nil.
+    func scan(fileName: String) throws -> Scan? {
+        try queue.read { db in
+            try Row.fetchOne(
+                db,
+                sql: "SELECT * FROM scan WHERE fileName = ? ORDER BY timestamp DESC LIMIT 1",
+                arguments: [fileName]
+            ).map(Self.scan(from:))
+        }
+    }
+
     func load(tripId: String) throws -> Load? {
         let normalized = TripID.normalize(tripId)
         return try queue.read { db in

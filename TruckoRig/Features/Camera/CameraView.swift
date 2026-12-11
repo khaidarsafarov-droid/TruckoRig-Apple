@@ -23,6 +23,7 @@ struct CameraView: View {
     @State private var reviewing = false
     @State private var errorMessage: String?
     @State private var confirmDiscard = false
+    @State private var confirmDiscardUnsaved = false
     @State private var flash = CameraFlashMode.off
     @State private var captureID = 0
     @State private var showLibrary = false
@@ -110,6 +111,16 @@ struct CameraView: View {
             Button("action.cancel", role: .cancel) {}
         } message: {
             Text("camera.discardMessage")
+        }
+        .confirmationDialog(
+            Text("camera.discardUnsaved.title \(photos.filter { !$0.savedToDatabase }.count)"),
+            isPresented: $confirmDiscardUnsaved,
+            titleVisibility: .visible
+        ) {
+            Button("camera.discardUnsaved.discard", role: .destructive) { discard(removeAttached: false) }
+            Button("camera.discardUnsaved.keep", role: .cancel) {}
+        } message: {
+            Text("camera.discardUnsaved.message")
         }
         .overlay {
             if isProcessing && !reviewing {
@@ -329,6 +340,8 @@ struct CameraView: View {
             attachedToLoad: attach.isAttachedToLoad
         ) {
             confirmDiscard = true
+        } else if PhotoCapture.needsUnsavedConfirmation(unsavedCount: photos.filter { !$0.savedToDatabase }.count) {
+            confirmDiscardUnsaved = true
         } else {
             discard(removeAttached: false)
         }

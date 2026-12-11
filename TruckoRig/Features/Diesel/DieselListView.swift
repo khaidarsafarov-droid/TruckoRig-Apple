@@ -444,6 +444,13 @@ struct DieselEditorView: View {
                         value: UnitEntry.unitPrice(stored: $discountPrice, system: system)
                     )
                     SoftNumberField(title: "diesel.totalCost", value: $totalCost)
+                    if let delta = DieselPurchaseMath.printedDeltaCents(printed: totalCost, calculated: paidTotal),
+                       delta != 0 {
+                        Text("diesel.printedDelta \(Formatters.moneyPrecise(Double(abs(delta)) / 100))")
+                            .font(.appCaption)
+                            .foregroundStyle(Color.forestWarning)
+                            .accessibilityIdentifier("uitest.dieselPrintedDelta")
+                    }
                     if let paidTotal {
                         LabeledContent("diesel.paid") {
                             Text(Formatters.moneyPrecise(paidTotal))
@@ -576,7 +583,6 @@ struct DieselEditorView: View {
         totalCost = parsed.totalAmount
         if let location = parsed.location { self.location = location }
         if let iso = parsed.date { date = dateFromISO(iso) ?? date }
-        sourceFileName = "receipt-\(UUID().uuidString.prefix(8)).jpg"
         let summary = [
             parsed.gallons.map { Formatters.gallons($0, system: system) },
             parsed.pricePerGallon.map { Formatters.unitPrice($0, system: system) },
@@ -585,8 +591,10 @@ struct DieselEditorView: View {
     }
 
     private func storedReceipt() -> String? {
-        if let pendingImage {
-            return try? MediaStore(scope: appState.persistence.scope).saveJPEG(pendingImage)
+        if let pendingImage, let jpeg = pendingImage.jpegData(compressionQuality: 0.8) {
+            // Bare shared name (Android `MediaNames`), not a placeholder: the photo is the proof of the fill.
+            let name = MediaNames.bare(prefix: "rcpt", extension: "jpg")
+            return try? MediaStore(scope: appState.persistence.scope).writeReceipt(data: jpeg, fileName: name)
         }
         return receiptFileName
     }

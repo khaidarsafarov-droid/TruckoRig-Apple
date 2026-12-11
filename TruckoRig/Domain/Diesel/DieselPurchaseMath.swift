@@ -5,6 +5,13 @@ import Foundation
 /// Example: 500 gal @ $5.10 list / $4.09 discount → paid $2,045, saved $505.
 public enum DieselPurchaseMath {
 
+    /// Printed receipt total minus gallons x price, in cents (Android `DieselReceiptScan.deltaCents`).
+    /// Nil when either side is missing. The printed total is what is saved; this only explains the gap.
+    public static func printedDeltaCents(printed: Double, calculated: Double?) -> Int? {
+        guard printed > 0, let calculated, calculated > 0 else { return nil }
+        return Int((printed * 100).rounded()) - Int((calculated * 100).rounded())
+    }
+
     /// Gallons times the price actually paid. Discount wins when it is present and positive.
     public static func paidTotal(gallons: Double?, pricePerGallon: Double?, discountPricePerGallon: Double?) -> Double? {
         guard let gallons, gallons > 0 else { return nil }

@@ -23,6 +23,7 @@ struct ScannerView: View {
     @State private var shareURL: URL?
     @State private var isSharing = false
     @State private var didLaunch = false
+    @State private var entry: ScanEntry?
 
     private var attached: Bool { load != nil }
     private var tripId: String? { load?.tripId }
@@ -49,7 +50,8 @@ struct ScannerView: View {
                     },
                     onAddAnother: { presentScannerAgain() },
                     onLibrary: { showLibrary = true },
-                    onClose: { closeResults() }
+                    onClose: { closeResults() },
+                    onCreateEntry: attached ? nil : { kind in Task { await createEntry(kind) } }
                 )
             } else if VNDocumentCameraViewController.isSupported {
                 EmptyStateView(
@@ -111,6 +113,16 @@ struct ScannerView: View {
         .sheet(isPresented: $isSharing) {
             if let shareURL {
                 ActivityShare(items: [shareURL])
+            }
+        }
+        .sheet(item: $entry, onDismiss: { dismiss() }) { entry in
+            switch entry.kind {
+            case .load:
+                AddLoadView(scannedSource: entry.source)
+            case .diesel:
+                DieselEditorView(fill: nil, textSeed: entry.source.text)
+            case .paycheck:
+                PaycheckEditorView(paycheck: nil, textSeed: entry.source.text)
             }
         }
         .loadingOverlay(isProcessing, message: "scanner.processing")
@@ -285,6 +297,20 @@ struct ScannerView: View {
         }
     }
 
+    /// Saves the scan to Documents first, then opens the matching add screen with its text (scan -> record).
+    private func createEntry(_ kind: ScanEntryKind) async {
+        await persist(finishAfter: false)
+        guard let saved = pending, saved.savedToDatabase else { return }
+        let data = (try? Data(contentsOf: saved.fileURL)) ?? Data()
+        let source = LoadSourceFile(
+            data: data,
+            fileExtension: "pdf",
+            text: saved.ocrText,
+            existingScanFileName: saved.fileName
+        )
+        entry = ScanEntry(kind: kind, source: source)
+    }
+
     private func discardUnsaved() {
         let store = MediaStore(scope: appState.persistence.scope)
         for piece in session where !piece.savedToDatabase {
@@ -324,8 +350,14 @@ struct ScanResultView: View {
     var onAddAnother: () -> Void
     var onLibrary: () -> Void
     var onClose: () -> Void
+    /// Nil when attached to a load; otherwise turns a rate con, fuel receipt or settlement into its record.
+    var onCreateEntry: ((ScanEntryKind) -> Void)? = nil
 
     @State private var showText = false
+
+    private var entryKind: ScanEntryKind? {
+        onCreateEntry == nil ? nil : ScanEntryKind.forCategory(pending.category)
+    }
 
     var body: some View {
         ScrollView {
@@ -417,8 +449,16 @@ struct ScanResultView: View {
                     SoftButton(title: "scanner.addAnother", role: .secondary, action: onAddAnother)
                         .disabled(pending.savedToDatabase)
                 } else {
+                    if let entryKind, let onCreateEntry {
+                        // One gold action: the record. Saving only the PDF is secondary.
+                        SoftButton(title: entryKind.createTitle) { onCreateEntry(entryKind) }
+                            .accessibilityIdentifier("uitest.scanCreateEntry")
+                    }
                     SoftButton(
-                        title: pending.savedToDatabase ? "scanner.saved" : "scanner.saveApp",
+                        title: pending.savedToDatabase
+                            ? "scanner.saved"
+                            : (entryKind == nil ? "scanner.saveApp" : "scanner.saveDocumentOnly"),
+                        role: entryKind == nil ? .primary : .secondary,
                         action: onSave
                     )
                     .disabled(pending.savedToDatabase)
@@ -615,3 +655,20 @@ private struct ScanBackSwipe: UIViewControllerRepresentable {
     }
 }
 
+
+/// The add screen a saved scan opens.
+struct ScanEntry: Identifiable {
+    let id = UUID()
+    let kind: ScanEntryKind
+    let source: LoadSourceFile
+}
+
+extension ScanEntryKind {
+    var createTitle: LocalizedStringKey {
+        switch self {
+        case .load: return "scanner.createLoad"
+        case .diesel: return "scanner.createDiesel"
+        case .paycheck: return "scanner.createPaycheck"
+        }
+    }
+}

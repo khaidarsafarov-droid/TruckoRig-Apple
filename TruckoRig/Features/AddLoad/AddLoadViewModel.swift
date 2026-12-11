@@ -13,6 +13,8 @@ final class AddLoadViewModel {
     /// Trip ID that already exists, driving the duplicate alert.
     var duplicateTripId: String?
     var isSaving = false
+    /// The row the last successful save created, so the view can file the source rate con with it.
+    private(set) var savedLoad: Load?
     /// Extra trips found in the same paste, offered as a bulk import.
     private(set) var additionalParsed: [ParsedLoad] = []
     /// Set after a paste that left required fields empty: those fields get a gold outline until filled.
@@ -138,7 +140,7 @@ final class AddLoadViewModel {
         defer { isSaving = false }
 
         do {
-            try repository.create(draft)
+            savedLoad = try repository.create(draft)
         } catch LoadRepositoryError.duplicateTripId(let tripId) {
             duplicateTripId = tripId
             return false
