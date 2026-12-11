@@ -122,11 +122,11 @@ enum StructuredLoadParser {
         var quoted = false
         for ch in line {
             if ch == "\"" { quoted.toggle() } else if ch == delimiter && !quoted {
-                out.append(current.trimmingCharacters(in: .whitespaces))
+                out.append(current.trimmingCharacters(in: .whitespacesAndNewlines))
                 current = ""
             } else { current.append(ch) }
         }
-        out.append(current.trimmingCharacters(in: .whitespaces))
+        out.append(current.trimmingCharacters(in: .whitespacesAndNewlines))
         return out
     }
 
@@ -137,7 +137,8 @@ enum StructuredLoadParser {
     }
 
     private static func fromTable(_ text: String) -> ExtractedLoadFields? {
-        let lines = text.components(separatedBy: "\n").filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
+        let lines = text.split(whereSeparator: \.isNewline).map(String.init)
+            .filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
         guard let headerAt = lines.firstIndex(where: { delimiter(of: $0) != nil }),
               let sep = delimiter(of: lines[headerAt]) else { return nil }
         let header = cells(lines[headerAt], delimiter: sep).map(norm)
@@ -151,7 +152,8 @@ enum StructuredLoadParser {
         let ids = [column(["tripid"]), column(idColumns)].compactMap(firstValue)
         out.loadId = ids.first { $0.contains(where: \.isNumber) }
         // Lines of one trip add up. A later trip is not folded into that total.
-        out.rate = summedRate(rows: rows.map { $0 }, header: header, rateAt: rateAt)
+        out.rate = summedRate(rows: Array(rows), idColumns: [column(["tripid"]), column(idColumns)].compactMap { $0 },
+                              rateAt: rateAt)
         out.miles = values(column(mileColumns)).compactMap(number).first
         out.pickup = place(firstValue(column(pickupCity)), firstValue(column(pickupState)))
             ?? firstValue(column(pickupWhole)).flatMap { $0.contains(",") ? $0 : nil }
@@ -162,30 +164,54 @@ enum StructuredLoadParser {
         return rateAt != nil && known >= 2 ? out : nil
     }
 
-    /// Gross lines for one trip are added. A sheet of unrelated loads keeps the first trip only.
-    private static func summedRate(rows: [[String]], header: [String], rateAt: Int?) -> Double? {
+    /// Gross lines for one trip are added. A sheet of unrelated loads keeps the first trip only. Rows with a
+    /// blank ID belong to the trip above them; total/summary rows are never added. Without a usable ID column only
+    /// the first row's rate is taken.
+    private static func summedRate(rows: [[String]], idColumns: [Int], rateAt: Int?) -> Double? {
         guard let rateAt else { return nil }
-        let idAt = columnIndex(header, ["tripid"]) ?? columnIndex(header, idColumns)
-        let firstId = idAt.flatMap { index in
-            rows.lazy.compactMap { row -> String? in
-                guard index < row.count else { return nil }
-                let value = row[index].trimmingCharacters(in: .whitespaces)
-                return value.isEmpty ? nil : value
-            }.first
-        }
-        let amounts = rows.compactMap { row -> Double? in
-            guard rateAt < row.count else { return nil }
-            if let idAt, let firstId, idAt < row.count {
-                let value = row[idAt].trimmingCharacters(in: .whitespaces)
-                if !value.isEmpty, value != firstId { return nil }
-            }
-            return number(row[rateAt])
+        let rateRows = rows.filter { rateAt < $0.count && !isSummaryRow($0) }
+        func hasDigits(_ id: String?) -> Bool { id?.contains(where: \.isNumber) == true }
+        let idAt = idColumns.first { index in rateRows.contains { hasDigits(tripId($0, index)) } }
+        guard let idAt, let firstId = rateRows.lazy.compactMap({ tripId($0, idAt) }).first(where: hasDigits)
+        else { return rateRows.lazy.compactMap { rateNumber($0[rateAt]) }.first }
+        var activeId: String?
+        var amounts: [Double] = []
+        for row in rateRows {
+            if let id = tripId(row, idAt) { activeId = id }
+            guard activeId == firstId, let amount = rateNumber(row[rateAt]) else { continue }
+            amounts.append(amount)
         }
         return amounts.isEmpty ? nil : amounts.reduce(0, +)
     }
 
-    private static func columnIndex(_ header: [String], _ names: [String]) -> Int? {
-        names.lazy.compactMap { header.firstIndex(of: $0) }.first
+    private static func tripId(_ row: [String], _ index: Int) -> String? {
+        guard index < row.count else { return nil }
+        let value = row[index].trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        return value.isEmpty ? nil : value
+    }
+
+    private static let summaryWords: Set<String> = ["total", "subtotal", "grand total", "sum", "totals", "итого",
+                                                    "всего", "сумма"]
+
+    private static func isSummaryRow(_ row: [String]) -> Bool {
+        row.contains { cell in
+            let word = cell.trimmingCharacters(in: .whitespacesAndNewlines.union(.punctuationCharacters)).lowercased()
+            return summaryWords.contains(word)
+        }
+    }
+
+    /// Settlement amounts: "-150.00" and "($150.00)" are deductions, "1250,50" uses a decimal comma.
+    private static func rateNumber(_ raw: String) -> Double? {
+        let value = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        let negative = value.hasPrefix("-") || value.hasPrefix("(") || value.hasPrefix("$-") || value.hasSuffix("-")
+        var digits = value.filter { $0.isNumber || $0 == "." || $0 == "," }
+        if digits.range(of: "^\\d+,\\d{2}$", options: .regularExpression) != nil {
+            digits = digits.replacingOccurrences(of: ",", with: ".")
+        } else {
+            digits = digits.replacingOccurrences(of: ",", with: "")
+        }
+        guard let amount = Double(digits) else { return nil }
+        return negative ? -amount : amount
     }
 
     // MARK: - Factoring schedule ("Invoice Load# Debtor Origin Dest Gross ...")
