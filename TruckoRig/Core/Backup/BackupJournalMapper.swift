@@ -11,6 +11,11 @@ struct BackupJournalPlan {
     /// `nil` when the file does not carry the table: the phone's rows stay.
     var miscExpenses: [MiscExpense]? = nil
     var perDiemOverrides: [PerDiemOverride]? = nil
+    /// `nil` when the file has no `taxProfile` / `taxPayments`: the phone's stay.
+    var taxSettings: TaxSettings? = nil
+    var taxPayments: [TaxPayment]? = nil
+    /// Applied with the settings. `nil`: the file has no `rateMapPrefs`.
+    var pendingRateMapPrefs: RateMapPrefs? = nil
     /// Applied only after the journal write commits.
     var pendingSettings: BackupAppSettings?
     /// Applied with the settings. `nil`: the file has no list and the phone keeps its own.
@@ -85,7 +90,10 @@ enum BackupJournalMapper {
             paycheckOffDutyWeeks: settings.paycheckOffDutyWeeks,
             odometerCalibration: settings.odometerCalibration.map {
                 BackupOdometerCalibration(value: $0.value, at: $0.at)
-            }
+            },
+            taxProfile: graph.taxSettings.map(BackupTaxProfile.init(settings:)),
+            taxPayments: graph.taxPayments.map(BackupTaxPayment.init(payment:)),
+            rateMapPrefs: BackupRateMapPrefs(prefs: settings.rateMapPrefs)
         )
     }
 
@@ -115,7 +123,7 @@ enum BackupJournalMapper {
                 paycheck.refreshWeek(week: trucking)
             }
         }
-        return BackupJournalPlan(
+        var plan = BackupJournalPlan(
             loads: loads,
             paychecks: paychecks,
             diesel: diesel,
@@ -133,6 +141,10 @@ enum BackupJournalMapper {
             pendingOdometerCalibration: backup.odometerCalibration,
             identityBook: book
         )
+        plan.taxSettings = backup.taxProfile?.settings
+        plan.taxPayments = backup.taxPayments.map { rows in rows.filter(\.isValid).map(\.payment) }
+        plan.pendingRateMapPrefs = backup.rateMapPrefs?.prefs
+        return plan
     }
 
     /// Writes settings and the identity book. Call only after `applyBackupJournal` commits.
@@ -144,6 +156,9 @@ enum BackupJournalMapper {
         var book = plan.identityBook
         if let incoming = plan.pendingSettings {
             apply(incoming, to: settings, extra: &book.settingsExtra)
+        }
+        if let prefs = plan.pendingRateMapPrefs {
+            settings.rateMapPrefs = prefs
         }
         if let weeks = plan.pendingOffDutyWeeks {
             settings.paycheckOffDutyWeeks = Array(Set(weeks.filter(PaycheckOffDuty.isWeekKey))).sorted()

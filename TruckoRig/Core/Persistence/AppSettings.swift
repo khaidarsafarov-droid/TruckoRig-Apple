@@ -51,9 +51,12 @@ final class AppSettings {
         self.smartNotificationLastRun = lastRun > 0 ? Date(timeIntervalSince1970: lastRun) : nil
         self.missingNotifiedWeek = Self.read(defaults, scope, .missingNotifiedWeek, default: "")
         self.paycheckOffDutyWeeks = Self.read(defaults, scope, .paycheckOffDutyWeeks, default: [String]())
-        self.taxDriverType = DriverType(key: Self.read(defaults, scope, .taxDriverType, default: ""))
-        self.taxFilingStatus = FilingStatus(key: Self.read(defaults, scope, .taxFilingStatus, default: "single"))
-        self.taxAllowNetFallback = defaults.object(forKey: Self.storageKey(scope, .taxAllowNetFallback)) as? Bool
+        self.rateMapPrefs = RateMapPrefs(
+            direction: RateMapDirection(key: Self.read(defaults, scope, .rateMapDirection, default: "")),
+            period: RateMapPeriod(key: Self.read(defaults, scope, .rateMapPeriod, default: "")),
+            milesBasis: RateMapMilesBasis(key: Self.read(defaults, scope, .rateMapMilesBasis, default: "")),
+            selectedState: Self.read(defaults, scope, .rateMapSelectedState, default: "")
+        )
         self.odometerCalibration = Self.readCalibration(defaults, scope)
         self.onboardingComplete = Self.read(defaults, scope, .onboardingComplete, default: false)
         self.appLockEnabled = Self.read(defaults, scope, .appLockEnabled, default: false)
@@ -129,25 +132,33 @@ final class AppSettings {
     var paycheckOffDutyWeeks: [String] {
         didSet { write(.paycheckOffDutyWeeks, paycheckOffDutyWeeks) }
     }
-    /// Taxes: how the driver is paid. Nil = never picked (inferred from loads and paychecks).
-    var taxDriverType: DriverType? {
-        didSet { write(.taxDriverType, taxDriverType?.key ?? "") }
-    }
-    /// Taxes: filing status (Android `filing_status`).
-    var taxFilingStatus: FilingStatus { didSet { write(.taxFilingStatus, taxFilingStatus.key) } }
-    /// Taxes: count net for a paycheck without gross. Nil = never decided (on while one is missing).
-    var taxAllowNetFallback: Bool? {
+    /// Rate map choices (per account; backup `rateMapPrefs`).
+    var rateMapPrefs: RateMapPrefs {
         didSet {
-            let key = Self.storageKey(scope, .taxAllowNetFallback)
-            if let taxAllowNetFallback {
-                defaults.set(taxAllowNetFallback, forKey: key)
-            } else {
-                defaults.removeObject(forKey: key)
-            }
+            write(.rateMapDirection, rateMapPrefs.direction.key)
+            write(.rateMapPeriod, rateMapPrefs.period.key)
+            write(.rateMapMilesBasis, rateMapPrefs.milesBasis.key)
+            write(.rateMapSelectedState, rateMapPrefs.selectedState ?? "")
         }
     }
-    var taxProfile: TaxProfile {
-        TaxProfile(driverType: taxDriverType, filingStatus: taxFilingStatus, allowNetFallback: taxAllowNetFallback)
+    /// Tax profile saved by the stage-1 build (UserDefaults), before it moved to the `tax_profile`
+    /// table. `nil` when nothing was ever saved here.
+    var legacyTaxSettings: TaxSettings? {
+        let type = Self.read(defaults, scope, .taxDriverType, default: "")
+        let status = Self.read(defaults, scope, .taxFilingStatus, default: "")
+        let allow = defaults.object(forKey: Self.storageKey(scope, .taxAllowNetFallback)) as? Bool
+        if type.isEmpty && status.isEmpty && allow == nil { return nil }
+        return TaxSettings(
+            driverType: DriverType(key: type),
+            filingStatus: FilingStatus(key: status),
+            allowNetFallback: allow
+        )
+    }
+
+    func clearLegacyTaxSettings() {
+        for key in [Key.taxDriverType, .taxFilingStatus, .taxAllowNetFallback] {
+            defaults.removeObject(forKey: Self.storageKey(scope, key))
+        }
     }
     /// ТО "Update odometer": the truck's real reading and when it was typed.
     var odometerCalibration: OdometerCalibration? {
@@ -243,9 +254,8 @@ final class AppSettings {
         smartNotificationLastRun = nil
         missingNotifiedWeek = ""
         paycheckOffDutyWeeks = []
-        taxDriverType = nil
-        taxFilingStatus = .single
-        taxAllowNetFallback = nil
+        rateMapPrefs = RateMapPrefs()
+        clearLegacyTaxSettings()
         odometerCalibration = nil
         onboardingComplete = false
     }
@@ -275,6 +285,10 @@ final class AppSettings {
         case taxDriverType = "tax_driver_type"
         case taxFilingStatus = "tax_filing_status"
         case taxAllowNetFallback = "tax_allow_net_fallback"
+        case rateMapDirection = "rate_map_direction"
+        case rateMapPeriod = "rate_map_period"
+        case rateMapMilesBasis = "rate_map_miles_basis"
+        case rateMapSelectedState = "rate_map_selected_state"
         case odometerCalibrationValue = "odometer_calibration_value"
         case odometerCalibrationAt = "odometer_calibration_at"
         case onboardingComplete
