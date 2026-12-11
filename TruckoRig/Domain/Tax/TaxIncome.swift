@@ -21,6 +21,23 @@ public struct TaxIncome: Equatable, Sendable {
     }
 }
 
+/// Paychecks that land in a different year on Taxes (cash basis) than on Salary.
+public struct YearShifts: Equatable, Sendable {
+    public var movedInCount: Int
+    public var movedInCents: Int64
+    public var movedOutCount: Int
+    public var movedOutCents: Int64
+
+    public init(movedInCount: Int = 0, movedInCents: Int64 = 0, movedOutCount: Int = 0, movedOutCents: Int64 = 0) {
+        self.movedInCount = movedInCount
+        self.movedInCents = movedInCents
+        self.movedOutCount = movedOutCount
+        self.movedOutCents = movedOutCents
+    }
+
+    public var isEmpty: Bool { movedInCount == 0 && movedOutCount == 0 }
+}
+
 /// Deductions of a tax year, from `FinanceMetrics` (fuel fillDate, maintenance serviceDate, expenses status none).
 public struct TaxDeductions: Equatable, Sendable {
     public var fuelCents: Int64
@@ -38,8 +55,26 @@ public struct TaxDeductions: Equatable, Sendable {
 
 /// Income and deduction rules shared with Android `TaxIncomeRules`.
 public enum TaxIncomeRules {
-    /// Paycheck tax date. Stage 1: the work-week END date (same as Salary).
-    public static func paycheckTaxDate(_ paycheck: FinancePaycheck) -> FinanceDate { paycheck.weekEndDate }
+    /// Cash basis: deposit date, else settlement date, else work-week end (`FinancePaycheck.taxDate`).
+    public static func paycheckTaxDate(_ paycheck: FinancePaycheck) -> FinanceDate { paycheck.taxDate }
+
+    /// Paychecks whose tax year differs from their Salary (week-end) year, seen from `year`:
+    /// moved out = Salary puts them in `year`, Taxes in another year; moved in = the reverse.
+    public static func yearShifts(_ records: FinanceRecords, year: Int) -> YearShifts {
+        let out = records.paychecks.filter { $0.weekEndDate.year == year && $0.taxDate.year != year }
+        let moved = records.paychecks.filter { $0.weekEndDate.year != year && $0.taxDate.year == year }
+        return YearShifts(
+            movedInCount: moved.count,
+            movedInCents: moved.reduce(0) { $0 + incomeBasisCents($1) },
+            movedOutCount: out.count,
+            movedOutCents: out.reduce(0) { $0 + incomeBasisCents($1) }
+        )
+    }
+
+    private static func incomeBasisCents(_ paycheck: FinancePaycheck) -> Int64 {
+        if let gross = paycheck.grossCents, gross > 0 { return gross }
+        return paycheck.netCents
+    }
 
     public static func yearWindow(_ year: Int) -> FinanceWindow {
         let first = FinanceDate(year: year, month: 1, day: 1) ?? FinanceDate(dayNumber: 0)

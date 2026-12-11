@@ -30,6 +30,78 @@ final class TaxEngineVectorTests: XCTestCase {
         try XCTUnwrap((value as? String).flatMap(FinanceDate.init(iso:)), id)
     }
 
+    private func paycheck(_ item: JSON, _ id: String) throws -> FinancePaycheck {
+        FinancePaycheck(
+            id: item["id"] as? String ?? "",
+            weekEndDate: try date(item["weekEndDate"], id),
+            netCents: int64(item["netCents"]) ?? 0,
+            grossCents: int64(item["grossCents"]),
+            depositDate: (item["depositDate"] as? String).flatMap(FinanceDate.init(iso:)),
+            settlementDate: (item["settlementDate"] as? String).flatMap(FinanceDate.init(iso:))
+        )
+    }
+
+    func testYearShiftCases() throws {
+        let rows = try cases("yearShifts")
+        XCTAssertFalse(rows.isEmpty)
+        for row in rows {
+            let id = row["id"] as? String ?? "?"
+            let input = try XCTUnwrap(row["input"] as? JSON, id)
+            let paychecks = try XCTUnwrap(input["paychecks"] as? [JSON], id).map { try paycheck($0, id) }
+            let shifts = TaxIncomeRules.yearShifts(
+                FinanceRecords(paychecks: paychecks), year: try XCTUnwrap(int(input["year"]), id)
+            )
+            let expect = try XCTUnwrap(row["expect"] as? JSON, id)
+            XCTAssertEqual(int(expect["movedInCount"]), shifts.movedInCount, id)
+            XCTAssertEqual(int64(expect["movedInCents"]), shifts.movedInCents, id)
+            XCTAssertEqual(int(expect["movedOutCount"]), shifts.movedOutCount, id)
+            XCTAssertEqual(int64(expect["movedOutCents"]), shifts.movedOutCents, id)
+        }
+    }
+
+    func testQuarterlyPlanCases() throws {
+        let rows = try cases("quarterlyPlan")
+        XCTAssertGreaterThanOrEqual(rows.count, 8)
+        for row in rows {
+            let id = row["id"] as? String ?? "?"
+            let input = try XCTUnwrap(row["input"] as? JSON, id)
+            let payments = try XCTUnwrap(input["payments"] as? [JSON], id).map { item in
+                TaxPayment(
+                    id: item["id"] as? String ?? "",
+                    taxYear: int(item["taxYear"]) ?? 0,
+                    quarter: int(item["quarter"]) ?? 0,
+                    amountCents: int64(item["amountCents"]) ?? 0,
+                    paidDate: item["paidDate"] as? String ?? ""
+                )
+            }
+            let plan = TaxQuarterlyPlanner.plan(
+                taxYear: try XCTUnwrap(int(input["taxYear"]), id),
+                mode: QuarterlyMode(key: input["mode"] as? String),
+                ytdTaxCents: int64(input["ytdTaxCents"]) ?? 0,
+                priorYearTaxCents: int64(input["priorYearTaxCents"]),
+                priorYearHighAgi: try XCTUnwrap(input["priorYearHighAgi"] as? Bool, id),
+                payments: payments,
+                today: try date(input["today"], id)
+            )
+            let expect = try XCTUnwrap(row["expect"] as? JSON, id)
+            XCTAssertEqual(int64(expect["targetCents"]), plan.targetCents, id)
+            XCTAssertEqual(int64(expect["paidCents"]), plan.paidCents, id)
+            XCTAssertEqual(int64(expect["remainingCents"]), plan.remainingCents, id)
+            XCTAssertEqual(expect["notRequired"] as? Bool, plan.notRequired, id)
+            XCTAssertEqual(expect["missingPriorYear"] as? Bool, plan.missingPriorYear, id)
+            let quarters = try XCTUnwrap(expect["quarters"] as? [JSON], id)
+            for (index, quarter) in quarters.enumerated() {
+                let actual = plan.quarters[index]
+                let tag = "\(id).q\(index + 1)"
+                XCTAssertEqual(quarter["dueDate"] as? String, actual.dueDate.iso, tag)
+                XCTAssertEqual(int64(quarter["installmentCents"]), actual.installmentCents, tag)
+                XCTAssertEqual(int64(quarter["paidCents"]), actual.paidCents, tag)
+                XCTAssertEqual(int64(quarter["owedCents"]), actual.owedCents, tag)
+                XCTAssertEqual(quarter["status"] as? String, actual.status.rawValue, tag)
+            }
+        }
+    }
+
     func testTablesMatchBundledTables() throws {
         let rows = try XCTUnwrap(try root()["tables"] as? [JSON])
         XCTAssertEqual(rows.count, TaxTables.all.count)
@@ -189,14 +261,7 @@ final class TaxEngineVectorTests: XCTestCase {
                     penaltiesCents: int64(item["penaltiesCents"]) ?? 0
                 )
             }
-            let paychecks = try XCTUnwrap(input["paychecks"] as? [JSON], id).map { item in
-                FinancePaycheck(
-                    id: item["id"] as? String ?? "",
-                    weekEndDate: try date(item["weekEndDate"], id),
-                    netCents: int64(item["netCents"]) ?? 0,
-                    grossCents: int64(item["grossCents"])
-                )
-            }
+            let paychecks = try XCTUnwrap(input["paychecks"] as? [JSON], id).map { try paycheck($0, id) }
             let result = TaxIncomeRules.income(
                 FinanceRecords(loads: loads, paychecks: paychecks),
                 year: try XCTUnwrap(int(input["year"]), id),

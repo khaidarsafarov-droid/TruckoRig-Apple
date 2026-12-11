@@ -12,7 +12,10 @@
     "Per diem: full rate 6900 cents before 2024-10-01, 8000 from that day; deductible = rate*4/5 (5520 / 6400).",
     "perDiemDays: sort intervals by start; skip start > today; own end = start if end < start; finish = next start if start < next < own end; days start..min(finish, today, Dec 31), from max(start, Jan 1).",
     "Due dates: Apr 15, Jun 15, Sep 15, Jan 15 (Y+1); move past Sat/Sun, MLK Day (3rd Mon Jan), Labor Day (1st Mon Sep), Apr 16 and Jun 19 observed (Sat->Fri, Sun->Mon). nextDue: first due date >= today across tax years today.year-1 and today.year; daysUntil in calendar days.",
-    "income: paychecks by weekEndDate year (stage 1). gross null or 0 = missing. authority = loads by businessDate (delivery else load date): gross - penalties."
+    "income: paychecks by taxDate year: depositDate ?? settlementDate ?? weekEndDate (cash basis). gross null or 0 = missing. authority = loads by businessDate (delivery else load date): gross - penalties.",
+    "quarterlyPlan: target = ytdTax (actual_ytd) or roundHalfUp(priorYearTax*(highAgi?110:100)/100) (safe_harbor; null prior = 0 + missingPriorYear). notRequired = target < 100000. cum(q) = roundHalfUp(target*q/4); installment = cum(q)-cum(q-1); payments of other tax years ignored; owed(q) = max(0, cum(q) - sum(paid for quarters <= q)), 0 when notRequired.",
+    "status: NOT_REQUIRED if notRequired; PAID if owed == 0; PAST_DUE if dueDate < today; DUE for the first quarter whose dueDate >= today; else UPCOMING.",
+    "yearShifts: movedOut = weekEndDate in year but taxDate not; movedIn = the reverse; cents use gross when > 0 else net."
   ],
   "tables": [
     {
@@ -1401,25 +1404,49 @@
             "id": "p1",
             "weekEndDate": "2026-01-03",
             "netCents": 180000,
-            "grossCents": 250000
+            "grossCents": 250000,
+            "depositDate": "2026-01-09",
+            "settlementDate": null
           },
           {
             "id": "p2",
             "weekEndDate": "2026-01-10",
             "netCents": 170000,
-            "grossCents": null
+            "grossCents": null,
+            "depositDate": null,
+            "settlementDate": null
           },
           {
             "id": "p3",
             "weekEndDate": "2026-01-17",
             "netCents": 160000,
-            "grossCents": 0
+            "grossCents": 0,
+            "depositDate": null,
+            "settlementDate": "2026-01-23"
           },
           {
             "id": "p4",
             "weekEndDate": "2025-12-27",
             "netCents": 150000,
-            "grossCents": 210000
+            "grossCents": 210000,
+            "depositDate": "2026-01-02",
+            "settlementDate": "2025-12-31"
+          },
+          {
+            "id": "p5",
+            "weekEndDate": "2026-12-26",
+            "netCents": 140000,
+            "grossCents": 200000,
+            "depositDate": null,
+            "settlementDate": "2027-01-01"
+          },
+          {
+            "id": "p6",
+            "weekEndDate": "2025-12-20",
+            "netCents": 130000,
+            "grossCents": 190000,
+            "depositDate": "2025-12-24",
+            "settlementDate": null
           }
         ],
         "loads": [
@@ -1450,15 +1477,15 @@
         ]
       },
       "expect": {
-        "paycheckCount": 3,
-        "paychecksGrossCents": 250000,
-        "paychecksNetCents": 510000,
+        "paycheckCount": 4,
+        "paychecksGrossCents": 460000,
+        "paychecksNetCents": 660000,
         "missingGrossCount": 2,
         "missingGrossNetCents": 330000,
         "netFallbackUsed": false,
         "loadGrossCents": 0,
         "loadPenaltiesCents": 0,
-        "incomeCents": 250000
+        "incomeCents": 460000
       }
     },
     {
@@ -1473,25 +1500,49 @@
             "id": "p1",
             "weekEndDate": "2026-01-03",
             "netCents": 180000,
-            "grossCents": 250000
+            "grossCents": 250000,
+            "depositDate": "2026-01-09",
+            "settlementDate": null
           },
           {
             "id": "p2",
             "weekEndDate": "2026-01-10",
             "netCents": 170000,
-            "grossCents": null
+            "grossCents": null,
+            "depositDate": null,
+            "settlementDate": null
           },
           {
             "id": "p3",
             "weekEndDate": "2026-01-17",
             "netCents": 160000,
-            "grossCents": 0
+            "grossCents": 0,
+            "depositDate": null,
+            "settlementDate": "2026-01-23"
           },
           {
             "id": "p4",
             "weekEndDate": "2025-12-27",
             "netCents": 150000,
-            "grossCents": 210000
+            "grossCents": 210000,
+            "depositDate": "2026-01-02",
+            "settlementDate": "2025-12-31"
+          },
+          {
+            "id": "p5",
+            "weekEndDate": "2026-12-26",
+            "netCents": 140000,
+            "grossCents": 200000,
+            "depositDate": null,
+            "settlementDate": "2027-01-01"
+          },
+          {
+            "id": "p6",
+            "weekEndDate": "2025-12-20",
+            "netCents": 130000,
+            "grossCents": 190000,
+            "depositDate": "2025-12-24",
+            "settlementDate": null
           }
         ],
         "loads": [
@@ -1522,15 +1573,15 @@
         ]
       },
       "expect": {
-        "paycheckCount": 3,
-        "paychecksGrossCents": 250000,
-        "paychecksNetCents": 510000,
+        "paycheckCount": 4,
+        "paychecksGrossCents": 460000,
+        "paychecksNetCents": 660000,
         "missingGrossCount": 2,
         "missingGrossNetCents": 330000,
         "netFallbackUsed": true,
         "loadGrossCents": 0,
         "loadPenaltiesCents": 0,
-        "incomeCents": 580000
+        "incomeCents": 790000
       }
     },
     {
@@ -1545,25 +1596,49 @@
             "id": "p1",
             "weekEndDate": "2026-01-03",
             "netCents": 180000,
-            "grossCents": 250000
+            "grossCents": 250000,
+            "depositDate": "2026-01-09",
+            "settlementDate": null
           },
           {
             "id": "p2",
             "weekEndDate": "2026-01-10",
             "netCents": 170000,
-            "grossCents": null
+            "grossCents": null,
+            "depositDate": null,
+            "settlementDate": null
           },
           {
             "id": "p3",
             "weekEndDate": "2026-01-17",
             "netCents": 160000,
-            "grossCents": 0
+            "grossCents": 0,
+            "depositDate": null,
+            "settlementDate": "2026-01-23"
           },
           {
             "id": "p4",
             "weekEndDate": "2025-12-27",
             "netCents": 150000,
-            "grossCents": 210000
+            "grossCents": 210000,
+            "depositDate": "2026-01-02",
+            "settlementDate": "2025-12-31"
+          },
+          {
+            "id": "p5",
+            "weekEndDate": "2026-12-26",
+            "netCents": 140000,
+            "grossCents": 200000,
+            "depositDate": null,
+            "settlementDate": "2027-01-01"
+          },
+          {
+            "id": "p6",
+            "weekEndDate": "2025-12-20",
+            "netCents": 130000,
+            "grossCents": 190000,
+            "depositDate": "2025-12-24",
+            "settlementDate": null
           }
         ],
         "loads": [
@@ -1594,9 +1669,9 @@
         ]
       },
       "expect": {
-        "paycheckCount": 3,
-        "paychecksGrossCents": 250000,
-        "paychecksNetCents": 510000,
+        "paycheckCount": 4,
+        "paychecksGrossCents": 460000,
+        "paychecksNetCents": 660000,
         "missingGrossCount": 0,
         "missingGrossNetCents": 0,
         "netFallbackUsed": false,
@@ -1617,25 +1692,49 @@
             "id": "p1",
             "weekEndDate": "2026-01-03",
             "netCents": 180000,
-            "grossCents": 250000
+            "grossCents": 250000,
+            "depositDate": "2026-01-09",
+            "settlementDate": null
           },
           {
             "id": "p2",
             "weekEndDate": "2026-01-10",
             "netCents": 170000,
-            "grossCents": null
+            "grossCents": null,
+            "depositDate": null,
+            "settlementDate": null
           },
           {
             "id": "p3",
             "weekEndDate": "2026-01-17",
             "netCents": 160000,
-            "grossCents": 0
+            "grossCents": 0,
+            "depositDate": null,
+            "settlementDate": "2026-01-23"
           },
           {
             "id": "p4",
             "weekEndDate": "2025-12-27",
             "netCents": 150000,
-            "grossCents": 210000
+            "grossCents": 210000,
+            "depositDate": "2026-01-02",
+            "settlementDate": "2025-12-31"
+          },
+          {
+            "id": "p5",
+            "weekEndDate": "2026-12-26",
+            "netCents": 140000,
+            "grossCents": 200000,
+            "depositDate": null,
+            "settlementDate": "2027-01-01"
+          },
+          {
+            "id": "p6",
+            "weekEndDate": "2025-12-20",
+            "netCents": 130000,
+            "grossCents": 190000,
+            "depositDate": "2025-12-24",
+            "settlementDate": null
           }
         ],
         "loads": [
@@ -1666,15 +1765,750 @@
         ]
       },
       "expect": {
-        "paycheckCount": 3,
-        "paychecksGrossCents": 250000,
-        "paychecksNetCents": 510000,
+        "paycheckCount": 4,
+        "paychecksGrossCents": 460000,
+        "paychecksNetCents": 660000,
         "missingGrossCount": 2,
         "missingGrossNetCents": 330000,
         "netFallbackUsed": false,
         "loadGrossCents": 0,
         "loadPenaltiesCents": 0,
-        "incomeCents": 250000
+        "incomeCents": 460000
+      }
+    },
+    {
+      "id": "year_shifts_2025",
+      "op": "yearShifts",
+      "input": {
+        "year": 2025,
+        "paychecks": [
+          {
+            "id": "p1",
+            "weekEndDate": "2026-01-03",
+            "netCents": 180000,
+            "grossCents": 250000,
+            "depositDate": "2026-01-09",
+            "settlementDate": null
+          },
+          {
+            "id": "p2",
+            "weekEndDate": "2026-01-10",
+            "netCents": 170000,
+            "grossCents": null,
+            "depositDate": null,
+            "settlementDate": null
+          },
+          {
+            "id": "p3",
+            "weekEndDate": "2026-01-17",
+            "netCents": 160000,
+            "grossCents": 0,
+            "depositDate": null,
+            "settlementDate": "2026-01-23"
+          },
+          {
+            "id": "p4",
+            "weekEndDate": "2025-12-27",
+            "netCents": 150000,
+            "grossCents": 210000,
+            "depositDate": "2026-01-02",
+            "settlementDate": "2025-12-31"
+          },
+          {
+            "id": "p5",
+            "weekEndDate": "2026-12-26",
+            "netCents": 140000,
+            "grossCents": 200000,
+            "depositDate": null,
+            "settlementDate": "2027-01-01"
+          },
+          {
+            "id": "p6",
+            "weekEndDate": "2025-12-20",
+            "netCents": 130000,
+            "grossCents": 190000,
+            "depositDate": "2025-12-24",
+            "settlementDate": null
+          }
+        ]
+      },
+      "expect": {
+        "movedInCount": 0,
+        "movedInCents": 0,
+        "movedOutCount": 1,
+        "movedOutCents": 210000
+      }
+    },
+    {
+      "id": "year_shifts_2026",
+      "op": "yearShifts",
+      "input": {
+        "year": 2026,
+        "paychecks": [
+          {
+            "id": "p1",
+            "weekEndDate": "2026-01-03",
+            "netCents": 180000,
+            "grossCents": 250000,
+            "depositDate": "2026-01-09",
+            "settlementDate": null
+          },
+          {
+            "id": "p2",
+            "weekEndDate": "2026-01-10",
+            "netCents": 170000,
+            "grossCents": null,
+            "depositDate": null,
+            "settlementDate": null
+          },
+          {
+            "id": "p3",
+            "weekEndDate": "2026-01-17",
+            "netCents": 160000,
+            "grossCents": 0,
+            "depositDate": null,
+            "settlementDate": "2026-01-23"
+          },
+          {
+            "id": "p4",
+            "weekEndDate": "2025-12-27",
+            "netCents": 150000,
+            "grossCents": 210000,
+            "depositDate": "2026-01-02",
+            "settlementDate": "2025-12-31"
+          },
+          {
+            "id": "p5",
+            "weekEndDate": "2026-12-26",
+            "netCents": 140000,
+            "grossCents": 200000,
+            "depositDate": null,
+            "settlementDate": "2027-01-01"
+          },
+          {
+            "id": "p6",
+            "weekEndDate": "2025-12-20",
+            "netCents": 130000,
+            "grossCents": 190000,
+            "depositDate": "2025-12-24",
+            "settlementDate": null
+          }
+        ]
+      },
+      "expect": {
+        "movedInCount": 1,
+        "movedInCents": 210000,
+        "movedOutCount": 1,
+        "movedOutCents": 200000
+      }
+    },
+    {
+      "id": "year_shifts_2027",
+      "op": "yearShifts",
+      "input": {
+        "year": 2027,
+        "paychecks": [
+          {
+            "id": "p1",
+            "weekEndDate": "2026-01-03",
+            "netCents": 180000,
+            "grossCents": 250000,
+            "depositDate": "2026-01-09",
+            "settlementDate": null
+          },
+          {
+            "id": "p2",
+            "weekEndDate": "2026-01-10",
+            "netCents": 170000,
+            "grossCents": null,
+            "depositDate": null,
+            "settlementDate": null
+          },
+          {
+            "id": "p3",
+            "weekEndDate": "2026-01-17",
+            "netCents": 160000,
+            "grossCents": 0,
+            "depositDate": null,
+            "settlementDate": "2026-01-23"
+          },
+          {
+            "id": "p4",
+            "weekEndDate": "2025-12-27",
+            "netCents": 150000,
+            "grossCents": 210000,
+            "depositDate": "2026-01-02",
+            "settlementDate": "2025-12-31"
+          },
+          {
+            "id": "p5",
+            "weekEndDate": "2026-12-26",
+            "netCents": 140000,
+            "grossCents": 200000,
+            "depositDate": null,
+            "settlementDate": "2027-01-01"
+          },
+          {
+            "id": "p6",
+            "weekEndDate": "2025-12-20",
+            "netCents": 130000,
+            "grossCents": 190000,
+            "depositDate": "2025-12-24",
+            "settlementDate": null
+          }
+        ]
+      },
+      "expect": {
+        "movedInCount": 1,
+        "movedInCents": 200000,
+        "movedOutCount": 0,
+        "movedOutCents": 0
+      }
+    },
+    {
+      "id": "plan_actual_no_payments_feb",
+      "op": "quarterlyPlan",
+      "input": {
+        "taxYear": 2026,
+        "mode": "actual_ytd",
+        "ytdTaxCents": 1551725,
+        "priorYearTaxCents": null,
+        "priorYearHighAgi": false,
+        "payments": [],
+        "today": "2026-02-10"
+      },
+      "expect": {
+        "targetCents": 1551725,
+        "paidCents": 0,
+        "remainingCents": 1551725,
+        "notRequired": false,
+        "missingPriorYear": false,
+        "quarters": [
+          {
+            "quarter": 1,
+            "dueDate": "2026-04-15",
+            "installmentCents": 387931,
+            "paidCents": 0,
+            "owedCents": 387931,
+            "status": "DUE"
+          },
+          {
+            "quarter": 2,
+            "dueDate": "2026-06-15",
+            "installmentCents": 387932,
+            "paidCents": 0,
+            "owedCents": 775863,
+            "status": "UPCOMING"
+          },
+          {
+            "quarter": 3,
+            "dueDate": "2026-09-15",
+            "installmentCents": 387931,
+            "paidCents": 0,
+            "owedCents": 1163794,
+            "status": "UPCOMING"
+          },
+          {
+            "quarter": 4,
+            "dueDate": "2027-01-15",
+            "installmentCents": 387931,
+            "paidCents": 0,
+            "owedCents": 1551725,
+            "status": "UPCOMING"
+          }
+        ]
+      }
+    },
+    {
+      "id": "plan_actual_q1_paid_may",
+      "op": "quarterlyPlan",
+      "input": {
+        "taxYear": 2026,
+        "mode": "actual_ytd",
+        "ytdTaxCents": 1551725,
+        "priorYearTaxCents": null,
+        "priorYearHighAgi": false,
+        "payments": [
+          {
+            "id": "a",
+            "taxYear": 2026,
+            "quarter": 1,
+            "amountCents": 387931,
+            "paidDate": "2026-04-14",
+            "confirmationNote": ""
+          }
+        ],
+        "today": "2026-05-01"
+      },
+      "expect": {
+        "targetCents": 1551725,
+        "paidCents": 387931,
+        "remainingCents": 1163794,
+        "notRequired": false,
+        "missingPriorYear": false,
+        "quarters": [
+          {
+            "quarter": 1,
+            "dueDate": "2026-04-15",
+            "installmentCents": 387931,
+            "paidCents": 387931,
+            "owedCents": 0,
+            "status": "PAID"
+          },
+          {
+            "quarter": 2,
+            "dueDate": "2026-06-15",
+            "installmentCents": 387932,
+            "paidCents": 0,
+            "owedCents": 387932,
+            "status": "DUE"
+          },
+          {
+            "quarter": 3,
+            "dueDate": "2026-09-15",
+            "installmentCents": 387931,
+            "paidCents": 0,
+            "owedCents": 775863,
+            "status": "UPCOMING"
+          },
+          {
+            "quarter": 4,
+            "dueDate": "2027-01-15",
+            "installmentCents": 387931,
+            "paidCents": 0,
+            "owedCents": 1163794,
+            "status": "UPCOMING"
+          }
+        ]
+      }
+    },
+    {
+      "id": "plan_actual_q1_missed_jul",
+      "op": "quarterlyPlan",
+      "input": {
+        "taxYear": 2026,
+        "mode": "actual_ytd",
+        "ytdTaxCents": 1200001,
+        "priorYearTaxCents": null,
+        "priorYearHighAgi": false,
+        "payments": [],
+        "today": "2026-07-01"
+      },
+      "expect": {
+        "targetCents": 1200001,
+        "paidCents": 0,
+        "remainingCents": 1200001,
+        "notRequired": false,
+        "missingPriorYear": false,
+        "quarters": [
+          {
+            "quarter": 1,
+            "dueDate": "2026-04-15",
+            "installmentCents": 300000,
+            "paidCents": 0,
+            "owedCents": 300000,
+            "status": "PAST_DUE"
+          },
+          {
+            "quarter": 2,
+            "dueDate": "2026-06-15",
+            "installmentCents": 300001,
+            "paidCents": 0,
+            "owedCents": 600001,
+            "status": "PAST_DUE"
+          },
+          {
+            "quarter": 3,
+            "dueDate": "2026-09-15",
+            "installmentCents": 300000,
+            "paidCents": 0,
+            "owedCents": 900001,
+            "status": "DUE"
+          },
+          {
+            "quarter": 4,
+            "dueDate": "2027-01-15",
+            "installmentCents": 300000,
+            "paidCents": 0,
+            "owedCents": 1200001,
+            "status": "UPCOMING"
+          }
+        ]
+      }
+    },
+    {
+      "id": "plan_actual_overpaid_q1_covers_q2",
+      "op": "quarterlyPlan",
+      "input": {
+        "taxYear": 2026,
+        "mode": "actual_ytd",
+        "ytdTaxCents": 800000,
+        "priorYearTaxCents": null,
+        "priorYearHighAgi": false,
+        "payments": [
+          {
+            "id": "a",
+            "taxYear": 2026,
+            "quarter": 1,
+            "amountCents": 400000,
+            "paidDate": "2026-04-10",
+            "confirmationNote": ""
+          }
+        ],
+        "today": "2026-06-01"
+      },
+      "expect": {
+        "targetCents": 800000,
+        "paidCents": 400000,
+        "remainingCents": 400000,
+        "notRequired": false,
+        "missingPriorYear": false,
+        "quarters": [
+          {
+            "quarter": 1,
+            "dueDate": "2026-04-15",
+            "installmentCents": 200000,
+            "paidCents": 400000,
+            "owedCents": 0,
+            "status": "PAID"
+          },
+          {
+            "quarter": 2,
+            "dueDate": "2026-06-15",
+            "installmentCents": 200000,
+            "paidCents": 0,
+            "owedCents": 0,
+            "status": "PAID"
+          },
+          {
+            "quarter": 3,
+            "dueDate": "2026-09-15",
+            "installmentCents": 200000,
+            "paidCents": 0,
+            "owedCents": 200000,
+            "status": "UPCOMING"
+          },
+          {
+            "quarter": 4,
+            "dueDate": "2027-01-15",
+            "installmentCents": 200000,
+            "paidCents": 0,
+            "owedCents": 400000,
+            "status": "UPCOMING"
+          }
+        ]
+      }
+    },
+    {
+      "id": "plan_under_1000_not_required",
+      "op": "quarterlyPlan",
+      "input": {
+        "taxYear": 2026,
+        "mode": "actual_ytd",
+        "ytdTaxCents": 99999,
+        "priorYearTaxCents": null,
+        "priorYearHighAgi": false,
+        "payments": [],
+        "today": "2026-03-01"
+      },
+      "expect": {
+        "targetCents": 99999,
+        "paidCents": 0,
+        "remainingCents": 99999,
+        "notRequired": true,
+        "missingPriorYear": false,
+        "quarters": [
+          {
+            "quarter": 1,
+            "dueDate": "2026-04-15",
+            "installmentCents": 25000,
+            "paidCents": 0,
+            "owedCents": 0,
+            "status": "NOT_REQUIRED"
+          },
+          {
+            "quarter": 2,
+            "dueDate": "2026-06-15",
+            "installmentCents": 25000,
+            "paidCents": 0,
+            "owedCents": 0,
+            "status": "NOT_REQUIRED"
+          },
+          {
+            "quarter": 3,
+            "dueDate": "2026-09-15",
+            "installmentCents": 24999,
+            "paidCents": 0,
+            "owedCents": 0,
+            "status": "NOT_REQUIRED"
+          },
+          {
+            "quarter": 4,
+            "dueDate": "2027-01-15",
+            "installmentCents": 25000,
+            "paidCents": 0,
+            "owedCents": 0,
+            "status": "NOT_REQUIRED"
+          }
+        ]
+      }
+    },
+    {
+      "id": "plan_safe_harbor_100",
+      "op": "quarterlyPlan",
+      "input": {
+        "taxYear": 2026,
+        "mode": "safe_harbor",
+        "ytdTaxCents": 0,
+        "priorYearTaxCents": 1800000,
+        "priorYearHighAgi": false,
+        "payments": [],
+        "today": "2026-01-20"
+      },
+      "expect": {
+        "targetCents": 1800000,
+        "paidCents": 0,
+        "remainingCents": 1800000,
+        "notRequired": false,
+        "missingPriorYear": false,
+        "quarters": [
+          {
+            "quarter": 1,
+            "dueDate": "2026-04-15",
+            "installmentCents": 450000,
+            "paidCents": 0,
+            "owedCents": 450000,
+            "status": "DUE"
+          },
+          {
+            "quarter": 2,
+            "dueDate": "2026-06-15",
+            "installmentCents": 450000,
+            "paidCents": 0,
+            "owedCents": 900000,
+            "status": "UPCOMING"
+          },
+          {
+            "quarter": 3,
+            "dueDate": "2026-09-15",
+            "installmentCents": 450000,
+            "paidCents": 0,
+            "owedCents": 1350000,
+            "status": "UPCOMING"
+          },
+          {
+            "quarter": 4,
+            "dueDate": "2027-01-15",
+            "installmentCents": 450000,
+            "paidCents": 0,
+            "owedCents": 1800000,
+            "status": "UPCOMING"
+          }
+        ]
+      }
+    },
+    {
+      "id": "plan_safe_harbor_110_high_agi",
+      "op": "quarterlyPlan",
+      "input": {
+        "taxYear": 2026,
+        "mode": "safe_harbor",
+        "ytdTaxCents": 0,
+        "priorYearTaxCents": 1800003,
+        "priorYearHighAgi": true,
+        "payments": [
+          {
+            "id": "a",
+            "taxYear": 2026,
+            "quarter": 2,
+            "amountCents": 500000,
+            "paidDate": "2026-06-12",
+            "confirmationNote": ""
+          },
+          {
+            "id": "b",
+            "taxYear": 2025,
+            "quarter": 4,
+            "amountCents": 999,
+            "paidDate": "2026-01-10",
+            "confirmationNote": ""
+          }
+        ],
+        "today": "2026-08-01"
+      },
+      "expect": {
+        "targetCents": 1980003,
+        "paidCents": 500000,
+        "remainingCents": 1480003,
+        "notRequired": false,
+        "missingPriorYear": false,
+        "quarters": [
+          {
+            "quarter": 1,
+            "dueDate": "2026-04-15",
+            "installmentCents": 495001,
+            "paidCents": 0,
+            "owedCents": 495001,
+            "status": "PAST_DUE"
+          },
+          {
+            "quarter": 2,
+            "dueDate": "2026-06-15",
+            "installmentCents": 495001,
+            "paidCents": 500000,
+            "owedCents": 490002,
+            "status": "PAST_DUE"
+          },
+          {
+            "quarter": 3,
+            "dueDate": "2026-09-15",
+            "installmentCents": 495000,
+            "paidCents": 0,
+            "owedCents": 985002,
+            "status": "DUE"
+          },
+          {
+            "quarter": 4,
+            "dueDate": "2027-01-15",
+            "installmentCents": 495001,
+            "paidCents": 0,
+            "owedCents": 1480003,
+            "status": "UPCOMING"
+          }
+        ]
+      }
+    },
+    {
+      "id": "plan_safe_harbor_missing_prior",
+      "op": "quarterlyPlan",
+      "input": {
+        "taxYear": 2026,
+        "mode": "safe_harbor",
+        "ytdTaxCents": 0,
+        "priorYearTaxCents": null,
+        "priorYearHighAgi": false,
+        "payments": [],
+        "today": "2026-03-01"
+      },
+      "expect": {
+        "targetCents": 0,
+        "paidCents": 0,
+        "remainingCents": 0,
+        "notRequired": true,
+        "missingPriorYear": true,
+        "quarters": [
+          {
+            "quarter": 1,
+            "dueDate": "2026-04-15",
+            "installmentCents": 0,
+            "paidCents": 0,
+            "owedCents": 0,
+            "status": "NOT_REQUIRED"
+          },
+          {
+            "quarter": 2,
+            "dueDate": "2026-06-15",
+            "installmentCents": 0,
+            "paidCents": 0,
+            "owedCents": 0,
+            "status": "NOT_REQUIRED"
+          },
+          {
+            "quarter": 3,
+            "dueDate": "2026-09-15",
+            "installmentCents": 0,
+            "paidCents": 0,
+            "owedCents": 0,
+            "status": "NOT_REQUIRED"
+          },
+          {
+            "quarter": 4,
+            "dueDate": "2027-01-15",
+            "installmentCents": 0,
+            "paidCents": 0,
+            "owedCents": 0,
+            "status": "NOT_REQUIRED"
+          }
+        ]
+      }
+    },
+    {
+      "id": "plan_q4_next_year_jan",
+      "op": "quarterlyPlan",
+      "input": {
+        "taxYear": 2025,
+        "mode": "actual_ytd",
+        "ytdTaxCents": 2000000,
+        "priorYearTaxCents": null,
+        "priorYearHighAgi": false,
+        "payments": [
+          {
+            "id": "a",
+            "taxYear": 2025,
+            "quarter": 1,
+            "amountCents": 500000,
+            "paidDate": "2025-04-15",
+            "confirmationNote": ""
+          },
+          {
+            "id": "b",
+            "taxYear": 2025,
+            "quarter": 2,
+            "amountCents": 500000,
+            "paidDate": "2025-06-16",
+            "confirmationNote": ""
+          },
+          {
+            "id": "c",
+            "taxYear": 2025,
+            "quarter": 3,
+            "amountCents": 500000,
+            "paidDate": "2025-09-15",
+            "confirmationNote": ""
+          }
+        ],
+        "today": "2026-01-05"
+      },
+      "expect": {
+        "targetCents": 2000000,
+        "paidCents": 1500000,
+        "remainingCents": 500000,
+        "notRequired": false,
+        "missingPriorYear": false,
+        "quarters": [
+          {
+            "quarter": 1,
+            "dueDate": "2025-04-15",
+            "installmentCents": 500000,
+            "paidCents": 500000,
+            "owedCents": 0,
+            "status": "PAID"
+          },
+          {
+            "quarter": 2,
+            "dueDate": "2025-06-16",
+            "installmentCents": 500000,
+            "paidCents": 500000,
+            "owedCents": 0,
+            "status": "PAID"
+          },
+          {
+            "quarter": 3,
+            "dueDate": "2025-09-15",
+            "installmentCents": 500000,
+            "paidCents": 500000,
+            "owedCents": 0,
+            "status": "PAID"
+          },
+          {
+            "quarter": 4,
+            "dueDate": "2026-01-15",
+            "installmentCents": 500000,
+            "paidCents": 0,
+            "owedCents": 500000,
+            "status": "DUE"
+          }
+        ]
       }
     },
     {

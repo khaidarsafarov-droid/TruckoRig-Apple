@@ -23,7 +23,9 @@ extension AppDatabase {
             scans: scans,
             profile: tables.contains(.profile) ? try fetchProfile(db) : nil,
             expenses: tables.contains(.expenses) ? try fetchExpenses(db) : [],
-            perDiemOverrides: tables.contains(.perDiem) ? try fetchPerDiem(db) : []
+            perDiemOverrides: tables.contains(.perDiem) ? try fetchPerDiem(db) : [],
+            taxSettings: tables.contains(.tax) ? try fetchTaxSettings(db) : nil,
+            taxPayments: tables.contains(.tax) ? try fetchTaxPayments(db) : []
         )
     }
 }

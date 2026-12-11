@@ -35,12 +35,16 @@ enum TaxProfileText {
     }
 }
 
-/// Driver type and filing status, one tap each. Saved per account in `AppSettings`.
+/// Driver type, filing status and the quarterly-payment mode. Saved in the `tax_profile` table.
 struct TaxProfileSheet: View {
     @Environment(AppState.self) private var appState
     @Environment(\.dismiss) private var dismiss
     let inferred: Bool
     let current: DriverType
+    /// The year on screen; the prior-year tax is stored under `taxYear - 1`.
+    let taxYear: Int
+    /// W-2 has no quarterly payments, so the section is hidden.
+    let showsQuarterly: Bool
 
     var body: some View {
         NavigationStack {
@@ -59,18 +63,29 @@ struct TaxProfileSheet: View {
                                 .font(.appCaption)
                                 .foregroundStyle(Color.forestTextSecondary)
                         } action: {
-                            appState.settings.taxDriverType = type
+                            _ = appState.updateTaxSettings { settings in
+                                var next = settings
+                                next.driverType = type
+                                return next
+                            }
                         }
                     }
                     Text("tax.profile.filingStatus")
                         .font(.appHeadline)
                         .padding(.top, Spacing.standard)
                     ForEach(FilingStatus.allCases, id: \.self) { status in
-                        option(selected: status == appState.settings.taxFilingStatus) {
+                        option(selected: status == appState.taxSettings.filingStatus) {
                             Text(TaxProfileText.filing(status)).font(.appBodyMedium)
                         } action: {
-                            appState.settings.taxFilingStatus = status
+                            _ = appState.updateTaxSettings { settings in
+                                var next = settings
+                                next.filingStatus = status
+                                return next
+                            }
                         }
+                    }
+                    if showsQuarterly {
+                        quarterlySection
                     }
                 }
                 .padding(Spacing.standard)
@@ -86,6 +101,50 @@ struct TaxProfileSheet: View {
         }
         .presentationDetents([.medium, .large])
         .presentationDragIndicator(.visible)
+    }
+
+    @ViewBuilder
+    private var quarterlySection: some View {
+        let settings = appState.taxSettings
+        let prior = String(taxYear - 1)
+        Text("tax.profile.quarterly")
+            .font(.appHeadline)
+            .padding(.top, Spacing.standard)
+        ForEach(QuarterlyMode.allCases, id: \.self) { mode in
+            option(selected: settings.quarterlyMode == mode) {
+                Text(TaxPlanText.mode(mode)).font(.appBodyMedium)
+            } action: {
+                _ = appState.updateTaxSettings { current in
+                    var next = current
+                    next.quarterlyMode = mode
+                    return next
+                }
+            }
+        }
+        PriorYearTaxField(
+            label: "tax.profile.priorTax \(prior)",
+            cents: settings.priorYearTax(for: taxYear)
+        ) { cents in
+            _ = appState.updateTaxSettings { current in
+                current.settingPriorYear(
+                    taxYear: taxYear, taxCents: cents, highAgi: current.priorYearHighAgi(for: taxYear)
+                )
+            }
+        }
+        Toggle(isOn: Binding(
+            get: { settings.priorYearHighAgi(for: taxYear) },
+            set: { flag in
+                _ = appState.updateTaxSettings { current in
+                    current.settingPriorYear(
+                        taxYear: taxYear, taxCents: current.priorYearTax(for: taxYear), highAgi: flag
+                    )
+                }
+            }
+        )) {
+            Text("tax.profile.highAgi \(prior)").font(.appBody)
+        }
+        .tint(Color.brandGold)
+        .frame(minHeight: 48)
     }
 
     private func option<Content: View>(

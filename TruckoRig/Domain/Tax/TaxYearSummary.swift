@@ -1,16 +1,45 @@
 import Foundation
 
-/// Driver's tax profile. `driverType` nil = never picked (inferred from the data);
-/// `allowNetFallback` nil = never decided (on when a paycheck in the year lacks gross).
-public struct TaxProfile: Equatable, Sendable {
+/// The driver's tax profile (DB `tax_profile`, backup `taxProfile`), Android `TaxSettings`.
+/// `driverType` nil = inferred from the data; `allowNetFallback` nil = never decided
+/// (then on when a paycheck in the year has no gross).
+public struct TaxSettings: Equatable, Sendable {
     public var driverType: DriverType?
     public var filingStatus: FilingStatus
     public var allowNetFallback: Bool?
+    public var quarterlyMode: QuarterlyMode
+    /// Total federal tax (1040 line 22 + SE tax) in cents, keyed by the year it was owed for.
+    public var priorYearTaxCentsByYear: [Int: Int64]
+    /// True when that year's AGI was over $150,000 (safe harbor becomes 110%).
+    public var priorYearHighAgiByYear: [Int: Bool]
 
-    public init(driverType: DriverType? = nil, filingStatus: FilingStatus = .single, allowNetFallback: Bool? = nil) {
+    public init(
+        driverType: DriverType? = nil,
+        filingStatus: FilingStatus = .single,
+        allowNetFallback: Bool? = nil,
+        quarterlyMode: QuarterlyMode = .actualYtd,
+        priorYearTaxCentsByYear: [Int: Int64] = [:],
+        priorYearHighAgiByYear: [Int: Bool] = [:]
+    ) {
         self.driverType = driverType
         self.filingStatus = filingStatus
         self.allowNetFallback = allowNetFallback
+        self.quarterlyMode = quarterlyMode
+        self.priorYearTaxCentsByYear = priorYearTaxCentsByYear
+        self.priorYearHighAgiByYear = priorYearHighAgiByYear
+    }
+
+    /// Prior-year tax used for `taxYear`'s safe harbor (the year before it).
+    public func priorYearTax(for taxYear: Int) -> Int64? { priorYearTaxCentsByYear[taxYear - 1] }
+
+    public func priorYearHighAgi(for taxYear: Int) -> Bool { priorYearHighAgiByYear[taxYear - 1] == true }
+
+    /// Stores (or clears, when `taxCents` is nil) the prior-year tax for `taxYear` under `taxYear - 1`.
+    public func settingPriorYear(taxYear: Int, taxCents: Int64?, highAgi: Bool) -> TaxSettings {
+        var next = self
+        next.priorYearTaxCentsByYear[taxYear - 1] = taxCents
+        next.priorYearHighAgiByYear[taxYear - 1] = highAgi
+        return next
     }
 }
 
@@ -31,6 +60,14 @@ public struct TaxYearSummary: Equatable, Sendable {
     public var perDiem: TaxEngine.PerDiemTotals
     public var result: TaxResult
     public var nextDeadline: QuarterlyDeadline
+    /// 1040-ES plan; nil for company W-2 (summary only).
+    public var plan: QuarterlyPlan?
+    /// Payments recorded for `year`.
+    public var payments: [TaxPayment]
+    /// Paychecks counted in a different year here (cash basis) than on Salary.
+    public var yearShifts: YearShifts
+    /// Days added by hand on the per-diem calendar (export source "Manual").
+    public var manualPerDiemDates: Set<String>
 
     public var summaryOnly: Bool { driverType == .companyW2 }
 
@@ -38,7 +75,8 @@ public struct TaxYearSummary: Equatable, Sendable {
         records: FinanceRecords,
         loads: [LoadSummary],
         year: Int,
-        profile: TaxProfile,
+        profile: TaxSettings,
+        payments: [TaxPayment] = [],
         overrides: PerDiemOverrideSnapshot,
         today: Date,
         calendar: Calendar
@@ -65,6 +103,17 @@ public struct TaxYearSummary: Equatable, Sendable {
                 perDiemCents: perDiem.deductibleCents
             )
         )
+        let todayDate = FinanceDate.of(date: today, zone: calendar.timeZone)
+        let mine = payments.filter { $0.taxYear == year }
+        let plan: QuarterlyPlan? = result.summaryOnly ? nil : TaxQuarterlyPlanner.plan(
+            taxYear: year,
+            mode: profile.quarterlyMode,
+            ytdTaxCents: result.totalEstimatedTaxCents,
+            priorYearTaxCents: profile.priorYearTax(for: year),
+            priorYearHighAgi: profile.priorYearHighAgi(for: year),
+            payments: mine,
+            today: todayDate
+        )
         return TaxYearSummary(
             year: year,
             driverType: driverType,
@@ -77,7 +126,11 @@ public struct TaxYearSummary: Equatable, Sendable {
             perDiemDates: dates,
             perDiem: perDiem,
             result: result,
-            nextDeadline: QuarterlyTaxDates.next(today: FinanceDate.of(date: today, zone: calendar.timeZone))
+            nextDeadline: QuarterlyTaxDates.next(today: todayDate),
+            plan: plan,
+            payments: mine,
+            yearShifts: TaxIncomeRules.yearShifts(records, year: year),
+            manualPerDiemDates: overrides.included.filter { !auto.contains($0) }
         )
     }
 }

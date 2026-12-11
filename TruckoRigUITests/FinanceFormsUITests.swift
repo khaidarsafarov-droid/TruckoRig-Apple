@@ -53,7 +53,7 @@ final class FinanceFormsUITests: XCTestCase {
         let monthChip = UITestDriver.any(app, "qa.map.month")
         if monthChip.waitForExistence(timeout: 4) {
             monthChip.tap()
-            UITestDriver.tap(app, "qa.map.year")
+            UITestDriver.tap(app, "qa.map.ytd")
             UITestDriver.tap(app, "qa.map.week")
         }
     }
