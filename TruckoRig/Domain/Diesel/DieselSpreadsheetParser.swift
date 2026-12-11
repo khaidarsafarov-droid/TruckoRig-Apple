@@ -303,17 +303,27 @@ public enum DieselSpreadsheetParser {
             normalized.indices.contains(index) ? normalized[index] : nil
         }
         let volumeMetric = volumeLooksMetric(volumeHeader, fallback: metricFallback)
+        let date = pick(normalized, dateHeaders)
+        let discountPrice = pick(normalized, discountPriceHeaders)
+        let amount = pickAmount(normalized)
+        let location = pick(normalized, locationHeaders)
+        let city = pick(normalized, cityHeaders)
+        let state = pick(normalized, stateHeaders)
+        let driver = pick(normalized, driverHeaders)
+        let claimed = Set(
+            [date, gallons, listPrice, discountPrice, amount, location, city, state, driver].compactMap { $0 }
+        )
         return ColumnMap(
-            date: pick(normalized, dateHeaders),
+            date: date,
             gallons: gallons,
             listPrice: listPrice,
-            discountPrice: pick(normalized, discountPriceHeaders),
-            amount: pickAmount(normalized),
-            location: pick(normalized, locationHeaders),
-            city: pick(normalized, cityHeaders),
-            state: pick(normalized, stateHeaders),
-            product: pickProduct(normalized),
-            driver: pick(normalized, driverHeaders),
+            discountPrice: discountPrice,
+            amount: amount,
+            location: location,
+            city: city,
+            state: state,
+            product: pickProduct(normalized, claimed: claimed),
+            driver: driver,
             volumeMetric: volumeMetric,
             priceMetric: priceLooksMetric(
                 listPrice.flatMap { normalized.indices.contains($0) ? normalized[$0] : nil },
@@ -337,11 +347,30 @@ public enum DieselSpreadsheetParser {
 
     /// Product is the fuel name. "Fuel Qty" and "Fuel Cost" contain the word fuel, but they are
     /// the volume and the amount. An exact product header wins over a looser one.
-    private static func pickProduct(_ normalized: [String]) -> Int? {
-        if let exact = normalized.firstIndex(where: { productHeaders.contains($0) && !isQuantityOrMoneyHeader($0) }) {
-            return exact
+    /// A column another field already uses is never the product, and a loose `Fuel ...` header
+    /// such as Fuel Card, Fuel Discount or Fuel Tax is not the fuel name.
+    private static func pickProduct(_ normalized: [String], claimed: Set<Int> = []) -> Int? {
+        let open = normalized.indices.filter { !claimed.contains($0) }
+        let exact = open.first { index in
+            productHeaders.contains(normalized[index]) && !isQuantityOrMoneyHeader(normalized[index])
         }
-        return normalized.firstIndex { headerHit($0, productHeaders) && !isQuantityOrMoneyHeader($0) }
+        if let exact { return exact }
+        return open.first { index in
+            let cell = normalized[index]
+            return headerHit(cell, productHeaders) && !isQuantityOrMoneyHeader(cell) && !isNonProductHeader(cell)
+        }
+    }
+
+    private static let nonProductWords: Set<String> = [
+        "card", "date", "time", "stop", "station", "location", "discount", "disc", "adjustment", "adj",
+        "rebate", "saving", "savings", "credit", "tax", "taxes", "surcharge", "fee", "fees", "deduction",
+        "advance", "total", "net", "gross", "quantity", "unit", "units", "vol", "volume", "invoice", "id",
+        "code", "num", "no", "number", "#", "liters", "litres", "gallons", "gal",
+    ]
+
+    private static func isNonProductHeader(_ cell: String) -> Bool {
+        let words = cell.split { !($0.isLetter || $0.isNumber || $0 == "#") }.map(String.init)
+        return words.contains(where: nonProductWords.contains) || cell.contains("#")
     }
 
     private static func isQuantityOrMoneyHeader(_ cell: String) -> Bool {
