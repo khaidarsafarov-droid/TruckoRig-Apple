@@ -1,7 +1,8 @@
 import SwiftUI
 import UIKit
 
-/// Quarterly tax estimate: paycheck gross, diesel, and the deductible 80% of $80 per on-duty day.
+/// Federal estimate from the shared `TaxEngine` (Int64 cents, same vectors as Android): income by
+/// driver type, deductions from `FinanceMetrics`, per diem by date overlap at the IRS rate of each day.
 struct TaxTrackerView: View {
 
     @Environment(AppState.self) private var appState
@@ -9,6 +10,9 @@ struct TaxTrackerView: View {
     @State private var month = Calendar.current.component(.month, from: Date())
     @State private var exportURL: ExportedBackup?
     @State private var isChoosingExport = false
+    @State private var isChoosingProfile = false
+    @State private var isRecordingPayment = false
+    @State private var isEditingPerDiem = false
     @State private var isExporting = false
     @State private var exportMessage: String?
     @State private var sendAll = true
@@ -30,26 +34,16 @@ struct TaxTrackerView: View {
         )
     }
 
-    /// Reporting week-year, matching Android `getLoadsByWeekYearOnce`.
+    private var records: FinanceRecords { appState.catalog.financeRecords(week: reportingWeek) }
+
+    /// Loads of the year by their own business date (delivery, else load date), like the estimate.
     private var loadsThisYear: [Load] {
-        appState.catalog.loads.filter { $0.year == year }
+        appState.catalog.loads.filter { FinanceRecordsBuilder.financeLoad($0).businessDate.year == year }
     }
 
     /// Fuel by its own fill date's year (never an instant).
     private var dieselThisYear: [Diesel] {
         appState.catalog.diesel.filter { $0.fillDate.year == year }
-    }
-
-    private var maintenanceThisYear: Double {
-        let prefix = String(format: "%04d-", year)
-        return appState.catalog.maintenanceArchive
-            .filter { $0.serviceDate.hasPrefix(prefix) }
-            .reduce(0) { $0 + $1.amount.dollars }
-    }
-
-    /// Deductible other expenses: this year by business date, status `none` only.
-    private var expensesThisYear: Double {
-        expensesThisYearRows.filter(\.isDeductible).reduce(0) { $0 + $1.amount.dollars }
     }
 
     /// Every row of the year with its status; the accountant sheet totals only deductible rows.
@@ -67,49 +61,23 @@ struct TaxTrackerView: View {
             }
     }
 
-    private var deductionTotal: Double {
-        estimate.dieselDeductions + estimate.perDiemAmount + estimate.maintenanceDeductions + estimate.otherDeductions
+    private var overrides: PerDiemOverrideSnapshot {
+        let rows = appState.catalog.perDiemOverrides
+        return PerDiemOverrideSnapshot(
+            included: Set(rows.filter(\.included).map(\.isoDate)),
+            excluded: Set(rows.filter { !$0.included }.map(\.isoDate))
+        )
     }
 
-    private var paychecksThisYear: [Paycheck] {
-        appState.catalog.paychecks.filter { $0.year == year }
-    }
-
-    private var autoDates: Set<String> {
-        PerDiemCalculator.uniqueOnDutyDates(
-            loads: loadsThisYear.map(\.summary),
+    /// One pass over the journal per render; every card reads this.
+    private var summary: TaxYearSummary {
+        TaxYearSummary.compute(
+            records: records,
+            loads: appState.catalog.loads.map(\.summary),
             year: year,
-            today: Date(),
-            calendar: calendar
-        )
-    }
-
-    private var effectiveDates: Set<String> {
-        let overrides = appState.catalog.perDiemOverrides
-        let snapshot = PerDiemOverrideSnapshot(
-            included: Set(overrides.filter(\.included).map(\.isoDate)),
-            excluded: Set(overrides.filter { !$0.included }.map(\.isoDate))
-        )
-        return PerDiemDayOverrides.apply(autoDates: autoDates, snapshot: snapshot)
-    }
-
-    /// True when at least one paycheck this year has no gross, so the estimate counts its net amount.
-    private var usesNetPay: Bool {
-        paychecksThisYear.contains { ($0.grossAmount ?? 0) <= 0 }
-    }
-
-    private var estimate: TaxEstimate {
-        let gross = paychecksThisYear.reduce(0) { partial, paycheck in
-            let gross = paycheck.grossAmount.flatMap { $0 > 0 ? $0 : nil } ?? paycheck.amount
-            return partial + gross
-        }
-        let diesel = dieselThisYear.reduce(0) { $0 + $1.totalCost }
-        return TaxEstimate.make(
-            grossIncome: gross,
-            dieselDeductions: diesel,
-            perDiemDays: effectiveDates.count,
-            maintenanceDeductions: maintenanceThisYear,
-            otherDeductions: expensesThisYear,
+            profile: appState.taxSettings,
+            payments: appState.catalog.taxPayments,
+            overrides: overrides,
             today: Date(),
             calendar: calendar
         )
@@ -127,52 +95,31 @@ struct TaxTrackerView: View {
     }
 
     var body: some View {
+        let summary = self.summary
         ScrollView {
             VStack(alignment: .leading, spacing: Spacing.standard) {
                 yearSelector
-                if !estimate.nextQuarterLabel.isEmpty {
-                    SoftCard {
-                        Text("tax.nextQuarter \(estimate.nextQuarterLabel)")
-                            .font(.appHeadline)
-                        Group {
-                            if estimate.daysUntilNextQuarter == 0 {
-                                Text("tax.dueToday")
-                            } else {
-                                Text("tax.inDays \(estimate.daysUntilNextQuarter)")
-                            }
-                        }
-                            .font(.appCaption)
-                            .foregroundStyle(Color.forestTextSecondary)
+                profileChip(summary)
+                if summary.result.usesLatestTable {
+                    Text("tax.latestTable \(String(summary.result.tableYear)) \(String(year))")
+                        .font(.appCaption)
+                        .foregroundStyle(Color.brandGold)
+                }
+                if summary.income.missingGrossCount > 0 {
+                    missingGrossBanner(summary)
+                }
+                if summary.summaryOnly {
+                    w2Card(summary)
+                } else {
+                    if let plan = summary.plan {
+                        QuarterlyPlanCard(
+                            plan: plan,
+                            onMode: setQuarterlyMode,
+                            onRecord: { isRecordingPayment = true },
+                            onSetPrior: { isChoosingProfile = true }
+                        )
                     }
-                }
-                SoftCard {
-                    Text("tax.income").font(.appHeadline)
-                    Text(Formatters.moneyPrecise(estimate.grossIncome))
-                        .font(.appTitle)
-                        .foregroundStyle(Color.forestPrimary)
-                    if usesNetPay {
-                        // Android D55: no Gross field; say honestly that take-home pay stands in for it.
-                        Text("tax.income.netNote")
-                            .font(.appCaption)
-                            .foregroundStyle(Color.forestTextSecondary)
-                    }
-                }
-                SoftCard {
-                    Text("tax.deductions").font(.appHeadline)
-                    Text("tax.diesel \(Formatters.moneyPrecise(estimate.dieselDeductions))")
-                    Text("tax.perDiem \(estimate.perDiemDays) \(Formatters.moneyPrecise(estimate.perDiemAmount))")
-                    Text("tax.maintenance \(Formatters.moneyPrecise(estimate.maintenanceDeductions))")
-                    Text("tax.expenses \(Formatters.moneyPrecise(estimate.otherDeductions))")
-                    Text("tax.totalDeductions \(Formatters.moneyPrecise(deductionTotal))")
-                        .font(.appCaptionMedium)
-                }
-                .font(.appBody)
-                SoftCard {
-                    LabeledContent("tax.taxable") { Text(Formatters.moneyPrecise(estimate.taxableIncome)) }
-                    LabeledContent("tax.se") { Text(Formatters.moneyPrecise(estimate.selfEmploymentTax)) }
-                    LabeledContent("tax.federal") { Text(Formatters.moneyPrecise(estimate.federalTax)) }
-                    LabeledContent("tax.owed") { Text(Formatters.moneyPrecise(estimate.totalOwed)) }
-                        .font(.appHeadline)
+                    estimateCards(summary)
                 }
                 SoftButton(title: "tax.send", systemImage: "square.and.arrow.up", isLoading: isExporting) {
                     openSendSheet()
@@ -186,7 +133,6 @@ struct TaxTrackerView: View {
                 Text("tax.disclaimer")
                     .font(.appCaption)
                     .foregroundStyle(Color.forestTextSecondary)
-                calendarCard
             }
             .padding(Spacing.standard)
         }
@@ -212,27 +158,232 @@ struct TaxTrackerView: View {
         .sheet(isPresented: $isChoosingExport) {
             sendSheet
         }
+        .sheet(isPresented: $isChoosingProfile) {
+            TaxProfileSheet(
+                inferred: summary.driverTypeInferred,
+                current: summary.driverType,
+                taxYear: year,
+                showsQuarterly: !summary.summaryOnly
+            )
+        }
+        .sheet(isPresented: $isRecordingPayment) {
+            let current = self.summary
+            RecordPaymentSheet(
+                taxYear: year,
+                plan: current.plan,
+                payments: current.payments,
+                onSave: recordPayment,
+                onDelete: deletePayment
+            )
+        }
+        .sheet(isPresented: $isEditingPerDiem) {
+            perDiemSheet
+        }
         .sheet(item: $exportURL) { export in
             ShareSheet(items: [WorkbookShareSource(url: export.url)])
         }
     }
 
+    // MARK: - Cards
+
+    private func money(_ cents: Int64) -> String { Formatters.moneyPrecise(Double(cents) / 100) }
+
+    private func profileChip(_ summary: TaxYearSummary) -> some View {
+        let type = TaxProfileText.short(summary.driverType)
+        let filing = TaxProfileText.filing(summary.filingStatus)
+        return Button {
+            isChoosingProfile = true
+        } label: {
+            HStack(spacing: Spacing.tight) {
+                Image(systemName: "person.text.rectangle")
+                Text("tax.profile.chip \(type) \(filing)")
+                    .font(.appBodyMedium)
+                Image(systemName: "chevron.down").font(.appCaption)
+            }
+            .foregroundStyle(Color.brandGold)
+            .padding(.horizontal, Spacing.standard)
+            .frame(minHeight: 44)
+            .background(Color.brandGold.opacity(0.12), in: Capsule())
+            .overlay(Capsule().stroke(Color.brandGold.opacity(0.45), lineWidth: 1))
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("taxProfileChip")
+    }
+
+    private func missingGrossBanner(_ summary: TaxYearSummary) -> some View {
+        SoftCard {
+            Label {
+                let net = money(summary.income.missingGrossNetCents)
+                Text("tax.missingGross.title \(summary.income.missingGrossCount) \(net)")
+                    .font(.appBodyMedium)
+            } icon: {
+                Image(systemName: "exclamationmark.triangle.fill")
+            }
+            .foregroundStyle(Color.forestWarning)
+            Text("tax.missingGross.body")
+                .font(.appCaption)
+                .foregroundStyle(Color.forestTextSecondary)
+            Toggle(isOn: Binding(
+                get: { summary.allowNetFallback },
+                set: { allow in
+                    _ = appState.updateTaxSettings { current in
+                        var next = current
+                        next.allowNetFallback = allow
+                        return next
+                    }
+                }
+            )) {
+                Text("tax.missingGross.toggle").font(.appBody)
+            }
+            .tint(Color.brandGold)
+            .frame(minHeight: 44)
+            if !summary.allowNetFallback {
+                Text("tax.missingGross.excluded")
+                    .font(.appCaption)
+                    .foregroundStyle(Color.forestTextSecondary)
+            }
+        }
+    }
+
+    private func w2Card(_ summary: TaxYearSummary) -> some View {
+        SoftCard {
+            Text("tax.w2.note").font(.appBody)
+            Text("tax.w2.gross \(money(summary.income.paychecksGrossCents))").font(.appHeadline)
+            Text("tax.w2.net \(money(summary.income.paychecksNetCents))").font(.appBody)
+            Text("tax.w2.oop \(money(summary.deductions.otherExpensesCents))").font(.appBody)
+            Text("tax.w2.oopHint")
+                .font(.appCaption)
+                .foregroundStyle(Color.forestTextSecondary)
+        }
+    }
+
+    @ViewBuilder
+    private func estimateCards(_ summary: TaxYearSummary) -> some View {
+        let result = summary.result
+        SoftCard {
+            Text("tax.income").font(.appHeadline)
+            Text(money(summary.income.incomeCents))
+                .font(.appTitle)
+                .foregroundStyle(Color.forestPrimary)
+            Group {
+                if summary.driverType == .ownerOperatorAuthority {
+                    let gross = money(summary.income.loadGrossCents)
+                    let penalties = money(summary.income.loadPenaltiesCents)
+                    Text("tax.income.loads \(gross) \(penalties)")
+                } else {
+                    Text("tax.income.paychecks \(summary.income.paycheckCount)")
+                }
+            }
+            .font(.appCaption)
+            .foregroundStyle(Color.forestTextSecondary)
+            if summary.driverType != .ownerOperatorAuthority {
+                YearShiftNote(shifts: summary.yearShifts, year: summary.year)
+            }
+        }
+        SoftCard {
+            Text("tax.deductions").font(.appHeadline)
+            Text("tax.diesel \(money(summary.deductions.fuelCents))")
+            Text("tax.maintenance \(money(summary.deductions.maintenanceCents))")
+            Text("tax.expenses \(money(summary.deductions.otherExpensesCents))")
+            Text("tax.perDiem \(summary.perDiem.days) \(money(summary.perDiem.deductibleCents))")
+            Text("tax.totalDeductions \(money(summary.deductions.totalCents + summary.perDiem.deductibleCents))")
+                .font(.appCaptionMedium)
+            Button {
+                isEditingPerDiem = true
+            } label: {
+                Label("tax.perDiem.edit", systemImage: "calendar")
+                    .font(.appBodyMedium)
+                    .foregroundStyle(Color.brandGold)
+                    .frame(minHeight: 44)
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("taxEditPerDiem")
+        }
+        .font(.appBody)
+        SoftCard {
+            LabeledContent("tax.profit") { Text(money(result.scheduleCProfitCents)) }
+            LabeledContent("tax.halfSe") { Text("-" + money(result.halfSeDeductionCents)) }
+            let filing = TaxProfileText.filing(summary.filingStatus)
+            let tableYear = String(result.tableYear)
+            LabeledContent("tax.standardDeduction \(filing) \(tableYear)") {
+                Text("-" + money(result.standardDeductionCents))
+            }
+            LabeledContent("tax.taxable") { Text(money(result.taxableIncomeCents)) }
+                .font(.appHeadline)
+        }
+        .font(.appBody)
+        SoftCard {
+            LabeledContent("tax.se") { Text(money(result.seTaxCents)) }
+            LabeledContent("tax.federal") { Text(money(result.federalIncomeTaxCents)) }
+            LabeledContent("tax.owed") { Text(money(result.totalEstimatedTaxCents)) }
+                .font(.appHeadline)
+                .foregroundStyle(Color.brandGold)
+        }
+        .font(.appBody)
+    }
+
     private var yearSelector: some View {
         HStack {
-            Button { shiftYear(-1) } label: { Image(systemName: "chevron.left") }
+            Button { shiftYear(-1) } label: { Image(systemName: "chevron.left").minimumHitTarget() }
             Spacer()
             Text(String(year)).font(.appHeadline)
             Spacer()
-            Button { shiftYear(1) } label: { Image(systemName: "chevron.right") }
+            Button { shiftYear(1) } label: { Image(systemName: "chevron.right").minimumHitTarget() }
                 .disabled(year >= calendar.component(.year, from: Date()))
         }
         .foregroundStyle(Color.forestText)
     }
 
-    private var calendarCard: some View {
+    /// Per-diem calendar in a sheet (Android `PerDiemCalendarSheet`): tap a day to add or remove it.
+    private var perDiemSheet: some View {
+        NavigationStack {
+            ScrollView {
+                calendarCard(self.summary)
+                    .padding(Spacing.standard)
+            }
+            .forestBackground()
+            .navigationTitle("tax.calendar.title")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("tax.profile.done") { isEditingPerDiem = false }
+                }
+            }
+        }
+        .presentationDetents([.large])
+        .presentationDragIndicator(.visible)
+    }
+
+    private func setQuarterlyMode(_ mode: QuarterlyMode) {
+        _ = appState.updateTaxSettings { current in
+            var next = current
+            next.quarterlyMode = mode
+            return next
+        }
+    }
+
+    private func recordPayment(quarter: Int, amountCents: Int64, paidDate: FinanceDate, note: String) {
+        do {
+            try appState.financeRepository().recordTaxPayment(
+                taxYear: year, quarter: quarter, amountCents: amountCents, paidDate: paidDate, note: note
+            )
+        } catch {
+            exportMessage = error.localizedDescription
+        }
+    }
+
+    private func deletePayment(_ id: String) {
+        do {
+            try appState.financeRepository().deleteTaxPayment(id: id)
+        } catch {
+            exportMessage = error.localizedDescription
+        }
+    }
+
+    private func calendarCard(_ summary: TaxYearSummary) -> some View {
         SoftCard {
             Text("tax.calendar.title").font(.appHeadline)
-            Text("tax.calendar.subtitle \(effectiveDates.count) \(Int(PerDiemCalculator.dailyRate))")
+            Text("tax.calendar.days \(summary.perDiem.days) \(money(summary.perDiem.deductibleCents))")
                 .font(.appCaption)
                 .foregroundStyle(Color.forestTextSecondary)
             Text("tax.calendar.hint")
@@ -245,7 +396,7 @@ struct TaxTrackerView: View {
                     if day == 0 {
                         Color.clear.frame(height: 32)
                     } else {
-                        dayButton(day)
+                        dayButton(day, summary: summary)
                     }
                 }
             }
@@ -276,12 +427,12 @@ struct TaxTrackerView: View {
         return DateUtils.string(date, template: "MMMM y", locale: AppLocale.locale, calendar: calendar)
     }
 
-    private func dayButton(_ day: Int) -> some View {
+    private func dayButton(_ day: Int, summary: TaxYearSummary) -> some View {
         let iso = String(format: "%04d-%02d-%02d", year, month, day)
-        let on = effectiveDates.contains(iso)
+        let on = summary.perDiemDates.contains(iso)
         let future = isFuture(day)
         return Button {
-            toggle(iso)
+            toggle(iso, summary: summary)
         } label: {
             Text("\(day)")
                 .font(.appCaptionMedium)
@@ -346,13 +497,13 @@ struct TaxTrackerView: View {
         }
     }
 
-    private func toggle(_ iso: String) {
+    private func toggle(_ iso: String, summary: TaxYearSummary) {
         guard iso.count == 10, let day = Int(iso.suffix(2)), !isFuture(day) else { return }
         do {
             try appState.financeRepository().togglePerDiem(
                 isoDate: iso,
-                autoDates: autoDates,
-                effectiveDates: effectiveDates
+                autoDates: summary.autoPerDiemDates,
+                effectiveDates: summary.perDiemDates
             )
         } catch {
             exportMessage = error.localizedDescription
@@ -522,6 +673,7 @@ struct TaxTrackerView: View {
     }
 
     private func workbookInput() -> AccountantWorkbookInput {
+        let summary = self.summary
         let prefix = String(format: "%04d-", year)
         let maintenance = appState.catalog.maintenanceArchive
             .filter { $0.serviceDate.hasPrefix(prefix) }
@@ -538,11 +690,36 @@ struct TaxTrackerView: View {
             year: year,
             loads: loadsThisYear.map(workbookLoad),
             diesel: dieselThisYear.map(workbookDiesel),
-            perDiemDates: effectiveDates,
+            perDiemDates: summary.perDiemDates,
             maintenance: maintenance,
             expenses: expensesThisYearRows,
-            grossIncome: estimate.grossIncome
+            grossIncome: Double(summary.income.incomeCents) / 100,
+            paychecks: AccountantWorkbookPaycheck.rows(records.paychecks, year: year),
+            manualPerDiemDates: summary.manualPerDiemDates.intersection(summary.perDiemDates),
+            payments: summary.payments.map {
+                AccountantWorkbookPayment(
+                    quarter: $0.quarter, paidDate: $0.paidDate, amountCents: $0.amountCents, note: $0.confirmationNote
+                )
+            },
+            estimatedTaxCents: summary.summaryOnly ? nil : summary.result.totalEstimatedTaxCents,
+            reconciliationNote: reconciliationNote(summary.yearShifts)
         )
+    }
+
+    /// Same lines as the note under Income, joined for the Summary sheet (Android `reconciliationNote`).
+    private func reconciliationNote(_ shifts: YearShifts) -> String? {
+        guard !shifts.isEmpty else { return nil }
+        let shown = String(year)
+        var parts: [String] = []
+        if shifts.movedOutCount > 0 {
+            let amount = money(shifts.movedOutCents)
+            parts.append(String(localized: "tax.shift.out \(shifts.movedOutCount) \(amount) \(shown)"))
+        }
+        if shifts.movedInCount > 0 {
+            let amount = money(shifts.movedInCents)
+            parts.append(String(localized: "tax.shift.in \(shifts.movedInCount) \(amount) \(shown)"))
+        }
+        return parts.joined(separator: "\n")
     }
 
     private func workbookLoad(_ load: Load) -> AccountantWorkbookLoad {

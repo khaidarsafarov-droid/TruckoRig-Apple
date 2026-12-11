@@ -51,6 +51,12 @@ final class AppSettings {
         self.smartNotificationLastRun = lastRun > 0 ? Date(timeIntervalSince1970: lastRun) : nil
         self.missingNotifiedWeek = Self.read(defaults, scope, .missingNotifiedWeek, default: "")
         self.paycheckOffDutyWeeks = Self.read(defaults, scope, .paycheckOffDutyWeeks, default: [String]())
+        self.rateMapPrefs = RateMapPrefs(
+            direction: RateMapDirection(key: Self.read(defaults, scope, .rateMapDirection, default: "")),
+            period: RateMapPeriod(key: Self.read(defaults, scope, .rateMapPeriod, default: "")),
+            milesBasis: RateMapMilesBasis(key: Self.read(defaults, scope, .rateMapMilesBasis, default: "")),
+            selectedState: Self.read(defaults, scope, .rateMapSelectedState, default: "")
+        )
         self.odometerCalibration = Self.readCalibration(defaults, scope)
         self.onboardingComplete = Self.read(defaults, scope, .onboardingComplete, default: false)
         self.appLockEnabled = Self.read(defaults, scope, .appLockEnabled, default: false)
@@ -125,6 +131,34 @@ final class AppSettings {
     /// Week-start days (`yyyy-MM-dd`) marked "Off duty" on the paycheck screen. Sorted, unique.
     var paycheckOffDutyWeeks: [String] {
         didSet { write(.paycheckOffDutyWeeks, paycheckOffDutyWeeks) }
+    }
+    /// Rate map choices (per account; backup `rateMapPrefs`).
+    var rateMapPrefs: RateMapPrefs {
+        didSet {
+            write(.rateMapDirection, rateMapPrefs.direction.key)
+            write(.rateMapPeriod, rateMapPrefs.period.key)
+            write(.rateMapMilesBasis, rateMapPrefs.milesBasis.key)
+            write(.rateMapSelectedState, rateMapPrefs.selectedState ?? "")
+        }
+    }
+    /// Tax profile saved by the stage-1 build (UserDefaults), before it moved to the `tax_profile`
+    /// table. `nil` when nothing was ever saved here.
+    var legacyTaxSettings: TaxSettings? {
+        let type = Self.read(defaults, scope, .taxDriverType, default: "")
+        let status = Self.read(defaults, scope, .taxFilingStatus, default: "")
+        let allow = defaults.object(forKey: Self.storageKey(scope, .taxAllowNetFallback)) as? Bool
+        if type.isEmpty && status.isEmpty && allow == nil { return nil }
+        return TaxSettings(
+            driverType: DriverType(key: type),
+            filingStatus: FilingStatus(key: status),
+            allowNetFallback: allow
+        )
+    }
+
+    func clearLegacyTaxSettings() {
+        for key in [Key.taxDriverType, .taxFilingStatus, .taxAllowNetFallback] {
+            defaults.removeObject(forKey: Self.storageKey(scope, key))
+        }
     }
     /// ТО "Update odometer": the truck's real reading and when it was typed.
     var odometerCalibration: OdometerCalibration? {
@@ -220,6 +254,8 @@ final class AppSettings {
         smartNotificationLastRun = nil
         missingNotifiedWeek = ""
         paycheckOffDutyWeeks = []
+        rateMapPrefs = RateMapPrefs()
+        clearLegacyTaxSettings()
         odometerCalibration = nil
         onboardingComplete = false
     }
@@ -246,6 +282,13 @@ final class AppSettings {
         case smartNotificationLastRun
         case missingNotifiedWeek
         case paycheckOffDutyWeeks = "paycheck_off_duty_weeks"
+        case taxDriverType = "tax_driver_type"
+        case taxFilingStatus = "tax_filing_status"
+        case taxAllowNetFallback = "tax_allow_net_fallback"
+        case rateMapDirection = "rate_map_direction"
+        case rateMapPeriod = "rate_map_period"
+        case rateMapMilesBasis = "rate_map_miles_basis"
+        case rateMapSelectedState = "rate_map_selected_state"
         case odometerCalibrationValue = "odometer_calibration_value"
         case odometerCalibrationAt = "odometer_calibration_at"
         case onboardingComplete

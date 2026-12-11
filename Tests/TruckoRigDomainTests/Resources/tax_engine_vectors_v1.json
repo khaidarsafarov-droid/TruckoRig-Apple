@@ -1,0 +1,2559 @@
+{
+  "schema": "tax_engine_vectors_v1",
+  "version": 1,
+  "notes": [
+    "All money is integer cents (Int64). Tolerance 0 cents.",
+    "roundHalfUp(a*num/den) = (a*num + den/2) / den in integer math, a >= 0.",
+    "profit = max(0, income - fuel - maint - other - perDiem); seEarnings = roundHalfUp(profit*9235/10000).",
+    "If seEarnings < 40000 cents every SE line is 0. oasdi = roundHalfUp(min(se, wageBase)*1240/10000); medicare = roundHalfUp(se*290/10000).",
+    "halfSe = roundHalfUp((oasdi+medicare)/2); addl = roundHalfUp(max(0, se - threshold)*90/10000); seTax = oasdi + medicare + addl.",
+    "taxable = max(0, profit - halfSe - stdDed); federal = roundHalfUp(sum(portion_cents * rateBp) / 10000) - one rounding for all brackets.",
+    "total = seTax + federal. Years before 2024 use 2024, after 2026 use 2026 (usesLatestTable = year > 2026). company_w2 -> summaryOnly, all tax lines 0.",
+    "Per diem: full rate 6900 cents before 2024-10-01, 8000 from that day; deductible = rate*4/5 (5520 / 6400).",
+    "perDiemDays: sort intervals by start; skip start > today; own end = start if end < start; finish = next start if start < next < own end; days start..min(finish, today, Dec 31), from max(start, Jan 1).",
+    "Due dates: Apr 15, Jun 15, Sep 15, Jan 15 (Y+1); move past Sat/Sun, MLK Day (3rd Mon Jan), Labor Day (1st Mon Sep), Apr 16 and Jun 19 observed (Sat->Fri, Sun->Mon). nextDue: first due date >= today across tax years today.year-1 and today.year; daysUntil in calendar days.",
+    "income: paychecks by taxDate year: depositDate ?? settlementDate ?? weekEndDate (cash basis). gross null or 0 = missing. authority = loads by businessDate (delivery else load date): gross - penalties.",
+    "quarterlyPlan: target = ytdTax (actual_ytd) or roundHalfUp(priorYearTax*(highAgi?110:100)/100) (safe_harbor; null prior = 0 + missingPriorYear). notRequired = target < 100000. cum(q) = roundHalfUp(target*q/4); installment = cum(q)-cum(q-1); payments of other tax years ignored; owed(q) = max(0, cum(q) - sum(paid for quarters <= q)), 0 when notRequired.",
+    "status: NOT_REQUIRED if notRequired; PAID if owed == 0; PAST_DUE if dueDate < today; DUE for the first quarter whose dueDate >= today; else UPCOMING.",
+    "yearShifts: movedOut = weekEndDate in year but taxDate not; movedIn = the reverse; cents use gross when > 0 else net."
+  ],
+  "tables": [
+    {
+      "year": 2024,
+      "filingStatus": "single",
+      "standardDeductionCents": 1460000,
+      "oasdiWageBaseCents": 16860000,
+      "addlMedicareThresholdCents": 20000000,
+      "brackets": [
+        {
+          "upToCents": 1160000,
+          "rateBp": 1000
+        },
+        {
+          "upToCents": 4715000,
+          "rateBp": 1200
+        },
+        {
+          "upToCents": 10052500,
+          "rateBp": 2200
+        },
+        {
+          "upToCents": 19195000,
+          "rateBp": 2400
+        },
+        {
+          "upToCents": 24372500,
+          "rateBp": 3200
+        },
+        {
+          "upToCents": 60935000,
+          "rateBp": 3500
+        },
+        {
+          "upToCents": null,
+          "rateBp": 3700
+        }
+      ]
+    },
+    {
+      "year": 2024,
+      "filingStatus": "married_joint",
+      "standardDeductionCents": 2920000,
+      "oasdiWageBaseCents": 16860000,
+      "addlMedicareThresholdCents": 25000000,
+      "brackets": [
+        {
+          "upToCents": 2320000,
+          "rateBp": 1000
+        },
+        {
+          "upToCents": 9430000,
+          "rateBp": 1200
+        },
+        {
+          "upToCents": 20105000,
+          "rateBp": 2200
+        },
+        {
+          "upToCents": 38390000,
+          "rateBp": 2400
+        },
+        {
+          "upToCents": 48745000,
+          "rateBp": 3200
+        },
+        {
+          "upToCents": 73120000,
+          "rateBp": 3500
+        },
+        {
+          "upToCents": null,
+          "rateBp": 3700
+        }
+      ]
+    },
+    {
+      "year": 2024,
+      "filingStatus": "head_of_household",
+      "standardDeductionCents": 2190000,
+      "oasdiWageBaseCents": 16860000,
+      "addlMedicareThresholdCents": 20000000,
+      "brackets": [
+        {
+          "upToCents": 1655000,
+          "rateBp": 1000
+        },
+        {
+          "upToCents": 6310000,
+          "rateBp": 1200
+        },
+        {
+          "upToCents": 10050000,
+          "rateBp": 2200
+        },
+        {
+          "upToCents": 19195000,
+          "rateBp": 2400
+        },
+        {
+          "upToCents": 24370000,
+          "rateBp": 3200
+        },
+        {
+          "upToCents": 60935000,
+          "rateBp": 3500
+        },
+        {
+          "upToCents": null,
+          "rateBp": 3700
+        }
+      ]
+    },
+    {
+      "year": 2025,
+      "filingStatus": "single",
+      "standardDeductionCents": 1575000,
+      "oasdiWageBaseCents": 17610000,
+      "addlMedicareThresholdCents": 20000000,
+      "brackets": [
+        {
+          "upToCents": 1192500,
+          "rateBp": 1000
+        },
+        {
+          "upToCents": 4847500,
+          "rateBp": 1200
+        },
+        {
+          "upToCents": 10335000,
+          "rateBp": 2200
+        },
+        {
+          "upToCents": 19730000,
+          "rateBp": 2400
+        },
+        {
+          "upToCents": 25052500,
+          "rateBp": 3200
+        },
+        {
+          "upToCents": 62635000,
+          "rateBp": 3500
+        },
+        {
+          "upToCents": null,
+          "rateBp": 3700
+        }
+      ]
+    },
+    {
+      "year": 2025,
+      "filingStatus": "married_joint",
+      "standardDeductionCents": 3150000,
+      "oasdiWageBaseCents": 17610000,
+      "addlMedicareThresholdCents": 25000000,
+      "brackets": [
+        {
+          "upToCents": 2385000,
+          "rateBp": 1000
+        },
+        {
+          "upToCents": 9695000,
+          "rateBp": 1200
+        },
+        {
+          "upToCents": 20670000,
+          "rateBp": 2200
+        },
+        {
+          "upToCents": 39460000,
+          "rateBp": 2400
+        },
+        {
+          "upToCents": 50105000,
+          "rateBp": 3200
+        },
+        {
+          "upToCents": 75160000,
+          "rateBp": 3500
+        },
+        {
+          "upToCents": null,
+          "rateBp": 3700
+        }
+      ]
+    },
+    {
+      "year": 2025,
+      "filingStatus": "head_of_household",
+      "standardDeductionCents": 2362500,
+      "oasdiWageBaseCents": 17610000,
+      "addlMedicareThresholdCents": 20000000,
+      "brackets": [
+        {
+          "upToCents": 1700000,
+          "rateBp": 1000
+        },
+        {
+          "upToCents": 6485000,
+          "rateBp": 1200
+        },
+        {
+          "upToCents": 10335000,
+          "rateBp": 2200
+        },
+        {
+          "upToCents": 19730000,
+          "rateBp": 2400
+        },
+        {
+          "upToCents": 25050000,
+          "rateBp": 3200
+        },
+        {
+          "upToCents": 62635000,
+          "rateBp": 3500
+        },
+        {
+          "upToCents": null,
+          "rateBp": 3700
+        }
+      ]
+    },
+    {
+      "year": 2026,
+      "filingStatus": "single",
+      "standardDeductionCents": 1610000,
+      "oasdiWageBaseCents": 18450000,
+      "addlMedicareThresholdCents": 20000000,
+      "brackets": [
+        {
+          "upToCents": 1240000,
+          "rateBp": 1000
+        },
+        {
+          "upToCents": 5040000,
+          "rateBp": 1200
+        },
+        {
+          "upToCents": 10570000,
+          "rateBp": 2200
+        },
+        {
+          "upToCents": 20177500,
+          "rateBp": 2400
+        },
+        {
+          "upToCents": 25622500,
+          "rateBp": 3200
+        },
+        {
+          "upToCents": 64060000,
+          "rateBp": 3500
+        },
+        {
+          "upToCents": null,
+          "rateBp": 3700
+        }
+      ]
+    },
+    {
+      "year": 2026,
+      "filingStatus": "married_joint",
+      "standardDeductionCents": 3220000,
+      "oasdiWageBaseCents": 18450000,
+      "addlMedicareThresholdCents": 25000000,
+      "brackets": [
+        {
+          "upToCents": 2480000,
+          "rateBp": 1000
+        },
+        {
+          "upToCents": 10080000,
+          "rateBp": 1200
+        },
+        {
+          "upToCents": 21140000,
+          "rateBp": 2200
+        },
+        {
+          "upToCents": 40355000,
+          "rateBp": 2400
+        },
+        {
+          "upToCents": 51245000,
+          "rateBp": 3200
+        },
+        {
+          "upToCents": 76870000,
+          "rateBp": 3500
+        },
+        {
+          "upToCents": null,
+          "rateBp": 3700
+        }
+      ]
+    },
+    {
+      "year": 2026,
+      "filingStatus": "head_of_household",
+      "standardDeductionCents": 2415000,
+      "oasdiWageBaseCents": 18450000,
+      "addlMedicareThresholdCents": 20000000,
+      "brackets": [
+        {
+          "upToCents": 1770000,
+          "rateBp": 1000
+        },
+        {
+          "upToCents": 6745000,
+          "rateBp": 1200
+        },
+        {
+          "upToCents": 10570000,
+          "rateBp": 2200
+        },
+        {
+          "upToCents": 20175000,
+          "rateBp": 2400
+        },
+        {
+          "upToCents": 25620000,
+          "rateBp": 3200
+        },
+        {
+          "upToCents": 64060000,
+          "rateBp": 3500
+        },
+        {
+          "upToCents": null,
+          "rateBp": 3700
+        }
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "id": "typical_2026_single",
+      "op": "estimate",
+      "input": {
+        "year": 2026,
+        "income": 10000000,
+        "fuel": 1500000,
+        "maint": 300000,
+        "other": 200000,
+        "perDiem": 1000000
+      },
+      "expect": {
+        "tableYear": 2026,
+        "usesLatestTable": false,
+        "summaryOnly": false,
+        "deductionsCents": 2000000,
+        "scheduleCProfitCents": 7000000,
+        "seEarningsCents": 6464500,
+        "oasdiCents": 801598,
+        "medicareCents": 187471,
+        "addlMedicareCents": 0,
+        "seTaxCents": 989069,
+        "halfSeDeductionCents": 494535,
+        "standardDeductionCents": 1610000,
+        "taxableIncomeCents": 4895465,
+        "federalIncomeTaxCents": 562656,
+        "totalEstimatedTaxCents": 1551725
+      },
+      "note": "Worked example: profit 70,000.00"
+    },
+    {
+      "id": "zero_income_2026",
+      "op": "estimate",
+      "input": {
+        "year": 2026,
+        "income": 0
+      },
+      "expect": {
+        "tableYear": 2026,
+        "usesLatestTable": false,
+        "summaryOnly": false,
+        "deductionsCents": 0,
+        "scheduleCProfitCents": 0,
+        "seEarningsCents": 0,
+        "oasdiCents": 0,
+        "medicareCents": 0,
+        "addlMedicareCents": 0,
+        "seTaxCents": 0,
+        "halfSeDeductionCents": 0,
+        "standardDeductionCents": 1610000,
+        "taxableIncomeCents": 0,
+        "federalIncomeTaxCents": 0,
+        "totalEstimatedTaxCents": 0
+      }
+    },
+    {
+      "id": "expenses_exceed_income",
+      "op": "estimate",
+      "input": {
+        "year": 2026,
+        "income": 2000000,
+        "fuel": 3000000
+      },
+      "expect": {
+        "tableYear": 2026,
+        "usesLatestTable": false,
+        "summaryOnly": false,
+        "deductionsCents": 3000000,
+        "scheduleCProfitCents": 0,
+        "seEarningsCents": 0,
+        "oasdiCents": 0,
+        "medicareCents": 0,
+        "addlMedicareCents": 0,
+        "seTaxCents": 0,
+        "halfSeDeductionCents": 0,
+        "standardDeductionCents": 1610000,
+        "taxableIncomeCents": 0,
+        "federalIncomeTaxCents": 0,
+        "totalEstimatedTaxCents": 0
+      }
+    },
+    {
+      "id": "se_threshold_below_400",
+      "op": "estimate",
+      "input": {
+        "year": 2026,
+        "income": 43312
+      },
+      "expect": {
+        "tableYear": 2026,
+        "usesLatestTable": false,
+        "summaryOnly": false,
+        "deductionsCents": 0,
+        "scheduleCProfitCents": 43312,
+        "seEarningsCents": 39999,
+        "oasdiCents": 0,
+        "medicareCents": 0,
+        "addlMedicareCents": 0,
+        "seTaxCents": 0,
+        "halfSeDeductionCents": 0,
+        "standardDeductionCents": 1610000,
+        "taxableIncomeCents": 0,
+        "federalIncomeTaxCents": 0,
+        "totalEstimatedTaxCents": 0
+      },
+      "note": "profit 433.12 -> SE earnings 399.99 -> no SE tax"
+    },
+    {
+      "id": "se_threshold_exact_400",
+      "op": "estimate",
+      "input": {
+        "year": 2026,
+        "income": 43313
+      },
+      "expect": {
+        "tableYear": 2026,
+        "usesLatestTable": false,
+        "summaryOnly": false,
+        "deductionsCents": 0,
+        "scheduleCProfitCents": 43313,
+        "seEarningsCents": 40000,
+        "oasdiCents": 4960,
+        "medicareCents": 1160,
+        "addlMedicareCents": 0,
+        "seTaxCents": 6120,
+        "halfSeDeductionCents": 3060,
+        "standardDeductionCents": 1610000,
+        "taxableIncomeCents": 0,
+        "federalIncomeTaxCents": 0,
+        "totalEstimatedTaxCents": 6120
+      },
+      "note": "SE earnings 400.00 -> SE tax applies"
+    },
+    {
+      "id": "half_up_odd_cent",
+      "op": "estimate",
+      "input": {
+        "year": 2026,
+        "income": 7000001
+      },
+      "expect": {
+        "tableYear": 2026,
+        "usesLatestTable": false,
+        "summaryOnly": false,
+        "deductionsCents": 0,
+        "scheduleCProfitCents": 7000001,
+        "seEarningsCents": 6464501,
+        "oasdiCents": 801598,
+        "medicareCents": 187471,
+        "addlMedicareCents": 0,
+        "seTaxCents": 989069,
+        "halfSeDeductionCents": 494535,
+        "standardDeductionCents": 1610000,
+        "taxableIncomeCents": 4895466,
+        "federalIncomeTaxCents": 562656,
+        "totalEstimatedTaxCents": 1551725
+      }
+    },
+    {
+      "id": "bracket_edge_single_2026_50400",
+      "op": "estimate",
+      "input": {
+        "year": 2026,
+        "income": 6650000
+      },
+      "expect": {
+        "tableYear": 2026,
+        "usesLatestTable": false,
+        "summaryOnly": false,
+        "deductionsCents": 0,
+        "scheduleCProfitCents": 6650000,
+        "seEarningsCents": 6141275,
+        "oasdiCents": 761518,
+        "medicareCents": 178097,
+        "addlMedicareCents": 0,
+        "seTaxCents": 939615,
+        "halfSeDeductionCents": 469808,
+        "standardDeductionCents": 1610000,
+        "taxableIncomeCents": 4570192,
+        "federalIncomeTaxCents": 523623,
+        "totalEstimatedTaxCents": 1463238
+      },
+      "note": "forces taxable near 50,400"
+    },
+    {
+      "id": "oasdi_cap_2026",
+      "op": "estimate",
+      "input": {
+        "year": 2026,
+        "income": 30000000
+      },
+      "expect": {
+        "tableYear": 2026,
+        "usesLatestTable": false,
+        "summaryOnly": false,
+        "deductionsCents": 0,
+        "scheduleCProfitCents": 30000000,
+        "seEarningsCents": 27705000,
+        "oasdiCents": 2287800,
+        "medicareCents": 803445,
+        "addlMedicareCents": 69345,
+        "seTaxCents": 3160590,
+        "halfSeDeductionCents": 1545623,
+        "standardDeductionCents": 1610000,
+        "taxableIncomeCents": 26844377,
+        "federalIncomeTaxCents": 6272457,
+        "totalEstimatedTaxCents": 9433047
+      }
+    },
+    {
+      "id": "addl_medicare_single_2026",
+      "op": "estimate",
+      "input": {
+        "year": 2026,
+        "income": 26000000
+      },
+      "expect": {
+        "tableYear": 2026,
+        "usesLatestTable": false,
+        "summaryOnly": false,
+        "deductionsCents": 0,
+        "scheduleCProfitCents": 26000000,
+        "seEarningsCents": 24011000,
+        "oasdiCents": 2287800,
+        "medicareCents": 696319,
+        "addlMedicareCents": 36099,
+        "seTaxCents": 3020218,
+        "halfSeDeductionCents": 1492060,
+        "standardDeductionCents": 1610000,
+        "taxableIncomeCents": 22897940,
+        "federalIncomeTaxCents": 4972941,
+        "totalEstimatedTaxCents": 7993159
+      }
+    },
+    {
+      "id": "addl_medicare_mfj_2026",
+      "op": "estimate",
+      "input": {
+        "year": 2026,
+        "status": "married_joint",
+        "income": 30000000
+      },
+      "expect": {
+        "tableYear": 2026,
+        "usesLatestTable": false,
+        "summaryOnly": false,
+        "deductionsCents": 0,
+        "scheduleCProfitCents": 30000000,
+        "seEarningsCents": 27705000,
+        "oasdiCents": 2287800,
+        "medicareCents": 803445,
+        "addlMedicareCents": 24345,
+        "seTaxCents": 3115590,
+        "halfSeDeductionCents": 1545623,
+        "standardDeductionCents": 3220000,
+        "taxableIncomeCents": 25234377,
+        "federalIncomeTaxCents": 4575850,
+        "totalEstimatedTaxCents": 7691440
+      }
+    },
+    {
+      "id": "hoh_2026",
+      "op": "estimate",
+      "input": {
+        "year": 2026,
+        "status": "head_of_household",
+        "income": 12000000,
+        "fuel": 2500000,
+        "perDiem": 1500000
+      },
+      "expect": {
+        "tableYear": 2026,
+        "usesLatestTable": false,
+        "summaryOnly": false,
+        "deductionsCents": 2500000,
+        "scheduleCProfitCents": 8000000,
+        "seEarningsCents": 7388000,
+        "oasdiCents": 916112,
+        "medicareCents": 214252,
+        "addlMedicareCents": 0,
+        "seTaxCents": 1130364,
+        "halfSeDeductionCents": 565182,
+        "standardDeductionCents": 2415000,
+        "taxableIncomeCents": 5019818,
+        "federalIncomeTaxCents": 566978,
+        "totalEstimatedTaxCents": 1697342
+      }
+    },
+    {
+      "id": "mfj_2025",
+      "op": "estimate",
+      "input": {
+        "year": 2025,
+        "status": "married_joint",
+        "income": 15000000,
+        "fuel": 3000000,
+        "maint": 500000
+      },
+      "expect": {
+        "tableYear": 2025,
+        "usesLatestTable": false,
+        "summaryOnly": false,
+        "deductionsCents": 3500000,
+        "scheduleCProfitCents": 11500000,
+        "seEarningsCents": 10620250,
+        "oasdiCents": 1316911,
+        "medicareCents": 307987,
+        "addlMedicareCents": 0,
+        "seTaxCents": 1624898,
+        "halfSeDeductionCents": 812449,
+        "standardDeductionCents": 3150000,
+        "taxableIncomeCents": 7537551,
+        "federalIncomeTaxCents": 856806,
+        "totalEstimatedTaxCents": 2481704
+      }
+    },
+    {
+      "id": "single_2025",
+      "op": "estimate",
+      "input": {
+        "year": 2025,
+        "income": 9000000,
+        "fuel": 2000000,
+        "perDiem": 800000
+      },
+      "expect": {
+        "tableYear": 2025,
+        "usesLatestTable": false,
+        "summaryOnly": false,
+        "deductionsCents": 2000000,
+        "scheduleCProfitCents": 6200000,
+        "seEarningsCents": 5725700,
+        "oasdiCents": 709987,
+        "medicareCents": 166045,
+        "addlMedicareCents": 0,
+        "seTaxCents": 876032,
+        "halfSeDeductionCents": 438016,
+        "standardDeductionCents": 1575000,
+        "taxableIncomeCents": 4186984,
+        "federalIncomeTaxCents": 478588,
+        "totalEstimatedTaxCents": 1354620
+      }
+    },
+    {
+      "id": "single_2024",
+      "op": "estimate",
+      "input": {
+        "year": 2024,
+        "income": 8500000,
+        "fuel": 1800000,
+        "perDiem": 900000
+      },
+      "expect": {
+        "tableYear": 2024,
+        "usesLatestTable": false,
+        "summaryOnly": false,
+        "deductionsCents": 1800000,
+        "scheduleCProfitCents": 5800000,
+        "seEarningsCents": 5356300,
+        "oasdiCents": 664181,
+        "medicareCents": 155333,
+        "addlMedicareCents": 0,
+        "seTaxCents": 819514,
+        "halfSeDeductionCents": 409757,
+        "standardDeductionCents": 1460000,
+        "taxableIncomeCents": 3930243,
+        "federalIncomeTaxCents": 448429,
+        "totalEstimatedTaxCents": 1267943
+      }
+    },
+    {
+      "id": "hoh_2024",
+      "op": "estimate",
+      "input": {
+        "year": 2024,
+        "status": "head_of_household",
+        "income": 7000000
+      },
+      "expect": {
+        "tableYear": 2024,
+        "usesLatestTable": false,
+        "summaryOnly": false,
+        "deductionsCents": 0,
+        "scheduleCProfitCents": 7000000,
+        "seEarningsCents": 6464500,
+        "oasdiCents": 801598,
+        "medicareCents": 187471,
+        "addlMedicareCents": 0,
+        "seTaxCents": 989069,
+        "halfSeDeductionCents": 494535,
+        "standardDeductionCents": 2190000,
+        "taxableIncomeCents": 4315465,
+        "federalIncomeTaxCents": 484756,
+        "totalEstimatedTaxCents": 1473825
+      }
+    },
+    {
+      "id": "year_2027_uses_2026",
+      "op": "estimate",
+      "input": {
+        "year": 2027,
+        "income": 10000000
+      },
+      "expect": {
+        "tableYear": 2026,
+        "usesLatestTable": true,
+        "summaryOnly": false,
+        "deductionsCents": 0,
+        "scheduleCProfitCents": 10000000,
+        "seEarningsCents": 9235000,
+        "oasdiCents": 1145140,
+        "medicareCents": 267815,
+        "addlMedicareCents": 0,
+        "seTaxCents": 1412955,
+        "halfSeDeductionCents": 706478,
+        "standardDeductionCents": 1610000,
+        "taxableIncomeCents": 7683522,
+        "federalIncomeTaxCents": 1161575,
+        "totalEstimatedTaxCents": 2574530
+      }
+    },
+    {
+      "id": "year_2023_uses_2024",
+      "op": "estimate",
+      "input": {
+        "year": 2023,
+        "income": 10000000
+      },
+      "expect": {
+        "tableYear": 2024,
+        "usesLatestTable": false,
+        "summaryOnly": false,
+        "deductionsCents": 0,
+        "scheduleCProfitCents": 10000000,
+        "seEarningsCents": 9235000,
+        "oasdiCents": 1145140,
+        "medicareCents": 267815,
+        "addlMedicareCents": 0,
+        "seTaxCents": 1412955,
+        "halfSeDeductionCents": 706478,
+        "standardDeductionCents": 1460000,
+        "taxableIncomeCents": 7833522,
+        "federalIncomeTaxCents": 1228675,
+        "totalEstimatedTaxCents": 2641630
+      }
+    },
+    {
+      "id": "top_bracket_single_2026",
+      "op": "estimate",
+      "input": {
+        "year": 2026,
+        "income": 100000000
+      },
+      "expect": {
+        "tableYear": 2026,
+        "usesLatestTable": false,
+        "summaryOnly": false,
+        "deductionsCents": 0,
+        "scheduleCProfitCents": 100000000,
+        "seEarningsCents": 92350000,
+        "oasdiCents": 2287800,
+        "medicareCents": 2678150,
+        "addlMedicareCents": 651150,
+        "seTaxCents": 5617100,
+        "halfSeDeductionCents": 2482975,
+        "standardDeductionCents": 1610000,
+        "taxableIncomeCents": 95907025,
+        "federalIncomeTaxCents": 31081324,
+        "totalEstimatedTaxCents": 36698424
+      }
+    },
+    {
+      "id": "authority_driver_same_math",
+      "op": "estimate",
+      "input": {
+        "year": 2026,
+        "driver": "owner_operator_authority",
+        "income": 18000000,
+        "fuel": 6000000,
+        "maint": 1200000,
+        "other": 400000,
+        "perDiem": 1500000
+      },
+      "expect": {
+        "tableYear": 2026,
+        "usesLatestTable": false,
+        "summaryOnly": false,
+        "deductionsCents": 7600000,
+        "scheduleCProfitCents": 8900000,
+        "seEarningsCents": 8219150,
+        "oasdiCents": 1019175,
+        "medicareCents": 238355,
+        "addlMedicareCents": 0,
+        "seTaxCents": 1257530,
+        "halfSeDeductionCents": 628765,
+        "standardDeductionCents": 1610000,
+        "taxableIncomeCents": 6661235,
+        "federalIncomeTaxCents": 936672,
+        "totalEstimatedTaxCents": 2194202
+      }
+    },
+    {
+      "id": "w2_summary_only",
+      "op": "estimate",
+      "input": {
+        "year": 2026,
+        "driver": "company_w2",
+        "income": 6500000
+      },
+      "expect": {
+        "tableYear": 2026,
+        "usesLatestTable": false,
+        "summaryOnly": true,
+        "deductionsCents": 0,
+        "scheduleCProfitCents": 0,
+        "seEarningsCents": 0,
+        "oasdiCents": 0,
+        "medicareCents": 0,
+        "addlMedicareCents": 0,
+        "seTaxCents": 0,
+        "halfSeDeductionCents": 0,
+        "standardDeductionCents": 1610000,
+        "taxableIncomeCents": 0,
+        "federalIncomeTaxCents": 0,
+        "totalEstimatedTaxCents": 0
+      }
+    },
+    {
+      "id": "irs_cum_2026_single_50400",
+      "op": "bracketTax",
+      "input": {
+        "year": 2026,
+        "status": "single",
+        "taxableCents": 5040000
+      },
+      "expect": {
+        "federalIncomeTaxCents": 580000
+      }
+    },
+    {
+      "id": "irs_cum_2026_single_105700",
+      "op": "bracketTax",
+      "input": {
+        "year": 2026,
+        "status": "single",
+        "taxableCents": 10570000
+      },
+      "expect": {
+        "federalIncomeTaxCents": 1796600
+      }
+    },
+    {
+      "id": "irs_cum_2026_single_640600",
+      "op": "bracketTax",
+      "input": {
+        "year": 2026,
+        "status": "single",
+        "taxableCents": 64060000
+      },
+      "expect": {
+        "federalIncomeTaxCents": 19297925
+      }
+    },
+    {
+      "id": "irs_cum_2025_single_48475",
+      "op": "bracketTax",
+      "input": {
+        "year": 2025,
+        "status": "single",
+        "taxableCents": 4847500
+      },
+      "expect": {
+        "federalIncomeTaxCents": 557850
+      }
+    },
+    {
+      "id": "irs_cum_2024_single_47150",
+      "op": "bracketTax",
+      "input": {
+        "year": 2024,
+        "status": "single",
+        "taxableCents": 4715000
+      },
+      "expect": {
+        "federalIncomeTaxCents": 542600
+      }
+    },
+    {
+      "id": "irs_cum_2026_mfj_100800",
+      "op": "bracketTax",
+      "input": {
+        "year": 2026,
+        "status": "married_joint",
+        "taxableCents": 10080000
+      },
+      "expect": {
+        "federalIncomeTaxCents": 1160000
+      }
+    },
+    {
+      "id": "irs_cum_2026_hoh_67450",
+      "op": "bracketTax",
+      "input": {
+        "year": 2026,
+        "status": "head_of_household",
+        "taxableCents": 6745000
+      },
+      "expect": {
+        "federalIncomeTaxCents": 774000
+      }
+    },
+    {
+      "id": "odd_cents_2026_single",
+      "op": "bracketTax",
+      "input": {
+        "year": 2026,
+        "status": "single",
+        "taxableCents": 1234567
+      },
+      "expect": {
+        "federalIncomeTaxCents": 123457
+      }
+    },
+    {
+      "id": "rate_69_before_oct_2024",
+      "op": "perDiemTotals",
+      "input": {
+        "dates": [
+          "2024-09-29",
+          "2024-09-30"
+        ]
+      },
+      "expect": {
+        "days": 2,
+        "fullCents": 13800,
+        "deductibleCents": 11040
+      }
+    },
+    {
+      "id": "rate_change_boundary",
+      "op": "perDiemTotals",
+      "input": {
+        "dates": [
+          "2024-09-30",
+          "2024-10-01",
+          "2024-10-02"
+        ]
+      },
+      "expect": {
+        "days": 3,
+        "fullCents": 22900,
+        "deductibleCents": 18320
+      }
+    },
+    {
+      "id": "rate_80_2026_dupes",
+      "op": "perDiemTotals",
+      "input": {
+        "dates": [
+          "2026-03-01",
+          "2026-03-01",
+          "2026-03-02"
+        ]
+      },
+      "expect": {
+        "days": 2,
+        "fullCents": 16000,
+        "deductibleCents": 12800
+      }
+    },
+    {
+      "id": "cross_year_load_dec_jan",
+      "op": "perDiemDays",
+      "input": {
+        "year": 2025,
+        "today": "2026-06-01",
+        "intervals": [
+          {
+            "start": "2025-12-29",
+            "end": "2026-01-03"
+          }
+        ]
+      },
+      "expect": {
+        "days": 3,
+        "dates": [
+          "2025-12-29",
+          "2025-12-30",
+          "2025-12-31"
+        ],
+        "deductibleCents": 19200
+      },
+      "note": "Only Dec 29-31 count for 2025"
+    },
+    {
+      "id": "cross_year_load_next_year",
+      "op": "perDiemDays",
+      "input": {
+        "year": 2026,
+        "today": "2026-06-01",
+        "intervals": [
+          {
+            "start": "2025-12-29",
+            "end": "2026-01-03"
+          }
+        ]
+      },
+      "expect": {
+        "days": 3,
+        "dates": [
+          "2026-01-01",
+          "2026-01-02",
+          "2026-01-03"
+        ],
+        "deductibleCents": 19200
+      }
+    },
+    {
+      "id": "next_pickup_cuts_overlap",
+      "op": "perDiemDays",
+      "input": {
+        "year": 2026,
+        "today": "2026-06-01",
+        "intervals": [
+          {
+            "start": "2026-02-01",
+            "end": "2026-02-10"
+          },
+          {
+            "start": "2026-02-05",
+            "end": "2026-02-07"
+          }
+        ]
+      },
+      "expect": {
+        "days": 7,
+        "dates": [
+          "2026-02-01",
+          "2026-02-02",
+          "2026-02-03",
+          "2026-02-04",
+          "2026-02-05",
+          "2026-02-06",
+          "2026-02-07"
+        ],
+        "deductibleCents": 44800
+      }
+    },
+    {
+      "id": "not_after_today",
+      "op": "perDiemDays",
+      "input": {
+        "year": 2026,
+        "today": "2026-03-03",
+        "intervals": [
+          {
+            "start": "2026-03-01",
+            "end": "2026-03-06"
+          }
+        ]
+      },
+      "expect": {
+        "days": 3,
+        "dates": [
+          "2026-03-01",
+          "2026-03-02",
+          "2026-03-03"
+        ],
+        "deductibleCents": 19200
+      }
+    },
+    {
+      "id": "future_load_ignored",
+      "op": "perDiemDays",
+      "input": {
+        "year": 2026,
+        "today": "2026-03-03",
+        "intervals": [
+          {
+            "start": "2026-04-01",
+            "end": "2026-04-03"
+          }
+        ]
+      },
+      "expect": {
+        "days": 0,
+        "dates": [],
+        "deductibleCents": 0
+      }
+    },
+    {
+      "id": "finish_before_start_one_day",
+      "op": "perDiemDays",
+      "input": {
+        "year": 2026,
+        "today": "2026-12-31",
+        "intervals": [
+          {
+            "start": "2026-05-05",
+            "end": "2026-05-01"
+          }
+        ]
+      },
+      "expect": {
+        "days": 1,
+        "dates": [
+          "2026-05-05"
+        ],
+        "deductibleCents": 6400
+      }
+    },
+    {
+      "id": "mixed_rate_2024",
+      "op": "perDiemDays",
+      "input": {
+        "year": 2024,
+        "today": "2025-01-10",
+        "intervals": [
+          {
+            "start": "2024-09-28",
+            "end": "2024-10-03"
+          }
+        ]
+      },
+      "expect": {
+        "days": 6,
+        "dates": [
+          "2024-09-28",
+          "2024-09-29",
+          "2024-09-30",
+          "2024-10-01",
+          "2024-10-02",
+          "2024-10-03"
+        ],
+        "deductibleCents": 35760
+      },
+      "note": "3 days at 55.20 + 3 days at 64.00"
+    },
+    {
+      "id": "due_2026_q1",
+      "op": "dueDate",
+      "input": {
+        "taxYear": 2026,
+        "quarter": 1
+      },
+      "expect": {
+        "date": "2026-04-15"
+      }
+    },
+    {
+      "id": "due_2026_q2",
+      "op": "dueDate",
+      "input": {
+        "taxYear": 2026,
+        "quarter": 2
+      },
+      "expect": {
+        "date": "2026-06-15"
+      }
+    },
+    {
+      "id": "due_2026_q3",
+      "op": "dueDate",
+      "input": {
+        "taxYear": 2026,
+        "quarter": 3
+      },
+      "expect": {
+        "date": "2026-09-15"
+      }
+    },
+    {
+      "id": "due_2026_q4",
+      "op": "dueDate",
+      "input": {
+        "taxYear": 2026,
+        "quarter": 4
+      },
+      "expect": {
+        "date": "2027-01-15"
+      }
+    },
+    {
+      "id": "due_2025_q4",
+      "op": "dueDate",
+      "input": {
+        "taxYear": 2025,
+        "quarter": 4
+      },
+      "expect": {
+        "date": "2026-01-15"
+      }
+    },
+    {
+      "id": "due_2027_q1",
+      "op": "dueDate",
+      "input": {
+        "taxYear": 2027,
+        "quarter": 1
+      },
+      "expect": {
+        "date": "2027-04-15"
+      }
+    },
+    {
+      "id": "due_2023_q4",
+      "op": "dueDate",
+      "input": {
+        "taxYear": 2023,
+        "quarter": 4
+      },
+      "expect": {
+        "date": "2024-01-16"
+      }
+    },
+    {
+      "id": "due_2028_q2",
+      "op": "dueDate",
+      "input": {
+        "taxYear": 2028,
+        "quarter": 2
+      },
+      "expect": {
+        "date": "2028-06-15"
+      }
+    },
+    {
+      "id": "due_2022_q1",
+      "op": "dueDate",
+      "input": {
+        "taxYear": 2022,
+        "quarter": 1
+      },
+      "expect": {
+        "date": "2022-04-18"
+      }
+    },
+    {
+      "id": "due_2021_q1",
+      "op": "dueDate",
+      "input": {
+        "taxYear": 2021,
+        "quarter": 1
+      },
+      "expect": {
+        "date": "2021-04-15"
+      }
+    },
+    {
+      "id": "next_2026-01-01",
+      "op": "nextDue",
+      "input": {
+        "today": "2026-01-01"
+      },
+      "expect": {
+        "taxYear": 2025,
+        "quarter": 4,
+        "date": "2026-01-15",
+        "daysUntil": 14
+      }
+    },
+    {
+      "id": "next_2026-01-15",
+      "op": "nextDue",
+      "input": {
+        "today": "2026-01-15"
+      },
+      "expect": {
+        "taxYear": 2025,
+        "quarter": 4,
+        "date": "2026-01-15",
+        "daysUntil": 0
+      }
+    },
+    {
+      "id": "next_2026-01-16",
+      "op": "nextDue",
+      "input": {
+        "today": "2026-01-16"
+      },
+      "expect": {
+        "taxYear": 2026,
+        "quarter": 1,
+        "date": "2026-04-15",
+        "daysUntil": 89
+      }
+    },
+    {
+      "id": "next_2026-04-15",
+      "op": "nextDue",
+      "input": {
+        "today": "2026-04-15"
+      },
+      "expect": {
+        "taxYear": 2026,
+        "quarter": 1,
+        "date": "2026-04-15",
+        "daysUntil": 0
+      }
+    },
+    {
+      "id": "next_2026-06-16",
+      "op": "nextDue",
+      "input": {
+        "today": "2026-06-16"
+      },
+      "expect": {
+        "taxYear": 2026,
+        "quarter": 3,
+        "date": "2026-09-15",
+        "daysUntil": 91
+      }
+    },
+    {
+      "id": "next_2026-12-11",
+      "op": "nextDue",
+      "input": {
+        "today": "2026-12-11"
+      },
+      "expect": {
+        "taxYear": 2026,
+        "quarter": 4,
+        "date": "2027-01-15",
+        "daysUntil": 35
+      }
+    },
+    {
+      "id": "next_2027-01-19",
+      "op": "nextDue",
+      "input": {
+        "today": "2027-01-19"
+      },
+      "expect": {
+        "taxYear": 2027,
+        "quarter": 1,
+        "date": "2027-04-15",
+        "daysUntil": 86
+      }
+    },
+    {
+      "id": "income_owner_operator_leased_strict",
+      "op": "income",
+      "input": {
+        "year": 2026,
+        "driverType": "owner_operator_leased",
+        "allowNetFallback": false,
+        "paychecks": [
+          {
+            "id": "p1",
+            "weekEndDate": "2026-01-03",
+            "netCents": 180000,
+            "grossCents": 250000,
+            "depositDate": "2026-01-09",
+            "settlementDate": null
+          },
+          {
+            "id": "p2",
+            "weekEndDate": "2026-01-10",
+            "netCents": 170000,
+            "grossCents": null,
+            "depositDate": null,
+            "settlementDate": null
+          },
+          {
+            "id": "p3",
+            "weekEndDate": "2026-01-17",
+            "netCents": 160000,
+            "grossCents": 0,
+            "depositDate": null,
+            "settlementDate": "2026-01-23"
+          },
+          {
+            "id": "p4",
+            "weekEndDate": "2025-12-27",
+            "netCents": 150000,
+            "grossCents": 210000,
+            "depositDate": "2026-01-02",
+            "settlementDate": "2025-12-31"
+          },
+          {
+            "id": "p5",
+            "weekEndDate": "2026-12-26",
+            "netCents": 140000,
+            "grossCents": 200000,
+            "depositDate": null,
+            "settlementDate": "2027-01-01"
+          },
+          {
+            "id": "p6",
+            "weekEndDate": "2025-12-20",
+            "netCents": 130000,
+            "grossCents": 190000,
+            "depositDate": "2025-12-24",
+            "settlementDate": null
+          }
+        ],
+        "loads": [
+          {
+            "id": "l1",
+            "loadDate": "2025-12-30",
+            "deliveryDate": "2026-01-02",
+            "rateCents": 300000,
+            "loadedMiles": 1000.0,
+            "penaltiesCents": 5000
+          },
+          {
+            "id": "l2",
+            "loadDate": "2026-02-01",
+            "deliveryDate": null,
+            "rateCents": 200000,
+            "loadedMiles": 800.0,
+            "penaltiesCents": 0
+          },
+          {
+            "id": "l3",
+            "loadDate": "2026-12-30",
+            "deliveryDate": "2027-01-02",
+            "rateCents": 100000,
+            "loadedMiles": 500.0,
+            "penaltiesCents": 0
+          }
+        ]
+      },
+      "expect": {
+        "paycheckCount": 4,
+        "paychecksGrossCents": 460000,
+        "paychecksNetCents": 660000,
+        "missingGrossCount": 2,
+        "missingGrossNetCents": 330000,
+        "netFallbackUsed": false,
+        "loadGrossCents": 0,
+        "loadPenaltiesCents": 0,
+        "incomeCents": 460000
+      }
+    },
+    {
+      "id": "income_owner_operator_leased_fallback",
+      "op": "income",
+      "input": {
+        "year": 2026,
+        "driverType": "owner_operator_leased",
+        "allowNetFallback": true,
+        "paychecks": [
+          {
+            "id": "p1",
+            "weekEndDate": "2026-01-03",
+            "netCents": 180000,
+            "grossCents": 250000,
+            "depositDate": "2026-01-09",
+            "settlementDate": null
+          },
+          {
+            "id": "p2",
+            "weekEndDate": "2026-01-10",
+            "netCents": 170000,
+            "grossCents": null,
+            "depositDate": null,
+            "settlementDate": null
+          },
+          {
+            "id": "p3",
+            "weekEndDate": "2026-01-17",
+            "netCents": 160000,
+            "grossCents": 0,
+            "depositDate": null,
+            "settlementDate": "2026-01-23"
+          },
+          {
+            "id": "p4",
+            "weekEndDate": "2025-12-27",
+            "netCents": 150000,
+            "grossCents": 210000,
+            "depositDate": "2026-01-02",
+            "settlementDate": "2025-12-31"
+          },
+          {
+            "id": "p5",
+            "weekEndDate": "2026-12-26",
+            "netCents": 140000,
+            "grossCents": 200000,
+            "depositDate": null,
+            "settlementDate": "2027-01-01"
+          },
+          {
+            "id": "p6",
+            "weekEndDate": "2025-12-20",
+            "netCents": 130000,
+            "grossCents": 190000,
+            "depositDate": "2025-12-24",
+            "settlementDate": null
+          }
+        ],
+        "loads": [
+          {
+            "id": "l1",
+            "loadDate": "2025-12-30",
+            "deliveryDate": "2026-01-02",
+            "rateCents": 300000,
+            "loadedMiles": 1000.0,
+            "penaltiesCents": 5000
+          },
+          {
+            "id": "l2",
+            "loadDate": "2026-02-01",
+            "deliveryDate": null,
+            "rateCents": 200000,
+            "loadedMiles": 800.0,
+            "penaltiesCents": 0
+          },
+          {
+            "id": "l3",
+            "loadDate": "2026-12-30",
+            "deliveryDate": "2027-01-02",
+            "rateCents": 100000,
+            "loadedMiles": 500.0,
+            "penaltiesCents": 0
+          }
+        ]
+      },
+      "expect": {
+        "paycheckCount": 4,
+        "paychecksGrossCents": 460000,
+        "paychecksNetCents": 660000,
+        "missingGrossCount": 2,
+        "missingGrossNetCents": 330000,
+        "netFallbackUsed": true,
+        "loadGrossCents": 0,
+        "loadPenaltiesCents": 0,
+        "incomeCents": 790000
+      }
+    },
+    {
+      "id": "income_owner_operator_authority_strict",
+      "op": "income",
+      "input": {
+        "year": 2026,
+        "driverType": "owner_operator_authority",
+        "allowNetFallback": false,
+        "paychecks": [
+          {
+            "id": "p1",
+            "weekEndDate": "2026-01-03",
+            "netCents": 180000,
+            "grossCents": 250000,
+            "depositDate": "2026-01-09",
+            "settlementDate": null
+          },
+          {
+            "id": "p2",
+            "weekEndDate": "2026-01-10",
+            "netCents": 170000,
+            "grossCents": null,
+            "depositDate": null,
+            "settlementDate": null
+          },
+          {
+            "id": "p3",
+            "weekEndDate": "2026-01-17",
+            "netCents": 160000,
+            "grossCents": 0,
+            "depositDate": null,
+            "settlementDate": "2026-01-23"
+          },
+          {
+            "id": "p4",
+            "weekEndDate": "2025-12-27",
+            "netCents": 150000,
+            "grossCents": 210000,
+            "depositDate": "2026-01-02",
+            "settlementDate": "2025-12-31"
+          },
+          {
+            "id": "p5",
+            "weekEndDate": "2026-12-26",
+            "netCents": 140000,
+            "grossCents": 200000,
+            "depositDate": null,
+            "settlementDate": "2027-01-01"
+          },
+          {
+            "id": "p6",
+            "weekEndDate": "2025-12-20",
+            "netCents": 130000,
+            "grossCents": 190000,
+            "depositDate": "2025-12-24",
+            "settlementDate": null
+          }
+        ],
+        "loads": [
+          {
+            "id": "l1",
+            "loadDate": "2025-12-30",
+            "deliveryDate": "2026-01-02",
+            "rateCents": 300000,
+            "loadedMiles": 1000.0,
+            "penaltiesCents": 5000
+          },
+          {
+            "id": "l2",
+            "loadDate": "2026-02-01",
+            "deliveryDate": null,
+            "rateCents": 200000,
+            "loadedMiles": 800.0,
+            "penaltiesCents": 0
+          },
+          {
+            "id": "l3",
+            "loadDate": "2026-12-30",
+            "deliveryDate": "2027-01-02",
+            "rateCents": 100000,
+            "loadedMiles": 500.0,
+            "penaltiesCents": 0
+          }
+        ]
+      },
+      "expect": {
+        "paycheckCount": 4,
+        "paychecksGrossCents": 460000,
+        "paychecksNetCents": 660000,
+        "missingGrossCount": 0,
+        "missingGrossNetCents": 0,
+        "netFallbackUsed": false,
+        "loadGrossCents": 500000,
+        "loadPenaltiesCents": 5000,
+        "incomeCents": 495000
+      }
+    },
+    {
+      "id": "income_company_w2_strict",
+      "op": "income",
+      "input": {
+        "year": 2026,
+        "driverType": "company_w2",
+        "allowNetFallback": false,
+        "paychecks": [
+          {
+            "id": "p1",
+            "weekEndDate": "2026-01-03",
+            "netCents": 180000,
+            "grossCents": 250000,
+            "depositDate": "2026-01-09",
+            "settlementDate": null
+          },
+          {
+            "id": "p2",
+            "weekEndDate": "2026-01-10",
+            "netCents": 170000,
+            "grossCents": null,
+            "depositDate": null,
+            "settlementDate": null
+          },
+          {
+            "id": "p3",
+            "weekEndDate": "2026-01-17",
+            "netCents": 160000,
+            "grossCents": 0,
+            "depositDate": null,
+            "settlementDate": "2026-01-23"
+          },
+          {
+            "id": "p4",
+            "weekEndDate": "2025-12-27",
+            "netCents": 150000,
+            "grossCents": 210000,
+            "depositDate": "2026-01-02",
+            "settlementDate": "2025-12-31"
+          },
+          {
+            "id": "p5",
+            "weekEndDate": "2026-12-26",
+            "netCents": 140000,
+            "grossCents": 200000,
+            "depositDate": null,
+            "settlementDate": "2027-01-01"
+          },
+          {
+            "id": "p6",
+            "weekEndDate": "2025-12-20",
+            "netCents": 130000,
+            "grossCents": 190000,
+            "depositDate": "2025-12-24",
+            "settlementDate": null
+          }
+        ],
+        "loads": [
+          {
+            "id": "l1",
+            "loadDate": "2025-12-30",
+            "deliveryDate": "2026-01-02",
+            "rateCents": 300000,
+            "loadedMiles": 1000.0,
+            "penaltiesCents": 5000
+          },
+          {
+            "id": "l2",
+            "loadDate": "2026-02-01",
+            "deliveryDate": null,
+            "rateCents": 200000,
+            "loadedMiles": 800.0,
+            "penaltiesCents": 0
+          },
+          {
+            "id": "l3",
+            "loadDate": "2026-12-30",
+            "deliveryDate": "2027-01-02",
+            "rateCents": 100000,
+            "loadedMiles": 500.0,
+            "penaltiesCents": 0
+          }
+        ]
+      },
+      "expect": {
+        "paycheckCount": 4,
+        "paychecksGrossCents": 460000,
+        "paychecksNetCents": 660000,
+        "missingGrossCount": 2,
+        "missingGrossNetCents": 330000,
+        "netFallbackUsed": false,
+        "loadGrossCents": 0,
+        "loadPenaltiesCents": 0,
+        "incomeCents": 460000
+      }
+    },
+    {
+      "id": "year_shifts_2025",
+      "op": "yearShifts",
+      "input": {
+        "year": 2025,
+        "paychecks": [
+          {
+            "id": "p1",
+            "weekEndDate": "2026-01-03",
+            "netCents": 180000,
+            "grossCents": 250000,
+            "depositDate": "2026-01-09",
+            "settlementDate": null
+          },
+          {
+            "id": "p2",
+            "weekEndDate": "2026-01-10",
+            "netCents": 170000,
+            "grossCents": null,
+            "depositDate": null,
+            "settlementDate": null
+          },
+          {
+            "id": "p3",
+            "weekEndDate": "2026-01-17",
+            "netCents": 160000,
+            "grossCents": 0,
+            "depositDate": null,
+            "settlementDate": "2026-01-23"
+          },
+          {
+            "id": "p4",
+            "weekEndDate": "2025-12-27",
+            "netCents": 150000,
+            "grossCents": 210000,
+            "depositDate": "2026-01-02",
+            "settlementDate": "2025-12-31"
+          },
+          {
+            "id": "p5",
+            "weekEndDate": "2026-12-26",
+            "netCents": 140000,
+            "grossCents": 200000,
+            "depositDate": null,
+            "settlementDate": "2027-01-01"
+          },
+          {
+            "id": "p6",
+            "weekEndDate": "2025-12-20",
+            "netCents": 130000,
+            "grossCents": 190000,
+            "depositDate": "2025-12-24",
+            "settlementDate": null
+          }
+        ]
+      },
+      "expect": {
+        "movedInCount": 0,
+        "movedInCents": 0,
+        "movedOutCount": 1,
+        "movedOutCents": 210000
+      }
+    },
+    {
+      "id": "year_shifts_2026",
+      "op": "yearShifts",
+      "input": {
+        "year": 2026,
+        "paychecks": [
+          {
+            "id": "p1",
+            "weekEndDate": "2026-01-03",
+            "netCents": 180000,
+            "grossCents": 250000,
+            "depositDate": "2026-01-09",
+            "settlementDate": null
+          },
+          {
+            "id": "p2",
+            "weekEndDate": "2026-01-10",
+            "netCents": 170000,
+            "grossCents": null,
+            "depositDate": null,
+            "settlementDate": null
+          },
+          {
+            "id": "p3",
+            "weekEndDate": "2026-01-17",
+            "netCents": 160000,
+            "grossCents": 0,
+            "depositDate": null,
+            "settlementDate": "2026-01-23"
+          },
+          {
+            "id": "p4",
+            "weekEndDate": "2025-12-27",
+            "netCents": 150000,
+            "grossCents": 210000,
+            "depositDate": "2026-01-02",
+            "settlementDate": "2025-12-31"
+          },
+          {
+            "id": "p5",
+            "weekEndDate": "2026-12-26",
+            "netCents": 140000,
+            "grossCents": 200000,
+            "depositDate": null,
+            "settlementDate": "2027-01-01"
+          },
+          {
+            "id": "p6",
+            "weekEndDate": "2025-12-20",
+            "netCents": 130000,
+            "grossCents": 190000,
+            "depositDate": "2025-12-24",
+            "settlementDate": null
+          }
+        ]
+      },
+      "expect": {
+        "movedInCount": 1,
+        "movedInCents": 210000,
+        "movedOutCount": 1,
+        "movedOutCents": 200000
+      }
+    },
+    {
+      "id": "year_shifts_2027",
+      "op": "yearShifts",
+      "input": {
+        "year": 2027,
+        "paychecks": [
+          {
+            "id": "p1",
+            "weekEndDate": "2026-01-03",
+            "netCents": 180000,
+            "grossCents": 250000,
+            "depositDate": "2026-01-09",
+            "settlementDate": null
+          },
+          {
+            "id": "p2",
+            "weekEndDate": "2026-01-10",
+            "netCents": 170000,
+            "grossCents": null,
+            "depositDate": null,
+            "settlementDate": null
+          },
+          {
+            "id": "p3",
+            "weekEndDate": "2026-01-17",
+            "netCents": 160000,
+            "grossCents": 0,
+            "depositDate": null,
+            "settlementDate": "2026-01-23"
+          },
+          {
+            "id": "p4",
+            "weekEndDate": "2025-12-27",
+            "netCents": 150000,
+            "grossCents": 210000,
+            "depositDate": "2026-01-02",
+            "settlementDate": "2025-12-31"
+          },
+          {
+            "id": "p5",
+            "weekEndDate": "2026-12-26",
+            "netCents": 140000,
+            "grossCents": 200000,
+            "depositDate": null,
+            "settlementDate": "2027-01-01"
+          },
+          {
+            "id": "p6",
+            "weekEndDate": "2025-12-20",
+            "netCents": 130000,
+            "grossCents": 190000,
+            "depositDate": "2025-12-24",
+            "settlementDate": null
+          }
+        ]
+      },
+      "expect": {
+        "movedInCount": 1,
+        "movedInCents": 200000,
+        "movedOutCount": 0,
+        "movedOutCents": 0
+      }
+    },
+    {
+      "id": "plan_actual_no_payments_feb",
+      "op": "quarterlyPlan",
+      "input": {
+        "taxYear": 2026,
+        "mode": "actual_ytd",
+        "ytdTaxCents": 1551725,
+        "priorYearTaxCents": null,
+        "priorYearHighAgi": false,
+        "payments": [],
+        "today": "2026-02-10"
+      },
+      "expect": {
+        "targetCents": 1551725,
+        "paidCents": 0,
+        "remainingCents": 1551725,
+        "notRequired": false,
+        "missingPriorYear": false,
+        "quarters": [
+          {
+            "quarter": 1,
+            "dueDate": "2026-04-15",
+            "installmentCents": 387931,
+            "paidCents": 0,
+            "owedCents": 387931,
+            "status": "DUE"
+          },
+          {
+            "quarter": 2,
+            "dueDate": "2026-06-15",
+            "installmentCents": 387932,
+            "paidCents": 0,
+            "owedCents": 775863,
+            "status": "UPCOMING"
+          },
+          {
+            "quarter": 3,
+            "dueDate": "2026-09-15",
+            "installmentCents": 387931,
+            "paidCents": 0,
+            "owedCents": 1163794,
+            "status": "UPCOMING"
+          },
+          {
+            "quarter": 4,
+            "dueDate": "2027-01-15",
+            "installmentCents": 387931,
+            "paidCents": 0,
+            "owedCents": 1551725,
+            "status": "UPCOMING"
+          }
+        ]
+      }
+    },
+    {
+      "id": "plan_actual_q1_paid_may",
+      "op": "quarterlyPlan",
+      "input": {
+        "taxYear": 2026,
+        "mode": "actual_ytd",
+        "ytdTaxCents": 1551725,
+        "priorYearTaxCents": null,
+        "priorYearHighAgi": false,
+        "payments": [
+          {
+            "id": "a",
+            "taxYear": 2026,
+            "quarter": 1,
+            "amountCents": 387931,
+            "paidDate": "2026-04-14",
+            "confirmationNote": ""
+          }
+        ],
+        "today": "2026-05-01"
+      },
+      "expect": {
+        "targetCents": 1551725,
+        "paidCents": 387931,
+        "remainingCents": 1163794,
+        "notRequired": false,
+        "missingPriorYear": false,
+        "quarters": [
+          {
+            "quarter": 1,
+            "dueDate": "2026-04-15",
+            "installmentCents": 387931,
+            "paidCents": 387931,
+            "owedCents": 0,
+            "status": "PAID"
+          },
+          {
+            "quarter": 2,
+            "dueDate": "2026-06-15",
+            "installmentCents": 387932,
+            "paidCents": 0,
+            "owedCents": 387932,
+            "status": "DUE"
+          },
+          {
+            "quarter": 3,
+            "dueDate": "2026-09-15",
+            "installmentCents": 387931,
+            "paidCents": 0,
+            "owedCents": 775863,
+            "status": "UPCOMING"
+          },
+          {
+            "quarter": 4,
+            "dueDate": "2027-01-15",
+            "installmentCents": 387931,
+            "paidCents": 0,
+            "owedCents": 1163794,
+            "status": "UPCOMING"
+          }
+        ]
+      }
+    },
+    {
+      "id": "plan_actual_q1_missed_jul",
+      "op": "quarterlyPlan",
+      "input": {
+        "taxYear": 2026,
+        "mode": "actual_ytd",
+        "ytdTaxCents": 1200001,
+        "priorYearTaxCents": null,
+        "priorYearHighAgi": false,
+        "payments": [],
+        "today": "2026-07-01"
+      },
+      "expect": {
+        "targetCents": 1200001,
+        "paidCents": 0,
+        "remainingCents": 1200001,
+        "notRequired": false,
+        "missingPriorYear": false,
+        "quarters": [
+          {
+            "quarter": 1,
+            "dueDate": "2026-04-15",
+            "installmentCents": 300000,
+            "paidCents": 0,
+            "owedCents": 300000,
+            "status": "PAST_DUE"
+          },
+          {
+            "quarter": 2,
+            "dueDate": "2026-06-15",
+            "installmentCents": 300001,
+            "paidCents": 0,
+            "owedCents": 600001,
+            "status": "PAST_DUE"
+          },
+          {
+            "quarter": 3,
+            "dueDate": "2026-09-15",
+            "installmentCents": 300000,
+            "paidCents": 0,
+            "owedCents": 900001,
+            "status": "DUE"
+          },
+          {
+            "quarter": 4,
+            "dueDate": "2027-01-15",
+            "installmentCents": 300000,
+            "paidCents": 0,
+            "owedCents": 1200001,
+            "status": "UPCOMING"
+          }
+        ]
+      }
+    },
+    {
+      "id": "plan_actual_overpaid_q1_covers_q2",
+      "op": "quarterlyPlan",
+      "input": {
+        "taxYear": 2026,
+        "mode": "actual_ytd",
+        "ytdTaxCents": 800000,
+        "priorYearTaxCents": null,
+        "priorYearHighAgi": false,
+        "payments": [
+          {
+            "id": "a",
+            "taxYear": 2026,
+            "quarter": 1,
+            "amountCents": 400000,
+            "paidDate": "2026-04-10",
+            "confirmationNote": ""
+          }
+        ],
+        "today": "2026-06-01"
+      },
+      "expect": {
+        "targetCents": 800000,
+        "paidCents": 400000,
+        "remainingCents": 400000,
+        "notRequired": false,
+        "missingPriorYear": false,
+        "quarters": [
+          {
+            "quarter": 1,
+            "dueDate": "2026-04-15",
+            "installmentCents": 200000,
+            "paidCents": 400000,
+            "owedCents": 0,
+            "status": "PAID"
+          },
+          {
+            "quarter": 2,
+            "dueDate": "2026-06-15",
+            "installmentCents": 200000,
+            "paidCents": 0,
+            "owedCents": 0,
+            "status": "PAID"
+          },
+          {
+            "quarter": 3,
+            "dueDate": "2026-09-15",
+            "installmentCents": 200000,
+            "paidCents": 0,
+            "owedCents": 200000,
+            "status": "UPCOMING"
+          },
+          {
+            "quarter": 4,
+            "dueDate": "2027-01-15",
+            "installmentCents": 200000,
+            "paidCents": 0,
+            "owedCents": 400000,
+            "status": "UPCOMING"
+          }
+        ]
+      }
+    },
+    {
+      "id": "plan_under_1000_not_required",
+      "op": "quarterlyPlan",
+      "input": {
+        "taxYear": 2026,
+        "mode": "actual_ytd",
+        "ytdTaxCents": 99999,
+        "priorYearTaxCents": null,
+        "priorYearHighAgi": false,
+        "payments": [],
+        "today": "2026-03-01"
+      },
+      "expect": {
+        "targetCents": 99999,
+        "paidCents": 0,
+        "remainingCents": 99999,
+        "notRequired": true,
+        "missingPriorYear": false,
+        "quarters": [
+          {
+            "quarter": 1,
+            "dueDate": "2026-04-15",
+            "installmentCents": 25000,
+            "paidCents": 0,
+            "owedCents": 0,
+            "status": "NOT_REQUIRED"
+          },
+          {
+            "quarter": 2,
+            "dueDate": "2026-06-15",
+            "installmentCents": 25000,
+            "paidCents": 0,
+            "owedCents": 0,
+            "status": "NOT_REQUIRED"
+          },
+          {
+            "quarter": 3,
+            "dueDate": "2026-09-15",
+            "installmentCents": 24999,
+            "paidCents": 0,
+            "owedCents": 0,
+            "status": "NOT_REQUIRED"
+          },
+          {
+            "quarter": 4,
+            "dueDate": "2027-01-15",
+            "installmentCents": 25000,
+            "paidCents": 0,
+            "owedCents": 0,
+            "status": "NOT_REQUIRED"
+          }
+        ]
+      }
+    },
+    {
+      "id": "plan_safe_harbor_100",
+      "op": "quarterlyPlan",
+      "input": {
+        "taxYear": 2026,
+        "mode": "safe_harbor",
+        "ytdTaxCents": 0,
+        "priorYearTaxCents": 1800000,
+        "priorYearHighAgi": false,
+        "payments": [],
+        "today": "2026-01-20"
+      },
+      "expect": {
+        "targetCents": 1800000,
+        "paidCents": 0,
+        "remainingCents": 1800000,
+        "notRequired": false,
+        "missingPriorYear": false,
+        "quarters": [
+          {
+            "quarter": 1,
+            "dueDate": "2026-04-15",
+            "installmentCents": 450000,
+            "paidCents": 0,
+            "owedCents": 450000,
+            "status": "DUE"
+          },
+          {
+            "quarter": 2,
+            "dueDate": "2026-06-15",
+            "installmentCents": 450000,
+            "paidCents": 0,
+            "owedCents": 900000,
+            "status": "UPCOMING"
+          },
+          {
+            "quarter": 3,
+            "dueDate": "2026-09-15",
+            "installmentCents": 450000,
+            "paidCents": 0,
+            "owedCents": 1350000,
+            "status": "UPCOMING"
+          },
+          {
+            "quarter": 4,
+            "dueDate": "2027-01-15",
+            "installmentCents": 450000,
+            "paidCents": 0,
+            "owedCents": 1800000,
+            "status": "UPCOMING"
+          }
+        ]
+      }
+    },
+    {
+      "id": "plan_safe_harbor_110_high_agi",
+      "op": "quarterlyPlan",
+      "input": {
+        "taxYear": 2026,
+        "mode": "safe_harbor",
+        "ytdTaxCents": 0,
+        "priorYearTaxCents": 1800003,
+        "priorYearHighAgi": true,
+        "payments": [
+          {
+            "id": "a",
+            "taxYear": 2026,
+            "quarter": 2,
+            "amountCents": 500000,
+            "paidDate": "2026-06-12",
+            "confirmationNote": ""
+          },
+          {
+            "id": "b",
+            "taxYear": 2025,
+            "quarter": 4,
+            "amountCents": 999,
+            "paidDate": "2026-01-10",
+            "confirmationNote": ""
+          }
+        ],
+        "today": "2026-08-01"
+      },
+      "expect": {
+        "targetCents": 1980003,
+        "paidCents": 500000,
+        "remainingCents": 1480003,
+        "notRequired": false,
+        "missingPriorYear": false,
+        "quarters": [
+          {
+            "quarter": 1,
+            "dueDate": "2026-04-15",
+            "installmentCents": 495001,
+            "paidCents": 0,
+            "owedCents": 495001,
+            "status": "PAST_DUE"
+          },
+          {
+            "quarter": 2,
+            "dueDate": "2026-06-15",
+            "installmentCents": 495001,
+            "paidCents": 500000,
+            "owedCents": 490002,
+            "status": "PAST_DUE"
+          },
+          {
+            "quarter": 3,
+            "dueDate": "2026-09-15",
+            "installmentCents": 495000,
+            "paidCents": 0,
+            "owedCents": 985002,
+            "status": "DUE"
+          },
+          {
+            "quarter": 4,
+            "dueDate": "2027-01-15",
+            "installmentCents": 495001,
+            "paidCents": 0,
+            "owedCents": 1480003,
+            "status": "UPCOMING"
+          }
+        ]
+      }
+    },
+    {
+      "id": "plan_safe_harbor_missing_prior",
+      "op": "quarterlyPlan",
+      "input": {
+        "taxYear": 2026,
+        "mode": "safe_harbor",
+        "ytdTaxCents": 0,
+        "priorYearTaxCents": null,
+        "priorYearHighAgi": false,
+        "payments": [],
+        "today": "2026-03-01"
+      },
+      "expect": {
+        "targetCents": 0,
+        "paidCents": 0,
+        "remainingCents": 0,
+        "notRequired": true,
+        "missingPriorYear": true,
+        "quarters": [
+          {
+            "quarter": 1,
+            "dueDate": "2026-04-15",
+            "installmentCents": 0,
+            "paidCents": 0,
+            "owedCents": 0,
+            "status": "NOT_REQUIRED"
+          },
+          {
+            "quarter": 2,
+            "dueDate": "2026-06-15",
+            "installmentCents": 0,
+            "paidCents": 0,
+            "owedCents": 0,
+            "status": "NOT_REQUIRED"
+          },
+          {
+            "quarter": 3,
+            "dueDate": "2026-09-15",
+            "installmentCents": 0,
+            "paidCents": 0,
+            "owedCents": 0,
+            "status": "NOT_REQUIRED"
+          },
+          {
+            "quarter": 4,
+            "dueDate": "2027-01-15",
+            "installmentCents": 0,
+            "paidCents": 0,
+            "owedCents": 0,
+            "status": "NOT_REQUIRED"
+          }
+        ]
+      }
+    },
+    {
+      "id": "plan_q4_next_year_jan",
+      "op": "quarterlyPlan",
+      "input": {
+        "taxYear": 2025,
+        "mode": "actual_ytd",
+        "ytdTaxCents": 2000000,
+        "priorYearTaxCents": null,
+        "priorYearHighAgi": false,
+        "payments": [
+          {
+            "id": "a",
+            "taxYear": 2025,
+            "quarter": 1,
+            "amountCents": 500000,
+            "paidDate": "2025-04-15",
+            "confirmationNote": ""
+          },
+          {
+            "id": "b",
+            "taxYear": 2025,
+            "quarter": 2,
+            "amountCents": 500000,
+            "paidDate": "2025-06-16",
+            "confirmationNote": ""
+          },
+          {
+            "id": "c",
+            "taxYear": 2025,
+            "quarter": 3,
+            "amountCents": 500000,
+            "paidDate": "2025-09-15",
+            "confirmationNote": ""
+          }
+        ],
+        "today": "2026-01-05"
+      },
+      "expect": {
+        "targetCents": 2000000,
+        "paidCents": 1500000,
+        "remainingCents": 500000,
+        "notRequired": false,
+        "missingPriorYear": false,
+        "quarters": [
+          {
+            "quarter": 1,
+            "dueDate": "2025-04-15",
+            "installmentCents": 500000,
+            "paidCents": 500000,
+            "owedCents": 0,
+            "status": "PAID"
+          },
+          {
+            "quarter": 2,
+            "dueDate": "2025-06-16",
+            "installmentCents": 500000,
+            "paidCents": 500000,
+            "owedCents": 0,
+            "status": "PAID"
+          },
+          {
+            "quarter": 3,
+            "dueDate": "2025-09-15",
+            "installmentCents": 500000,
+            "paidCents": 500000,
+            "owedCents": 0,
+            "status": "PAID"
+          },
+          {
+            "quarter": 4,
+            "dueDate": "2026-01-15",
+            "installmentCents": 500000,
+            "paidCents": 0,
+            "owedCents": 500000,
+            "status": "DUE"
+          }
+        ]
+      }
+    },
+    {
+      "id": "infer_loads1_pay0",
+      "op": "inferDriverType",
+      "input": {
+        "hasLoads": true,
+        "hasPaychecks": false
+      },
+      "expect": {
+        "driverType": "owner_operator_authority"
+      }
+    },
+    {
+      "id": "infer_loads1_pay1",
+      "op": "inferDriverType",
+      "input": {
+        "hasLoads": true,
+        "hasPaychecks": true
+      },
+      "expect": {
+        "driverType": "owner_operator_leased"
+      }
+    },
+    {
+      "id": "infer_loads0_pay0",
+      "op": "inferDriverType",
+      "input": {
+        "hasLoads": false,
+        "hasPaychecks": false
+      },
+      "expect": {
+        "driverType": "owner_operator_leased"
+      }
+    },
+    {
+      "id": "infer_loads0_pay1",
+      "op": "inferDriverType",
+      "input": {
+        "hasLoads": false,
+        "hasPaychecks": true
+      },
+      "expect": {
+        "driverType": "owner_operator_leased"
+      }
+    }
+  ]
+}

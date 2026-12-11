@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Geographic efficiency: outbound RPM by origin state. Port of Android `MapScreen`.
+/// Rate map: $/mi by pickup (Outbound) or delivery (Inbound) state, graded vs the driver average.
 struct MapScreen: View {
     @Environment(AppState.self) private var appState
 
@@ -38,70 +38,89 @@ private struct MapScreenBody: View {
     @Environment(AppState.self) private var appState
     @Environment(\.locale) private var locale
 
-    @State private var period: MapPeriod = .week
-    @State private var selectedCode = MapSelection.resolved(
-        UserDefaults.standard.string(forKey: MapSelection.storageKey)
-    )
-    @State private var yearReports: [CrowdRateReport] = []
-    @State private var loadedAt: Int64 = 0
-    @State private var snapshot = MapSnapshot.empty
-    @State private var isLoading = true
-    @State private var fullscreen = false
     @State private var outlines: [StatePolygon] = []
-    @State private var didChoosePeriod = false
-    @State private var widenedFromWeek = false
+    @State private var fullscreen = false
     @State private var showAddLoad = false
+    /// Auto-widen only on open; a period the driver taps stays put.
+    @State private var didChoosePeriod = false
 
-    private var loads: [Load] { appState.catalog.loads }
+    private var prefs: RateMapPrefs { appState.settings.rateMapPrefs }
+    private var system: MeasurementSystem { appState.settings.measurementSystem }
+    private var loads: [RateMapLoad] { RateMapAdapter.loads(from: appState.catalog.loads) }
 
-    private var loadSignature: String {
-        loads.map { load in
-            "\(load.id.uuidString)|\(load.updatedAt.timeIntervalSince1970)|\(load.totalRate)|\(load.totalMiles)|\(load.pointA ?? "")|\(load.pointB ?? "")"
-        }.joined(separator: ";")
+    /// Some load has a US state on the active side, just not in the chosen period.
+    private var hasMappedLoads: Bool {
+        loads.contains { RateMapEngine.isUsable($0) && RateMapEngine.state(of: $0, direction: prefs.direction) != nil }
+    }
+
+    private var computed: RateMapResult {
+        RateMapEngine.compute(
+            loads: loads,
+            direction: prefs.direction,
+            period: prefs.period,
+            basis: prefs.milesBasis,
+            today: FinanceDate.of(date: Date()),
+            weekStart: appState.settings.weekStart.financeWeekStart,
+            autoWiden: !didChoosePeriod
+        )
     }
 
     var body: some View {
-        Group {
-            if isLoading {
-                ProgressView()
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-            } else {
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 10) {
-                        periodSelector
-                        if loads.isEmpty {
-                            Button("journal.addLoad") { showAddLoad = true }
-                                .buttonStyle(GoldButtonStyle())
+        let result = computed
+        ScrollView {
+            VStack(alignment: .leading, spacing: 12) {
+                if result.hasNoLoads {
+                    RateMapEmptyView { showAddLoad = true }
+                } else {
+                    RateMapDirectionToggle(direction: prefs.direction, onChange: setDirection)
+                    periodRail(result)
+                    if let from = result.widenedFrom {
+                        Text(String(localized: "map.widened \(periodName(from)) \(periodName(result.period))"))
+                            .font(.appCaption)
+                            .foregroundStyle(Color.forestTextSecondary)
+                    }
+                    if result.mappedTrips == 0 {
+                        RateMapNotice(text: didChoosePeriod && hasMappedLoads
+                            ? String(localized: "map.empty.period")
+                            : String(localized: "map.empty.unmapped"))
+                    } else {
+                        RateMapKpiStrip(result: result, basis: prefs.milesBasis, system: system, locale: locale) {
+                            setBasis(prefs.milesBasis == .allMiles ? .loadedOnly : .allMiles)
                         }
-                        if widenedFromWeek {
-                            Text("map.emptyWeek.widened")
-                                .font(.appCaption)
-                                .foregroundStyle(Color.forestTextSecondary)
-                        }
-                        metaRow
-                        hint
-                        MapHeatmapCard(
-                            snapshot: snapshot,
+                        RateMapCard(
+                            result: result,
+                            selectedCode: selected(in: result),
                             outlines: outlines,
-                            locale: locale,
-                            system: system,
-                            zoom: MapCamera.cardZoom,
-                            showsExpand: true,
                             showsMap: !fullscreen,
+                            showsExpand: true,
                             onSelect: select,
                             onExpand: { fullscreen = true }
                         )
-                        .frame(height: 480)
-                        summary
-                        lanes
+                        if let code = selected(in: result) {
+                            RateMapStateDetail(
+                                code: code,
+                                stat: result.state(code),
+                                direction: prefs.direction,
+                                trips: RateMapEngine.recentTrips(
+                                    loads: loads, result: result, direction: prefs.direction, code: code
+                                ),
+                                system: system,
+                                locale: locale
+                            )
+                        }
                     }
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 8)
+                    if result.excludedCount > 0 {
+                        Text(String(localized: "map.excluded \(result.excludedCount)"))
+                            .font(.appCaption)
+                            .foregroundStyle(Color.forestTextSecondary)
+                    }
+                    Text(prefs.direction == .outbound ? "map.hint.outbound" : "map.hint.inbound")
+                        .font(.appCaption)
+                        .foregroundStyle(Color.forestTextSecondary)
                 }
             }
-        }
-        .task(id: loadSignature) {
-            await reload()
+            .padding(.horizontal, 12)
+            .padding(.vertical, 8)
         }
         .task {
             if outlines.isEmpty {
@@ -114,22 +133,22 @@ private struct MapScreenBody: View {
         }
         .fullScreenCover(isPresented: $fullscreen) {
             MapFullscreenCover(
-                snapshot: snapshot,
+                result: result,
+                selectedCode: selected(in: result),
                 outlines: outlines,
-                locale: locale,
-                system: appState.settings.measurementSystem,
                 onSelect: select,
                 onClose: { fullscreen = false }
             )
         }
     }
 
-    private var periodSelector: some View {
+    private func periodRail(_ result: RateMapResult) -> some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
-                ForEach(MapPeriod.allCases, id: \.self) { item in
-                    MapChip(title: periodTitle(item), selected: item == period) {
-                        setPeriod(item)
+                ForEach(RateMapPeriod.allCases, id: \.self) { item in
+                    MapChip(title: periodTitle(item), selected: item == result.period) {
+                        didChoosePeriod = true
+                        appState.settings.rateMapPrefs.period = item
                     }
                 }
             }
@@ -137,245 +156,223 @@ private struct MapScreenBody: View {
         }
     }
 
-    private var metaRow: some View {
-        HStack(alignment: .center, spacing: 8) {
-            Image(systemName: "truck.box")
-                .foregroundStyle(Color.forestPrimary)
-            Text(subtitle(snapshot))
-                .font(.appBody)
-                .foregroundStyle(Color.forestTextSecondary)
-        }
+    private func setDirection(_ direction: RateMapDirection) {
+        appState.settings.rateMapPrefs.direction = direction
     }
 
-    private var hint: some View {
-        HStack(alignment: .top, spacing: 8) {
-            Image(systemName: "info.circle")
-                .font(.caption)
-                .foregroundStyle(Color.forestTextSecondary)
-                .padding(.top, 2)
-            Text("map.hint")
-                .font(.appCaption)
-                .foregroundStyle(Color.forestTextSecondary)
-        }
+    private func setBasis(_ basis: RateMapMilesBasis) {
+        appState.settings.rateMapPrefs.milesBasis = basis
     }
 
-    @ViewBuilder
-    private var summary: some View {
-        if let summary = snapshot.stateSummary, !summary.stateCode.isEmpty {
-            labeledTitle("clock", text: String(localized: "map.recent.title"))
-            if summary.recent.isEmpty {
-                Text(emptyRecent(snapshot.period))
-                    .font(.appCaption)
-                    .foregroundStyle(Color.forestTextSecondary)
-                    .padding(.leading, 26)
-            } else {
-                ForEach(summary.recent, id: \.id) { report in
-                    recentRow(report)
-                }
-            }
-        }
-    }
-
-    @ViewBuilder
-    private var lanes: some View {
-        if !snapshot.topLanes.isEmpty, snapshot.selectedCode.isEmpty {
-            labeledTitle("chart.line.uptrend.xyaxis", text: lanesTitle(snapshot.period))
-            ForEach(Array(snapshot.topLanes.enumerated()), id: \.offset) { _, lane in
-                HStack(alignment: .center, spacing: 8) {
-                    Image(systemName: "truck.box")
-                        .font(.caption)
-                        .foregroundStyle(Color.forestTextSecondary)
-                    Text(laneText(lane))
-                        .font(.appCaption)
-                        .foregroundStyle(Color.forestTextSecondary)
-                }
-            }
-        }
-    }
-
-    private func recentRow(_ report: CrowdRateReport) -> some View {
-        let age = ageText(now: loadedAt, reportedAt: report.reportedAtMillis)
-        return HStack(alignment: .center, spacing: 8) {
-            Image(systemName: "clock")
-                .font(.caption)
-                .foregroundStyle(Color.forestTextSecondary)
-            Text(recentText(report, age: age))
-                .font(.appBody)
-                .foregroundStyle(Color.forestText)
-        }
-        .padding(.vertical, 2)
-    }
-
-    private func labeledTitle(_ symbol: String, text: String) -> some View {
-        HStack(spacing: 8) {
-            Image(systemName: symbol)
-                .foregroundStyle(Color.forestPrimary)
-            Text(text)
-                .font(.appCallout.weight(.semibold))
-                .foregroundStyle(Color.forestText)
-        }
-    }
-
-    private func labeledBody(_ symbol: String, text: String) -> some View {
-        HStack(spacing: 8) {
-            Image(systemName: symbol)
-                .foregroundStyle(Color.forestTextSecondary)
-            Text(text)
-                .font(.appBody)
-                .foregroundStyle(Color.forestTextSecondary)
-        }
-    }
-
-    private func reload() async {
-        isLoading = true
-        let inputs = MapLoadAdapter.inputs(from: loads)
-        let now = MapLoadAdapter.nowMillis()
-        let reports = await Task.detached(priority: .userInitiated) {
-            MapSession.cachedReports(loads: inputs, nowMillis: now)
-        }.value
-        yearReports = reports
-        loadedAt = now
-        var next = period
-        widenedFromWeek = false
-        if !didChoosePeriod, period == .week {
-            let weekCount = MapSession.apply(
-                reports: reports, selectedCode: selectedCode, period: .week, nowMillis: now
-            ).tripCount
-            if weekCount == 0, !reports.isEmpty {
-                let monthCount = MapSession.apply(
-                    reports: reports, selectedCode: selectedCode, period: .month, nowMillis: now
-                ).tripCount
-                next = monthCount > 0 ? .month : .year
-                widenedFromWeek = true
-            }
-        }
-        period = next
-        snapshot = MapSession.apply(
-            reports: reports,
-            selectedCode: selectedCode,
-            period: next,
-            nowMillis: now
-        )
-        isLoading = false
-    }
-
-    private func setPeriod(_ next: MapPeriod) {
-        guard next != period else { return }
-        didChoosePeriod = true
-        widenedFromWeek = false
-        period = next
-        guard !isLoading else { return }
-        snapshot = MapSession.apply(
-            reports: yearReports,
-            selectedCode: selectedCode,
-            period: next,
-            nowMillis: loadedAt
-        )
+    /// The saved state only while it has trips in this view (Android `RateMapView.selectedCode`).
+    private func selected(in result: RateMapResult) -> String? {
+        prefs.selectedState.flatMap { result.state($0) == nil ? nil : $0 }
     }
 
     private func select(_ code: String) {
-        selectedCode = code
-        UserDefaults.standard.set(code, forKey: MapSelection.storageKey)
-        guard !isLoading else { return }
-        snapshot = MapSession.apply(
-            reports: yearReports,
-            selectedCode: code,
-            period: period,
-            nowMillis: loadedAt
-        )
+        let next = RateMapPrefs.stateCode(code)
+        appState.settings.rateMapPrefs.selectedState = next == selected(in: computed) ? nil : next
     }
 
-    private func stateName(_ code: String) -> String {
-        if code == "PR" { return "Puerto Rico" }
-        return USStates.name(code: code) ?? code
-    }
-
-    private var system: MeasurementSystem { appState.settings.measurementSystem }
-
-    private func rpm(_ dollarsPerMile: Double) -> String {
-        let shown = MeasurementUnits.displayPerDistance(dollarsPerMile, system: system)
-        return MapNumberFormat.rpm(shown, locale: locale)
-    }
-
-    private func laneText(_ lane: CrowdLaneAggregate) -> String {
-        let value = rpm(lane.avgRpm.dollars)
-        return UnitCopy.mapLane(
-            from: lane.fromState,
-            to: lane.toState,
-            rpm: value,
-            trips: lane.tripCount,
-            system: system
-        )
-    }
-
-    private func recentText(_ report: CrowdRateReport, age: String) -> String {
-        let value = rpm(report.rpm.dollars)
-        return UnitCopy.mapRecent(
-            from: report.fromState,
-            to: report.toState,
-            rpm: value,
-            age: age,
-            system: system
-        )
-    }
-
-    private func periodTitle(_ period: MapPeriod) -> LocalizedStringKey {
+    private func periodTitle(_ period: RateMapPeriod) -> LocalizedStringKey {
         switch period {
         case .week: return "map.period.week"
         case .month: return "map.period.month"
-        case .year: return "map.period.year"
+        case .quarter: return "map.period.quarter"
+        case .ytd: return "map.period.ytd"
+        case .all: return "map.period.all"
         }
     }
 
-    private func subtitle(_ snapshot: MapSnapshot) -> String {
-        switch snapshot.period {
-        case .week: return String(localized: "map.subtitle.week \(snapshot.tripCount)")
-        case .month: return String(localized: "map.subtitle.month \(snapshot.tripCount)")
-        case .year: return String(localized: "map.subtitle.year \(snapshot.tripCount)")
-        }
-    }
-
-    private func emptyRecent(_ period: MapPeriod) -> LocalizedStringKey {
+    private func periodName(_ period: RateMapPeriod) -> String {
         switch period {
-        case .week: return "map.recent.empty.week"
-        case .month: return "map.recent.empty.month"
-        case .year: return "map.recent.empty.year"
-        }
-    }
-
-    private func lanesTitle(_ period: MapPeriod) -> String {
-        switch period {
-        case .week: return String(localized: "map.lanes.week")
-        case .month: return String(localized: "map.lanes.month")
-        case .year: return String(localized: "map.lanes.year")
-        }
-    }
-
-    private func ageText(now: Int64, reportedAt: Int64) -> String {
-        switch CrowdAge.classify(ageMs: now - reportedAt) {
-        case .minutes(let count): return String(localized: "map.age.minutes \(count)")
-        case .hours(let count): return String(localized: "map.age.hours \(count)")
-        case .days(let count): return String(localized: "map.age.days \(count)")
+        case .week: return String(localized: "map.period.week")
+        case .month: return String(localized: "map.period.month")
+        case .quarter: return String(localized: "map.period.quarter")
+        case .ytd: return String(localized: "map.period.ytd")
+        case .all: return String(localized: "map.period.all")
         }
     }
 }
 
-private struct MapFullscreenCover: View {
-    var snapshot: MapSnapshot
-    var outlines: [StatePolygon]
+/// Journal loads → Rate map rows, from the same per-load numbers My numbers uses.
+enum RateMapAdapter {
+    static func loads(from loads: [Load]) -> [RateMapLoad] {
+        loads.map { load in
+            let finance = FinanceRecordsBuilder.financeLoad(load)
+            return RateMapLoad(
+                id: finance.id,
+                businessDate: finance.businessDate,
+                pickupState: CrowdMapAggregator.extractState(from: load.pointA ?? ""),
+                deliveryState: CrowdMapAggregator.extractState(from: load.pointB ?? ""),
+                rateCents: finance.rateCents,
+                loadedMiles: finance.loadedMiles,
+                deadheadMiles: finance.deadheadMiles
+            )
+        }
+    }
+}
+
+/// Text for money and $/mi on the Rate map.
+enum RateMapText {
+    static func rpm(_ cents: Int64?, system: MeasurementSystem, locale: Locale) -> String {
+        guard let cents else { return "—" }
+        let shown = MeasurementUnits.displayPerDistance(Double(cents) / 100, system: system)
+        return MapNumberFormat.rpm(shown, locale: locale)
+    }
+
+    static func rates(all: Int64?, loaded: Int64?, system: MeasurementSystem, locale: Locale) -> String {
+        let allText = rpm(all, system: system, locale: locale)
+        let loadedText = rpm(loaded, system: system, locale: locale)
+        switch system {
+        case .miles: return String(localized: "map.kpi.rates \(allText) \(loadedText)")
+        case .kilometers: return String(localized: "map.kpi.rates.km \(allText) \(loadedText)")
+        }
+    }
+
+    static func trips(_ count: Int) -> String {
+        String(localized: "map.trips \(count)")
+    }
+
+    static func distance(_ miles: Double, system: MeasurementSystem, locale: Locale) -> String {
+        MapNumberFormat.gross(MeasurementUnits.displayDistance(miles, system: system), locale: locale)
+    }
+
+    static func day(_ date: FinanceDate, locale: Locale) -> String {
+        var parts = DateComponents()
+        parts.year = date.year
+        parts.month = date.month
+        parts.day = date.day
+        let calendar = Calendar(identifier: .gregorian)
+        guard let value = calendar.date(from: parts) else { return date.description }
+        return value.formatted(.dateTime.month(.abbreviated).day().locale(locale))
+    }
+}
+
+/// Big two-segment pill: Outbound (pickup state) | Inbound (delivery state).
+private struct RateMapDirectionToggle: View {
+    var direction: RateMapDirection
+    var onChange: (RateMapDirection) -> Void
+
+    var body: some View {
+        HStack(spacing: 4) {
+            segment(.outbound, title: "map.direction.outbound")
+            segment(.inbound, title: "map.direction.inbound")
+        }
+        .padding(4)
+        .background(Color.forestSurfaceMuted, in: Capsule())
+    }
+
+    private func segment(_ item: RateMapDirection, title: LocalizedStringKey) -> some View {
+        let selected = item == direction
+        return Button { onChange(item) } label: {
+            Text(title)
+                .font(.appBodyMedium)
+                .foregroundStyle(selected ? Color.forestOnPrimary : Color.forestText)
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .background(selected ? AnyShapeStyle(Color.forestPrimary) : AnyShapeStyle(Color.clear), in: Capsule())
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+}
+
+/// `$2.84/mi all mi · $3.08/mi loaded · 42 trips`; tap switches the coloring basis.
+private struct RateMapKpiStrip: View {
+    var result: RateMapResult
+    var basis: RateMapMilesBasis
+    var system: MeasurementSystem
     var locale: Locale
-    var system: MeasurementSystem = .miles
+    var onToggleBasis: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(RateMapText.rates(
+                all: result.rpmAllCents, loaded: result.rpmLoadedCents, system: system, locale: locale
+            ) + " · " + RateMapText.trips(result.mappedTrips))
+                .font(.appBodyMedium)
+                .foregroundStyle(Color.forestText)
+            Button(action: onToggleBasis) {
+                HStack(spacing: 6) {
+                    Image(systemName: "paintpalette")
+                    Text(String(localized: "map.basis.colorBy \(basisName)"))
+                }
+                .font(.appCaptionMedium)
+                .foregroundStyle(Color.forestPrimary)
+                .minimumHitTarget()
+            }
+            .buttonStyle(.plain)
+        }
+    }
+
+    private var basisName: String {
+        switch (basis, system) {
+        case (.allMiles, .miles): return String(localized: "map.basis.all")
+        case (.allMiles, .kilometers): return String(localized: "map.basis.all.km")
+        case (.loadedOnly, .miles): return String(localized: "map.basis.loaded")
+        case (.loadedOnly, .kilometers): return String(localized: "map.basis.loaded.km")
+        }
+    }
+}
+
+private struct RateMapNotice: View {
+    var text: String
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 8) {
+            Image(systemName: "mappin.slash")
+                .foregroundStyle(Color.forestPrimary)
+            Text(text)
+                .font(.appBody)
+                .foregroundStyle(Color.forestText)
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color.forestCard, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+    }
+}
+
+/// No usable loads at all: no chips, no map, one gold Add load button.
+private struct RateMapEmptyView: View {
+    var onAdd: () -> Void
+
+    var body: some View {
+        VStack(spacing: 12) {
+            Image(systemName: "map")
+                .font(.system(size: 44, weight: .semibold))
+                .foregroundStyle(Color.forestPrimary)
+                .accessibilityHidden(true)
+            Text("map.empty.none.title")
+                .font(.appCallout.weight(.semibold))
+                .foregroundStyle(Color.forestText)
+            Text("map.empty.none.body")
+                .font(.appBody)
+                .foregroundStyle(Color.forestTextSecondary)
+                .multilineTextAlignment(.center)
+            Button("journal.addLoad", action: onAdd)
+                .buttonStyle(GoldButtonStyle())
+        }
+        .padding(24)
+        .frame(maxWidth: .infinity)
+        .background(Color.forestCard, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+    }
+}
+
+private struct MapFullscreenCover: View {
+    var result: RateMapResult
+    var selectedCode: String?
+    var outlines: [StatePolygon]
     var onSelect: (String) -> Void
     var onClose: () -> Void
 
     var body: some View {
         ZStack(alignment: .topLeading) {
-            MapHeatmapCard(
-                snapshot: snapshot,
+            RateMapCard(
+                result: result,
+                selectedCode: selectedCode,
                 outlines: outlines,
-                locale: locale,
-                system: system,
-                zoom: MapCamera.fullscreenZoom,
+                fillsHeight: true,
                 showsExpand: false,
                 onSelect: onSelect,
                 onExpand: {}
@@ -395,36 +392,22 @@ private struct MapFullscreenCover: View {
     }
 }
 
-/// The map card: polygons, legend, state chips, and the selected-state figures.
-private struct MapHeatmapCard: View {
+/// Map card: CONUS map (16:10), dot legend, one scrollable state-chip rail.
+private struct RateMapCard: View {
     @Environment(\.colorScheme) private var colorScheme
 
-    var snapshot: MapSnapshot
+    var result: RateMapResult
+    var selectedCode: String?
     var outlines: [StatePolygon]
-    var locale: Locale
-    var system: MeasurementSystem = .miles
-    var zoom: Float
-    var showsExpand: Bool
+    var fillsHeight = false
     /// False while the full-screen map is up, so only one `GMSMapView` stays alive.
-    var showsMap: Bool = true
+    var showsMap = true
+    var showsExpand: Bool
     var onSelect: (String) -> Void
     var onExpand: () -> Void
 
-    private var painted: [PaintedStatePolygon] {
-        StateHeatmapPainter.paint(
-            rings: outlines,
-            metrics: snapshot.metrics,
-            selectedCode: snapshot.selectedCode
-        )
-    }
-
-    private var selected: USStateMetric? {
-        guard !snapshot.selectedCode.isEmpty else { return nil }
-        return snapshot.metrics.first { $0.code == snapshot.selectedCode }
-    }
-
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 10) {
             ZStack(alignment: .topTrailing) {
                 mapCanvas
                 if showsExpand {
@@ -432,21 +415,20 @@ private struct MapHeatmapCard: View {
                         Image(systemName: "arrow.up.left.and.arrow.down.right")
                             .font(.body.weight(.semibold))
                             .foregroundStyle(Color.forestText)
-                            .frame(width: 36, height: 36)
-                            .background(Color.forestCard.faded(to: 0.92), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                            .minimumHitTarget()
+                            .frame(width: 44, height: 44)
+                            .background(
+                                Color.forestBackground.faded(to: 0.8),
+                                in: RoundedRectangle(cornerRadius: 12, style: .continuous)
+                            )
                     }
                     .accessibilityLabel("map.expand")
-                    .padding(4)
+                    .padding(6)
                 }
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-
+            .frame(maxWidth: .infinity, maxHeight: fillsHeight ? .infinity : nil)
+            .aspectRatio(fillsHeight ? nil : 16.0 / 10.0, contentMode: .fit)
             legend
             chips
-            if let selected {
-                detail(selected)
-            }
         }
         .padding(12)
         .background(Color.forestCard, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
@@ -456,8 +438,7 @@ private struct MapHeatmapCard: View {
     private var mapCanvas: some View {
         if showsMap, GoogleMapsSession.prepare(apiKey: MapsRuntimeKey.current) {
             GoogleHeatmapMap(
-                polygons: painted,
-                zoom: zoom,
+                polygons: RateMapPainter.paint(rings: outlines, result: result, selectedCode: selectedCode),
                 isDark: colorScheme == .dark,
                 onSelect: onSelect
             )
@@ -474,76 +455,136 @@ private struct MapHeatmapCard: View {
         }
     }
 
+    /// Not buttons: 8pt dots and muted labels.
     private var legend: some View {
         ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 6) {
-                legendChip("map.rating.good", Color.successContainer, Color.forestSuccess)
-                legendChip("map.rating.bad", Color.dangerContainer, Color.forestError)
-                legendChip("map.rating.neutral", Color.warningContainer, Color.forestText)
-                legendChip("map.rating.none", Color(hex: "E2E8F0"), Color.forestTextSecondary)
+            HStack(spacing: 12) {
+                legendItem("map.grade.above", RateMapStyle.above)
+                legendItem("map.grade.avg", RateMapStyle.average)
+                legendItem("map.grade.below", RateMapStyle.below)
+                legendItem("map.grade.low", RateMapStyle.lowData)
             }
         }
+        .accessibilityElement(children: .combine)
     }
 
-    private func legendChip(_ title: LocalizedStringKey, _ fill: Color, _ ink: Color) -> some View {
-        Text(title)
-            .font(.appCaptionMedium)
-            .foregroundStyle(ink)
-            .padding(.horizontal, 8)
-            .padding(.vertical, 4)
-            .background(fill, in: RoundedRectangle(cornerRadius: 4, style: .continuous))
+    private func legendItem(_ title: LocalizedStringKey, _ hex: String) -> some View {
+        HStack(spacing: 4) {
+            Circle()
+                .fill(Color(hex: hex))
+                .frame(width: 8, height: 8)
+            Text(title)
+                .font(.appCaption)
+                .foregroundStyle(Color.forestTextSecondary)
+        }
     }
 
     private var chips: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 6) {
-                MapChip(title: "map.reset", selected: snapshot.selectedCode.isEmpty) {
-                    onSelect("")
+                MapChip(title: "map.reset", selected: selectedCode == nil) {
+                    if let selectedCode { onSelect(selectedCode) }
                 }
-                ForEach(CrowdMapAggregator.chipCodes(snapshot.metrics), id: \.self) { code in
-                    MapChip(title: LocalizedStringKey(code), selected: code == snapshot.selectedCode) {
+                ForEach(result.states.map(\.code), id: \.self) { code in
+                    MapChip(title: LocalizedStringKey(code), selected: code == selectedCode) {
                         onSelect(code)
                     }
                 }
             }
         }
     }
+}
 
-    private func detail(_ state: USStateMetric) -> some View {
-        let name = stateName(state.code)
-        let shown = MeasurementUnits.displayPerDistance(state.revenuePerMile, system: system)
-        let rpmText = state.trips > 0 ? MapNumberFormat.rpm(shown, locale: locale) : "—"
-        let gross = MapNumberFormat.gross(state.revenue, locale: locale)
-        return VStack(alignment: .leading, spacing: 4) {
-            Text(String(localized: "map.detail.trips \(name) \(state.code) \(state.trips)"))
-                .font(.appBodyMedium)
+/// Selected state: $/mi on both bases, % vs the driver average, gross, miles, recent trips.
+private struct RateMapStateDetail: View {
+    var code: String
+    var stat: RateMapStateStat?
+    var direction: RateMapDirection
+    var trips: [RateMapTrip]
+    var system: MeasurementSystem
+    var locale: Locale
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(direction == .outbound
+                    ? String(localized: "map.detail.title.outbound \(stateName) \(code)")
+                    : String(localized: "map.detail.title.inbound \(stateName) \(code)"))
+                    .font(.appBodyMedium)
+                    .foregroundStyle(Color.forestText)
+                Spacer(minLength: 8)
+                if let delta = stat?.deltaPercent, (stat?.trips ?? 0) >= RateMapEngine.minTrips {
+                    Text(deltaText(delta))
+                        .font(.appCaptionMedium)
+                        .foregroundStyle(Color.forestOnPrimary)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 3)
+                        .background(Color(hex: RateMapStyle.fill(stat?.grade ?? .average)), in: Capsule())
+                        .accessibilityLabel(String(localized: "map.detail.delta \(deltaText(delta))"))
+                }
+            }
+            if let stat {
+                Text(RateMapText.rates(
+                    all: stat.rpmAllCents, loaded: stat.rpmLoadedCents, system: system, locale: locale
+                ) + " · " + RateMapText.trips(stat.trips))
+                    .font(.appBody)
+                    .foregroundStyle(Color.forestTextSecondary)
+                Text(totalsText(stat))
+                    .font(.appBody)
+                    .foregroundStyle(Color.forestTextSecondary)
+                if stat.trips < RateMapEngine.minTrips {
+                    Text("map.grade.lowHint")
+                        .font(.appCaption)
+                        .foregroundStyle(Color.forestTextSecondary)
+                }
+            }
+            Divider().overlay(Color.forestSeparator)
+            Text("map.recent.title")
+                .font(.appCallout.weight(.semibold))
                 .foregroundStyle(Color.forestText)
-            Text(UnitCopy.mapDetailRate(rpm: rpmText, system: system))
-                .font(.appBody)
-                .foregroundStyle(Color.forestTextSecondary)
-            Text(String(localized: "map.detail.gross \(gross)"))
-                .font(.appBody)
-                .foregroundStyle(Color.forestTextSecondary)
-            Text(String(localized: "map.detail.rating \(ratingLabel(state.rating))"))
-                .font(.appCaptionMedium)
-                .foregroundStyle(Color.forestTextSecondary)
+            if trips.isEmpty {
+                Text("map.recent.none")
+                    .font(.appCaption)
+                    .foregroundStyle(Color.forestTextSecondary)
+            } else {
+                ForEach(trips, id: \.id) { trip in
+                    Text(tripText(trip))
+                        .font(.appBody)
+                        .foregroundStyle(Color.forestText)
+                }
+            }
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.forestBackground, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .background(Color.forestCard, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
     }
 
-    private func stateName(_ code: String) -> String {
+    private var stateName: String {
         if code == "PR" { return "Puerto Rico" }
         return USStates.name(code: code) ?? code
     }
 
-    private func ratingLabel(_ rating: StateRating) -> String {
-        switch rating {
-        case .good: return String(localized: "map.rating.good")
-        case .bad: return String(localized: "map.rating.bad")
-        case .neutral: return String(localized: "map.rating.neutral")
-        case .noData: return String(localized: "map.rating.none")
+    private func deltaText(_ delta: Int) -> String {
+        delta > 0 ? "+\(delta)%" : "\(delta)%"
+    }
+
+    /// `Gross $21,440 · loaded 6,654 · deadhead 540` (Android `rate_map_state_totals`).
+    private func totalsText(_ stat: RateMapStateStat) -> String {
+        let gross = "$" + MapNumberFormat.gross(Double(stat.grossCents) / 100, locale: locale)
+        let loaded = RateMapText.distance(stat.loadedMiles, system: system, locale: locale)
+        let empty = RateMapText.distance(max(0, stat.allMiles - stat.loadedMiles), system: system, locale: locale)
+        return String(localized: "map.detail.totals \(gross) \(loaded) \(empty)")
+    }
+
+    private func tripText(_ trip: RateMapTrip) -> String {
+        let from = trip.fromState ?? "—"
+        let into = trip.toState ?? "—"
+        let all = RateMapText.rpm(trip.rpmAllCents, system: system, locale: locale)
+        let loaded = RateMapText.rpm(trip.rpmLoadedCents, system: system, locale: locale)
+        let day = RateMapText.day(trip.date, locale: locale)
+        switch system {
+        case .miles: return String(localized: "map.trip \(from) \(into) \(all) \(loaded) \(day)")
+        case .kilometers: return String(localized: "map.trip.km \(from) \(into) \(all) \(loaded) \(day)")
         }
     }
 }

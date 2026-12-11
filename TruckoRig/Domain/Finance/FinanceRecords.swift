@@ -109,18 +109,34 @@ public struct FinanceMaintenance: Equatable, Sendable {
 }
 
 /// Paychecks are placed by the work-week END date (salary spec) and never subtracted from net.
+/// `depositDate` / `settlementDate` are optional. Taxes put a paycheck in the year of deposit, else
+/// settlement, else `weekEndDate` (cash basis); Salary and My numbers keep `weekEndDate`.
 public struct FinancePaycheck: Equatable, Sendable {
     public var id: String
     public var weekEndDate: FinanceDate
     public var netCents: Int64
     public var grossCents: Int64?
+    public var depositDate: FinanceDate?
+    public var settlementDate: FinanceDate?
 
-    public init(id: String, weekEndDate: FinanceDate, netCents: Int64, grossCents: Int64? = nil) {
+    public init(
+        id: String,
+        weekEndDate: FinanceDate,
+        netCents: Int64,
+        grossCents: Int64? = nil,
+        depositDate: FinanceDate? = nil,
+        settlementDate: FinanceDate? = nil
+    ) {
         self.id = id
         self.weekEndDate = weekEndDate
         self.netCents = netCents
         self.grossCents = grossCents
+        self.depositDate = depositDate
+        self.settlementDate = settlementDate
     }
+
+    /// Android `FinPaycheck.taxDate`: deposit, else settlement, else work-week end.
+    public var taxDate: FinanceDate { depositDate ?? settlementDate ?? weekEndDate }
 }
 
 /// Everything the engine reads. Built once per screen from the journal.
