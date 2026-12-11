@@ -188,6 +188,29 @@ final class Stage6ParityTests: XCTestCase {
         XCTAssertTrue(PaycheckTextParser.looksLikePaycheck(text))
     }
 
+    func testStatementIgnoresYtdNetPay() {
+        let text = """
+        Pay Statement
+        Pay Period: 12/28/2026 - 01/03/2027
+        Gross Pay: $3,100.00
+        Net Pay: $2,450.50
+        YTD Net Pay: $94,120.00
+        """
+        let parsed = PaycheckTextParser.parse(text, defaultYear: 2026)
+        XCTAssertEqual(parsed?.netAmount ?? 0, 2450.50, accuracy: 0.01)
+    }
+
+    func testMultiLoadStatementDoesNotKeepOnlyTheLastNetPay() {
+        let text = """
+        Pay Statement
+        Pay Period: 07/14/2026 - 07/20/2026
+        Net Pay: $1,150.00
+        Net Pay: $1,600.00
+        Total Deductions: $0.00
+        """
+        XCTAssertNil(PaycheckTextParser.parse(text, defaultYear: 2026))
+    }
+
     func testGrandTotalWinsOverNetPayOnAStatement() {
         let text = """
         Pay Statement

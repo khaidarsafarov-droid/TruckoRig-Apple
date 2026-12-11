@@ -71,7 +71,7 @@ public enum PaycheckTextParser {
         let hay = haystack(text, fileName: fileName)
         let statement = isDriverStatement(hay)
         let takeHome = amountAfter(hay, statement ? statementTakeHomeLabel : simpleTakeHomeLabel)
-        let netPays = amountsAfter(hay, netPayLabel)
+        let netPays = currentNetPays(hay)
         let computed = statement ? computedTakeHome(hay) : nil
         let netAmount: Double?
         if statement, let takeHome {
@@ -79,8 +79,9 @@ public enum PaycheckTextParser {
             netAmount = takeHome
         } else if !statement, let first = netPays.first {
             netAmount = first
-        } else if statement, let last = netPays.last {
-            netAmount = last
+        } else if statement, netPays.count == 1, let only = netPays.first {
+            // One current Net Pay only. Several per-load lines fall through to the computed total.
+            netAmount = only
         } else if let takeHome {
             netAmount = takeHome
         } else if statement {
@@ -150,6 +151,14 @@ public enum PaycheckTextParser {
 
     private static func amountAfter(_ text: String, _ label: String) -> Double? {
         amountsAfter(text, label).first
+    }
+
+    private static let ytdLine = Rx(#"\bytd\b|year\s+to\s+date"#)
+
+    /// Current-period net pay. A YTD line is the year, not this settlement.
+    private static func currentNetPays(_ text: String) -> [Double] {
+        let current = text.components(separatedBy: "\n").filter { !ytdLine.containsMatch(in: $0) }
+        return amountsAfter(current.joined(separator: "\n"), netPayLabel)
     }
 
     private static func amountsAfter(_ text: String, _ label: String) -> [Double] {
