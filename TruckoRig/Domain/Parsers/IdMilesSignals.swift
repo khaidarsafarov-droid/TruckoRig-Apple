@@ -12,8 +12,10 @@ enum IdMilesSignals {
     private static let idHeader = Rx("^(?:order|load|trip)\\s*(?:#|no\\.?|id|number)$")
     private static let loadedMiles = Rx("\\bloaded\\s+miles?\\s*[:\\-]?\\s*(\\d[\\d,]*(?:\\.\\d+)?)")
     private static let labeledMiles = Rx(
-        "(?m)(?<![\\p{L}])(?:miles?|millas|mil|мили|милі|миль|mi)[\\t ]*[:\\-][\\t ]*(\\d[\\d,]*(?:\\.\\d+)?)"
+        "(?m)(?<![\\p{L}])(?:miles?|millas|mil|мили|милі|миль|mi)[\\t ]*[:\\-–—][\\t ]*(\\d[\\d,]*(?:\\.\\d+)?)"
     )
+    /// `MI-59`, `mi - 59`, `MI–59`: a Michigan highway, not a miles label (any case, spaced or en/em dash).
+    private static let michiganHighway = Rx("^mi[\\t ]*[-–—]")
     private static let fscPerMile = Rx("fuel\\s*surcharge\\s*\\|\\s*(\\d[\\d,]*)\\s*\\|\\s*miles?\\b")
     private static let homoglyphs: [Character: Character] = [
         "а": "a", "е": "e", "о": "o", "р": "p", "с": "c", "у": "y", "х": "x", "і": "i",
@@ -76,7 +78,7 @@ enum IdMilesSignals {
         if let value = loadedMiles.firstMatch(in: text).flatMap({ parse($0.groupOrEmpty(1)) }) { return (value, true) }
         if let value = labeledMiles.matches(in: text).lazy.compactMap({ match -> Double? in
             let slice = String(text[match.range])
-            if slice.hasPrefix("MI-") { return nil }
+            if michiganHighway.containsMatch(in: slice) { return nil }
             return parse(match.groupOrEmpty(1))
         }).first {
             return (value, false)
