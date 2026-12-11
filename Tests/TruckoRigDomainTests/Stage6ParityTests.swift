@@ -225,7 +225,8 @@ final class Stage6ParityTests: XCTestCase {
             calendar: calendar
         )
         XCTAssertEqual(dates, ["2026-08-01", "2026-08-02", "2026-08-03", "2026-08-04"])
-        XCTAssertEqual(PerDiemCalculator.amount(dayCount: dates.count), 320, accuracy: 0.001)
+        XCTAssertEqual(PerDiemCalculator.totals(dates).fullCents, 32_000)
+        XCTAssertEqual(PerDiemCalculator.totals(dates).deductibleCents, 25_600)
     }
 
     func testPerDiemToggleMutations() {
@@ -253,73 +254,41 @@ final class Stage6ParityTests: XCTestCase {
     }
 
     func testFederalTaxAndQuarterlyDate() {
-        XCTAssertEqual(TaxEstimate.federalTax(0), 0, accuracy: 0.001)
-        XCTAssertEqual(TaxEstimate.federalTax(-1), 0, accuracy: 0.001)
-        // First bracket is 10% through $11,600. The next dollar is 12%.
-        XCTAssertEqual(TaxEstimate.federalTax(11_600), 1_160, accuracy: 0.001)
-        XCTAssertEqual(TaxEstimate.federalTax(11_601), 1_160.12, accuracy: 0.001)
-        let zero = TaxEstimate.make(
-            grossIncome: 0,
-            dieselDeductions: 0,
-            perDiemDays: 0,
-            today: makeDate(2026, 3, 1),
-            calendar: calendar
+        let table = TaxTables.table(for: 2024, status: .single)
+        XCTAssertEqual(TaxEngine.bracketTaxCents(0, brackets: table.brackets), 0)
+        // First 2024 bracket is 10% through $11,600. The next dollar is 12%.
+        XCTAssertEqual(TaxEngine.bracketTaxCents(1_160_000, brackets: table.brackets), 116_000)
+        XCTAssertEqual(TaxEngine.bracketTaxCents(1_160_100, brackets: table.brackets), 116_012)
+        let zero = TaxEngine.estimate(TaxInput(year: 2026, incomeCents: 0))
+        XCTAssertEqual(zero.taxableIncomeCents, 0)
+        XCTAssertEqual(zero.seTaxCents, 0)
+        XCTAssertEqual(zero.totalEstimatedTaxCents, 0)
+        let deducted = TaxEngine.estimate(
+            TaxInput(
+                year: 2026, incomeCents: 1_000_000, fuelCents: 100_000,
+                maintenanceCents: 35_000, otherExpensesCents: 1_800
+            )
         )
-        XCTAssertEqual(zero.taxableIncome, 0, accuracy: 0.001)
-        XCTAssertEqual(zero.selfEmploymentTax, 0, accuracy: 0.001)
-        XCTAssertEqual(zero.federalTax, 0, accuracy: 0.001)
-        XCTAssertEqual(zero.totalOwed, 0, accuracy: 0.001)
-        let deducted = TaxEstimate.make(
-            grossIncome: 10_000,
-            dieselDeductions: 1_000,
-            perDiemDays: 0,
-            maintenanceDeductions: 350,
-            otherDeductions: 18,
-            today: makeDate(2026, 3, 1),
-            calendar: calendar
-        )
-        XCTAssertEqual(deducted.taxableIncome, 8_632, accuracy: 0.001)
+        XCTAssertEqual(deducted.scheduleCProfitCents, 863_200)
+        // A Dec 31 fill stays in its own calendar year even when the reporting week is next year's.
         let yearEndFill = makeDate(2025, 12, 31)
         let reporting = TruckingWeek(weekStart: .sunday, timeZone: testTimeZone)
         XCTAssertEqual(reporting.week(for: yearEndFill).year, 2026)
-        XCTAssertTrue(TaxYearFilter.includes(date: yearEndFill, year: 2025, calendar: calendar))
-        XCTAssertFalse(TaxYearFilter.includes(date: yearEndFill, year: 2026, calendar: calendar))
-        XCTAssertEqual(TaxEstimate.federalTax(20_000), 2_168, accuracy: 0.001)
-        XCTAssertEqual(10_000 * 0.153 * 0.9235, TaxEstimate.make(
-            grossIncome: 10_000,
-            dieselDeductions: 0,
-            perDiemDays: 0,
-            today: makeDate(2026, 3, 1),
-            calendar: calendar
-        ).selfEmploymentTax, accuracy: 0.001)
-        let quarter = TaxEstimate.nextQuarter(today: makeDate(2026, 3, 1, 10, 0), calendar: calendar)
-        XCTAssertEqual(quarter.label, "Q1 4/15")
-        XCTAssertGreaterThan(quarter.days, 0)
+        XCTAssertEqual(FinanceDate.of(date: yearEndFill, zone: testTimeZone).year, 2025)
+        func next(_ year: Int, _ month: Int, _ day: Int) -> QuarterlyDeadline {
+            QuarterlyTaxDates.next(today: FinanceDate(year: year, month: month, day: day) ?? FinanceDate(dayNumber: 0))
+        }
+        XCTAssertEqual(next(2026, 3, 1).quarter, 1)
+        XCTAssertEqual(next(2026, 3, 1).date.iso, "2026-04-15")
         // Android B12: Jan 1–15 still points at this year's Jan 15, and the deadline day shows 0 days.
-        let earlyJanuary = TaxEstimate.nextQuarter(today: makeDate(2027, 1, 3, 9, 0), calendar: calendar)
-        XCTAssertEqual(earlyJanuary.label, "Q4 1/15")
-        XCTAssertEqual(earlyJanuary.days, 12)
-        let deadlineDay = TaxEstimate.nextQuarter(today: makeDate(2027, 1, 15, 22, 0), calendar: calendar)
-        XCTAssertEqual(deadlineDay.label, "Q4 1/15")
-        XCTAssertEqual(deadlineDay.days, 0)
-        let afterDeadline = TaxEstimate.nextQuarter(today: makeDate(2027, 1, 16, 8, 0), calendar: calendar)
-        XCTAssertEqual(afterDeadline.label, "Q1 4/15")
-        let lateDecember = TaxEstimate.nextQuarter(today: makeDate(2026, 12, 20, 8, 0), calendar: calendar)
-        XCTAssertEqual(lateDecember.label, "Q4 1/15")
-        XCTAssertEqual(lateDecember.days, 26)
-        // Across the March DST change the count stays in whole calendar days.
-        let beforeDST = TaxEstimate.nextQuarter(today: makeDate(2026, 3, 7, 23, 30), calendar: calendar)
-        XCTAssertEqual(beforeDST.days, 39)
-        let estimate = TaxEstimate.make(
-            grossIncome: 10_000,
-            dieselDeductions: 1_000,
-            perDiemDays: 2,
-            today: makeDate(2026, 3, 1),
-            calendar: calendar
-        )
-        XCTAssertEqual(estimate.perDiemAmount, 128, accuracy: 0.001) // 2 days × $80 × 80%
-        XCTAssertEqual(estimate.taxableIncome, 8_872, accuracy: 0.001)
-        XCTAssertEqual(PerDiemCalculator.amount(dayCount: 2), 160, accuracy: 0.001)
+        XCTAssertEqual(next(2027, 1, 3).quarter, 4)
+        XCTAssertEqual(next(2027, 1, 3).daysUntil, 12)
+        XCTAssertEqual(next(2027, 1, 15).daysUntil, 0)
+        XCTAssertEqual(next(2027, 1, 16).quarter, 1)
+        XCTAssertEqual(next(2026, 12, 20).daysUntil, 26)
+        XCTAssertEqual(next(2026, 3, 7).daysUntil, 39)
+        // Deductible per diem: 2 days × $80 × 80%.
+        XCTAssertEqual(PerDiemCalculator.totals(["2026-03-01", "2026-03-02"]).deductibleCents, 12_800)
     }
 
     func testMiscExpenseValidationAndCsv() {

@@ -258,7 +258,12 @@
 		F5AF5F849FDEE2F129D64364 /* ShareLoadModels.swift */ = {isa = PBXBuildFile; fileRef = CC3E3672744CA2A690DF4B44 /* ShareLoadModels.swift */; };
 		A8483E84E2EF19961412F4E3 /* StoreListings.swift */ = {isa = PBXBuildFile; fileRef = 125B12A3162822FFB136282E /* StoreListings.swift */; };
 		87EB4E74F31E439EBE46A010 /* AccountantWorkbook.swift */ = {isa = PBXBuildFile; fileRef = 5841FEE2A9A66DA71AA9E2D4 /* AccountantWorkbook.swift */; };
-		8869A36CAF7FBF5C7899B2FA /* TaxEstimate.swift */ = {isa = PBXBuildFile; fileRef = 0D1C5D92402947DE5E17B496 /* TaxEstimate.swift */; };
+		F86B68D642E12327489F3BC0 /* PerDiem.swift */ = {isa = PBXBuildFile; fileRef = 93962388047F8E08A65BD055 /* PerDiem.swift */; };
+		67D82CCFE6AB9C3C3763D3D1 /* TaxEngine.swift */ = {isa = PBXBuildFile; fileRef = 576ABD0C30A6E1722580C385 /* TaxEngine.swift */; };
+		A7F51FED7C6A5E147536B123 /* TaxIncome.swift */ = {isa = PBXBuildFile; fileRef = 84F6FA52BA308081E04E1954 /* TaxIncome.swift */; };
+		3BFB5E4D041829A180F058D9 /* TaxQuarters.swift */ = {isa = PBXBuildFile; fileRef = 79DA5572097AD9E181A13D71 /* TaxQuarters.swift */; };
+		7CE9E5BDA0FAD1F4B8769648 /* TaxTables.swift */ = {isa = PBXBuildFile; fileRef = E4B5028A5CB277C33D052439 /* TaxTables.swift */; };
+		6F3F053A899FA31893F2F171 /* TaxYearSummary.swift */ = {isa = PBXBuildFile; fileRef = 8B1843571CA3FF8BC3EB9E30 /* TaxYearSummary.swift */; };
 		57D48107DCAD176096D80F9D /* XlsxWorkbook.swift */ = {isa = PBXBuildFile; fileRef = D15C682BE89F64CB2B7A8001 /* XlsxWorkbook.swift */; };
 		EF0716C4DA1B4426B52D35B6 /* TelegramCopy.swift */ = {isa = PBXBuildFile; fileRef = 1A7ECC665686BD45C1748A48 /* TelegramCopy.swift */; };
 		BC7F50E9BF3305935F66BB7F /* TelegramFoundation.swift */ = {isa = PBXBuildFile; fileRef = 3E43520566618F3BD7D35FD9 /* TelegramFoundation.swift */; };
@@ -340,6 +345,7 @@
 		4CDF01DE94B9F44F70777678 /* TelegramSettingsSection.swift */ = {isa = PBXBuildFile; fileRef = 82764F490E37BC1688993580 /* TelegramSettingsSection.swift */; };
 		4C5672BE7803732580F97294 /* InboundRouteScreen.swift */ = {isa = PBXBuildFile; fileRef = E36E6FDFF514990D02629977 /* InboundRouteScreen.swift */; };
 		5DF6DF7BCC5A26C3D1243652 /* InboundTypePicker.swift */ = {isa = PBXBuildFile; fileRef = 0F19B095226F52AD6AA21B32 /* InboundTypePicker.swift */; };
+		E18A221CA5E349918701771E /* TaxProfileSheet.swift */ = {isa = PBXBuildFile; fileRef = A213000887355F44EC7BFF1C /* TaxProfileSheet.swift */; };
 		8B4ED60A785176648990FAB6 /* TaxTrackerView.swift */ = {isa = PBXBuildFile; fileRef = EEC971AF7240CF20B136736B /* TaxTrackerView.swift */; };
 		18F7085EB4CA9E22DBF979DA /* GoalHeroViews.swift */ = {isa = PBXBuildFile; fileRef = F57A85CFD04DDB4A7CF32108 /* GoalHeroViews.swift */; };
 		46527ED5A9313C2DC59FCBD1 /* GoalPlanToolsViews.swift */ = {isa = PBXBuildFile; fileRef = 0F57259814535596016367B0 /* GoalPlanToolsViews.swift */; };
@@ -559,7 +565,12 @@
 		50E14DA852AD019CF5C1FD4A /* ShareLoadModels.swift */ = {isa = PBXBuildFile; fileRef = CC3E3672744CA2A690DF4B44 /* ShareLoadModels.swift */; };
 		599D0ECF27F2F3E9C91A1B29 /* StoreListings.swift */ = {isa = PBXBuildFile; fileRef = 125B12A3162822FFB136282E /* StoreListings.swift */; };
 		B3934BAE61EA107BF030B1CE /* AccountantWorkbook.swift */ = {isa = PBXBuildFile; fileRef = 5841FEE2A9A66DA71AA9E2D4 /* AccountantWorkbook.swift */; };
-		B5CA380E0A0945ACB127BB16 /* TaxEstimate.swift */ = {isa = PBXBuildFile; fileRef = 0D1C5D92402947DE5E17B496 /* TaxEstimate.swift */; };
+		B6E562D5416AE1DB9A63D133 /* PerDiem.swift */ = {isa = PBXBuildFile; fileRef = 93962388047F8E08A65BD055 /* PerDiem.swift */; };
+		46702207D73C0C447134FF3A /* TaxEngine.swift */ = {isa = PBXBuildFile; fileRef = 576ABD0C30A6E1722580C385 /* TaxEngine.swift */; };
+		BF11765BB5657214CFB69A56 /* TaxIncome.swift */ = {isa = PBXBuildFile; fileRef = 84F6FA52BA308081E04E1954 /* TaxIncome.swift */; };
+		C0DAB6CE63F5429DA90CCED1 /* TaxQuarters.swift */ = {isa = PBXBuildFile; fileRef = 79DA5572097AD9E181A13D71 /* TaxQuarters.swift */; };
+		A4473D3760B3D0825BC1E7E5 /* TaxTables.swift */ = {isa = PBXBuildFile; fileRef = E4B5028A5CB277C33D052439 /* TaxTables.swift */; };
+		5375230FF2DD46E297CC8023 /* TaxYearSummary.swift */ = {isa = PBXBuildFile; fileRef = 8B1843571CA3FF8BC3EB9E30 /* TaxYearSummary.swift */; };
 		B2BDA31761DC14F639F5792E /* XlsxWorkbook.swift */ = {isa = PBXBuildFile; fileRef = D15C682BE89F64CB2B7A8001 /* XlsxWorkbook.swift */; };
 		24F32BD680D4742294695262 /* TelegramCopy.swift */ = {isa = PBXBuildFile; fileRef = 1A7ECC665686BD45C1748A48 /* TelegramCopy.swift */; };
 		43D694E4AC41FED4D15DA4EC /* TelegramFoundation.swift */ = {isa = PBXBuildFile; fileRef = 3E43520566618F3BD7D35FD9 /* TelegramFoundation.swift */; };
@@ -931,7 +942,12 @@
 		CC3E3672744CA2A690DF4B44 /* ShareLoadModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ShareLoadModels.swift"; sourceTree = "<group>"; };
 		125B12A3162822FFB136282E /* StoreListings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "StoreListings.swift"; sourceTree = "<group>"; };
 		5841FEE2A9A66DA71AA9E2D4 /* AccountantWorkbook.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AccountantWorkbook.swift"; sourceTree = "<group>"; };
-		0D1C5D92402947DE5E17B496 /* TaxEstimate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TaxEstimate.swift"; sourceTree = "<group>"; };
+		93962388047F8E08A65BD055 /* PerDiem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PerDiem.swift"; sourceTree = "<group>"; };
+		576ABD0C30A6E1722580C385 /* TaxEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TaxEngine.swift"; sourceTree = "<group>"; };
+		84F6FA52BA308081E04E1954 /* TaxIncome.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TaxIncome.swift"; sourceTree = "<group>"; };
+		79DA5572097AD9E181A13D71 /* TaxQuarters.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TaxQuarters.swift"; sourceTree = "<group>"; };
+		E4B5028A5CB277C33D052439 /* TaxTables.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TaxTables.swift"; sourceTree = "<group>"; };
+		8B1843571CA3FF8BC3EB9E30 /* TaxYearSummary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TaxYearSummary.swift"; sourceTree = "<group>"; };
 		D15C682BE89F64CB2B7A8001 /* XlsxWorkbook.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "XlsxWorkbook.swift"; sourceTree = "<group>"; };
 		1A7ECC665686BD45C1748A48 /* TelegramCopy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TelegramCopy.swift"; sourceTree = "<group>"; };
 		3E43520566618F3BD7D35FD9 /* TelegramFoundation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TelegramFoundation.swift"; sourceTree = "<group>"; };
@@ -1013,6 +1029,7 @@
 		82764F490E37BC1688993580 /* TelegramSettingsSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TelegramSettingsSection.swift"; sourceTree = "<group>"; };
 		E36E6FDFF514990D02629977 /* InboundRouteScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "InboundRouteScreen.swift"; sourceTree = "<group>"; };
 		0F19B095226F52AD6AA21B32 /* InboundTypePicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "InboundTypePicker.swift"; sourceTree = "<group>"; };
+		A213000887355F44EC7BFF1C /* TaxProfileSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TaxProfileSheet.swift"; sourceTree = "<group>"; };
 		EEC971AF7240CF20B136736B /* TaxTrackerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TaxTrackerView.swift"; sourceTree = "<group>"; };
 		F57A85CFD04DDB4A7CF32108 /* GoalHeroViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GoalHeroViews.swift"; sourceTree = "<group>"; };
 		0F57259814535596016367B0 /* GoalPlanToolsViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GoalPlanToolsViews.swift"; sourceTree = "<group>"; };
@@ -1793,7 +1810,12 @@
 			isa = PBXGroup;
 			children = (
 				5841FEE2A9A66DA71AA9E2D4 /* AccountantWorkbook.swift */,
-				0D1C5D92402947DE5E17B496 /* TaxEstimate.swift */,
+				93962388047F8E08A65BD055 /* PerDiem.swift */,
+				576ABD0C30A6E1722580C385 /* TaxEngine.swift */,
+				84F6FA52BA308081E04E1954 /* TaxIncome.swift */,
+				79DA5572097AD9E181A13D71 /* TaxQuarters.swift */,
+				E4B5028A5CB277C33D052439 /* TaxTables.swift */,
+				8B1843571CA3FF8BC3EB9E30 /* TaxYearSummary.swift */,
 				D15C682BE89F64CB2B7A8001 /* XlsxWorkbook.swift */,
 			);
 			path = "Tax";
@@ -2074,6 +2096,7 @@
 		B462FE27BC46A315316E0089 /* Tax */ = {
 			isa = PBXGroup;
 			children = (
+				A213000887355F44EC7BFF1C /* TaxProfileSheet.swift */,
 				EEC971AF7240CF20B136736B /* TaxTrackerView.swift */,
 			);
 			path = "Tax";
@@ -2748,7 +2771,12 @@
 				F5AF5F849FDEE2F129D64364 /* ShareLoadModels.swift */,
 				A8483E84E2EF19961412F4E3 /* StoreListings.swift */,
 				87EB4E74F31E439EBE46A010 /* AccountantWorkbook.swift */,
-				8869A36CAF7FBF5C7899B2FA /* TaxEstimate.swift */,
+				F86B68D642E12327489F3BC0 /* PerDiem.swift */,
+				67D82CCFE6AB9C3C3763D3D1 /* TaxEngine.swift */,
+				A7F51FED7C6A5E147536B123 /* TaxIncome.swift */,
+				3BFB5E4D041829A180F058D9 /* TaxQuarters.swift */,
+				7CE9E5BDA0FAD1F4B8769648 /* TaxTables.swift */,
+				6F3F053A899FA31893F2F171 /* TaxYearSummary.swift */,
 				57D48107DCAD176096D80F9D /* XlsxWorkbook.swift */,
 				EF0716C4DA1B4426B52D35B6 /* TelegramCopy.swift */,
 				BC7F50E9BF3305935F66BB7F /* TelegramFoundation.swift */,
@@ -2830,6 +2858,7 @@
 				4CDF01DE94B9F44F70777678 /* TelegramSettingsSection.swift */,
 				4C5672BE7803732580F97294 /* InboundRouteScreen.swift */,
 				5DF6DF7BCC5A26C3D1243652 /* InboundTypePicker.swift */,
+				E18A221CA5E349918701771E /* TaxProfileSheet.swift */,
 				8B4ED60A785176648990FAB6 /* TaxTrackerView.swift */,
 				18F7085EB4CA9E22DBF979DA /* GoalHeroViews.swift */,
 				46527ED5A9313C2DC59FCBD1 /* GoalPlanToolsViews.swift */,
@@ -3038,7 +3067,12 @@
 				50E14DA852AD019CF5C1FD4A /* ShareLoadModels.swift */,
 				599D0ECF27F2F3E9C91A1B29 /* StoreListings.swift */,
 				B3934BAE61EA107BF030B1CE /* AccountantWorkbook.swift */,
-				B5CA380E0A0945ACB127BB16 /* TaxEstimate.swift */,
+				B6E562D5416AE1DB9A63D133 /* PerDiem.swift */,
+				46702207D73C0C447134FF3A /* TaxEngine.swift */,
+				BF11765BB5657214CFB69A56 /* TaxIncome.swift */,
+				C0DAB6CE63F5429DA90CCED1 /* TaxQuarters.swift */,
+				A4473D3760B3D0825BC1E7E5 /* TaxTables.swift */,
+				5375230FF2DD46E297CC8023 /* TaxYearSummary.swift */,
 				B2BDA31761DC14F639F5792E /* XlsxWorkbook.swift */,
 				24F32BD680D4742294695262 /* TelegramCopy.swift */,
 				43D694E4AC41FED4D15DA4EC /* TelegramFoundation.swift */,
