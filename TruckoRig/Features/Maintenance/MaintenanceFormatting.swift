@@ -178,4 +178,21 @@ extension MaintenanceMileage {
     static func loads(_ appState: AppState) -> [LoadInput] {
         MaintenanceAlertPoster.mileageLoads(appState, week: appState.settings.truckingWeek)
     }
+
+    /// The truck's one odometer: newest reading (calibration, visit or reminder) + later loads.
+    @MainActor
+    static func truckEstimate(
+        _ appState: AppState,
+        loads: [LoadInput],
+        now: Date = Date()
+    ) -> MaintenanceOdometer.TruckEstimate? {
+        MaintenanceOdometer.truckEstimate(
+            calibration: appState.settings.odometerCalibration,
+            tasks: appState.catalog.maintenance,
+            entries: appState.catalog.maintenanceArchive,
+            loads: loads,
+            now: now,
+            calendar: appState.settings.truckingWeek.calendar
+        )
+    }
 }

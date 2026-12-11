@@ -123,6 +123,8 @@ public struct MaintenanceTaskDraft: Equatable, Sendable {
         task.odometerAtStart = odometer
         task.dueDate = due
         task.repeatIntervalDays = days
+        // Changed miles interval starts fresh: no leftover snooze (same as Android).
+        if let editing, editing.intervalMiles != miles { task.snoozeMiles = 0 }
         task.updatedAt = nowMillis
         if editing != nil { task.notifiedAt = nil }
         return .success(task)

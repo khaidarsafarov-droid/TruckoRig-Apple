@@ -20,18 +20,19 @@ extension AppDatabase {
         try execute(db, """
         INSERT INTO maintenance_task (
             id, title, startDate, reminderType, intervalMiles, odometerAtStart, dueDate,
-            isCompleted, completedAt, notifiedAt, createdAt, updatedAt, repeatIntervalDays
-        ) VALUES (\(marks(13)))
+            isCompleted, completedAt, notifiedAt, createdAt, updatedAt, repeatIntervalDays, snoozeMiles
+        ) VALUES (\(marks(14)))
         ON CONFLICT(id) DO UPDATE SET
             title = excluded.title, startDate = excluded.startDate, reminderType = excluded.reminderType,
             intervalMiles = excluded.intervalMiles, odometerAtStart = excluded.odometerAtStart,
             dueDate = excluded.dueDate, isCompleted = excluded.isCompleted, completedAt = excluded.completedAt,
             notifiedAt = excluded.notifiedAt, createdAt = excluded.createdAt, updatedAt = excluded.updatedAt,
-            repeatIntervalDays = excluded.repeatIntervalDays
+            repeatIntervalDays = excluded.repeatIntervalDays, snoozeMiles = excluded.snoozeMiles
         """, [
             task.id, task.title, task.startDate, task.reminderType.rawValue, task.intervalMiles,
             task.odometerAtStart, task.dueDate, task.isCompleted ? 1 : 0, task.completedAt,
             task.notifiedAt, task.createdAt, task.updatedAt, task.repeatIntervalDays,
+            task.snoozeMiles,
         ])
     }
 
@@ -70,7 +71,8 @@ extension AppDatabase {
             notifiedAt: int64(row, "notifiedAt"),
             createdAt: int64(row, "createdAt") ?? 0,
             updatedAt: int64(row, "updatedAt") ?? 0,
-            repeatIntervalDays: int64(row, "repeatIntervalDays").flatMap { $0 > 0 ? Int($0) : nil }
+            repeatIntervalDays: int64(row, "repeatIntervalDays").flatMap { $0 > 0 ? Int($0) : nil },
+            snoozeMiles: int64(row, "snoozeMiles") ?? 0
         )
     }
 

@@ -20,7 +20,6 @@ struct MaintenanceListView: View {
     @State private var showsOdometer = false
     @State private var filter: MaintenanceHistoryFilter = .all
     @State private var pendingDeletion: MaintenanceDeletion?
-    @State private var snoozeRevision = 0
     @State private var saveFailed = false
 
     private var week: TruckingWeek { appState.settings.truckingWeek }
@@ -30,13 +29,11 @@ struct MaintenanceListView: View {
 
     private var progress: [MaintenanceProgress] {
         let loads = MaintenanceMileage.loads(appState)
-        let calibration = appState.settings.odometerCalibration
+        let truck = MaintenanceMileage.truckEstimate(appState, loads: loads)
         return appState.catalog.maintenance
             .filter { !$0.isCompleted }
-            .map {
-                MaintenanceMileage.progress(task: $0, loads: loads, today: Date(), week: week, calibration: calibration)
-            }
-            .sorted { MaintenanceStatus.urgency($0) < MaintenanceStatus.urgency($1) }
+            .map { MaintenanceMileage.progress(task: $0, loads: loads, today: Date(), week: week, truck: truck) }
+            .sorted { MaintenanceStatus.isMoreUrgent($0, than: $1) }
     }
 
     private var visits: [MaintenanceVisit] {
@@ -44,14 +41,7 @@ struct MaintenanceListView: View {
     }
 
     private var estimatedOdometer: Int64? {
-        MaintenanceOdometer.estimate(
-            calibration: appState.settings.odometerCalibration,
-            tasks: appState.catalog.maintenance,
-            entries: appState.catalog.maintenanceArchive,
-            loads: MaintenanceMileage.loads(appState),
-            now: Date(),
-            calendar: week.calendar
-        )
+        MaintenanceMileage.truckEstimate(appState, loads: MaintenanceMileage.loads(appState))?.value
     }
 
     var body: some View {
@@ -299,7 +289,6 @@ struct MaintenanceListView: View {
 
     private func reminderCard(_ item: MaintenanceProgress) -> some View {
         let state = MaintenanceStatus.state(item)
-        let snoozedUntil = snoozeDate(item.task.id)
         return SoftCard {
             HStack(alignment: .firstTextBaseline, spacing: Spacing.tight) {
                 Image(systemName: "wrench.and.screwdriver")
@@ -334,12 +323,6 @@ struct MaintenanceListView: View {
             }
             ProgressView(value: min(1, max(0, item.progressFraction)))
                 .tint(state.accent)
-            if let snoozedUntil {
-                let day = snoozedUntil.formatted(date: .abbreviated, time: .omitted)
-                Label(String(localized: "maintenance.snoozed.until \(day)"), systemImage: "moon.zzz")
-                    .font(.appCaption)
-                    .foregroundStyle(Color.forestTextSecondary)
-            }
             Button {
                 FeedbackManager.play(.navSelect)
                 doneRequest = DoneRequest(task: item.task, estimate: estimatedOdometer ?? estimateOf(item))
@@ -353,7 +336,6 @@ struct MaintenanceListView: View {
             RoundedRectangle(cornerRadius: Spacing.cardRadius)
                 .stroke(state == .normal ? Color.clear : state.accent.opacity(0.7), lineWidth: 1.5)
         )
-        .id("\(item.task.id)-\(snoozeRevision)")
     }
 
     @ViewBuilder
@@ -383,7 +365,7 @@ struct MaintenanceListView: View {
                 Label("action.edit", systemImage: "pencil")
             }
             Button { snooze(task) } label: {
-                Label("maintenance.snooze.week", systemImage: "moon.zzz")
+                Label("maintenance.snooze.action", systemImage: "moon.zzz")
             }
             Button(role: .destructive) {
                 pendingDeletion = MaintenanceDeletion(kind: .task) {
@@ -424,16 +406,24 @@ struct MaintenanceListView: View {
         return Int64(estimate.rounded(.toNearestOrAwayFromZero))
     }
 
-    private func snoozeDate(_ id: String) -> Date? {
-        _ = snoozeRevision
-        guard let until = MaintenanceSnoozeStore.all()[id], until > Date() else { return nil }
-        return until
-    }
-
     private func snooze(_ task: MaintenanceTask) {
-        let until = MaintenanceSnooze.until(now: Date(), calendar: week.calendar)
-        MaintenanceReminderCenter.snooze(taskID: task.id, in: appState, until: until)
-        snoozeRevision += 1
+        let now = Date()
+        let own = progress.first { $0.task.id == task.id }?.estimatedOdometer
+        let current: Int64? = own.map { Int64($0.rounded(.toNearestOrAwayFromZero)) } ?? estimatedOdometer
+        let snoozed = MaintenanceSnooze.apply(
+            to: task,
+            currentOdometer: current,
+            today: now,
+            nowMillis: MaintenanceMileage.millis(now),
+            calendar: week.calendar
+        )
+        MaintenanceSnoozeStore.clear(task.id)
+        do {
+            try appState.financeRepository().addTask(snoozed)
+            appState.scheduleReminders()
+        } catch {
+            saveFailed = true
+        }
     }
 
     private func openPendingDone() {
@@ -445,7 +435,7 @@ struct MaintenanceListView: View {
             loads: MaintenanceMileage.loads(appState),
             today: Date(),
             week: week,
-            calibration: appState.settings.odometerCalibration
+            truck: MaintenanceMileage.truckEstimate(appState, loads: MaintenanceMileage.loads(appState))
         )
         doneRequest = DoneRequest(task: task, estimate: estimatedOdometer ?? estimateOf(item))
     }

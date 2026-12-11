@@ -179,34 +179,28 @@ public enum MaintenanceMileage {
         )
     }
 
+    /// - Parameter truck: the truck's single odometer estimate. A reminder uses it when its newest
+    ///   reading is not older than the reminder's own service (same rule as Android).
     public static func progress(
         task: MaintenanceTask,
         loads: [LoadInput],
         today: Date,
         week: TruckingWeek,
-        calibration: OdometerCalibration? = nil
+        truck: MaintenanceOdometer.TruckEstimate? = nil
     ) -> MaintenanceProgress {
         let calendar = week.calendar
         var milesSnap: MileageSnapshot?
         if hasMilesPart(task) {
             let base = max(0, Int64((task.odometerAtStart ?? 0).rounded(.toNearestOrAwayFromZero)))
-            let interval = max(0, Int64((task.intervalMiles ?? 0).rounded(.toNearestOrAwayFromZero)))
+            let rounded = max(0, Int64((task.intervalMiles ?? 0).rounded(.toNearestOrAwayFromZero)))
+            let interval = rounded > 0 ? rounded + max(0, task.snoozeMiles) : 0
             let service = serviceMoment(task: task, calendar: calendar)
-            if let calibration, calibration.at > service.atMillis {
-                // A real reading entered after the service replaces the estimate up to that moment.
-                let after = calculate(
-                    baseOdometer: calibration.value,
-                    targetInterval: 0,
-                    service: moment(atMillis: calibration.at, calendar: calendar),
-                    loads: loads,
-                    now: today,
-                    calendar: calendar
-                )
+            if let truck, truck.anchorAtMillis >= service.atMillis {
                 milesSnap = snapshot(
                     baseOdometer: base,
                     targetInterval: interval,
-                    miles: max(0, after.currentOdometer - base),
-                    loadCount: after.loadCount
+                    miles: max(0, truck.value - base),
+                    loadCount: truck.loadsCounted
                 )
             } else {
                 milesSnap = calculate(

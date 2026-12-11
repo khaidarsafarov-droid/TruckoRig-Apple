@@ -134,7 +134,7 @@ enum BackupJournalMapper {
         if let incoming = plan.pendingSettings {
             apply(incoming, to: settings, extra: &book.settingsExtra)
         }
-        if let calibration = plan.pendingOdometerCalibration, calibration.value > 0 {
+        if let calibration = plan.pendingOdometerCalibration, calibration.value > 0, calibration.at > 0 {
             settings.odometerCalibration = OdometerCalibration(value: calibration.value, at: calibration.at)
         }
         identity.save(book)
@@ -603,7 +603,8 @@ enum BackupJournalMapper {
             notifiedAt: task.notifiedAt,
             createdAt: task.createdAt,
             updatedAt: task.updatedAt,
-            repeatIntervalDays: task.repeatIntervalDays
+            repeatIntervalDays: task.repeatIntervalDays,
+            snoozeMiles: task.snoozeMiles > 0 ? task.snoozeMiles : nil
         )
     }
 
@@ -622,7 +623,8 @@ enum BackupJournalMapper {
             notifiedAt: task.notifiedAt,
             createdAt: task.createdAt,
             updatedAt: task.updatedAt,
-            repeatIntervalDays: task.repeatIntervalDays
+            repeatIntervalDays: task.repeatIntervalDays,
+            snoozeMiles: max(0, task.snoozeMiles ?? 0)
         )
     }
 

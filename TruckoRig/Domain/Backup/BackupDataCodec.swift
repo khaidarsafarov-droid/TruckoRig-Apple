@@ -319,7 +319,12 @@ public enum BackupDataCodec {
             fields.append(("odometerAtStart", BackupJSON.renderDouble(odometer)))
         }
         if let dueDate = task.dueDate { fields.append(("dueDate", BackupJSON.escape(dueDate))) }
-        if let days = task.repeatIntervalDays { fields.append(("repeatIntervalDays", String(days))) }
+        if let days = task.repeatIntervalDays {
+            // Both names: `intervalDays` is the shared one, `repeatIntervalDays` is read by older Android builds.
+            fields.append(("intervalDays", String(days)))
+            fields.append(("repeatIntervalDays", String(days)))
+        }
+        if let snooze = task.snoozeMiles, snooze > 0 { fields.append(("snoozeMiles", String(snooze))) }
         fields.append(("isCompleted", bool(task.isCompleted)))
         if let completedAt = task.completedAt { fields.append(("completedAt", String(completedAt))) }
         if let notifiedAt = task.notifiedAt { fields.append(("notifiedAt", String(notifiedAt))) }
@@ -575,7 +580,9 @@ public enum BackupDataCodec {
             notifiedAt: int64(row["notifiedAt"]),
             createdAt: int64(row["createdAt"]) ?? 0,
             updatedAt: int64(row["updatedAt"]) ?? 0,
-            repeatIntervalDays: wholeNumber(row["repeatIntervalDays"]).flatMap { $0 > 0 ? Int($0) : nil }
+            repeatIntervalDays: (wholeNumber(row["intervalDays"]) ?? wholeNumber(row["repeatIntervalDays"]))
+                .flatMap { $0 > 0 && $0 <= 36_500 ? Int($0) : nil },
+            snoozeMiles: wholeNumber(row["snoozeMiles"]).map { max(0, $0) }
         )
     }
 
@@ -598,9 +605,10 @@ public enum BackupDataCodec {
     /// `{ "value": miles, "at": millis }`. Anything else reads as absent.
     private static func calibration(_ value: Any?) -> BackupOdometerCalibration? {
         guard let row = value as? [String: Any],
-              let miles = wholeNumber(row["value"]), miles > 0, miles < 100_000_000
+              let miles = wholeNumber(row["value"]), miles > 0, miles < 100_000_000,
+              let at = wholeNumber(row["at"]), at > 0
         else { return nil }
-        return BackupOdometerCalibration(value: miles, at: wholeNumber(row["at"]) ?? 0)
+        return BackupOdometerCalibration(value: miles, at: at)
     }
 
     /// An integer, or a whole-ish double (Gson may write `427150.0`).

@@ -1777,60 +1777,31 @@
         }
       }
     },
-    "maintenance.snooze.week": {
+    "maintenance.snooze.action": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Snooze 7 days"
+            "value": "Snooze (+7 days / +500 mi)"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Posponer 7 días"
+            "value": "Posponer (+7 días / +500 mi)"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Reporter de 7 jours"
+            "value": "Reporter (+7 jours / +500 mi)"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Отложить на 7 дней"
-          }
-        }
-      }
-    },
-    "maintenance.snoozed.until %@": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Snoozed until %@"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pospuesto hasta %@"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Reporté jusqu’au %@"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Отложено до %@"
+            "value": "Отложить (+7 дней / +500 миль)"
           }
         }
       }

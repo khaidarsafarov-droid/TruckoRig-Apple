@@ -21,6 +21,8 @@ public struct MaintenanceTask: Equatable, Identifiable, Sendable {
     /// Explicit repeat in days (Android `repeatIntervalDays`). `nil` or 0: the date does not repeat.
     /// With `intervalMiles` also set the reminder is due on whichever comes first.
     public var repeatIntervalDays: Int?
+    /// Miles snooze added onto the mileage target in this cycle. Reset by Done. Android `snoozeMiles`.
+    public var snoozeMiles: Int64
     public var isCompleted: Bool
     public var completedAt: Int64?
     public var notifiedAt: Int64?
@@ -40,7 +42,8 @@ public struct MaintenanceTask: Equatable, Identifiable, Sendable {
         notifiedAt: Int64? = nil,
         createdAt: Int64 = 0,
         updatedAt: Int64 = 0,
-        repeatIntervalDays: Int? = nil
+        repeatIntervalDays: Int? = nil,
+        snoozeMiles: Int64 = 0
     ) {
         self.id = id
         self.title = title
@@ -50,6 +53,7 @@ public struct MaintenanceTask: Equatable, Identifiable, Sendable {
         self.odometerAtStart = odometerAtStart
         self.dueDate = dueDate
         self.repeatIntervalDays = repeatIntervalDays
+        self.snoozeMiles = max(0, snoozeMiles)
         self.isCompleted = isCompleted
         self.completedAt = completedAt
         self.notifiedAt = notifiedAt
@@ -116,22 +120,23 @@ public enum MaintenanceCategory: String, CaseIterable, Sendable, Equatable {
         self = MaintenanceCategory(rawValue: key) ?? .other
     }
 
-    /// Category guessed from a reminder title, used when "Done" files the visit.
+    /// Category guessed from a reminder title (EN / RU / ES / FR keywords). Same lists and the same
+    /// order (oil, tires, inspection, repair) as Android `MaintenanceCategory.infer`.
     public static func infer(fromTitle title: String) -> MaintenanceCategory {
         let text = title.lowercased()
         let groups: [(MaintenanceCategory, [String])] = [
             (.oil, [
-                "oil", "масл", "filter", "фильтр", "lube", "смазк", "huile", "aceite", "vidange", "pm ", "pm-",
-                "grease",
+                "oil", "pm ", "pm-", "lube", "filter", "масл", "фильтр", "то-", "aceite", "lubric", "huile", "vidange",
             ]),
-            (.tires, ["tire", "tyre", "шин", "колес", "резин", "pneu", "neumát", "llanta"]),
-            (.inspection, ["inspect", "dot", "инспек", "осмотр", "провер", "техосмотр", "contrôle", "inspección"]),
-            (.repair, ["repair", "ремонт", "fix", "brake", "тормоз", "réparation", "reparación", "frein", "freno"]),
+            (.tires, ["tire", "tyre", "шин", "резин", "llanta", "neumát", "neumat", "pneu"]),
+            (.inspection, [
+                "inspect", "dot", "техосмотр", "осмотр", "инспек", "inspección", "inspeccion", "contrôle", "controle",
+            ]),
+            (.repair, ["repair", "brake", "ремонт", "тормоз", "repar", "répar", "frein", "freno"]),
         ]
         for (category, words) in groups where words.contains(where: { text.contains($0) }) {
             return category
         }
-        if text == "pm" || text.hasPrefix("pm ") { return .oil }
         return .other
     }
 }

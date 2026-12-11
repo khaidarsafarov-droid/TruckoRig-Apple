@@ -145,6 +145,7 @@ struct MaintenanceDTO: Equatable {
     var odometerAtStart: Double?
     var dueDate: String?
     var repeatIntervalDays: Int?
+    var snoozeMiles: Int64?
     var isCompleted: Bool
     var completedAt: Int64?
     var notifiedAt: Int64?
@@ -163,6 +164,7 @@ struct MaintenanceDTO: Equatable {
         odometerAtStart = task.odometerAtStart
         dueDate = task.dueDate
         repeatIntervalDays = task.repeatIntervalDays
+        snoozeMiles = task.snoozeMiles > 0 ? task.snoozeMiles : nil
         isCompleted = task.isCompleted
         completedAt = task.completedAt
         notifiedAt = task.notifiedAt
@@ -186,7 +188,8 @@ struct MaintenanceDTO: Equatable {
             notifiedAt: notifiedAt,
             createdAt: createdAt,
             updatedAt: updatedAt,
-            repeatIntervalDays: repeatIntervalDays
+            repeatIntervalDays: repeatIntervalDays,
+            snoozeMiles: snoozeMiles ?? 0
         )
     }
 }
@@ -282,7 +285,7 @@ extension AccountSnapshot: Codable {
 extension MaintenanceDTO: Codable {
     private enum CodingKeys: String, CodingKey {
         case id, title, startDate, reminderType, intervalMiles, odometerAtStart, dueDate, repeatIntervalDays
-        case isCompleted, completedAt, notifiedAt, createdAt, updatedAt, isDeleted
+        case snoozeMiles, isCompleted, completedAt, notifiedAt, createdAt, updatedAt, isDeleted
         case dueOdometer, completedDate, cost, notes, isArchived
     }
 
@@ -298,6 +301,7 @@ extension MaintenanceDTO: Codable {
             odometerAtStart = try container.decodeIfPresent(Double.self, forKey: .odometerAtStart)
             dueDate = try container.decodeIfPresent(String.self, forKey: .dueDate)
             repeatIntervalDays = try container.decodeIfPresent(Int.self, forKey: .repeatIntervalDays)
+            snoozeMiles = try container.decodeIfPresent(Int64.self, forKey: .snoozeMiles)
             isCompleted = try container.decodeIfPresent(Bool.self, forKey: .isCompleted) ?? false
             completedAt = try container.decodeIfPresent(Int64.self, forKey: .completedAt)
             notifiedAt = try container.decodeIfPresent(Int64.self, forKey: .notifiedAt)
@@ -338,6 +342,7 @@ extension MaintenanceDTO: Codable {
         try container.encodeIfPresent(odometerAtStart, forKey: .odometerAtStart)
         try container.encodeIfPresent(dueDate, forKey: .dueDate)
         try container.encodeIfPresent(repeatIntervalDays, forKey: .repeatIntervalDays)
+        try container.encodeIfPresent(snoozeMiles, forKey: .snoozeMiles)
         try container.encode(isCompleted, forKey: .isCompleted)
         try container.encodeIfPresent(completedAt, forKey: .completedAt)
         try container.encodeIfPresent(notifiedAt, forKey: .notifiedAt)

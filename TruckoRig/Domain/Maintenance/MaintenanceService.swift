@@ -39,28 +39,26 @@ public enum MaintenanceStatus {
         return -days
     }
 
-    /// Lower is more urgent: the share of the interval still left on the side that runs out first.
-    public static func urgency(_ progress: MaintenanceProgress) -> Double {
-        var scores: [Double] = []
-        if MaintenanceMileage.hasMilesPart(progress.task), let signed = progress.signedMilesRemaining {
-            let interval = max(1, progress.task.intervalMiles ?? 1)
-            scores.append(signed / interval)
+    private static func rank(_ state: MaintenanceDueState) -> Int {
+        switch state {
+        case .normal: return 0
+        case .dueSoon: return 1
+        case .overdue: return 2
         }
-        if let days = progress.daysRemaining {
-            let span = Double(max(1, progress.task.repeatIntervalDays ?? 30))
-            scores.append(Double(days) / span)
-        }
-        return scores.min() ?? .greatestFiniteMagnitude
+    }
+
+    /// Android's order: overdue first, then due soon, then the one furthest along its interval.
+    public static func isMoreUrgent(_ lhs: MaintenanceProgress, than rhs: MaintenanceProgress) -> Bool {
+        let left = rank(state(lhs))
+        let right = rank(state(rhs))
+        if left != right { return left > right }
+        if lhs.progressFraction != rhs.progressFraction { return lhs.progressFraction > rhs.progressFraction }
+        return lhs.task.createdAt < rhs.task.createdAt
     }
 
     /// The reminder for the "Next service due" card.
     public static func mostUrgent(_ items: [MaintenanceProgress]) -> MaintenanceProgress? {
-        items.filter { !$0.task.isCompleted }.min { lhs, rhs in
-            let left = urgency(lhs)
-            let right = urgency(rhs)
-            if left != right { return left < right }
-            return lhs.task.title < rhs.task.title
-        }
+        items.filter { !$0.task.isCompleted }.min { isMoreUrgent($0, than: $1) }
     }
 }
 
@@ -75,6 +73,8 @@ public enum MaintenanceOdometer {
         public var moment: MaintenanceMileage.ServiceMoment
     }
 
+    /// Every real reading, in Android's order: calibration, then visits, then reminders.
+    /// On a tie of moments the earlier one in this order wins.
     public static func anchors(
         calibration: OdometerCalibration?,
         tasks: [MaintenanceTask],
@@ -88,15 +88,11 @@ public enum MaintenanceOdometer {
                 moment: MaintenanceMileage.moment(atMillis: calibration.at, calendar: calendar)
             ))
         }
-        for task in tasks {
-            guard let odometer = task.odometerAtStart, odometer > 0 else { continue }
-            result.append(Anchor(
-                value: Int64(odometer.rounded(.toNearestOrAwayFromZero)),
-                moment: MaintenanceMileage.serviceMoment(task: task, calendar: calendar)
-            ))
-        }
+        var seenVisits = Set<Int64>()
         for entry in entries {
-            guard let odometer = entry.odometer, odometer > 0 else { continue }
+            guard let odometer = entry.odometer, odometer > 0, seenVisits.insert(entry.createdAt).inserted else {
+                continue
+            }
             result.append(Anchor(
                 value: Int64(odometer),
                 moment: MaintenanceMileage.serviceMoment(
@@ -106,7 +102,50 @@ public enum MaintenanceOdometer {
                 )
             ))
         }
+        for task in tasks {
+            guard let odometer = task.odometerAtStart, odometer.isFinite, odometer > 0 else { continue }
+            result.append(Anchor(
+                value: Int64(odometer.rounded(.toNearestOrAwayFromZero)),
+                moment: MaintenanceMileage.serviceMoment(task: task, calendar: calendar)
+            ))
+        }
         return result
+    }
+
+    /// The truck's odometer now: the newest reading and the miles of loads finished after it.
+    public struct TruckEstimate: Equatable, Sendable {
+        public var value: Int64
+        /// When the newest reading was taken.
+        public var anchorAtMillis: Int64
+        public var loadsCounted: Int
+    }
+
+    public static func truckEstimate(
+        calibration: OdometerCalibration?,
+        tasks: [MaintenanceTask],
+        entries: [MaintenanceArchiveEntry],
+        loads: [MaintenanceMileage.LoadInput],
+        now: Date,
+        calendar: Calendar
+    ) -> TruckEstimate? {
+        var latest: Anchor?
+        for anchor in anchors(calibration: calibration, tasks: tasks, entries: entries, calendar: calendar) {
+            if latest == nil || anchor.moment.atMillis > (latest?.moment.atMillis ?? 0) { latest = anchor }
+        }
+        guard let latest else { return nil }
+        let snapshot = MaintenanceMileage.calculate(
+            baseOdometer: latest.value,
+            targetInterval: 0,
+            service: latest.moment,
+            loads: loads,
+            now: now,
+            calendar: calendar
+        )
+        return TruckEstimate(
+            value: snapshot.currentOdometer,
+            anchorAtMillis: latest.moment.atMillis,
+            loadsCounted: snapshot.loadCount
+        )
     }
 
     public static func estimate(
@@ -117,28 +156,14 @@ public enum MaintenanceOdometer {
         now: Date,
         calendar: Calendar
     ) -> Int64? {
-        let all = anchors(calibration: calibration, tasks: tasks, entries: entries, calendar: calendar)
-        guard let latest = all.max(by: { lhs, rhs in
-            if lhs.moment.atMillis != rhs.moment.atMillis { return lhs.moment.atMillis < rhs.moment.atMillis }
-            return lhs.value < rhs.value
-        }) else { return nil }
-        return estimate(from: latest, loads: loads, now: now, calendar: calendar)
-    }
-
-    public static func estimate(
-        from anchor: Anchor,
-        loads: [MaintenanceMileage.LoadInput],
-        now: Date,
-        calendar: Calendar
-    ) -> Int64 {
-        MaintenanceMileage.calculate(
-            baseOdometer: anchor.value,
-            targetInterval: 0,
-            service: anchor.moment,
+        truckEstimate(
+            calibration: calibration,
+            tasks: tasks,
+            entries: entries,
             loads: loads,
             now: now,
             calendar: calendar
-        ).currentOdometer
+        )?.value
     }
 
     /// A calibration typed by the driver. `nil` for blank, negative or absurd values.
@@ -181,6 +206,7 @@ public enum MaintenanceRollover {
             // A one-time date does not carry over into the next mileage cycle.
             next.dueDate = nil
         }
+        next.snoozeMiles = 0
         next.isCompleted = false
         next.completedAt = nil
         next.notifiedAt = nil
@@ -341,13 +367,39 @@ public struct MaintenanceDoneDraft: Equatable, Sendable {
     }
 }
 
-/// "Snooze" in a reminder's ⋯ menu: alerts for that reminder are muted for 7 days. The reminder's
-/// target and history are not changed; the card says until when it is snoozed.
+/// "Snooze" in a reminder's ⋯ menu. Same rule as Android:
+/// - a due date moves to max(due date, today) + 7 days;
+/// - a mileage target moves to max(target, current odometer) + 500 mi. The added miles are kept in
+///   `snoozeMiles` (the base odometer does not change) until the next Done.
 public enum MaintenanceSnooze {
     public static let days = 7
+    public static let miles: Int64 = 500
 
-    public static func until(now: Date, calendar: Calendar) -> Date {
-        calendar.date(byAdding: .day, value: days, to: now) ?? now.addingTimeInterval(Double(days) * 86_400)
+    public static func apply(
+        to task: MaintenanceTask,
+        currentOdometer: Int64?,
+        today: Date,
+        nowMillis: Int64,
+        calendar: Calendar
+    ) -> MaintenanceTask {
+        var next = task
+        if let interval = task.intervalMiles, interval > 0 {
+            let base = Int64((task.odometerAtStart ?? 0).rounded(.toNearestOrAwayFromZero))
+            let plain = base + Int64(interval.rounded(.toNearestOrAwayFromZero))
+            let target = plain + max(0, task.snoozeMiles)
+            let pushed = max(target, currentOdometer ?? target) + miles
+            next.snoozeMiles = pushed - plain
+        }
+        if let dueText = task.dueDate,
+           let due = MaintenanceMileage.parseDay(String(dueText.prefix(10)), calendar: calendar) {
+            let from = max(due, calendar.startOfDay(for: today))
+            if let moved = calendar.date(byAdding: .day, value: days, to: from) {
+                next.dueDate = MaintenanceMileage.isoDay(moved, calendar: calendar)
+            }
+        }
+        next.notifiedAt = nil
+        next.updatedAt = nowMillis
+        return next
     }
 }
 

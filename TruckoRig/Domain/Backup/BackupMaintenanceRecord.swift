@@ -8,8 +8,11 @@ public struct BackupMaintenanceTask: Equatable, Sendable {
     public var intervalMiles: Double?
     public var odometerAtStart: Double?
     public var dueDate: String?
-    /// Android `repeatIntervalDays`. `nil`: no day repeat.
+    /// Repeat in days. The file carries it as `intervalDays` and `repeatIntervalDays` (both written,
+    /// `intervalDays` read first). `nil`: no day repeat.
     public var repeatIntervalDays: Int?
+    /// Miles snoozed onto the mileage target this cycle. Written only when over 0; missing = 0.
+    public var snoozeMiles: Int64?
     public var isCompleted: Bool
     public var completedAt: Int64?
     public var notifiedAt: Int64?
@@ -29,7 +32,8 @@ public struct BackupMaintenanceTask: Equatable, Sendable {
         notifiedAt: Int64? = nil,
         createdAt: Int64 = 0,
         updatedAt: Int64 = 0,
-        repeatIntervalDays: Int? = nil
+        repeatIntervalDays: Int? = nil,
+        snoozeMiles: Int64? = nil
     ) {
         self.id = id
         self.title = title
@@ -39,6 +43,7 @@ public struct BackupMaintenanceTask: Equatable, Sendable {
         self.odometerAtStart = odometerAtStart
         self.dueDate = dueDate
         self.repeatIntervalDays = repeatIntervalDays
+        self.snoozeMiles = snoozeMiles
         self.isCompleted = isCompleted
         self.completedAt = completedAt
         self.notifiedAt = notifiedAt

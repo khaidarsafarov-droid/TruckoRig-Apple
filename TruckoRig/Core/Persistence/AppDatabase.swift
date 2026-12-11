@@ -257,6 +257,12 @@ final class AppDatabase {
             }
             try Self.deriveRepeatIntervals(db)
         }
+        migrator.registerMigration("v10_maintenance_snooze_miles") { db in
+            // Android `snoozeMiles`: extra miles a snooze put on the mileage target. Old rows read 0.
+            try db.alter(table: "maintenance_task") { table in
+                table.add(column: "snoozeMiles", .integer).notNull().defaults(to: 0)
+            }
+        }
         try migrator.migrate(queue)
     }
 

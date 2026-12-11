@@ -61,9 +61,19 @@ final class MaintenanceRedesignTests: XCTestCase {
     private func progress(
         _ task: MaintenanceTask,
         loads: [MaintenanceMileage.LoadInput] = [],
-        calibration: OdometerCalibration? = nil
+        calibration: OdometerCalibration? = nil,
+        tasks: [MaintenanceTask]? = nil,
+        entries: [MaintenanceArchiveEntry] = []
     ) -> MaintenanceProgress {
-        MaintenanceMileage.progress(task: task, loads: loads, today: today, week: week, calibration: calibration)
+        let truck = MaintenanceOdometer.truckEstimate(
+            calibration: calibration,
+            tasks: tasks ?? [task],
+            entries: entries,
+            loads: loads,
+            now: today,
+            calendar: calendar
+        )
+        return MaintenanceMileage.progress(task: task, loads: loads, today: today, week: week, truck: truck)
     }
 
     // MARK: - 1. Done form and rollover
@@ -340,9 +350,148 @@ final class MaintenanceRedesignTests: XCTestCase {
         XCTAssertEqual(MaintenancePreset.all[1].repeatDays, 365)
     }
 
-    func testSnoozeIsSevenDays() {
-        let until = MaintenanceSnooze.until(now: today, calendar: calendar)
-        XCTAssertEqual(MaintenanceMileage.isoDay(until, calendar: calendar), "2026-12-18")
+    func testSnoozeMovesADateTargetSevenDaysPastTheLaterOfDueAndToday() {
+        let nowMillis = millis(today)
+        let overdue = MaintenanceSnooze.apply(
+            to: dateTask(due: "2026-12-01"),
+            currentOdometer: nil,
+            today: today,
+            nowMillis: nowMillis,
+            calendar: calendar
+        )
+        XCTAssertEqual(overdue.dueDate, "2026-12-18", "past due: today + 7")
+        var future = dateTask(due: "2026-12-20")
+        future.notifiedAt = 5
+        let ahead = MaintenanceSnooze.apply(
+            to: future, currentOdometer: nil, today: today, nowMillis: nowMillis, calendar: calendar
+        )
+        XCTAssertEqual(ahead.dueDate, "2026-12-27", "not yet due: due + 7")
+        XCTAssertNil(ahead.notifiedAt)
+        XCTAssertEqual(ahead.snoozeMiles, 0)
+    }
+
+    func testSnoozeMovesAMileageTargetFiveHundredPastTheLaterOfTargetAndEstimate() {
+        let nowMillis = millis(today)
+        // Target 115,000. Estimate 116,200 is past it: new target 116,700 -> snoozeMiles 1,700.
+        let first = MaintenanceSnooze.apply(
+            to: oilTask(), currentOdometer: 116_200, today: today, nowMillis: nowMillis, calendar: calendar
+        )
+        XCTAssertEqual(first.snoozeMiles, 1_700)
+        XCTAssertEqual(first.odometerAtStart, 100_000, "base odometer is not changed")
+        XCTAssertEqual(first.intervalMiles, 15_000)
+        // Estimate below the target: target + 500.
+        let early = MaintenanceSnooze.apply(
+            to: oilTask(), currentOdometer: 112_000, today: today, nowMillis: nowMillis, calendar: calendar
+        )
+        XCTAssertEqual(early.snoozeMiles, 500)
+        // Snoozing again stacks on the current (already snoozed) target.
+        let again = MaintenanceSnooze.apply(
+            to: first, currentOdometer: 116_300, today: today, nowMillis: nowMillis, calendar: calendar
+        )
+        XCTAssertEqual(again.snoozeMiles, 2_200)
+        // The card's target includes the snoozed miles.
+        let calibration = OdometerCalibration(value: 116_200, at: millis(makeDate(2026, 12, 1, 12)))
+        let shown = progress(first, calibration: calibration)
+        XCTAssertEqual(shown.targetOdometer, 116_700)
+        XCTAssertEqual(shown.signedMilesRemaining, 500)
+        XCTAssertEqual(MaintenanceStatus.state(shown), .dueSoon)
+    }
+
+    func testSnoozeOnAReminderWithBothTargetsMovesBoth() {
+        let both = MaintenanceSnooze.apply(
+            to: oilTask(repeatDays: 90, due: "2026-12-05"),
+            currentOdometer: 110_000,
+            today: today,
+            nowMillis: 1,
+            calendar: calendar
+        )
+        XCTAssertEqual(both.dueDate, "2026-12-18")
+        XCTAssertEqual(both.snoozeMiles, 500)
+    }
+
+    func testDoneResetsSnoozeMilesAndEditingTheIntervalDropsThem() throws {
+        var snoozed = oilTask(repeatDays: 90)
+        snoozed.snoozeMiles = 1_700
+        let draft = MaintenanceDoneDraft(task: snoozed, today: "2026-12-10", estimate: 115_000)
+        let outcome = try XCTUnwrap(draft.apply(to: snoozed, nowMillis: 9, calendar: calendar))
+        XCTAssertEqual(outcome.task.snoozeMiles, 0)
+
+        var edit = MaintenanceTaskDraft(task: snoozed)
+        edit.title = "Oil + filter"
+        XCTAssertEqual(try edit.validated(nowMillis: 1, editing: snoozed, calendar: calendar).get().snoozeMiles, 1_700)
+        edit.intervalMiles = "20000"
+        XCTAssertEqual(try edit.validated(nowMillis: 1, editing: snoozed, calendar: calendar).get().snoozeMiles, 0)
+    }
+
+    // MARK: - One odometer per truck
+
+    func testReminderUsesTheTruckEstimateWhenItsNewestPointIsNotOlderThanItsService() {
+        let task = oilTask(interval: 25_000)
+        let visitEntry = MaintenanceArchiveEntry(
+            serviceDate: "2026-11-20",
+            description: "Tires",
+            amount: MoneyCents(cents: 100),
+            createdAt: millis(makeDate(2026, 11, 20, 12)),
+            odometer: 118_000
+        )
+        let result = progress(task, entries: [visitEntry])
+        XCTAssertEqual(result.estimatedOdometer, 118_000, "a newer visit odometer is the truck's reading")
+        XCTAssertEqual(result.signedMilesRemaining, 7_000)
+
+        // A visit older than this reminder's own service does not override it.
+        let older = MaintenanceArchiveEntry(
+            serviceDate: "2026-06-01",
+            description: "Old",
+            amount: MoneyCents(cents: 100),
+            createdAt: millis(makeDate(2026, 6, 1, 12)),
+            odometer: 90_000
+        )
+        XCTAssertEqual(progress(task, entries: [older]).estimatedOdometer, 100_000)
+    }
+
+    func testOdometerTieGoesToCalibrationThenVisitsThenReminders() {
+        let moment = millis(makeDate(2026, 12, 1, 12))
+        let task = MaintenanceTask(
+            id: "t", title: "Oil", startDate: "2026-12-01", reminderType: .miles, intervalMiles: 1_000,
+            odometerAtStart: 300, createdAt: moment
+        )
+        let visitEntry = MaintenanceArchiveEntry(
+            serviceDate: "2026-12-01", description: "x", amount: .zero, createdAt: moment, odometer: 200
+        )
+        let both = MaintenanceOdometer.truckEstimate(
+            calibration: OdometerCalibration(value: 100, at: moment),
+            tasks: [task], entries: [visitEntry], loads: [], now: today, calendar: calendar
+        )
+        XCTAssertEqual(both?.value, 100)
+        let noCalibration = MaintenanceOdometer.truckEstimate(
+            calibration: nil, tasks: [task], entries: [visitEntry], loads: [], now: today, calendar: calendar
+        )
+        XCTAssertEqual(noCalibration?.value, 200)
+    }
+
+    func testMostUrgentIsOverdueThenDueSoonThenFurthestAlong() {
+        let overdue = progress(dateTask(due: "2026-12-01"))
+        let soon = progress(dateTask(due: "2026-12-20"))
+        let fine = progress(dateTask(due: "2027-09-01"))
+        XCTAssertEqual(MaintenanceStatus.mostUrgent([fine, soon, overdue])?.task.dueDate, "2026-12-01")
+        XCTAssertEqual(MaintenanceStatus.mostUrgent([fine, soon])?.task.dueDate, "2026-12-20")
+    }
+
+    // MARK: - Category keywords (same lists as Android)
+
+    func testCategoryKeywordsMatchAndroid() {
+        let cases: [(String, MaintenanceCategory)] = [
+            ("Oil change", .oil), ("PM service", .oil), ("Fuel filter", .oil), ("Замена масла", .oil),
+            ("Cambio de aceite", .oil), ("Vidange", .oil), ("ТО-1", .oil),
+            ("Steer tires", .tires), ("Шины", .tires), ("Llantas", .tires), ("Pneus avant", .tires),
+            ("Annual DOT inspection", .inspection), ("Техосмотр", .inspection), ("Inspección", .inspection),
+            ("Contrôle technique", .inspection),
+            ("Brake job", .repair), ("Ремонт", .repair), ("Frenos", .repair), ("Réparation", .repair),
+            ("Wash", .other), ("", .other),
+        ]
+        for (title, expected) in cases {
+            XCTAssertEqual(MaintenanceCategory.infer(fromTitle: title), expected, title)
+        }
     }
 
     // MARK: - 8. Intervals in the editor and the one-time migration
@@ -478,5 +627,66 @@ final class MaintenanceRedesignTests: XCTestCase {
         XCTAssertEqual(decoded.maintenanceArchive[0].odometer, 100_000)
         XCTAssertEqual(decoded.maintenanceArchive[0].category, "oil")
         XCTAssertEqual(decoded.odometerCalibration?.value, 101_000)
+    }
+
+    // MARK: - Android-format backup (MyFinance PR #663)
+
+    func testAndroidBackupWithIntervalDaysAndSnoozeMilesReads() throws {
+        let task = #"{"id":7,"title":"Oil","startDate":"2026-12-01","reminderType":"MILES","intervalMiles":15000.0,"#
+            + #""odometerAtStart":100000.0,"dueDate":"2027-03-01","repeatIntervalDays":60,"intervalDays":90,"#
+            + #""snoozeMiles":1700,"isCompleted":false,"createdAt":1,"updatedAt":2}"#
+        let archive = #"{"id":8,"serviceName":"Speedco","serviceDate":"2026-12-01","description":"Oil","amount":10.0,"#
+            + #""createdAt":3,"odometer":100000,"category":"oil"}"#
+        let json = #"{"schemaVersion":2,"version":2,"exportedAt":1,"loads":[],"paychecks":[],"diesel":[],"#
+            + #""maintenanceTasks":["# + task + #"],"maintenanceArchive":["# + archive + #"],"#
+            + #""odometerCalibration":{"value":101000,"at":1765000000000}}"#
+        let decoded = try BackupDataCodec.decode(json)
+        XCTAssertEqual(decoded.maintenanceTasks[0].repeatIntervalDays, 90, "intervalDays is read first")
+        XCTAssertEqual(decoded.maintenanceTasks[0].snoozeMiles, 1_700)
+        XCTAssertEqual(decoded.maintenanceArchive[0].odometer, 100_000)
+        XCTAssertEqual(decoded.maintenanceArchive[0].category, "oil")
+        XCTAssertEqual(decoded.odometerCalibration, BackupOdometerCalibration(value: 101_000, at: 1_765_000_000_000))
+    }
+
+    func testRepeatIntervalDaysIsTheFallbackAndSnoozeMilesDefaultsToZero() throws {
+        let task = #"{"id":7,"title":"DOT","startDate":"2026-12-01","reminderType":"DATE","dueDate":"2027-12-01","#
+            + #""repeatIntervalDays":365,"isCompleted":false,"createdAt":1,"updatedAt":2}"#
+        let json = #"{"schemaVersion":2,"version":2,"exportedAt":1,"loads":[],"paychecks":[],"diesel":[],"#
+            + #""maintenanceTasks":["# + task + #"],"maintenanceArchive":[],"odometerCalibration":null}"#
+        let decoded = try BackupDataCodec.decode(json)
+        XCTAssertEqual(decoded.maintenanceTasks[0].repeatIntervalDays, 365)
+        XCTAssertNil(decoded.maintenanceTasks[0].snoozeMiles)
+        XCTAssertNil(decoded.odometerCalibration, "null keeps the local reading on restore")
+    }
+
+    func testReminderWritesBothDayNamesAndSnoozeMilesOnlyWhenPositive() throws {
+        func encoded(_ snooze: Int64?) -> String {
+            BackupDataCodec.encode(BackupData(maintenanceTasks: [
+                BackupMaintenanceTask(
+                    id: 1, title: "Oil", startDate: "2026-12-01", reminderType: "MILES", intervalMiles: 15_000,
+                    odometerAtStart: 100_000, repeatIntervalDays: 90, snoozeMiles: snooze
+                ),
+            ]))
+        }
+        let withSnooze = encoded(1_700)
+        XCTAssertTrue(withSnooze.contains("\"intervalDays\":90"))
+        XCTAssertTrue(withSnooze.contains("\"repeatIntervalDays\":90"))
+        XCTAssertTrue(withSnooze.contains("\"snoozeMiles\":1700"))
+        XCTAssertFalse(encoded(0).contains("snoozeMiles"))
+        XCTAssertFalse(encoded(nil).contains("snoozeMiles"))
+        XCTAssertEqual(try BackupDataCodec.decode(withSnooze).maintenanceTasks[0].snoozeMiles, 1_700)
+    }
+
+    func testCalibrationNeedsAPositiveValueAndTime() throws {
+        func decode(_ calibration: String) throws -> BackupOdometerCalibration? {
+            try BackupDataCodec.decode(
+                #"{"schemaVersion":2,"version":2,"exportedAt":1,"loads":[],"paychecks":[],"diesel":[],"#
+                    + #""maintenanceTasks":[],"maintenanceArchive":[],"odometerCalibration":"# + calibration + "}"
+            ).odometerCalibration
+        }
+        XCTAssertNotNil(try decode(#"{"value":120000,"at":5}"#))
+        XCTAssertNil(try decode(#"{"value":120000,"at":0}"#))
+        XCTAssertNil(try decode(#"{"value":0,"at":5}"#))
+        XCTAssertNil(try decode(#"{"value":120000}"#))
     }
 }

@@ -160,9 +160,9 @@ enum MaintenanceReminderCenter {
         appState.reloadJournal(.maintenance)
     }
 
-    /// Delivers the same alert again tomorrow. Quiet hours still shift the fire time.
-    /// `until` overrides the 24-hour notification snooze (the card's 7-day Snooze).
-    static func snooze(taskID: String, in appState: AppState, now: Date = Date(), until: Date? = nil) {
+    /// The notification's Snooze: delivers the same alert again tomorrow. Quiet hours still shift the
+    /// fire time. (The card's ⋯ Snooze moves the target instead, see `MaintenanceSnooze`.)
+    static func snooze(taskID: String, in appState: AppState, now: Date = Date()) {
         guard var task = appState.catalog.maintenance.first(where: { $0.id == taskID }) else { return }
         let millis = Int64(now.timeIntervalSince1970 * 1000)
         task.notifiedAt = nil
@@ -172,10 +172,7 @@ enum MaintenanceReminderCenter {
         } catch {
             appState.noteJournalFailure(error)
         }
-        MaintenanceSnoozeStore.set(
-            until ?? now.addingTimeInterval(MaintenanceReminderSchedule.snoozeInterval),
-            for: taskID
-        )
+        MaintenanceSnoozeStore.set(now.addingTimeInterval(MaintenanceReminderSchedule.snoozeInterval), for: taskID)
         appState.reloadJournal(.maintenance)
     }
 
