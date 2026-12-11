@@ -1,0 +1,1737 @@
+{
+ "version": 1,
+ "notes": [
+  "Shared spec for Android RateMapEngine and iOS. Money in Int64 cents; miles are doubles.",
+  "Load kept when businessDate (delivery else load date, yyyy-MM-dd) is inside [start,end] inclusive, rateCents > 0, loadedMiles > 0.",
+  "State = trim+uppercase of origin (outbound) or destination (inbound); must be one of the 50 states, DC or PR, else the load is excluded and counted in excludedCount. Never swap origin/destination.",
+  "perMileCents(c, m) = divHalfAway(c*1000, round(m*1000)) with round = floor(x+0.5); null when miles <= 0. Same as FinanceMath.perMileCents (My numbers gross $/mi).",
+  "allMiles = loaded + deadhead. averageRpmCents = period $/mi for the chosen milesBasis across mapped loads.",
+  "Rating (basis $/mi, cents): trips < 3 -> low_data; s*100 >= avg*107 -> above; s*100 <= avg*93 -> below; else average. deltaPercent = divHalfAway((s-avg)*100, avg).",
+  "States sorted by trips desc, rateCents desc, code asc.",
+  "choosePeriod: first period at or after requested in [week, month, quarter, ytd, all] with count > 0, else requested.",
+  "periodWindow: same as My numbers FinancePeriods.window(kind, today, 0, weekStart, earliest, latest)."
+ ],
+ "cases": [
+  {
+   "name": "outbound_all_miles_month",
+   "op": "compute",
+   "note": "ON origin, blank origin excluded+footnoted; zero rate / zero loaded miles dropped; lowercase state normalized; Oct/Dec outside window",
+   "input": {
+    "loads": [
+     {
+      "id": "a1",
+      "businessDate": "2026-11-03",
+      "originState": "IL",
+      "destState": "OH",
+      "rateCents": 300000,
+      "loadedMiles": 1000,
+      "deadheadMiles": 100
+     },
+     {
+      "id": "a2",
+      "businessDate": "2026-11-05",
+      "originState": "IL",
+      "destState": "GA",
+      "rateCents": 280000,
+      "loadedMiles": 900,
+      "deadheadMiles": 50
+     },
+     {
+      "id": "a3",
+      "businessDate": "2026-11-10",
+      "originState": "il",
+      "destState": "TX",
+      "rateCents": 310000,
+      "loadedMiles": 1000,
+      "deadheadMiles": 0
+     },
+     {
+      "id": "a4",
+      "businessDate": "2026-11-12",
+      "originState": "TX",
+      "destState": "IL",
+      "rateCents": 180000,
+      "loadedMiles": 1000,
+      "deadheadMiles": 200
+     },
+     {
+      "id": "a5",
+      "businessDate": "2026-11-14",
+      "originState": "TX",
+      "destState": "FL",
+      "rateCents": 190000,
+      "loadedMiles": 1000,
+      "deadheadMiles": 100
+     },
+     {
+      "id": "a6",
+      "businessDate": "2026-11-18",
+      "originState": "TX",
+      "destState": "CA",
+      "rateCents": 200000,
+      "loadedMiles": 1000,
+      "deadheadMiles": 150
+     },
+     {
+      "id": "a7",
+      "businessDate": "2026-11-20",
+      "originState": "GA",
+      "destState": "IL",
+      "rateCents": 250000,
+      "loadedMiles": 800,
+      "deadheadMiles": 0
+     },
+     {
+      "id": "a8",
+      "businessDate": "2026-11-22",
+      "originState": "ON",
+      "destState": "MI",
+      "rateCents": 220000,
+      "loadedMiles": 700,
+      "deadheadMiles": 30
+     },
+     {
+      "id": "a9",
+      "businessDate": "2026-11-23",
+      "originState": "",
+      "destState": "PA",
+      "rateCents": 150000,
+      "loadedMiles": 500,
+      "deadheadMiles": 0
+     },
+     {
+      "id": "a10",
+      "businessDate": "2026-11-24",
+      "originState": "PA",
+      "destState": null,
+      "rateCents": 210000,
+      "loadedMiles": 700,
+      "deadheadMiles": 0
+     },
+     {
+      "id": "x1",
+      "businessDate": "2026-11-25",
+      "originState": "OH",
+      "destState": "PA",
+      "rateCents": 0,
+      "loadedMiles": 300,
+      "deadheadMiles": 0
+     },
+     {
+      "id": "x2",
+      "businessDate": "2026-11-26",
+      "originState": "OH",
+      "destState": "PA",
+      "rateCents": 90000,
+      "loadedMiles": 0,
+      "deadheadMiles": 300
+     },
+     {
+      "id": "x3",
+      "businessDate": "2026-10-31",
+      "originState": "IL",
+      "destState": "OH",
+      "rateCents": 500000,
+      "loadedMiles": 1000,
+      "deadheadMiles": 0
+     },
+     {
+      "id": "x4",
+      "businessDate": "2026-12-01",
+      "originState": "IL",
+      "destState": "OH",
+      "rateCents": 500000,
+      "loadedMiles": 1000,
+      "deadheadMiles": 0
+     }
+    ],
+    "direction": "outbound",
+    "milesBasis": "all_miles",
+    "start": "2026-11-01",
+    "end": "2026-11-30"
+   },
+   "expected": {
+    "tripCount": 8,
+    "excludedCount": 2,
+    "rateCents": 1920000,
+    "allMilesRpmCents": 240,
+    "loadedRpmCents": 259,
+    "averageRpmCents": 240,
+    "states": [
+     {
+      "code": "IL",
+      "trips": 3,
+      "rateCents": 890000,
+      "loadedMiles": 2900,
+      "deadheadMiles": 150,
+      "allMilesRpmCents": 292,
+      "loadedRpmCents": 307,
+      "rating": "above",
+      "deltaPercent": 22
+     },
+     {
+      "code": "TX",
+      "trips": 3,
+      "rateCents": 570000,
+      "loadedMiles": 3000,
+      "deadheadMiles": 450,
+      "allMilesRpmCents": 165,
+      "loadedRpmCents": 190,
+      "rating": "below",
+      "deltaPercent": -31
+     },
+     {
+      "code": "GA",
+      "trips": 1,
+      "rateCents": 250000,
+      "loadedMiles": 800,
+      "deadheadMiles": 0,
+      "allMilesRpmCents": 313,
+      "loadedRpmCents": 313,
+      "rating": "low_data",
+      "deltaPercent": 30
+     },
+     {
+      "code": "PA",
+      "trips": 1,
+      "rateCents": 210000,
+      "loadedMiles": 700,
+      "deadheadMiles": 0,
+      "allMilesRpmCents": 300,
+      "loadedRpmCents": 300,
+      "rating": "low_data",
+      "deltaPercent": 25
+     }
+    ]
+   }
+  },
+  {
+   "name": "outbound_loaded_only_month",
+   "op": "compute",
+   "note": "",
+   "input": {
+    "loads": [
+     {
+      "id": "a1",
+      "businessDate": "2026-11-03",
+      "originState": "IL",
+      "destState": "OH",
+      "rateCents": 300000,
+      "loadedMiles": 1000,
+      "deadheadMiles": 100
+     },
+     {
+      "id": "a2",
+      "businessDate": "2026-11-05",
+      "originState": "IL",
+      "destState": "GA",
+      "rateCents": 280000,
+      "loadedMiles": 900,
+      "deadheadMiles": 50
+     },
+     {
+      "id": "a3",
+      "businessDate": "2026-11-10",
+      "originState": "il",
+      "destState": "TX",
+      "rateCents": 310000,
+      "loadedMiles": 1000,
+      "deadheadMiles": 0
+     },
+     {
+      "id": "a4",
+      "businessDate": "2026-11-12",
+      "originState": "TX",
+      "destState": "IL",
+      "rateCents": 180000,
+      "loadedMiles": 1000,
+      "deadheadMiles": 200
+     },
+     {
+      "id": "a5",
+      "businessDate": "2026-11-14",
+      "originState": "TX",
+      "destState": "FL",
+      "rateCents": 190000,
+      "loadedMiles": 1000,
+      "deadheadMiles": 100
+     },
+     {
+      "id": "a6",
+      "businessDate": "2026-11-18",
+      "originState": "TX",
+      "destState": "CA",
+      "rateCents": 200000,
+      "loadedMiles": 1000,
+      "deadheadMiles": 150
+     },
+     {
+      "id": "a7",
+      "businessDate": "2026-11-20",
+      "originState": "GA",
+      "destState": "IL",
+      "rateCents": 250000,
+      "loadedMiles": 800,
+      "deadheadMiles": 0
+     },
+     {
+      "id": "a8",
+      "businessDate": "2026-11-22",
+      "originState": "ON",
+      "destState": "MI",
+      "rateCents": 220000,
+      "loadedMiles": 700,
+      "deadheadMiles": 30
+     },
+     {
+      "id": "a9",
+      "businessDate": "2026-11-23",
+      "originState": "",
+      "destState": "PA",
+      "rateCents": 150000,
+      "loadedMiles": 500,
+      "deadheadMiles": 0
+     },
+     {
+      "id": "a10",
+      "businessDate": "2026-11-24",
+      "originState": "PA",
+      "destState": null,
+      "rateCents": 210000,
+      "loadedMiles": 700,
+      "deadheadMiles": 0
+     },
+     {
+      "id": "x1",
+      "businessDate": "2026-11-25",
+      "originState": "OH",
+      "destState": "PA",
+      "rateCents": 0,
+      "loadedMiles": 300,
+      "deadheadMiles": 0
+     },
+     {
+      "id": "x2",
+      "businessDate": "2026-11-26",
+      "originState": "OH",
+      "destState": "PA",
+      "rateCents": 90000,
+      "loadedMiles": 0,
+      "deadheadMiles": 300
+     },
+     {
+      "id": "x3",
+      "businessDate": "2026-10-31",
+      "originState": "IL",
+      "destState": "OH",
+      "rateCents": 500000,
+      "loadedMiles": 1000,
+      "deadheadMiles": 0
+     },
+     {
+      "id": "x4",
+      "businessDate": "2026-12-01",
+      "originState": "IL",
+      "destState": "OH",
+      "rateCents": 500000,
+      "loadedMiles": 1000,
+      "deadheadMiles": 0
+     }
+    ],
+    "direction": "outbound",
+    "milesBasis": "loaded_only",
+    "start": "2026-11-01",
+    "end": "2026-11-30"
+   },
+   "expected": {
+    "tripCount": 8,
+    "excludedCount": 2,
+    "rateCents": 1920000,
+    "allMilesRpmCents": 240,
+    "loadedRpmCents": 259,
+    "averageRpmCents": 259,
+    "states": [
+     {
+      "code": "IL",
+      "trips": 3,
+      "rateCents": 890000,
+      "loadedMiles": 2900,
+      "deadheadMiles": 150,
+      "allMilesRpmCents": 292,
+      "loadedRpmCents": 307,
+      "rating": "above",
+      "deltaPercent": 19
+     },
+     {
+      "code": "TX",
+      "trips": 3,
+      "rateCents": 570000,
+      "loadedMiles": 3000,
+      "deadheadMiles": 450,
+      "allMilesRpmCents": 165,
+      "loadedRpmCents": 190,
+      "rating": "below",
+      "deltaPercent": -27
+     },
+     {
+      "code": "GA",
+      "trips": 1,
+      "rateCents": 250000,
+      "loadedMiles": 800,
+      "deadheadMiles": 0,
+      "allMilesRpmCents": 313,
+      "loadedRpmCents": 313,
+      "rating": "low_data",
+      "deltaPercent": 21
+     },
+     {
+      "code": "PA",
+      "trips": 1,
+      "rateCents": 210000,
+      "loadedMiles": 700,
+      "deadheadMiles": 0,
+      "allMilesRpmCents": 300,
+      "loadedRpmCents": 300,
+      "rating": "low_data",
+      "deltaPercent": 16
+     }
+    ]
+   }
+  },
+  {
+   "name": "inbound_all_miles_month",
+   "op": "compute",
+   "note": "null dest excluded; ON origin -> MI dest kept inbound",
+   "input": {
+    "loads": [
+     {
+      "id": "a1",
+      "businessDate": "2026-11-03",
+      "originState": "IL",
+      "destState": "OH",
+      "rateCents": 300000,
+      "loadedMiles": 1000,
+      "deadheadMiles": 100
+     },
+     {
+      "id": "a2",
+      "businessDate": "2026-11-05",
+      "originState": "IL",
+      "destState": "GA",
+      "rateCents": 280000,
+      "loadedMiles": 900,
+      "deadheadMiles": 50
+     },
+     {
+      "id": "a3",
+      "businessDate": "2026-11-10",
+      "originState": "il",
+      "destState": "TX",
+      "rateCents": 310000,
+      "loadedMiles": 1000,
+      "deadheadMiles": 0
+     },
+     {
+      "id": "a4",
+      "businessDate": "2026-11-12",
+      "originState": "TX",
+      "destState": "IL",
+      "rateCents": 180000,
+      "loadedMiles": 1000,
+      "deadheadMiles": 200
+     },
+     {
+      "id": "a5",
+      "businessDate": "2026-11-14",
+      "originState": "TX",
+      "destState": "FL",
+      "rateCents": 190000,
+      "loadedMiles": 1000,
+      "deadheadMiles": 100
+     },
+     {
+      "id": "a6",
+      "businessDate": "2026-11-18",
+      "originState": "TX",
+      "destState": "CA",
+      "rateCents": 200000,
+      "loadedMiles": 1000,
+      "deadheadMiles": 150
+     },
+     {
+      "id": "a7",
+      "businessDate": "2026-11-20",
+      "originState": "GA",
+      "destState": "IL",
+      "rateCents": 250000,
+      "loadedMiles": 800,
+      "deadheadMiles": 0
+     },
+     {
+      "id": "a8",
+      "businessDate": "2026-11-22",
+      "originState": "ON",
+      "destState": "MI",
+      "rateCents": 220000,
+      "loadedMiles": 700,
+      "deadheadMiles": 30
+     },
+     {
+      "id": "a9",
+      "businessDate": "2026-11-23",
+      "originState": "",
+      "destState": "PA",
+      "rateCents": 150000,
+      "loadedMiles": 500,
+      "deadheadMiles": 0
+     },
+     {
+      "id": "a10",
+      "businessDate": "2026-11-24",
+      "originState": "PA",
+      "destState": null,
+      "rateCents": 210000,
+      "loadedMiles": 700,
+      "deadheadMiles": 0
+     },
+     {
+      "id": "x1",
+      "businessDate": "2026-11-25",
+      "originState": "OH",
+      "destState": "PA",
+      "rateCents": 0,
+      "loadedMiles": 300,
+      "deadheadMiles": 0
+     },
+     {
+      "id": "x2",
+      "businessDate": "2026-11-26",
+      "originState": "OH",
+      "destState": "PA",
+      "rateCents": 90000,
+      "loadedMiles": 0,
+      "deadheadMiles": 300
+     },
+     {
+      "id": "x3",
+      "businessDate": "2026-10-31",
+      "originState": "IL",
+      "destState": "OH",
+      "rateCents": 500000,
+      "loadedMiles": 1000,
+      "deadheadMiles": 0
+     },
+     {
+      "id": "x4",
+      "businessDate": "2026-12-01",
+      "originState": "IL",
+      "destState": "OH",
+      "rateCents": 500000,
+      "loadedMiles": 1000,
+      "deadheadMiles": 0
+     }
+    ],
+    "direction": "inbound",
+    "milesBasis": "all_miles",
+    "start": "2026-11-01",
+    "end": "2026-11-30"
+   },
+   "expected": {
+    "tripCount": 9,
+    "excludedCount": 1,
+    "rateCents": 2080000,
+    "allMilesRpmCents": 244,
+    "loadedRpmCents": 263,
+    "averageRpmCents": 244,
+    "states": [
+     {
+      "code": "IL",
+      "trips": 2,
+      "rateCents": 430000,
+      "loadedMiles": 1800,
+      "deadheadMiles": 200,
+      "allMilesRpmCents": 215,
+      "loadedRpmCents": 239,
+      "rating": "low_data",
+      "deltaPercent": -12
+     },
+     {
+      "code": "TX",
+      "trips": 1,
+      "rateCents": 310000,
+      "loadedMiles": 1000,
+      "deadheadMiles": 0,
+      "allMilesRpmCents": 310,
+      "loadedRpmCents": 310,
+      "rating": "low_data",
+      "deltaPercent": 27
+     },
+     {
+      "code": "OH",
+      "trips": 1,
+      "rateCents": 300000,
+      "loadedMiles": 1000,
+      "deadheadMiles": 100,
+      "allMilesRpmCents": 273,
+      "loadedRpmCents": 300,
+      "rating": "low_data",
+      "deltaPercent": 12
+     },
+     {
+      "code": "GA",
+      "trips": 1,
+      "rateCents": 280000,
+      "loadedMiles": 900,
+      "deadheadMiles": 50,
+      "allMilesRpmCents": 295,
+      "loadedRpmCents": 311,
+      "rating": "low_data",
+      "deltaPercent": 21
+     },
+     {
+      "code": "MI",
+      "trips": 1,
+      "rateCents": 220000,
+      "loadedMiles": 700,
+      "deadheadMiles": 30,
+      "allMilesRpmCents": 301,
+      "loadedRpmCents": 314,
+      "rating": "low_data",
+      "deltaPercent": 23
+     },
+     {
+      "code": "CA",
+      "trips": 1,
+      "rateCents": 200000,
+      "loadedMiles": 1000,
+      "deadheadMiles": 150,
+      "allMilesRpmCents": 174,
+      "loadedRpmCents": 200,
+      "rating": "low_data",
+      "deltaPercent": -29
+     },
+     {
+      "code": "FL",
+      "trips": 1,
+      "rateCents": 190000,
+      "loadedMiles": 1000,
+      "deadheadMiles": 100,
+      "allMilesRpmCents": 173,
+      "loadedRpmCents": 190,
+      "rating": "low_data",
+      "deltaPercent": -29
+     },
+     {
+      "code": "PA",
+      "trips": 1,
+      "rateCents": 150000,
+      "loadedMiles": 500,
+      "deadheadMiles": 0,
+      "allMilesRpmCents": 300,
+      "loadedRpmCents": 300,
+      "rating": "low_data",
+      "deltaPercent": 23
+     }
+    ]
+   }
+  },
+  {
+   "name": "inbound_loaded_only_month",
+   "op": "compute",
+   "note": "",
+   "input": {
+    "loads": [
+     {
+      "id": "a1",
+      "businessDate": "2026-11-03",
+      "originState": "IL",
+      "destState": "OH",
+      "rateCents": 300000,
+      "loadedMiles": 1000,
+      "deadheadMiles": 100
+     },
+     {
+      "id": "a2",
+      "businessDate": "2026-11-05",
+      "originState": "IL",
+      "destState": "GA",
+      "rateCents": 280000,
+      "loadedMiles": 900,
+      "deadheadMiles": 50
+     },
+     {
+      "id": "a3",
+      "businessDate": "2026-11-10",
+      "originState": "il",
+      "destState": "TX",
+      "rateCents": 310000,
+      "loadedMiles": 1000,
+      "deadheadMiles": 0
+     },
+     {
+      "id": "a4",
+      "businessDate": "2026-11-12",
+      "originState": "TX",
+      "destState": "IL",
+      "rateCents": 180000,
+      "loadedMiles": 1000,
+      "deadheadMiles": 200
+     },
+     {
+      "id": "a5",
+      "businessDate": "2026-11-14",
+      "originState": "TX",
+      "destState": "FL",
+      "rateCents": 190000,
+      "loadedMiles": 1000,
+      "deadheadMiles": 100
+     },
+     {
+      "id": "a6",
+      "businessDate": "2026-11-18",
+      "originState": "TX",
+      "destState": "CA",
+      "rateCents": 200000,
+      "loadedMiles": 1000,
+      "deadheadMiles": 150
+     },
+     {
+      "id": "a7",
+      "businessDate": "2026-11-20",
+      "originState": "GA",
+      "destState": "IL",
+      "rateCents": 250000,
+      "loadedMiles": 800,
+      "deadheadMiles": 0
+     },
+     {
+      "id": "a8",
+      "businessDate": "2026-11-22",
+      "originState": "ON",
+      "destState": "MI",
+      "rateCents": 220000,
+      "loadedMiles": 700,
+      "deadheadMiles": 30
+     },
+     {
+      "id": "a9",
+      "businessDate": "2026-11-23",
+      "originState": "",
+      "destState": "PA",
+      "rateCents": 150000,
+      "loadedMiles": 500,
+      "deadheadMiles": 0
+     },
+     {
+      "id": "a10",
+      "businessDate": "2026-11-24",
+      "originState": "PA",
+      "destState": null,
+      "rateCents": 210000,
+      "loadedMiles": 700,
+      "deadheadMiles": 0
+     },
+     {
+      "id": "x1",
+      "businessDate": "2026-11-25",
+      "originState": "OH",
+      "destState": "PA",
+      "rateCents": 0,
+      "loadedMiles": 300,
+      "deadheadMiles": 0
+     },
+     {
+      "id": "x2",
+      "businessDate": "2026-11-26",
+      "originState": "OH",
+      "destState": "PA",
+      "rateCents": 90000,
+      "loadedMiles": 0,
+      "deadheadMiles": 300
+     },
+     {
+      "id": "x3",
+      "businessDate": "2026-10-31",
+      "originState": "IL",
+      "destState": "OH",
+      "rateCents": 500000,
+      "loadedMiles": 1000,
+      "deadheadMiles": 0
+     },
+     {
+      "id": "x4",
+      "businessDate": "2026-12-01",
+      "originState": "IL",
+      "destState": "OH",
+      "rateCents": 500000,
+      "loadedMiles": 1000,
+      "deadheadMiles": 0
+     }
+    ],
+    "direction": "inbound",
+    "milesBasis": "loaded_only",
+    "start": "2026-11-01",
+    "end": "2026-11-30"
+   },
+   "expected": {
+    "tripCount": 9,
+    "excludedCount": 1,
+    "rateCents": 2080000,
+    "allMilesRpmCents": 244,
+    "loadedRpmCents": 263,
+    "averageRpmCents": 263,
+    "states": [
+     {
+      "code": "IL",
+      "trips": 2,
+      "rateCents": 430000,
+      "loadedMiles": 1800,
+      "deadheadMiles": 200,
+      "allMilesRpmCents": 215,
+      "loadedRpmCents": 239,
+      "rating": "low_data",
+      "deltaPercent": -9
+     },
+     {
+      "code": "TX",
+      "trips": 1,
+      "rateCents": 310000,
+      "loadedMiles": 1000,
+      "deadheadMiles": 0,
+      "allMilesRpmCents": 310,
+      "loadedRpmCents": 310,
+      "rating": "low_data",
+      "deltaPercent": 18
+     },
+     {
+      "code": "OH",
+      "trips": 1,
+      "rateCents": 300000,
+      "loadedMiles": 1000,
+      "deadheadMiles": 100,
+      "allMilesRpmCents": 273,
+      "loadedRpmCents": 300,
+      "rating": "low_data",
+      "deltaPercent": 14
+     },
+     {
+      "code": "GA",
+      "trips": 1,
+      "rateCents": 280000,
+      "loadedMiles": 900,
+      "deadheadMiles": 50,
+      "allMilesRpmCents": 295,
+      "loadedRpmCents": 311,
+      "rating": "low_data",
+      "deltaPercent": 18
+     },
+     {
+      "code": "MI",
+      "trips": 1,
+      "rateCents": 220000,
+      "loadedMiles": 700,
+      "deadheadMiles": 30,
+      "allMilesRpmCents": 301,
+      "loadedRpmCents": 314,
+      "rating": "low_data",
+      "deltaPercent": 19
+     },
+     {
+      "code": "CA",
+      "trips": 1,
+      "rateCents": 200000,
+      "loadedMiles": 1000,
+      "deadheadMiles": 150,
+      "allMilesRpmCents": 174,
+      "loadedRpmCents": 200,
+      "rating": "low_data",
+      "deltaPercent": -24
+     },
+     {
+      "code": "FL",
+      "trips": 1,
+      "rateCents": 190000,
+      "loadedMiles": 1000,
+      "deadheadMiles": 100,
+      "allMilesRpmCents": 173,
+      "loadedRpmCents": 190,
+      "rating": "low_data",
+      "deltaPercent": -28
+     },
+     {
+      "code": "PA",
+      "trips": 1,
+      "rateCents": 150000,
+      "loadedMiles": 500,
+      "deadheadMiles": 0,
+      "allMilesRpmCents": 300,
+      "loadedRpmCents": 300,
+      "rating": "low_data",
+      "deltaPercent": 14
+     }
+    ]
+   }
+  },
+  {
+   "name": "low_data_under_3_trips",
+   "op": "compute",
+   "note": "GA has 1 trip -> low_data even if far from avg",
+   "input": {
+    "loads": [
+     {
+      "id": "a1",
+      "businessDate": "2026-11-03",
+      "originState": "IL",
+      "destState": "OH",
+      "rateCents": 300000,
+      "loadedMiles": 1000,
+      "deadheadMiles": 100
+     },
+     {
+      "id": "a2",
+      "businessDate": "2026-11-05",
+      "originState": "IL",
+      "destState": "GA",
+      "rateCents": 280000,
+      "loadedMiles": 900,
+      "deadheadMiles": 50
+     },
+     {
+      "id": "a3",
+      "businessDate": "2026-11-10",
+      "originState": "il",
+      "destState": "TX",
+      "rateCents": 310000,
+      "loadedMiles": 1000,
+      "deadheadMiles": 0
+     },
+     {
+      "id": "a7",
+      "businessDate": "2026-11-20",
+      "originState": "GA",
+      "destState": "IL",
+      "rateCents": 250000,
+      "loadedMiles": 800,
+      "deadheadMiles": 0
+     }
+    ],
+    "direction": "outbound",
+    "milesBasis": "all_miles",
+    "start": "2026-11-01",
+    "end": "2026-11-30"
+   },
+   "expected": {
+    "tripCount": 4,
+    "excludedCount": 0,
+    "rateCents": 1140000,
+    "allMilesRpmCents": 296,
+    "loadedRpmCents": 308,
+    "averageRpmCents": 296,
+    "states": [
+     {
+      "code": "IL",
+      "trips": 3,
+      "rateCents": 890000,
+      "loadedMiles": 2900,
+      "deadheadMiles": 150,
+      "allMilesRpmCents": 292,
+      "loadedRpmCents": 307,
+      "rating": "average",
+      "deltaPercent": -1
+     },
+     {
+      "code": "GA",
+      "trips": 1,
+      "rateCents": 250000,
+      "loadedMiles": 800,
+      "deadheadMiles": 0,
+      "allMilesRpmCents": 313,
+      "loadedRpmCents": 313,
+      "rating": "low_data",
+      "deltaPercent": 6
+     }
+    ]
+   }
+  },
+  {
+   "name": "exact_thresholds_107_93",
+   "op": "compute",
+   "note": ">= 107% above, <= 93% below, inclusive",
+   "input": {
+    "loads": [
+     {
+      "id": "k0",
+      "businessDate": "2026-06-01",
+      "originState": "KS",
+      "destState": "OH",
+      "rateCents": 321000,
+      "loadedMiles": 1000,
+      "deadheadMiles": 0.0
+     },
+     {
+      "id": "k1",
+      "businessDate": "2026-06-02",
+      "originState": "KS",
+      "destState": "OH",
+      "rateCents": 321000,
+      "loadedMiles": 1000,
+      "deadheadMiles": 0.0
+     },
+     {
+      "id": "k2",
+      "businessDate": "2026-06-03",
+      "originState": "KS",
+      "destState": "OH",
+      "rateCents": 321000,
+      "loadedMiles": 1000,
+      "deadheadMiles": 0.0
+     },
+     {
+      "id": "m0",
+      "businessDate": "2026-06-11",
+      "originState": "MO",
+      "destState": "OH",
+      "rateCents": 279000,
+      "loadedMiles": 1000,
+      "deadheadMiles": 0.0
+     },
+     {
+      "id": "m1",
+      "businessDate": "2026-06-12",
+      "originState": "MO",
+      "destState": "OH",
+      "rateCents": 279000,
+      "loadedMiles": 1000,
+      "deadheadMiles": 0.0
+     },
+     {
+      "id": "m2",
+      "businessDate": "2026-06-13",
+      "originState": "MO",
+      "destState": "OH",
+      "rateCents": 279000,
+      "loadedMiles": 1000,
+      "deadheadMiles": 0.0
+     },
+     {
+      "id": "r0",
+      "businessDate": "2026-06-21",
+      "originState": "AR",
+      "destState": "OH",
+      "rateCents": 300000,
+      "loadedMiles": 1000,
+      "deadheadMiles": 0.0
+     },
+     {
+      "id": "r1",
+      "businessDate": "2026-06-22",
+      "originState": "AR",
+      "destState": "OH",
+      "rateCents": 300000,
+      "loadedMiles": 1000,
+      "deadheadMiles": 0.0
+     },
+     {
+      "id": "r2",
+      "businessDate": "2026-06-23",
+      "originState": "AR",
+      "destState": "OH",
+      "rateCents": 300000,
+      "loadedMiles": 1000,
+      "deadheadMiles": 0.0
+     }
+    ],
+    "direction": "outbound",
+    "milesBasis": "all_miles",
+    "start": "2026-06-01",
+    "end": "2026-06-30"
+   },
+   "expected": {
+    "tripCount": 9,
+    "excludedCount": 0,
+    "rateCents": 2700000,
+    "allMilesRpmCents": 300,
+    "loadedRpmCents": 300,
+    "averageRpmCents": 300,
+    "states": [
+     {
+      "code": "KS",
+      "trips": 3,
+      "rateCents": 963000,
+      "loadedMiles": 3000,
+      "deadheadMiles": 0.0,
+      "allMilesRpmCents": 321,
+      "loadedRpmCents": 321,
+      "rating": "above",
+      "deltaPercent": 7
+     },
+     {
+      "code": "AR",
+      "trips": 3,
+      "rateCents": 900000,
+      "loadedMiles": 3000,
+      "deadheadMiles": 0.0,
+      "allMilesRpmCents": 300,
+      "loadedRpmCents": 300,
+      "rating": "average",
+      "deltaPercent": 0
+     },
+     {
+      "code": "MO",
+      "trips": 3,
+      "rateCents": 837000,
+      "loadedMiles": 3000,
+      "deadheadMiles": 0.0,
+      "allMilesRpmCents": 279,
+      "loadedRpmCents": 279,
+      "rating": "below",
+      "deltaPercent": -7
+     }
+    ]
+   }
+  },
+  {
+   "name": "even_month_no_false_red",
+   "op": "compute",
+   "note": "all states within \u00b17% -> average",
+   "input": {
+    "loads": [
+     {
+      "id": "e0",
+      "businessDate": "2026-03-01",
+      "originState": "KS",
+      "destState": "OH",
+      "rateCents": 300000,
+      "loadedMiles": 1000,
+      "deadheadMiles": 0
+     },
+     {
+      "id": "e1",
+      "businessDate": "2026-03-02",
+      "originState": "KS",
+      "destState": "OH",
+      "rateCents": 305000,
+      "loadedMiles": 1000,
+      "deadheadMiles": 0
+     },
+     {
+      "id": "e2",
+      "businessDate": "2026-03-03",
+      "originState": "KS",
+      "destState": "OH",
+      "rateCents": 310000,
+      "loadedMiles": 1000,
+      "deadheadMiles": 0
+     },
+     {
+      "id": "e3",
+      "businessDate": "2026-03-04",
+      "originState": "NE",
+      "destState": "OH",
+      "rateCents": 315000,
+      "loadedMiles": 1000,
+      "deadheadMiles": 0
+     },
+     {
+      "id": "e4",
+      "businessDate": "2026-03-05",
+      "originState": "NE",
+      "destState": "OH",
+      "rateCents": 320000,
+      "loadedMiles": 1000,
+      "deadheadMiles": 0
+     },
+     {
+      "id": "e5",
+      "businessDate": "2026-03-06",
+      "originState": "NE",
+      "destState": "OH",
+      "rateCents": 325000,
+      "loadedMiles": 1000,
+      "deadheadMiles": 0
+     }
+    ],
+    "direction": "outbound",
+    "milesBasis": "all_miles",
+    "start": "2026-03-01",
+    "end": "2026-03-31"
+   },
+   "expected": {
+    "tripCount": 6,
+    "excludedCount": 0,
+    "rateCents": 1875000,
+    "allMilesRpmCents": 313,
+    "loadedRpmCents": 313,
+    "averageRpmCents": 313,
+    "states": [
+     {
+      "code": "NE",
+      "trips": 3,
+      "rateCents": 960000,
+      "loadedMiles": 3000,
+      "deadheadMiles": 0,
+      "allMilesRpmCents": 320,
+      "loadedRpmCents": 320,
+      "rating": "average",
+      "deltaPercent": 2
+     },
+     {
+      "code": "KS",
+      "trips": 3,
+      "rateCents": 915000,
+      "loadedMiles": 3000,
+      "deadheadMiles": 0,
+      "allMilesRpmCents": 305,
+      "loadedRpmCents": 305,
+      "rating": "average",
+      "deltaPercent": -3
+     }
+    ]
+   }
+  },
+  {
+   "name": "empty_window",
+   "op": "compute",
+   "note": "",
+   "input": {
+    "loads": [
+     {
+      "id": "a1",
+      "businessDate": "2026-11-03",
+      "originState": "IL",
+      "destState": "OH",
+      "rateCents": 300000,
+      "loadedMiles": 1000,
+      "deadheadMiles": 100
+     },
+     {
+      "id": "a2",
+      "businessDate": "2026-11-05",
+      "originState": "IL",
+      "destState": "GA",
+      "rateCents": 280000,
+      "loadedMiles": 900,
+      "deadheadMiles": 50
+     },
+     {
+      "id": "a3",
+      "businessDate": "2026-11-10",
+      "originState": "il",
+      "destState": "TX",
+      "rateCents": 310000,
+      "loadedMiles": 1000,
+      "deadheadMiles": 0
+     },
+     {
+      "id": "a4",
+      "businessDate": "2026-11-12",
+      "originState": "TX",
+      "destState": "IL",
+      "rateCents": 180000,
+      "loadedMiles": 1000,
+      "deadheadMiles": 200
+     },
+     {
+      "id": "a5",
+      "businessDate": "2026-11-14",
+      "originState": "TX",
+      "destState": "FL",
+      "rateCents": 190000,
+      "loadedMiles": 1000,
+      "deadheadMiles": 100
+     },
+     {
+      "id": "a6",
+      "businessDate": "2026-11-18",
+      "originState": "TX",
+      "destState": "CA",
+      "rateCents": 200000,
+      "loadedMiles": 1000,
+      "deadheadMiles": 150
+     },
+     {
+      "id": "a7",
+      "businessDate": "2026-11-20",
+      "originState": "GA",
+      "destState": "IL",
+      "rateCents": 250000,
+      "loadedMiles": 800,
+      "deadheadMiles": 0
+     },
+     {
+      "id": "a8",
+      "businessDate": "2026-11-22",
+      "originState": "ON",
+      "destState": "MI",
+      "rateCents": 220000,
+      "loadedMiles": 700,
+      "deadheadMiles": 30
+     },
+     {
+      "id": "a9",
+      "businessDate": "2026-11-23",
+      "originState": "",
+      "destState": "PA",
+      "rateCents": 150000,
+      "loadedMiles": 500,
+      "deadheadMiles": 0
+     },
+     {
+      "id": "a10",
+      "businessDate": "2026-11-24",
+      "originState": "PA",
+      "destState": null,
+      "rateCents": 210000,
+      "loadedMiles": 700,
+      "deadheadMiles": 0
+     },
+     {
+      "id": "x1",
+      "businessDate": "2026-11-25",
+      "originState": "OH",
+      "destState": "PA",
+      "rateCents": 0,
+      "loadedMiles": 300,
+      "deadheadMiles": 0
+     },
+     {
+      "id": "x2",
+      "businessDate": "2026-11-26",
+      "originState": "OH",
+      "destState": "PA",
+      "rateCents": 90000,
+      "loadedMiles": 0,
+      "deadheadMiles": 300
+     },
+     {
+      "id": "x3",
+      "businessDate": "2026-10-31",
+      "originState": "IL",
+      "destState": "OH",
+      "rateCents": 500000,
+      "loadedMiles": 1000,
+      "deadheadMiles": 0
+     },
+     {
+      "id": "x4",
+      "businessDate": "2026-12-01",
+      "originState": "IL",
+      "destState": "OH",
+      "rateCents": 500000,
+      "loadedMiles": 1000,
+      "deadheadMiles": 0
+     }
+    ],
+    "direction": "outbound",
+    "milesBasis": "all_miles",
+    "start": "2025-01-01",
+    "end": "2025-01-31"
+   },
+   "expected": {
+    "tripCount": 0,
+    "excludedCount": 0,
+    "rateCents": 0,
+    "allMilesRpmCents": null,
+    "loadedRpmCents": null,
+    "averageRpmCents": null,
+    "states": []
+   }
+  },
+  {
+   "name": "all_cross_border",
+   "op": "compute",
+   "note": "",
+   "input": {
+    "loads": [
+     {
+      "id": "c1",
+      "businessDate": "2026-02-02",
+      "originState": "QC",
+      "destState": "ON",
+      "rateCents": 100000,
+      "loadedMiles": 500,
+      "deadheadMiles": 0.0
+     }
+    ],
+    "direction": "outbound",
+    "milesBasis": "all_miles",
+    "start": "2026-02-01",
+    "end": "2026-02-28"
+   },
+   "expected": {
+    "tripCount": 0,
+    "excludedCount": 1,
+    "rateCents": 0,
+    "allMilesRpmCents": null,
+    "loadedRpmCents": null,
+    "averageRpmCents": null,
+    "states": []
+   }
+  },
+  {
+   "name": "single_day_window_inclusive",
+   "op": "compute",
+   "note": "",
+   "input": {
+    "loads": [
+     {
+      "id": "a1",
+      "businessDate": "2026-11-03",
+      "originState": "IL",
+      "destState": "OH",
+      "rateCents": 300000,
+      "loadedMiles": 1000,
+      "deadheadMiles": 100
+     },
+     {
+      "id": "a2",
+      "businessDate": "2026-11-05",
+      "originState": "IL",
+      "destState": "GA",
+      "rateCents": 280000,
+      "loadedMiles": 900,
+      "deadheadMiles": 50
+     },
+     {
+      "id": "a3",
+      "businessDate": "2026-11-10",
+      "originState": "il",
+      "destState": "TX",
+      "rateCents": 310000,
+      "loadedMiles": 1000,
+      "deadheadMiles": 0
+     },
+     {
+      "id": "a4",
+      "businessDate": "2026-11-12",
+      "originState": "TX",
+      "destState": "IL",
+      "rateCents": 180000,
+      "loadedMiles": 1000,
+      "deadheadMiles": 200
+     },
+     {
+      "id": "a5",
+      "businessDate": "2026-11-14",
+      "originState": "TX",
+      "destState": "FL",
+      "rateCents": 190000,
+      "loadedMiles": 1000,
+      "deadheadMiles": 100
+     },
+     {
+      "id": "a6",
+      "businessDate": "2026-11-18",
+      "originState": "TX",
+      "destState": "CA",
+      "rateCents": 200000,
+      "loadedMiles": 1000,
+      "deadheadMiles": 150
+     },
+     {
+      "id": "a7",
+      "businessDate": "2026-11-20",
+      "originState": "GA",
+      "destState": "IL",
+      "rateCents": 250000,
+      "loadedMiles": 800,
+      "deadheadMiles": 0
+     },
+     {
+      "id": "a8",
+      "businessDate": "2026-11-22",
+      "originState": "ON",
+      "destState": "MI",
+      "rateCents": 220000,
+      "loadedMiles": 700,
+      "deadheadMiles": 30
+     },
+     {
+      "id": "a9",
+      "businessDate": "2026-11-23",
+      "originState": "",
+      "destState": "PA",
+      "rateCents": 150000,
+      "loadedMiles": 500,
+      "deadheadMiles": 0
+     },
+     {
+      "id": "a10",
+      "businessDate": "2026-11-24",
+      "originState": "PA",
+      "destState": null,
+      "rateCents": 210000,
+      "loadedMiles": 700,
+      "deadheadMiles": 0
+     },
+     {
+      "id": "x1",
+      "businessDate": "2026-11-25",
+      "originState": "OH",
+      "destState": "PA",
+      "rateCents": 0,
+      "loadedMiles": 300,
+      "deadheadMiles": 0
+     },
+     {
+      "id": "x2",
+      "businessDate": "2026-11-26",
+      "originState": "OH",
+      "destState": "PA",
+      "rateCents": 90000,
+      "loadedMiles": 0,
+      "deadheadMiles": 300
+     },
+     {
+      "id": "x3",
+      "businessDate": "2026-10-31",
+      "originState": "IL",
+      "destState": "OH",
+      "rateCents": 500000,
+      "loadedMiles": 1000,
+      "deadheadMiles": 0
+     },
+     {
+      "id": "x4",
+      "businessDate": "2026-12-01",
+      "originState": "IL",
+      "destState": "OH",
+      "rateCents": 500000,
+      "loadedMiles": 1000,
+      "deadheadMiles": 0
+     }
+    ],
+    "direction": "outbound",
+    "milesBasis": "all_miles",
+    "start": "2026-11-03",
+    "end": "2026-11-03"
+   },
+   "expected": {
+    "tripCount": 1,
+    "excludedCount": 0,
+    "rateCents": 300000,
+    "allMilesRpmCents": 273,
+    "loadedRpmCents": 300,
+    "averageRpmCents": 273,
+    "states": [
+     {
+      "code": "IL",
+      "trips": 1,
+      "rateCents": 300000,
+      "loadedMiles": 1000,
+      "deadheadMiles": 100,
+      "allMilesRpmCents": 273,
+      "loadedRpmCents": 300,
+      "rating": "low_data",
+      "deltaPercent": 0
+     }
+    ]
+   }
+  },
+  {
+   "name": "choose_month_month",
+   "op": "choosePeriod",
+   "input": {
+    "requested": "month",
+    "counts": {
+     "month": 3
+    }
+   },
+   "expected": {
+    "period": "month"
+   }
+  },
+  {
+   "name": "choose_week_quarter",
+   "op": "choosePeriod",
+   "input": {
+    "requested": "week",
+    "counts": {
+     "week": 0,
+     "month": 0,
+     "quarter": 2
+    }
+   },
+   "expected": {
+    "period": "quarter"
+   }
+  },
+  {
+   "name": "choose_week_week",
+   "op": "choosePeriod",
+   "input": {
+    "requested": "week",
+    "counts": {}
+   },
+   "expected": {
+    "period": "week"
+   }
+  },
+  {
+   "name": "choose_month_all",
+   "op": "choosePeriod",
+   "input": {
+    "requested": "month",
+    "counts": {
+     "month": 0,
+     "quarter": 0,
+     "ytd": 0,
+     "all": 5
+    }
+   },
+   "expected": {
+    "period": "all"
+   }
+  },
+  {
+   "name": "choose_ytd_ytd",
+   "op": "choosePeriod",
+   "input": {
+    "requested": "ytd",
+    "counts": {
+     "week": 4,
+     "ytd": 0,
+     "all": 0
+    }
+   },
+   "expected": {
+    "period": "ytd"
+   }
+  },
+  {
+   "name": "window_week_2026-12-11_monday",
+   "op": "periodWindow",
+   "input": {
+    "period": "week",
+    "today": "2026-12-11",
+    "weekStart": "monday",
+    "earliest": null,
+    "latest": null
+   },
+   "expected": {
+    "start": "2026-12-07",
+    "end": "2026-12-13"
+   }
+  },
+  {
+   "name": "window_week_2026-12-11_sunday",
+   "op": "periodWindow",
+   "input": {
+    "period": "week",
+    "today": "2026-12-11",
+    "weekStart": "sunday",
+    "earliest": null,
+    "latest": null
+   },
+   "expected": {
+    "start": "2026-12-06",
+    "end": "2026-12-12"
+   }
+  },
+  {
+   "name": "window_week_2026-12-13_saturday",
+   "op": "periodWindow",
+   "input": {
+    "period": "week",
+    "today": "2026-12-13",
+    "weekStart": "saturday",
+    "earliest": null,
+    "latest": null
+   },
+   "expected": {
+    "start": "2026-12-12",
+    "end": "2026-12-18"
+   }
+  },
+  {
+   "name": "window_month_2026-02-10_monday",
+   "op": "periodWindow",
+   "input": {
+    "period": "month",
+    "today": "2026-02-10",
+    "weekStart": "monday",
+    "earliest": null,
+    "latest": null
+   },
+   "expected": {
+    "start": "2026-02-01",
+    "end": "2026-02-28"
+   }
+  },
+  {
+   "name": "window_quarter_2026-12-11_monday",
+   "op": "periodWindow",
+   "input": {
+    "period": "quarter",
+    "today": "2026-12-11",
+    "weekStart": "monday",
+    "earliest": null,
+    "latest": null
+   },
+   "expected": {
+    "start": "2026-10-01",
+    "end": "2026-12-31"
+   }
+  },
+  {
+   "name": "window_quarter_2026-04-01_monday",
+   "op": "periodWindow",
+   "input": {
+    "period": "quarter",
+    "today": "2026-04-01",
+    "weekStart": "monday",
+    "earliest": null,
+    "latest": null
+   },
+   "expected": {
+    "start": "2026-04-01",
+    "end": "2026-06-30"
+   }
+  },
+  {
+   "name": "window_ytd_2026-12-11_monday",
+   "op": "periodWindow",
+   "input": {
+    "period": "ytd",
+    "today": "2026-12-11",
+    "weekStart": "monday",
+    "earliest": null,
+    "latest": null
+   },
+   "expected": {
+    "start": "2026-01-01",
+    "end": "2026-12-11"
+   }
+  },
+  {
+   "name": "window_all_2026-12-11_monday_bounds",
+   "op": "periodWindow",
+   "input": {
+    "period": "all",
+    "today": "2026-12-11",
+    "weekStart": "monday",
+    "earliest": "2024-03-05",
+    "latest": "2026-12-20"
+   },
+   "expected": {
+    "start": "2024-03-05",
+    "end": "2026-12-20"
+   }
+  },
+  {
+   "name": "window_all_2026-12-11_monday",
+   "op": "periodWindow",
+   "input": {
+    "period": "all",
+    "today": "2026-12-11",
+    "weekStart": "monday",
+    "earliest": null,
+    "latest": null
+   },
+   "expected": {
+    "start": "2026-12-11",
+    "end": "2026-12-11"
+   }
+  }
+ ]
+}

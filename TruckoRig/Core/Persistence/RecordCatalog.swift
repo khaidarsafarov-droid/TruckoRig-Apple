@@ -19,6 +19,9 @@ final class RecordCatalog {
     private(set) var profile: DriverProfile?
     private(set) var expenses: [MiscExpense] = []
     private(set) var perDiemOverrides: [PerDiemOverride] = []
+    /// `nil` until the driver saves a tax profile.
+    private(set) var taxSettings: TaxSettings?
+    private(set) var taxPayments: [TaxPayment] = []
 
     @ObservationIgnored private var generation = 0
     /// Set when a reload cannot read the database. The previous arrays stay on screen.
@@ -103,6 +106,10 @@ final class RecordCatalog {
         if tables.contains(.profile) { profile = graph.profile }
         if tables.contains(.expenses) { expenses = graph.expenses }
         if tables.contains(.perDiem) { perDiemOverrides = graph.perDiemOverrides }
+        if tables.contains(.tax) {
+            taxSettings = graph.taxSettings
+            taxPayments = graph.taxPayments
+        }
         if tables.contains(.loads) || tables.contains(.photos) || tables.contains(.scans) {
             relinkMedia()
         }

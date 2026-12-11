@@ -20,7 +20,8 @@ final class AccountantWorkbookTests: XCTestCase {
         XCTAssertTrue(summary.contains(["Дизель всего, USD", "120.50"]))
         XCTAssertTrue(summary.contains(["Дней на рейсах (суточные)", "2"]))
         XCTAssertTrue(summary.contains(["Ставка суточных, USD/день", "80.00"]))
-        XCTAssertTrue(summary.contains(["Суточные всего, USD", "160.00"]))
+        XCTAssertTrue(summary.contains(["Суточные 100%, USD", "160.00"]))
+        XCTAssertTrue(summary.contains(["Суточные к вычету (80%), USD", "128.00"]))
         XCTAssertTrue(summary.contains(["Записей ТО", "1"]))
         XCTAssertTrue(summary.contains(["ТО всего, USD", "350.00"]))
         XCTAssertTrue(summary.contains(["Прочих расходов", "1"]))
@@ -46,10 +47,10 @@ final class AccountantWorkbookTests: XCTestCase {
         )
 
         let perDiem = try rows(named: "Суточные", names: names, files: files)
-        XCTAssertEqual(perDiem[0], ["Дата на рейсе", "Ставка, USD", "Сумма, USD"])
-        XCTAssertEqual(perDiem[1], ["46174", "80.00", "80.00"])
-        XCTAssertEqual(perDiem[2], ["46175", "80.00", "80.00"])
-        XCTAssertEqual(perDiem[3], ["ИТОГО (2 дн.)", "80.00", "160.00"])
+        XCTAssertEqual(perDiem[0], ["Дата на рейсе", "Источник", "Ставка, USD", "К вычету (80%), USD"])
+        XCTAssertEqual(perDiem[1], ["46174", "Груз", "80.00", "64.00"])
+        XCTAssertEqual(perDiem[2], ["46175", "Груз", "80.00", "64.00"])
+        XCTAssertEqual(perDiem[3], ["ИТОГО (2 дн.)", "", "80.00", "128.00"])
 
         let maintenance = try rows(named: "ТО", names: names, files: files)
         XCTAssertEqual(maintenance[0], ["Дата ТО", "Услуга", "Описание", "Сумма, USD"])
@@ -134,11 +135,11 @@ final class AccountantWorkbookTests: XCTestCase {
 
         let russianPerDiem = try rows(named: "Суточные", names: russianNames, files: russian)
         let frenchPerDiem = try rows(named: "Indemnité", names: frenchNames, files: french)
-        XCTAssertEqual(frenchPerDiem[0], ["Date en voyage", "Taux, USD", "Montant, USD"])
+        XCTAssertEqual(frenchPerDiem[0], ["Date en voyage", "Source", "Taux, USD", "Déductible (80 %), USD"])
         XCTAssertEqual(frenchPerDiem[0].count, russianPerDiem[0].count)
-        XCTAssertEqual(Array(frenchPerDiem.dropFirst().dropLast()), Array(russianPerDiem.dropFirst().dropLast()))
-        XCTAssertEqual(frenchPerDiem.last, ["TOTAL (2 jours)", "80.00", "160.00"])
-        XCTAssertEqual(russianPerDiem.last, ["ИТОГО (2 дн.)", "80.00", "160.00"])
+        XCTAssertEqual(frenchPerDiem[1], ["46174", "Chargement", "80.00", "64.00"])
+        XCTAssertEqual(frenchPerDiem.last, ["TOTAL (2 jours)", "", "80.00", "128.00"])
+        XCTAssertEqual(russianPerDiem.last, ["ИТОГО (2 дн.)", "", "80.00", "128.00"])
 
         let russianMaintenance = try rows(named: "ТО", names: russianNames, files: russian)
         let frenchMaintenance = try rows(named: "Entretien", names: frenchNames, files: french)
@@ -234,7 +235,7 @@ final class AccountantWorkbookTests: XCTestCase {
         assertNumber(summary[2][1], value: "50000.00", format: "#,##0.00", formats: formats)
         let loadTotal = try XCTUnwrap(summary.first { $0.first?.value == "Сумма ставок грузов, USD" })
         assertNumber(loadTotal[1], value: "3500.00", format: "#,##0.00", formats: formats)
-        let perDiemTotalSummary = try XCTUnwrap(summary.first { $0.first?.value == "Суточные всего, USD" })
+        let perDiemTotalSummary = try XCTUnwrap(summary.first { $0.first?.value == "Суточные 100%, USD" })
         assertNumber(perDiemTotalSummary[1], value: "160.00", format: "#,##0.00", formats: formats)
 
         let loads = try typedRows(named: "Грузы", names: names, files: files)
@@ -262,11 +263,13 @@ final class AccountantWorkbookTests: XCTestCase {
 
         let perDiem = try typedRows(named: "Суточные", names: names, files: files)
         assertNumber(perDiem[1][0], value: "46174", format: "yyyy-mm-dd", formats: formats)
-        assertNumber(perDiem[1][1], value: "80.00", format: "#,##0.00", formats: formats)
+        assertText(perDiem[1][1], "Груз")
+        assertNumber(perDiem[1][2], value: "80.00", format: "#,##0.00", formats: formats)
         let perDiemTotal = perDiem[3]
         assertText(perDiemTotal[0], "ИТОГО (2 дн.)")
-        assertNumber(perDiemTotal[1], value: "80.00", format: "#,##0.00", formats: formats)
-        assertNumber(perDiemTotal[2], value: "160.00", format: "#,##0.00", formats: formats)
+        XCTAssertEqual(perDiemTotal[1].kind, .blank)
+        assertNumber(perDiemTotal[2], value: "80.00", format: "#,##0.00", formats: formats)
+        assertNumber(perDiemTotal[3], value: "128.00", format: "#,##0.00", formats: formats)
 
         let maintenance = try typedRows(named: "ТО", names: names, files: files)
         assertNumber(maintenance[1][0], value: "46083", format: "yyyy-mm-dd", formats: formats)
@@ -403,8 +406,9 @@ final class AccountantWorkbookTests: XCTestCase {
         let perDiem = try typedRows(named: "Суточные", names: names, files: files)
         XCTAssertEqual(perDiem.count, 2)
         assertText(perDiem[1][0], "ИТОГО (0 дн.)")
-        assertNumber(perDiem[1][1], value: "80.00", format: "#,##0.00", formats: formats)
-        assertNumber(perDiem[1][2], value: "0.00", format: "#,##0.00", formats: formats)
+        XCTAssertEqual(perDiem[1][1].kind, .blank)
+        assertNumber(perDiem[1][2], value: "80.00", format: "#,##0.00", formats: formats)
+        assertNumber(perDiem[1][3], value: "0.00", format: "#,##0.00", formats: formats)
 
         let maintenance = try typedRows(named: "ТО", names: names, files: files)
         XCTAssertEqual(maintenance.count, 2)
@@ -422,6 +426,48 @@ final class AccountantWorkbookTests: XCTestCase {
         XCTAssertFalse(dieselXML.contains("<v></v>"))
         XCTAssertTrue(dieselXML.contains("<v>0.000</v>"))
         XCTAssertTrue(dieselXML.contains("<v>0.00</v>"))
+    }
+
+    /// Taxes stage 2: Paychecks sheet by tax date, manual per-diem source, payments and the
+    /// cash-basis note on the Summary (Android `AccountantWorkbookTaxSheets`).
+    func testPaychecksSheetPaymentsAndManualPerDiem() throws {
+        var input = sampleInput()
+        input.paychecks = [
+            AccountantWorkbookPaycheck(
+                weekEndDate: "2025-12-27", depositDate: "2026-01-02", settlementDate: nil,
+                taxDate: "2026-01-02", grossCents: 250_000, netCents: 180_000
+            ),
+            AccountantWorkbookPaycheck(
+                weekEndDate: "2026-03-07", depositDate: nil, settlementDate: nil,
+                taxDate: "2026-03-07", grossCents: nil, netCents: 150_000
+            ),
+        ]
+        input.manualPerDiemDates = ["2026-06-02"]
+        input.payments = [
+            AccountantWorkbookPayment(quarter: 1, paidDate: "2026-04-15", amountCents: 120_000, note: "EFTPS 1"),
+        ]
+        input.estimatedTaxCents = 480_000
+        input.reconciliationNote = "Cash basis note"
+        let files = try unzip(AccountantWorkbook.data(input: input, sections: [.all], language: .english))
+        let names = try sheetNames(in: files)
+        XCTAssertEqual(names.last, "Paychecks")
+        let paychecks = try rows(named: "Paychecks", names: names, files: files)
+        XCTAssertEqual(
+            paychecks[0], ["Week end", "Deposit date", "Settlement date", "Tax date", "Gross, USD", "Net, USD"]
+        )
+        XCTAssertEqual(paychecks[1], ["46018", "46024", "", "46024", "2500.00", "1800.00"])
+        XCTAssertEqual(paychecks[2], ["46088", "", "", "46088", "", "1500.00"])
+        XCTAssertEqual(paychecks[3], ["TOTAL", "", "", "", "2500.00", "3300.00"])
+        let summary = try rows(named: "Summary", names: names, files: files)
+        XCTAssertTrue(summary.contains(["Paychecks", "2"]))
+        XCTAssertTrue(summary.contains(["Paycheck gross total, USD", "2500.00"]))
+        XCTAssertTrue(summary.contains(["Estimated tax for the year, USD", "4800.00"]))
+        XCTAssertTrue(summary.contains(["Q1", "46127", "1200.00", "EFTPS 1"]))
+        XCTAssertTrue(summary.contains(["Total paid, USD", "", "1200.00"]))
+        XCTAssertTrue(summary.contains(["Reconciliation with Salary", "Cash basis note"]))
+        let perDiem = try rows(named: "Per diem", names: names, files: files)
+        XCTAssertEqual(perDiem[1][1], "Load")
+        XCTAssertEqual(perDiem[2][1], "Manual")
     }
 
     func testDieselOnlyOmitsOtherDataSheets() throws {

@@ -109,40 +109,4 @@ enum UnitCopy {
             return String(localized: "maintenance.odometer.estimate.km \(current) \(target)")
         }
     }
-
-    static func mapStateAverage(rpm: String, trips: Int, system: MeasurementSystem) -> String {
-        switch system {
-        case .miles:
-            return String(localized: "map.state.avg \(rpm) \(trips)")
-        case .kilometers:
-            return String(localized: "map.state.avg.km \(rpm) \(trips)")
-        }
-    }
-
-    static func mapLane(from: String, to: String, rpm: String, trips: Int, system: MeasurementSystem) -> String {
-        switch system {
-        case .miles:
-            return String(localized: "map.lane \(from) \(to) \(rpm) \(trips)")
-        case .kilometers:
-            return String(localized: "map.lane.km \(from) \(to) \(rpm) \(trips)")
-        }
-    }
-
-    static func mapRecent(from: String, to: String, rpm: String, age: String, system: MeasurementSystem) -> String {
-        switch system {
-        case .miles:
-            return String(localized: "map.recent \(from) \(to) \(rpm) \(age)")
-        case .kilometers:
-            return String(localized: "map.recent.km \(from) \(to) \(rpm) \(age)")
-        }
-    }
-
-    static func mapDetailRate(rpm: String, system: MeasurementSystem) -> String {
-        switch system {
-        case .miles:
-            return String(localized: "map.detail.rpm \(rpm)")
-        case .kilometers:
-            return String(localized: "map.detail.perKilometer \(rpm)")
-        }
-    }
 }
