@@ -326,6 +326,22 @@ final class TelegramTests: XCTestCase {
         XCTAssertEqual(TelegramExportText.jsonMessages(json).count, 1)
     }
 
+    func testASenderNamedGroupIsNotEveryMessageFromACompany() {
+        let html = """
+        <div class="page_wrap"><div class="history">
+        <div class="message default"><div class="from_name">Pilot Group</div>
+        <div class="text">Trip ID: T-KEEP1<br>Total Rate: 1800<br>\
+        Pu-address: A, Austin, TX<br>Del-address: B, Dallas, TX</div></div>
+        <div class="message default"><div class="from_name">Group</div>
+        <div class="text">Trip ID: T-DROP1<br>Total Rate: 900<br>\
+        Pu-address: A, Austin, TX<br>Del-address: B, Dallas, TX</div></div>
+        </div></div>
+        """
+        let messages = TelegramExportText.htmlMessages(html)
+        XCTAssertEqual(messages.count, 1)
+        XCTAssertTrue(messages[0].text.contains("T-KEEP1"))
+    }
+
     func testBrokerLabelAndReceiptButtons() {
         let body = "Load Number: 998877\nCarrier Rate: 2500.00"
         XCTAssertEqual(TelegramBrokerLabel.labelBefore(text: body, token: "998877"), "Load Number")
