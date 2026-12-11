@@ -56,6 +56,15 @@ public enum BackupDataCodec {
                 ("at", String(calibration.at)),
             ])))
         }
+        if let profile = backup.taxProfile {
+            fields.append(("taxProfile", encodeTaxProfile(profile)))
+        }
+        if let payments = backup.taxPayments {
+            fields.append(("taxPayments", array(payments.map(encodeTaxPayment))))
+        }
+        if let prefs = backup.rateMapPrefs {
+            fields.append(("rateMapPrefs", encodeRateMapPrefs(prefs)))
+        }
         return object(fields)
     }
 
@@ -122,7 +131,10 @@ public enum BackupDataCodec {
             perDiemOverrides: try optionalArray(root["perDiemOverrides"], encode: perDiemOverride),
             trialStartedAt: int64(root["trialStartedAt"]).flatMap { $0 > 0 ? $0 : nil },
             paycheckOffDutyWeeks: offDutyWeeks(root["paycheckOffDutyWeeks"]),
-            odometerCalibration: calibration(root["odometerCalibration"])
+            odometerCalibration: calibration(root["odometerCalibration"]),
+            taxProfile: taxProfile(root["taxProfile"]),
+            taxPayments: taxPayments(root["taxPayments"]),
+            rateMapPrefs: rateMapPrefs(root["rateMapPrefs"])
         )
     }
 
@@ -169,6 +181,10 @@ public enum BackupDataCodec {
         if let calibration = backup.odometerCalibration {
             next.odometerCalibration = calibration
         }
+        // Tax and Rate map fields: absent in the file keeps the phone's. Payments present = replace all.
+        next.taxProfile = backup.taxProfile
+        next.taxPayments = backup.taxPayments?.filter(\.isValid)
+        next.rateMapPrefs = backup.rateMapPrefs
         return .replaced(next)
     }
 
@@ -388,6 +404,46 @@ public enum BackupDataCodec {
 
     private static func encodeOverride(_ override: BackupPerDiemOverride) -> String {
         object([("date", BackupJSON.escape(override.date)), ("included", bool(override.included))])
+    }
+
+    private static func encodeTaxProfile(_ profile: BackupTaxProfile) -> String {
+        var fields: [(String, String)] = []
+        if let driverType = profile.driverType { fields.append(("driverType", BackupJSON.escape(driverType))) }
+        fields.append(("filingStatus", BackupJSON.escape(profile.filingStatus)))
+        if let allow = profile.allowNetFallbackOnMissingGross {
+            fields.append(("allowNetFallbackOnMissingGross", bool(allow)))
+        }
+        fields.append(("quarterlyMode", BackupJSON.escape(profile.quarterlyMode)))
+        if let taxes = profile.priorYearTaxCentsByYear {
+            let pairs = taxes.sorted { $0.key < $1.key }.map { ($0.key, String($0.value)) }
+            fields.append(("priorYearTaxCentsByYear", object(pairs)))
+        }
+        if let agi = profile.priorYearHighAgiByYear {
+            let pairs = agi.sorted { $0.key < $1.key }.map { ($0.key, bool($0.value)) }
+            fields.append(("priorYearHighAgiByYear", object(pairs)))
+        }
+        return object(fields)
+    }
+
+    private static func encodeTaxPayment(_ payment: BackupTaxPayment) -> String {
+        object([
+            ("id", BackupJSON.escape(payment.id)),
+            ("taxYear", String(payment.taxYear)),
+            ("quarter", String(payment.quarter)),
+            ("amountCents", String(payment.amountCents)),
+            ("paidDate", BackupJSON.escape(payment.paidDate)),
+            ("confirmationNote", BackupJSON.escape(payment.confirmationNote)),
+        ])
+    }
+
+    private static func encodeRateMapPrefs(_ prefs: BackupRateMapPrefs) -> String {
+        var fields: [(String, String)] = [
+            ("direction", BackupJSON.escape(prefs.direction)),
+            ("period", BackupJSON.escape(prefs.period)),
+            ("milesBasis", BackupJSON.escape(prefs.milesBasis)),
+        ]
+        if let state = prefs.selectedState { fields.append(("selectedState", BackupJSON.escape(state))) }
+        return object(fields)
     }
 
     private static func encodeSettings(_ settings: BackupAppSettings) -> String {
@@ -688,6 +744,52 @@ public enum BackupDataCodec {
     private static func perDiemOverride(_ value: Any) throws -> BackupPerDiemOverride {
         let row = try dictionary(value)
         return BackupPerDiemOverride(date: string(row["date"]) ?? "", included: boolValue(row["included"]) ?? false)
+    }
+
+    /// A damaged tax or Rate map block reads as absent (keep the phone's) rather than failing the restore.
+    private static func taxProfile(_ value: Any?) -> BackupTaxProfile? {
+        guard let row = value as? [String: Any] else { return nil }
+        var taxes: [String: Int64]?
+        if let map = row["priorYearTaxCentsByYear"] as? [String: Any] {
+            taxes = map.compactMapValues { int64($0) }
+        }
+        var agi: [String: Bool]?
+        if let map = row["priorYearHighAgiByYear"] as? [String: Any] {
+            agi = map.compactMapValues { boolValue($0) }
+        }
+        return BackupTaxProfile(
+            driverType: string(row["driverType"]),
+            filingStatus: string(row["filingStatus"]) ?? FilingStatus.single.key,
+            allowNetFallbackOnMissingGross: boolValue(row["allowNetFallbackOnMissingGross"]),
+            quarterlyMode: string(row["quarterlyMode"]) ?? QuarterlyMode.actualYtd.key,
+            priorYearTaxCentsByYear: taxes,
+            priorYearHighAgiByYear: agi
+        )
+    }
+
+    private static func taxPayments(_ value: Any?) -> [BackupTaxPayment]? {
+        guard let rows = value as? [Any] else { return nil }
+        return rows.compactMap { item -> BackupTaxPayment? in
+            guard let row = item as? [String: Any] else { return nil }
+            return BackupTaxPayment(
+                id: string(row["id"]) ?? "",
+                taxYear: int(row["taxYear"]) ?? 0,
+                quarter: int(row["quarter"]) ?? 0,
+                amountCents: int64(row["amountCents"]) ?? 0,
+                paidDate: string(row["paidDate"]) ?? "",
+                confirmationNote: string(row["confirmationNote"]) ?? ""
+            )
+        }
+    }
+
+    private static func rateMapPrefs(_ value: Any?) -> BackupRateMapPrefs? {
+        guard let row = value as? [String: Any] else { return nil }
+        return BackupRateMapPrefs(
+            direction: string(row["direction"]) ?? RateMapDirection.outbound.key,
+            period: string(row["period"]) ?? RateMapPeriod.month.key,
+            milesBasis: string(row["milesBasis"]) ?? RateMapMilesBasis.allMiles.key,
+            selectedState: string(row["selectedState"])
+        )
     }
 
     private static func settings(_ value: Any) -> BackupAppSettings? {

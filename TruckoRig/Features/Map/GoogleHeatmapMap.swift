@@ -1,3 +1,4 @@
+import CoreLocation
 import GoogleMaps
 import SwiftUI
 import UIKit
@@ -23,10 +24,9 @@ enum MapsRuntimeKey {
     }
 }
 
-/// Android `GoogleMapsHeatmapCard` map: state polygons, fixed continental camera, no rotation.
+/// Rate map: state polygons, camera fitted to the 48 contiguous states, no rotation.
 struct GoogleHeatmapMap: UIViewRepresentable {
     var polygons: [PaintedStatePolygon]
-    var zoom: Float
     var isDark: Bool
     var onSelect: (String) -> Void
 
@@ -35,7 +35,7 @@ struct GoogleHeatmapMap: UIViewRepresentable {
     }
 
     func makeUIView(context: Context) -> HeatmapMapContainer {
-        let container = HeatmapMapContainer(zoom: zoom, isDark: isDark)
+        let container = HeatmapMapContainer(isDark: isDark)
         context.coordinator.mapView = container.mapView
         container.mapView.delegate = context.coordinator
         return container
@@ -160,13 +160,15 @@ struct GoogleHeatmapMap: UIViewRepresentable {
 final class HeatmapMapContainer: UIView {
     let mapView: GMSMapView
     private var isDark: Bool
+    /// Size the CONUS camera was last fitted to; refit when the card changes size.
+    private var fittedSize: CGSize = .zero
 
-    init(zoom: Float, isDark: Bool) {
+    init(isDark: Bool) {
         let options = GMSMapViewOptions()
         options.camera = GMSCameraPosition(
             latitude: MapCamera.latitude,
             longitude: MapCamera.longitude,
-            zoom: zoom
+            zoom: 3
         )
         let mapView = GMSMapView(options: options)
         self.mapView = mapView
@@ -202,6 +204,27 @@ final class HeatmapMapContainer: UIView {
     }
 
     required init?(coder: NSCoder) { nil }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        guard bounds.width > 0, bounds.height > 0, bounds.size != fittedSize else { return }
+        fittedSize = bounds.size
+        fitContiguousStates()
+    }
+
+    /// WA/CA to ME/FL fully visible: SW (24.4, −125.0) to NE (49.5, −66.5), 12pt padding.
+    private func fitContiguousStates() {
+        let southWest = CLLocationCoordinate2D(
+            latitude: RateMapEngine.conusSouthWest.latitude,
+            longitude: RateMapEngine.conusSouthWest.longitude
+        )
+        let northEast = CLLocationCoordinate2D(
+            latitude: RateMapEngine.conusNorthEast.latitude,
+            longitude: RateMapEngine.conusNorthEast.longitude
+        )
+        let bounds = GMSCoordinateBounds(coordinate: southWest, coordinate: northEast)
+        mapView.moveCamera(GMSCameraUpdate.fit(bounds, withPadding: CGFloat(RateMapEngine.cameraPaddingPoints)))
+    }
 
     func applyDarkStyle(_ isDark: Bool) {
         guard isDark != self.isDark else { return }

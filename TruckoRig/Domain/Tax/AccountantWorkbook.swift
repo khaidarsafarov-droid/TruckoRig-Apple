@@ -104,6 +104,15 @@ public struct AccountantWorkbookInput: Equatable, Sendable {
     public var maintenance: [AccountantWorkbookMaintenance]
     public var expenses: [AccountantWorkbookExpense]
     public var grossIncome: Double
+    /// Paychecks of the year by tax date (Paychecks sheet; omitted when empty).
+    public var paychecks: [AccountantWorkbookPaycheck]
+    /// Per-diem days added by hand (Source "Manual"); the rest come from loads.
+    public var manualPerDiemDates: Set<String>
+    public var payments: [AccountantWorkbookPayment]
+    /// Nil for company W-2 (no estimate).
+    public var estimatedTaxCents: Int64?
+    /// Pre-localized cash-basis note, or nil when no paycheck crossed the year boundary.
+    public var reconciliationNote: String?
 
     public init(
         year: Int,
@@ -112,8 +121,18 @@ public struct AccountantWorkbookInput: Equatable, Sendable {
         perDiemDates: Set<String>,
         maintenance: [AccountantWorkbookMaintenance],
         expenses: [AccountantWorkbookExpense] = [],
-        grossIncome: Double
+        grossIncome: Double,
+        paychecks: [AccountantWorkbookPaycheck] = [],
+        manualPerDiemDates: Set<String> = [],
+        payments: [AccountantWorkbookPayment] = [],
+        estimatedTaxCents: Int64? = nil,
+        reconciliationNote: String? = nil
     ) {
+        self.paychecks = paychecks
+        self.manualPerDiemDates = manualPerDiemDates
+        self.payments = payments
+        self.estimatedTaxCents = estimatedTaxCents
+        self.reconciliationNote = reconciliationNote
         self.year = year
         self.loads = loads
         self.diesel = diesel
@@ -447,7 +466,8 @@ public enum AccountantWorkbook {
     ) -> [XlsxSheet] {
         let sections = resolveSections(requested)
         let copy = AccountantWorkbookCopy.resolve(language)
-        var sheets = [summarySheet(input, sections: sections, copy: copy)]
+        let tax = AccountantWorkbookTaxCopy.resolve(language)
+        var sheets = [summarySheet(input, sections: sections, copy: copy, tax: tax)]
         if sections.contains(.loads) {
             sheets.append(loadsSheet(input, copy: copy, units: units))
         }
@@ -455,13 +475,16 @@ public enum AccountantWorkbook {
             sheets.append(dieselSheet(input, copy: copy, units: units))
         }
         if sections.contains(.perDiem) {
-            sheets.append(perDiemSheet(input, copy: copy))
+            sheets.append(perDiemSheet(input, copy: copy, tax: tax))
         }
         if sections.contains(.maintenance) {
             sheets.append(maintenanceSheet(input, copy: copy))
         }
         if sections.contains(.expenses) {
             sheets.append(expensesSheet(input, copy: copy))
+        }
+        if !input.paychecks.isEmpty {
+            sheets.append(AccountantWorkbookTaxSheets.paychecksSheet(input, copy: copy, tax: tax))
         }
         return sheets
     }
@@ -495,12 +518,13 @@ public enum AccountantWorkbook {
     private static func summarySheet(
         _ input: AccountantWorkbookInput,
         sections: Set<AccountantExportSection>,
-        copy: AccountantWorkbookCopy
+        copy: AccountantWorkbookCopy,
+        tax: AccountantWorkbookTaxCopy
     ) -> XlsxSheet {
         let loadsTotal = input.loads.reduce(MoneyCents.zero) { $0 + $1.rate }
         let dieselTotal = input.diesel.reduce(MoneyCents.zero) { $0 + $1.totalAmount }
         let perDiemDays = input.perDiemDates.count
-        let perDiemTotal = PerDiemCalculator.amount(dayCount: perDiemDays)
+        let perDiemTotals = PerDiemCalculator.totals(input.perDiemDates)
         let maintenanceTotal = input.maintenance.reduce(MoneyCents.zero) { $0 + $1.amount }
         var rows: [[XlsxCell]] = [
             [.text(copy.summaryTitle), .blank],
@@ -518,8 +542,9 @@ public enum AccountantWorkbook {
         }
         if sections.contains(.perDiem) {
             rows.append([.text(copy.perDiemDays), integer(perDiemDays)])
-            rows.append([.text(copy.perDiemRate), money(PerDiemCalculator.dailyRate)])
-            rows.append([.text(copy.perDiemSum), money(perDiemTotal)])
+            rows.append([.text(copy.perDiemRate), perDiemRateCell(input.perDiemDates)])
+            rows.append([.text(tax.perDiemFull), money(MoneyCents(cents: perDiemTotals.fullCents))])
+            rows.append([.text(tax.perDiemDeductible), money(MoneyCents(cents: perDiemTotals.deductibleCents))])
         }
         if sections.contains(.maintenance) {
             rows.append([.text(copy.maintenanceCount), integer(input.maintenance.count)])
@@ -531,6 +556,7 @@ public enum AccountantWorkbook {
             rows.append([.text(copy.expenseCount), integer(deductible.count)])
             rows.append([.text(copy.expenseSum), money(expenseTotal)])
         }
+        rows += AccountantWorkbookTaxSheets.summaryRows(input, tax: tax)
         rows.append([.blank, .blank])
         rows.append([
             .text(copy.hintLabel),
@@ -593,18 +619,45 @@ public enum AccountantWorkbook {
         return XlsxSheet(name: copy.dieselSheet, rows: [header] + body, headerRow: true)
     }
 
-    private static func perDiemSheet(_ input: AccountantWorkbookInput, copy: AccountantWorkbookCopy) -> XlsxSheet {
-        let header = copy.perDiemHeader.map { XlsxCell.text($0) }
-        let rate = money(PerDiemCalculator.dailyRate)
+    /// Android layout: date, source (load / manual), rate of that day, deductible 80% of it.
+    private static func perDiemSheet(
+        _ input: AccountantWorkbookInput,
+        copy: AccountantWorkbookCopy,
+        tax: AccountantWorkbookTaxCopy
+    ) -> XlsxSheet {
+        let columns = [
+            copy.perDiemHeader.first ?? "",
+            tax.source,
+            copy.perDiemHeader.dropFirst().first ?? "",
+            tax.perDiemDeductibleColumn,
+        ]
+        let header = columns.map { XlsxCell.text($0) }
+        // Rate per date: $69 before Oct 1 2024, $80 from then (TaxEngine.perDiemRateCents).
         let body = input.perDiemDates.sorted().map { day -> [XlsxCell] in
-            [isoDate(day), rate, rate]
+            [
+                isoDate(day),
+                .text(input.manualPerDiemDates.contains(day) ? tax.sourceManual : tax.sourceLoad),
+                money(MoneyCents(cents: PerDiemCalculator.rateCents(day))),
+                money(MoneyCents(cents: PerDiemCalculator.deductibleCents(day))),
+            ]
         }
         let total = [
             XlsxCell.text(copy.perDiemTotal(count: input.perDiemDates.count)),
-            rate,
-            money(PerDiemCalculator.amount(dayCount: input.perDiemDates.count)),
+            .blank,
+            perDiemRateCell(input.perDiemDates),
+            money(MoneyCents(cents: PerDiemCalculator.totals(input.perDiemDates).deductibleCents)),
         ]
         return XlsxSheet(name: copy.perDiemSheet, rows: [header] + body + [total], headerRow: true)
+    }
+
+    /// One rate when every date shares it, otherwise "69.00 / 80.00" (2024 crosses the Oct 1 change).
+    private static func perDiemRateCell(_ dates: Set<String>) -> XlsxCell {
+        let rates = Set(dates.map(PerDiemCalculator.rateCents)).sorted()
+        if rates.isEmpty {
+            return money(MoneyCents(cents: PerDiemCalculator.rateCents(FinanceDate.of(date: Date()).iso)))
+        }
+        if rates.count == 1 { return money(MoneyCents(cents: rates[0])) }
+        return .text(rates.map { MoneyCents(cents: $0).formatPlain() }.joined(separator: " / "))
     }
 
     private static func maintenanceSheet(_ input: AccountantWorkbookInput, copy: AccountantWorkbookCopy) -> XlsxSheet {
