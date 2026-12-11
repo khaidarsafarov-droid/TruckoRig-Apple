@@ -159,6 +159,7 @@
 		D9DE53BE29F3F11F0706F054 /* FinanceMetrics.swift */ = {isa = PBXBuildFile; fileRef = 4CA380ED99EF58D617E71C66 /* FinanceMetrics.swift */; };
 		55226CFCA64032CCCA091F41 /* FinanceRecords.swift */ = {isa = PBXBuildFile; fileRef = 4B3123AAB733A0F6C9859C00 /* FinanceRecords.swift */; };
 		0891703AE66CED9945446C3E /* LegacyExpenseMigration.swift */ = {isa = PBXBuildFile; fileRef = 4F07A051DD6FDCAD6B2862D8 /* LegacyExpenseMigration.swift */; };
+		3575DF975E4C825B3AE15B50 /* MyNumbersPage.swift */ = {isa = PBXBuildFile; fileRef = 140464C672D9946C025A8054 /* MyNumbersPage.swift */; };
 		DAF3F7C8D3E46428A287E032 /* JournalPeriodFilter.swift */ = {isa = PBXBuildFile; fileRef = 6A994062D89D23D3FF3F7F25 /* JournalPeriodFilter.swift */; };
 		51B8D72C0A106F67561CC67C /* LoadCalendarMonth.swift */ = {isa = PBXBuildFile; fileRef = 93AD03517167474A8B96C810 /* LoadCalendarMonth.swift */; };
 		F3AD29C36EE586CD9ED6E827 /* MonthWeekPicker.swift */ = {isa = PBXBuildFile; fileRef = BFF5740728342E99D7982E89 /* MonthWeekPicker.swift */; };
@@ -277,6 +278,7 @@
 		65FB6685D034537DAAA9FEF0 /* StopEditorView.swift */ = {isa = PBXBuildFile; fileRef = 871A518E3CA9EDECE14A2FA6 /* StopEditorView.swift */; };
 		62EBF3DCE58263973BF59B2E /* AnalyticsView.swift */ = {isa = PBXBuildFile; fileRef = 4DB7AEB7A88F44992679C094 /* AnalyticsView.swift */; };
 		0F86C7F46DBE447C3E1CA956 /* AnalyticsViewModel.swift */ = {isa = PBXBuildFile; fileRef = 9264E2822730B3D984110FA0 /* AnalyticsViewModel.swift */; };
+		5D4445621318D96CF624066F /* MyNumbersCards.swift */ = {isa = PBXBuildFile; fileRef = 97D916346E7F084EE8735FF9 /* MyNumbersCards.swift */; };
 		3691DEFC423A8C153DA6025D /* AttachLoadPickView.swift */ = {isa = PBXBuildFile; fileRef = E99DC286A3461F6FB5D24180 /* AttachLoadPickView.swift */; };
 		27647AA16ADDB3DD3BB2CA3F /* CameraCaptureController.swift */ = {isa = PBXBuildFile; fileRef = 407E5E82D10634AE388AC897 /* CameraCaptureController.swift */; };
 		52C9F08523232DB78029A37B /* CameraView.swift */ = {isa = PBXBuildFile; fileRef = F08D5723B5C077F5995808F8 /* CameraView.swift */; };
@@ -458,6 +460,7 @@
 		3145E7EB805AD75A8A8E8DB4 /* FinanceMetrics.swift */ = {isa = PBXBuildFile; fileRef = 4CA380ED99EF58D617E71C66 /* FinanceMetrics.swift */; };
 		BB52DAC42588E4FB150A8834 /* FinanceRecords.swift */ = {isa = PBXBuildFile; fileRef = 4B3123AAB733A0F6C9859C00 /* FinanceRecords.swift */; };
 		74C6DA7AB26C33FF3A7F7EA7 /* LegacyExpenseMigration.swift */ = {isa = PBXBuildFile; fileRef = 4F07A051DD6FDCAD6B2862D8 /* LegacyExpenseMigration.swift */; };
+		DFC8F196C8DADDB997512BF8 /* MyNumbersPage.swift */ = {isa = PBXBuildFile; fileRef = 140464C672D9946C025A8054 /* MyNumbersPage.swift */; };
 		E17EB00E591CFF9B653379D4 /* JournalPeriodFilter.swift */ = {isa = PBXBuildFile; fileRef = 6A994062D89D23D3FF3F7F25 /* JournalPeriodFilter.swift */; };
 		C79764D9F40004F956FFEAFF /* LoadCalendarMonth.swift */ = {isa = PBXBuildFile; fileRef = 93AD03517167474A8B96C810 /* LoadCalendarMonth.swift */; };
 		6CCF78A850997577DA730C01 /* MonthWeekPicker.swift */ = {isa = PBXBuildFile; fileRef = BFF5740728342E99D7982E89 /* MonthWeekPicker.swift */; };
@@ -617,6 +620,7 @@
 		7B55C2CEA4A8499E3AC308E2 /* text-layer.pdf */ = {isa = PBXBuildFile; fileRef = 755527CE9885FC3DCA21BB87 /* text-layer.pdf */; };
 		550671FF54D7EFA635673525 /* thirty-one-pages.pdf */ = {isa = PBXBuildFile; fileRef = AAF1792221783A8B468B10F2 /* thirty-one-pages.pdf */; };
 		B0CBF53E11D3FEA8B2A90041 /* AddLoadNotesUITests.swift */ = {isa = PBXBuildFile; fileRef = 47D50E1D4AF8308CD5BD8328 /* AddLoadNotesUITests.swift */; };
+		AB5F94A03ADDC2FB07D318BC /* OtherExpensesUITests.swift */ = {isa = PBXBuildFile; fileRef = 9073AC8419F92DFF828051CA /* OtherExpensesUITests.swift */; };
 		A9A5EFE6FD69DB339C20C88F /* SaveLoadUITests.swift */ = {isa = PBXBuildFile; fileRef = D135338696325A080395E7BB /* SaveLoadUITests.swift */; };
 		F142BC8232520AC9CB344823 /* UITestLaunch.swift */ = {isa = PBXBuildFile; fileRef = A9C8223763F5A332C63B60F2 /* UITestLaunch.swift */; };
 		109E7A66906193EF84584997 /* GRDB in Frameworks */ = {isa = PBXBuildFile; productRef = 1B12FA89457B475550D08A7A /* GRDB */; };
@@ -828,6 +832,7 @@
 		4CA380ED99EF58D617E71C66 /* FinanceMetrics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FinanceMetrics.swift"; sourceTree = "<group>"; };
 		4B3123AAB733A0F6C9859C00 /* FinanceRecords.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FinanceRecords.swift"; sourceTree = "<group>"; };
 		4F07A051DD6FDCAD6B2862D8 /* LegacyExpenseMigration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "LegacyExpenseMigration.swift"; sourceTree = "<group>"; };
+		140464C672D9946C025A8054 /* MyNumbersPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MyNumbersPage.swift"; sourceTree = "<group>"; };
 		6A994062D89D23D3FF3F7F25 /* JournalPeriodFilter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "JournalPeriodFilter.swift"; sourceTree = "<group>"; };
 		93AD03517167474A8B96C810 /* LoadCalendarMonth.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "LoadCalendarMonth.swift"; sourceTree = "<group>"; };
 		BFF5740728342E99D7982E89 /* MonthWeekPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MonthWeekPicker.swift"; sourceTree = "<group>"; };
@@ -946,6 +951,7 @@
 		871A518E3CA9EDECE14A2FA6 /* StopEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "StopEditorView.swift"; sourceTree = "<group>"; };
 		4DB7AEB7A88F44992679C094 /* AnalyticsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AnalyticsView.swift"; sourceTree = "<group>"; };
 		9264E2822730B3D984110FA0 /* AnalyticsViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AnalyticsViewModel.swift"; sourceTree = "<group>"; };
+		97D916346E7F084EE8735FF9 /* MyNumbersCards.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MyNumbersCards.swift"; sourceTree = "<group>"; };
 		E99DC286A3461F6FB5D24180 /* AttachLoadPickView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AttachLoadPickView.swift"; sourceTree = "<group>"; };
 		407E5E82D10634AE388AC897 /* CameraCaptureController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CameraCaptureController.swift"; sourceTree = "<group>"; };
 		F08D5723B5C077F5995808F8 /* CameraView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CameraView.swift"; sourceTree = "<group>"; };
@@ -1093,6 +1099,7 @@
 		F5B65FB147624C2CD30BA9F4 /* UnitSettingsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UnitSettingsTests.swift"; sourceTree = "<group>"; };
 		C14E0FACB026AC31873F73FD /* WidgetLayoutTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "WidgetLayoutTests.swift"; sourceTree = "<group>"; };
 		47D50E1D4AF8308CD5BD8328 /* AddLoadNotesUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AddLoadNotesUITests.swift"; sourceTree = "<group>"; };
+		9073AC8419F92DFF828051CA /* OtherExpensesUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "OtherExpensesUITests.swift"; sourceTree = "<group>"; };
 		D135338696325A080395E7BB /* SaveLoadUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SaveLoadUITests.swift"; sourceTree = "<group>"; };
 		3D08B4495962CCBD862A7377 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "Info.plist"; sourceTree = "<group>"; };
 		36EEC8C9B9960C1F23E20838 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "PrivacyInfo.xcprivacy"; sourceTree = "<group>"; };
@@ -1574,6 +1581,7 @@
 				4CA380ED99EF58D617E71C66 /* FinanceMetrics.swift */,
 				4B3123AAB733A0F6C9859C00 /* FinanceRecords.swift */,
 				4F07A051DD6FDCAD6B2862D8 /* LegacyExpenseMigration.swift */,
+				140464C672D9946C025A8054 /* MyNumbersPage.swift */,
 			);
 			path = "Finance";
 			sourceTree = "<group>";
@@ -1871,6 +1879,7 @@
 			children = (
 				4DB7AEB7A88F44992679C094 /* AnalyticsView.swift */,
 				9264E2822730B3D984110FA0 /* AnalyticsViewModel.swift */,
+				97D916346E7F084EE8735FF9 /* MyNumbersCards.swift */,
 			);
 			path = "Analytics";
 			sourceTree = "<group>";
@@ -2240,6 +2249,7 @@
 			isa = PBXGroup;
 			children = (
 				47D50E1D4AF8308CD5BD8328 /* AddLoadNotesUITests.swift */,
+				9073AC8419F92DFF828051CA /* OtherExpensesUITests.swift */,
 				D135338696325A080395E7BB /* SaveLoadUITests.swift */,
 			);
 			path = "TruckoRigUITests";
@@ -2639,6 +2649,7 @@
 				D9DE53BE29F3F11F0706F054 /* FinanceMetrics.swift */,
 				55226CFCA64032CCCA091F41 /* FinanceRecords.swift */,
 				0891703AE66CED9945446C3E /* LegacyExpenseMigration.swift */,
+				3575DF975E4C825B3AE15B50 /* MyNumbersPage.swift */,
 				DAF3F7C8D3E46428A287E032 /* JournalPeriodFilter.swift */,
 				51B8D72C0A106F67561CC67C /* LoadCalendarMonth.swift */,
 				F3AD29C36EE586CD9ED6E827 /* MonthWeekPicker.swift */,
@@ -2757,6 +2768,7 @@
 				65FB6685D034537DAAA9FEF0 /* StopEditorView.swift */,
 				62EBF3DCE58263973BF59B2E /* AnalyticsView.swift */,
 				0F86C7F46DBE447C3E1CA956 /* AnalyticsViewModel.swift */,
+				5D4445621318D96CF624066F /* MyNumbersCards.swift */,
 				3691DEFC423A8C153DA6025D /* AttachLoadPickView.swift */,
 				27647AA16ADDB3DD3BB2CA3F /* CameraCaptureController.swift */,
 				52C9F08523232DB78029A37B /* CameraView.swift */,
@@ -2927,6 +2939,7 @@
 				3145E7EB805AD75A8A8E8DB4 /* FinanceMetrics.swift */,
 				BB52DAC42588E4FB150A8834 /* FinanceRecords.swift */,
 				74C6DA7AB26C33FF3A7F7EA7 /* LegacyExpenseMigration.swift */,
+				DFC8F196C8DADDB997512BF8 /* MyNumbersPage.swift */,
 				E17EB00E591CFF9B653379D4 /* JournalPeriodFilter.swift */,
 				C79764D9F40004F956FFEAFF /* LoadCalendarMonth.swift */,
 				6CCF78A850997577DA730C01 /* MonthWeekPicker.swift */,
@@ -3093,6 +3106,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				B0CBF53E11D3FEA8B2A90041 /* AddLoadNotesUITests.swift */,
+				AB5F94A03ADDC2FB07D318BC /* OtherExpensesUITests.swift */,
 				A9A5EFE6FD69DB339C20C88F /* SaveLoadUITests.swift */,
 				F142BC8232520AC9CB344823 /* UITestLaunch.swift */,
 			);
