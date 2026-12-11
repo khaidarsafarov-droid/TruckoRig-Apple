@@ -179,28 +179,64 @@ public enum MaintenanceMileage {
         )
     }
 
+    /// - Parameter truck: the truck's single odometer estimate. A reminder uses it when its newest
+    ///   reading is not older than the reminder's own service (same rule as Android).
     public static func progress(
         task: MaintenanceTask,
         loads: [LoadInput],
         today: Date,
-        week: TruckingWeek
+        week: TruckingWeek,
+        truck: MaintenanceOdometer.TruckEstimate? = nil
     ) -> MaintenanceProgress {
-        switch task.reminderType {
-        case .miles:
+        let calendar = week.calendar
+        var milesSnap: MileageSnapshot?
+        if hasMilesPart(task) {
             let base = max(0, Int64((task.odometerAtStart ?? 0).rounded(.toNearestOrAwayFromZero)))
-            let interval = max(0, Int64((task.intervalMiles ?? 0).rounded(.toNearestOrAwayFromZero)))
-            let snap = calculate(
-                baseOdometer: base,
-                targetInterval: interval,
-                service: serviceMoment(task: task, calendar: week.calendar),
-                loads: loads,
-                now: today,
-                calendar: week.calendar
-            )
-            return progress(task: task, snapshot: snap)
-        case .date:
-            return dateProgress(task: task, today: today, week: week)
+            let rounded = max(0, Int64((task.intervalMiles ?? 0).rounded(.toNearestOrAwayFromZero)))
+            let interval = rounded > 0 ? rounded + max(0, task.snoozeMiles) : 0
+            let service = serviceMoment(task: task, calendar: calendar)
+            if let truck, truck.anchorAtMillis >= service.atMillis {
+                milesSnap = snapshot(
+                    baseOdometer: base,
+                    targetInterval: interval,
+                    miles: max(0, truck.value - base),
+                    loadCount: truck.loadsCounted
+                )
+            } else {
+                milesSnap = calculate(
+                    baseOdometer: base,
+                    targetInterval: interval,
+                    service: service,
+                    loads: loads,
+                    now: today,
+                    calendar: calendar
+                )
+            }
         }
+        let date = dateProgress(task: task, today: today, week: week)
+        guard let snap = milesSnap else { return date }
+        var result = progress(task: task, snapshot: snap)
+        if task.dueDate != nil {
+            result.daysRemaining = date.daysRemaining
+            result.isDue = result.isDue || date.isDue
+            result.progressFraction = max(result.progressFraction, date.progressFraction)
+        }
+        return result
+    }
+
+    /// True when the reminder tracks miles: an interval over zero and a miles or legacy base.
+    public static func hasMilesPart(_ task: MaintenanceTask) -> Bool {
+        if task.reminderType == .miles { return true }
+        guard let interval = task.intervalMiles, interval > 0 else { return false }
+        return task.odometerAtStart != nil
+    }
+
+    /// The exact instant `atMillis`, with the bounds of its local day.
+    public static func moment(atMillis: Int64, calendar: Calendar) -> ServiceMoment {
+        let date = Date(timeIntervalSince1970: Double(atMillis) / 1000)
+        let dayStart = calendar.startOfDay(for: date)
+        let dayEnd = calendar.date(byAdding: .day, value: 1, to: dayStart) ?? dayStart.addingTimeInterval(86_400)
+        return ServiceMoment(atMillis: atMillis, dayIso: isoDay(date, calendar: calendar), dayEndMillis: millis(dayEnd))
     }
 
     private static func progress(task: MaintenanceTask, snapshot snap: MileageSnapshot) -> MaintenanceProgress {
@@ -213,15 +249,23 @@ public enum MaintenanceMileage {
             daysRemaining: nil,
             isDue: snap.isUrgent,
             loadsCounted: snap.loadCount,
-            progressFraction: snap.progressFraction
+            progressFraction: snap.progressFraction,
+            signedMilesRemaining: Double(snap.remainingMiles)
         )
     }
 
     private static func dateProgress(task: MaintenanceTask, today: Date, week: TruckingWeek) -> MaintenanceProgress {
-        let due = task.dueDate.flatMap { parseDay(String($0.prefix(10)), calendar: week.calendar) }
-        let todayDay = week.calendar.startOfDay(for: today)
-        let daysLeft = due.map { Int64(dayDistance(from: todayDay, to: $0, calendar: week.calendar)) }
+        let calendar = week.calendar
+        let due = task.dueDate.flatMap { parseDay(String($0.prefix(10)), calendar: calendar) }
+        let todayDay = calendar.startOfDay(for: today)
+        let daysLeft = due.map { Int64(dayDistance(from: todayDay, to: $0, calendar: calendar)) }
         let isDue = due.map { todayDay >= $0 } ?? false
+        var fraction = 0.0
+        if let due, let start = parseDay(String(task.startDate.prefix(10)), calendar: calendar) {
+            let span = dayDistance(from: start, to: due, calendar: calendar)
+            let elapsed = dayDistance(from: start, to: todayDay, calendar: calendar)
+            fraction = span > 0 ? min(1, max(0, Double(elapsed) / Double(span))) : (isDue ? 1 : 0)
+        }
         return MaintenanceProgress(
             task: task,
             milesDrivenSinceStart: 0,
@@ -231,7 +275,7 @@ public enum MaintenanceMileage {
             daysRemaining: daysLeft,
             isDue: isDue,
             loadsCounted: 0,
-            progressFraction: 0
+            progressFraction: fraction
         )
     }
 

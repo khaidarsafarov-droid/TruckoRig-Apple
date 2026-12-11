@@ -246,6 +246,23 @@ final class AppDatabase {
                 table.add(column: "experienceYears", .integer)
             }
         }
+        migrator.registerMigration("v9_maintenance_redesign") { db in
+            // Additive only. Old rows read as: no day repeat, no visit odometer, category "other".
+            try db.alter(table: "maintenance_task") { table in
+                table.add(column: "repeatIntervalDays", .integer)
+            }
+            try db.alter(table: "maintenance_archive") { table in
+                table.add(column: "odometer", .integer)
+                table.add(column: "category", .text).notNull().defaults(to: MaintenanceCategory.other.rawValue)
+            }
+            try Self.deriveRepeatIntervals(db)
+        }
+        migrator.registerMigration("v10_maintenance_snooze_miles") { db in
+            // Android `snoozeMiles`: extra miles a snooze put on the mileage target. Old rows read 0.
+            try db.alter(table: "maintenance_task") { table in
+                table.add(column: "snoozeMiles", .integer).notNull().defaults(to: 0)
+            }
+        }
         try migrator.migrate(queue)
     }
 
@@ -497,6 +514,16 @@ final class AppDatabase {
 
     func save(_ entry: MaintenanceArchiveEntry) throws {
         try queue.write { try Self.upsert($0, entry) }
+    }
+
+    /// "Done": the new visit lines and the rolled-over (or closed) reminder in one write.
+    func logService(entries: [MaintenanceArchiveEntry], task: MaintenanceTask) throws {
+        try queue.write { db in
+            for entry in entries {
+                try Self.upsert(db, entry)
+            }
+            try Self.upsert(db, task)
+        }
     }
 
     /// Replaces the rows of one visit with the edited rows in a single write, so a failure

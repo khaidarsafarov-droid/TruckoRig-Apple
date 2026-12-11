@@ -1,6 +1,11 @@
 import Foundation
 
-/// Editor state for a new reminder. Port of `TaskDraft` validation in `MaintenanceViewModel.saveTask`.
+/// Editor state for a new or edited reminder. Port of `TaskDraft` validation in
+/// `MaintenanceViewModel.saveTask`.
+///
+/// Repeat is explicit: every `intervalMiles` miles and/or every `repeatDays` days, both optional.
+/// With both set the reminder is due on whichever comes first. With neither, `dueDate` is a
+/// one-time date. `reminderType` is derived on save: miles when a mile interval is set.
 public struct MaintenanceTaskDraft: Equatable, Sendable {
     public var title: String
     public var startDate: String
@@ -8,6 +13,7 @@ public struct MaintenanceTaskDraft: Equatable, Sendable {
     public var intervalMiles: String
     public var odometerAtStart: String
     public var dueDate: String
+    public var repeatDays: String
 
     public init(
         title: String = "",
@@ -15,7 +21,8 @@ public struct MaintenanceTaskDraft: Equatable, Sendable {
         reminderType: MaintenanceReminderType = .miles,
         intervalMiles: String = "",
         odometerAtStart: String = "",
-        dueDate: String
+        dueDate: String,
+        repeatDays: String = ""
     ) {
         self.title = title
         self.startDate = startDate
@@ -23,6 +30,20 @@ public struct MaintenanceTaskDraft: Equatable, Sendable {
         self.intervalMiles = intervalMiles
         self.odometerAtStart = odometerAtStart
         self.dueDate = dueDate
+        self.repeatDays = repeatDays
+    }
+
+    /// Opens a saved reminder for editing.
+    public init(task: MaintenanceTask) {
+        self.init(
+            title: task.title,
+            startDate: task.startDate,
+            reminderType: task.reminderType,
+            intervalMiles: task.intervalMiles.map { MaintenanceTaskDraft.wholeText($0) } ?? "",
+            odometerAtStart: task.odometerAtStart.map { MaintenanceTaskDraft.wholeText($0) } ?? "",
+            dueDate: task.dueDate ?? "",
+            repeatDays: task.repeatIntervalDays.flatMap { $0 > 0 ? String($0) : nil } ?? ""
+        )
     }
 
     public enum Failure: String, Equatable, Sendable, Error {
@@ -30,43 +51,83 @@ public struct MaintenanceTaskDraft: Equatable, Sendable {
         case invalidInterval
         case invalidOdometer
         case invalidDueDate
+        case invalidRepeatDays
     }
 
-    public func validated(nowMillis: Int64) -> Result<MaintenanceTask, Failure> {
+    private static func blank(_ text: String) -> Bool {
+        text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
+    static func wholeText(_ value: Double) -> String {
+        String(Int64(value.rounded(.toNearestOrAwayFromZero)))
+    }
+
+    /// The due date the editor should show: start + repeat days when a repeat is typed.
+    public static func defaultDueDate(startDate: String, repeatDays: Int?, calendar: Calendar) -> String? {
+        guard let days = repeatDays, days > 0,
+              let start = MaintenanceMileage.parseDay(String(startDate.prefix(10)), calendar: calendar),
+              let due = calendar.date(byAdding: .day, value: days, to: start)
+        else { return nil }
+        return MaintenanceMileage.isoDay(due, calendar: calendar)
+    }
+
+    /// `editing` keeps the saved reminder's id, creation moment and completion state.
+    public func validated(
+        nowMillis: Int64,
+        editing: MaintenanceTask? = nil,
+        calendar: Calendar = Calendar(identifier: .gregorian)
+    ) -> Result<MaintenanceTask, Failure> {
         let title = title.trimmingCharacters(in: .whitespacesAndNewlines)
         if title.isEmpty { return .failure(.emptyTitle) }
-        switch reminderType {
-        case .miles:
+        var miles: Double?
+        if !Self.blank(intervalMiles) {
             guard let interval = DecimalInput.parse(intervalMiles), interval > 0 else {
                 return .failure(.invalidInterval)
             }
-            guard let odometer = DecimalInput.parse(odometerAtStart), odometer >= 0 else {
+            miles = interval
+        }
+        var days: Int?
+        if !Self.blank(repeatDays) {
+            guard let parsed = DecimalInput.parse(repeatDays), parsed >= 1, parsed <= 36_500,
+                  parsed.rounded() == parsed else {
+                return .failure(.invalidRepeatDays)
+            }
+            days = Int(parsed)
+        }
+        var odometer: Double?
+        if !Self.blank(odometerAtStart) {
+            guard let parsed = DecimalInput.parse(odometerAtStart), parsed >= 0 else {
                 return .failure(.invalidOdometer)
             }
-            return .success(MaintenanceTask(
-                title: title,
-                startDate: startDate,
-                reminderType: .miles,
-                intervalMiles: interval,
-                odometerAtStart: odometer,
-                createdAt: nowMillis,
-                updatedAt: nowMillis
-            ))
-        case .date:
-            if dueDate.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                return .failure(.invalidDueDate)
-            }
-            let odometer = DecimalInput.parse(odometerAtStart)
-            return .success(MaintenanceTask(
-                title: title,
-                startDate: startDate,
-                reminderType: .date,
-                odometerAtStart: odometer,
-                dueDate: dueDate,
-                createdAt: nowMillis,
-                updatedAt: nowMillis
-            ))
+            odometer = parsed
         }
+        if miles != nil && odometer == nil { return .failure(.invalidOdometer) }
+        var due: String? = Self.blank(dueDate) ? nil : dueDate.trimmingCharacters(in: .whitespacesAndNewlines)
+        if due == nil {
+            due = Self.defaultDueDate(startDate: startDate, repeatDays: days, calendar: calendar)
+        }
+        if miles == nil && due == nil {
+            return .failure(reminderType == .miles && days == nil ? .invalidInterval : .invalidDueDate)
+        }
+        var task = editing ?? MaintenanceTask(
+            title: title,
+            startDate: startDate,
+            reminderType: .miles,
+            createdAt: nowMillis,
+            updatedAt: nowMillis
+        )
+        task.title = title
+        task.startDate = startDate
+        task.reminderType = miles != nil ? .miles : .date
+        task.intervalMiles = miles
+        task.odometerAtStart = odometer
+        task.dueDate = due
+        task.repeatIntervalDays = days
+        // Changed miles interval starts fresh: no leftover snooze (same as Android).
+        if let editing, editing.intervalMiles != miles { task.snoozeMiles = 0 }
+        task.updatedAt = nowMillis
+        if editing != nil { task.notifiedAt = nil }
+        return .success(task)
     }
 }
 
@@ -103,6 +164,9 @@ public struct MaintenanceArchiveDraft: Equatable, Sendable {
     public var ocrText: String?
     /// Creation stamp of the visit being edited. Keeping it keeps the visit grouped.
     public var createdAt: Int64?
+    /// Odometer typed for the visit, in storage miles. Blank: not recorded.
+    public var odometer: String
+    public var category: MaintenanceCategory
 
     public init(
         serviceName: String = "",
@@ -110,7 +174,9 @@ public struct MaintenanceArchiveDraft: Equatable, Sendable {
         lines: [MaintenanceArchiveLineDraft] = [MaintenanceArchiveLineDraft()],
         photoPath: String? = nil,
         ocrText: String? = nil,
-        createdAt: Int64? = nil
+        createdAt: Int64? = nil,
+        odometer: String = "",
+        category: MaintenanceCategory = .other
     ) {
         self.serviceName = serviceName
         self.serviceDate = serviceDate
@@ -118,6 +184,8 @@ public struct MaintenanceArchiveDraft: Equatable, Sendable {
         self.photoPath = photoPath
         self.ocrText = ocrText
         self.createdAt = createdAt
+        self.odometer = odometer
+        self.category = category
     }
 
     /// Opens a saved visit for editing. Each saved line becomes one editable row.
@@ -133,7 +201,9 @@ public struct MaintenanceArchiveDraft: Equatable, Sendable {
             },
             photoPath: MaintenancePhotoPaths.join(visit.photoPaths),
             ocrText: visit.lines.compactMap(\.ocrText).first,
-            createdAt: visit.createdAt
+            createdAt: visit.createdAt,
+            odometer: visit.odometer.map(String.init) ?? "",
+            category: visit.category
         )
     }
 
@@ -141,6 +211,13 @@ public struct MaintenanceArchiveDraft: Equatable, Sendable {
         case emptyLines
         case emptyDescription
         case invalidAmount
+        case invalidOdometer
+    }
+
+    /// Whole miles, or `nil` when blank. Unparseable text is reported by `validationError`.
+    public func parsedOdometer() -> Int? {
+        guard let value = DecimalInput.parse(odometer), value >= 0, value < 100_000_000 else { return nil }
+        return Int(value.rounded(.toNearestOrAwayFromZero))
     }
 
     public func filledLines() -> [MaintenanceArchiveLineDraft] {
@@ -156,6 +233,9 @@ public struct MaintenanceArchiveDraft: Equatable, Sendable {
         for line in filled {
             if line.description.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return .emptyDescription }
             guard let amount = line.parsedAmount(), amount >= 0 else { return .invalidAmount }
+        }
+        if !odometer.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, parsedOdometer() == nil {
+            return .invalidOdometer
         }
         return nil
     }
@@ -179,7 +259,9 @@ public struct MaintenanceArchiveDraft: Equatable, Sendable {
                 amount: MoneyCents.fromDollars(line.parsedAmount() ?? 0),
                 photoPath: photoPath,
                 ocrText: ocrText,
-                createdAt: self.createdAt ?? createdAt
+                createdAt: self.createdAt ?? createdAt,
+                odometer: parsedOdometer(),
+                category: category.rawValue
             )
         }
     }
