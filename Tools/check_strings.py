@@ -122,6 +122,13 @@ def check_language(key: str, localization: dict | None, language: str, problems:
             continue
         if argument_count(value) != argument_count(key):
             problems.append(f"{key}: {language} ({name}) has a different number of format specifiers")
+        if argument_count(key) > 0:
+            leftover = value.replace("%%", "").replace("%lld", "").replace("%@", "")
+            if "%" in leftover:
+                problems.append(
+                    f"{key}: {language} ({name}) has a stray % that printf reads as a format "
+                    "specifier (write 80%% for a literal percent); that crashes Text at runtime"
+                )
 
 
 def check_french_plurals(key: str, localization: dict, problems: list[str]) -> None:
