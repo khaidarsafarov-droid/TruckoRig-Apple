@@ -81,9 +81,11 @@ public enum BackupDataCodec {
             throw BackupDecodeError.schemaTooNew(schema)
         }
         // A version stamp alone is not a journal. Restoring it would wipe the phone.
+        // photos and scans are not tables this journal restores. Accepting them alone
+        // would replace loads with an empty list.
         let domainKeys = [
             "loads", "paychecks", "diesel", "maintenanceTasks", "maintenanceArchive",
-            "miscExpenses", "perDiemOverrides", "photos", "scans", "appSettings",
+            "miscExpenses", "perDiemOverrides", "appSettings",
         ]
         if domainKeys.allSatisfy({ root[$0] == nil }) {
             throw BackupDecodeError.invalidFormat

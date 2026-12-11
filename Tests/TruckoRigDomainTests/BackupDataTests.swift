@@ -77,6 +77,9 @@ final class BackupDataTests: XCTestCase {
         XCTAssertThrowsError(try BackupDataCodec.decode(#"{"schemaVersion":2}"#)) { error in
             XCTAssertEqual(error as? BackupDecodeError, .invalidFormat)
         }
+        XCTAssertThrowsError(try BackupDataCodec.decode(#"{"photos":[],"scans":[]}"#)) { error in
+            XCTAssertEqual(error as? BackupDecodeError, .invalidFormat)
+        }
         XCTAssertThrowsError(try BackupDataCodec.decode(#"{"loads":null}"#)) { error in
             XCTAssertEqual(error as? BackupDecodeError, .invalidFormat)
         }
