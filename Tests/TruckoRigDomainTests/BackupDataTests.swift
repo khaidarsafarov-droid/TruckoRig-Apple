@@ -107,7 +107,9 @@ final class BackupDataTests: XCTestCase {
     }
 
     func testTelegramChatIdIsReadAndNeverWritten() throws {
-        let decoded = try BackupDataCodec.decode(#"{"schemaVersion":2,"appSettings":{"telegramChatId":42,"languageOrdinal":0}}"#)
+        let decoded = try BackupDataCodec.decode(
+            #"{"schemaVersion":2,"loads":[],"appSettings":{"telegramChatId":42,"languageOrdinal":0}}"#
+        )
         XCTAssertEqual(decoded.appSettings?.telegramChatId, 42)
         let encoded = BackupDataCodec.encode(decoded)
         XCTAssertFalse(encoded.contains("telegram"))
@@ -637,7 +639,9 @@ final class BackupFileFormatTests: XCTestCase {
     }
 
     func testNullExtrasAreTreatedAsAbsent() throws {
-        let decoded = try BackupDataCodec.decode(#"{"schemaVersion":2,"miscExpenses":null,"perDiemOverrides":null}"#)
+        let decoded = try BackupDataCodec.decode(
+            #"{"schemaVersion":2,"loads":[],"miscExpenses":null,"perDiemOverrides":null}"#
+        )
         XCTAssertNil(decoded.miscExpenses)
         XCTAssertNil(decoded.perDiemOverrides)
     }

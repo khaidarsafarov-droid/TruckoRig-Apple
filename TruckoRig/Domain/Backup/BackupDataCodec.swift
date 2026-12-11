@@ -81,13 +81,16 @@ public enum BackupDataCodec {
             throw BackupDecodeError.schemaTooNew(schema)
         }
         // A version stamp alone is not a journal. Restoring it would wipe the phone.
-        // photos and scans are not tables this journal restores. Accepting them alone
-        // would replace loads with an empty list.
+        // photos and scans are not tables this journal restores, and settings alone are not a
+        // journal either (same list as Android). A null table does not count as present.
         let domainKeys = [
             "loads", "paychecks", "diesel", "maintenanceTasks", "maintenanceArchive",
-            "miscExpenses", "perDiemOverrides", "appSettings",
+            "miscExpenses", "perDiemOverrides",
         ]
-        if domainKeys.allSatisfy({ root[$0] == nil }) {
+        if domainKeys.allSatisfy({ root[$0] == nil || root[$0] is NSNull }) {
+            throw BackupDecodeError.invalidFormat
+        }
+        if let settings = root["appSettings"], !(settings is NSNull), !(settings is [String: Any]) {
             throw BackupDecodeError.invalidFormat
         }
         return BackupData(
@@ -623,62 +626,76 @@ public enum BackupDataCodec {
 
     private static func cents(_ value: Any?) throws -> Int64? {
         if value == nil || value is NSNull { return nil }
-        if let number = value as? NSNumber { return number.int64Value }
-        if let row = value as? [String: Any] {
-            guard let parsed = int64(row["cents"]) else { throw BackupDecodeError.corrupted }
-            return parsed
-        }
+        if value is NSNumber { return try strictInt64(value) }
+        if let row = value as? [String: Any] { return try strictInt64(row["cents"]) }
         throw BackupDecodeError.corrupted
     }
 
     private static func thousandths(_ value: Any?) throws -> Int64? {
         if value == nil || value is NSNull { return nil }
-        if let number = value as? NSNumber { return number.int64Value }
-        if let row = value as? [String: Any] {
-            guard let parsed = int64(row["thousandths"]) else { throw BackupDecodeError.corrupted }
-            return parsed
-        }
+        if value is NSNumber { return try strictInt64(value) }
+        if let row = value as? [String: Any] { return try strictInt64(row["thousandths"]) }
         throw BackupDecodeError.corrupted
     }
 
+    /// Money is a whole number of cents or thousandths. `true`, `1250.50` or a value past
+    /// Int64 is a damaged or hand-edited file, not $0.01 or $12.50.
+    private static func strictInt64(_ value: Any?) throws -> Int64 {
+        guard let number = value as? NSNumber else { throw BackupDecodeError.corrupted }
+        let type = String(cString: number.objCType)
+        if type == "c" || type == "B" { throw BackupDecodeError.corrupted }
+        if type == "f" || type == "d" {
+            let double = number.doubleValue
+            guard double.isFinite, double.rounded(.towardZero) == double,
+                  double >= -9_223_372_036_854_775_808.0, double < 9_223_372_036_854_775_808.0 else {
+                throw BackupDecodeError.corrupted
+            }
+            return Int64(double)
+        }
+        if type == "Q", number.uint64Value > UInt64(Int64.max) { throw BackupDecodeError.corrupted }
+        return number.int64Value
+    }
+
     /// One JSON value, at most 32 levels deep. A second value after it is rejected.
+    /// Scans UTF-8 bytes, not Characters: a combining mark right after `"` or `\\` would merge
+    /// into one Character and flip the in-string state on a valid Russian backup.
     private static func rejectUnsafeJSON(_ text: String) throws {
+        let quote: UInt8 = 0x22, backslash: UInt8 = 0x5C
         var depth = 0
         var inString = false
         var escaped = false
         var started = false
         var closed = false
-        for char in text {
+        for byte in text.utf8 {
+            let isSpace = byte == 0x20 || byte == 0x09 || byte == 0x0A || byte == 0x0D
             if closed {
-                if char.isWhitespace { continue }
+                if isSpace { continue }
                 throw BackupDecodeError.corrupted
             }
             if inString {
                 if escaped {
                     escaped = false
-                    continue
-                }
-                if char == "\\" {
+                } else if byte == backslash {
                     escaped = true
-                    continue
+                } else if byte == quote {
+                    inString = false
                 }
-                if char == "\"" { inString = false }
                 continue
             }
-            switch char {
-            case "\"":
+            switch byte {
+            case quote:
                 inString = true
                 started = true
-            case "{", "[":
+            case 0x7B, 0x5B:
                 started = true
                 depth += 1
                 if depth > 32 { throw BackupDecodeError.corrupted }
-            case "}", "]":
+            case 0x7D, 0x5D:
                 if depth == 0 { throw BackupDecodeError.corrupted }
                 depth -= 1
                 if depth == 0 { closed = true }
             default:
-                if !char.isWhitespace { started = true }
+                if !isSpace { started = true }
             }
         }
         if !started || inString || depth != 0 { throw BackupDecodeError.corrupted }
