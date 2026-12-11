@@ -740,7 +740,7 @@ final class TelegramEngine {
                     sourceFileName: draft.fileName,
                     deductions: parsed?.deductionsAmount,
                     miles: parsed?.miles,
-                    settlementDate: parsed?.settlementDate.flatMap(PaycheckDates.day(fromISO:))
+                    settlementDate: parsed?.settlementDate.flatMap { PaycheckDates.day(fromISO: $0) }
                 ))
             } catch {
                 noteWriteFailure(error)
