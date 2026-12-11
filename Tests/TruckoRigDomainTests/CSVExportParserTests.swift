@@ -85,7 +85,7 @@ final class CSVExportParserTests: XCTestCase {
     }
 
     func testEmbeddedQuotesAreUnescaped() {
-        let csv = "trip_id,point_a\nT-Q1,\"He said \"\"go\"\", then left\"\n"
+        let csv = "trip_id,date,point_a,total_rate\nT-Q1,2026-01-01,\"He said \"\"go\"\", then left\",100\n"
 
         let parsed = CSVExportParser.parse(csv)
 
