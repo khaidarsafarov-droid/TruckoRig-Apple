@@ -89,14 +89,14 @@ private struct MapScreenBody: View {
                         }
                         RateMapCard(
                             result: result,
-                            selectedCode: prefs.selectedState,
+                            selectedCode: selected(in: result),
                             outlines: outlines,
                             showsMap: !fullscreen,
                             showsExpand: true,
                             onSelect: select,
                             onExpand: { fullscreen = true }
                         )
-                        if let code = prefs.selectedState {
+                        if let code = selected(in: result) {
                             RateMapStateDetail(
                                 code: code,
                                 stat: result.state(code),
@@ -114,7 +114,7 @@ private struct MapScreenBody: View {
                             .font(.appCaption)
                             .foregroundStyle(Color.forestTextSecondary)
                     }
-                    Text("map.hint")
+                    Text(prefs.direction == .outbound ? "map.hint.outbound" : "map.hint.inbound")
                         .font(.appCaption)
                         .foregroundStyle(Color.forestTextSecondary)
                 }
@@ -134,7 +134,7 @@ private struct MapScreenBody: View {
         .fullScreenCover(isPresented: $fullscreen) {
             MapFullscreenCover(
                 result: result,
-                selectedCode: prefs.selectedState,
+                selectedCode: selected(in: result),
                 outlines: outlines,
                 onSelect: select,
                 onClose: { fullscreen = false }
@@ -164,9 +164,14 @@ private struct MapScreenBody: View {
         appState.settings.rateMapPrefs.milesBasis = basis
     }
 
+    /// The saved state only while it has trips in this view (Android `RateMapView.selectedCode`).
+    private func selected(in result: RateMapResult) -> String? {
+        prefs.selectedState.flatMap { result.state($0) == nil ? nil : $0 }
+    }
+
     private func select(_ code: String) {
         let next = RateMapPrefs.stateCode(code)
-        appState.settings.rateMapPrefs.selectedState = next == prefs.selectedState ? nil : next
+        appState.settings.rateMapPrefs.selectedState = next == selected(in: computed) ? nil : next
     }
 
     private func periodTitle(_ period: RateMapPeriod) -> LocalizedStringKey {
@@ -502,7 +507,9 @@ private struct RateMapStateDetail: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .firstTextBaseline) {
-                Text(String(localized: "map.detail.title \(stateName) \(code) \(directionName)"))
+                Text(direction == .outbound
+                    ? String(localized: "map.detail.title.outbound \(stateName) \(code)")
+                    : String(localized: "map.detail.title.inbound \(stateName) \(code)"))
                     .font(.appBodyMedium)
                     .foregroundStyle(Color.forestText)
                 Spacer(minLength: 8)
@@ -522,11 +529,7 @@ private struct RateMapStateDetail: View {
                 ) + " · " + RateMapText.trips(stat.trips))
                     .font(.appBody)
                     .foregroundStyle(Color.forestTextSecondary)
-                let gross = MapNumberFormat.gross(Double(stat.grossCents) / 100, locale: locale)
-                Text(String(localized: "map.detail.gross \(gross)"))
-                    .font(.appBody)
-                    .foregroundStyle(Color.forestTextSecondary)
-                Text(milesText(stat))
+                Text(totalsText(stat))
                     .font(.appBody)
                     .foregroundStyle(Color.forestTextSecondary)
                 if stat.trips < RateMapEngine.minTrips {
@@ -536,9 +539,7 @@ private struct RateMapStateDetail: View {
                 }
             }
             Divider().overlay(Color.forestSeparator)
-            Text(direction == .outbound
-                ? String(localized: "map.recent.from \(code)")
-                : String(localized: "map.recent.into \(code)"))
+            Text("map.recent.title")
                 .font(.appCallout.weight(.semibold))
                 .foregroundStyle(Color.forestText)
             if trips.isEmpty {
@@ -563,23 +564,16 @@ private struct RateMapStateDetail: View {
         return USStates.name(code: code) ?? code
     }
 
-    private var directionName: String {
-        direction == .outbound
-            ? String(localized: "map.direction.outbound")
-            : String(localized: "map.direction.inbound")
-    }
-
     private func deltaText(_ delta: Int) -> String {
         delta > 0 ? "+\(delta)%" : "\(delta)%"
     }
 
-    private func milesText(_ stat: RateMapStateStat) -> String {
-        let total = RateMapText.distance(stat.allMiles, system: system, locale: locale)
+    /// `Gross $21,440 · loaded 6,654 · deadhead 540` (Android `rate_map_state_totals`).
+    private func totalsText(_ stat: RateMapStateStat) -> String {
+        let gross = "$" + MapNumberFormat.gross(Double(stat.grossCents) / 100, locale: locale)
+        let loaded = RateMapText.distance(stat.loadedMiles, system: system, locale: locale)
         let empty = RateMapText.distance(max(0, stat.allMiles - stat.loadedMiles), system: system, locale: locale)
-        switch system {
-        case .miles: return String(localized: "map.detail.miles \(total) \(empty)")
-        case .kilometers: return String(localized: "map.detail.km \(total) \(empty)")
-        }
+        return String(localized: "map.detail.totals \(gross) \(loaded) \(empty)")
     }
 
     private func tripText(_ trip: RateMapTrip) -> String {

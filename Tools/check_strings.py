@@ -55,7 +55,7 @@ FRENCH_PLURALS = {
     "goal.days.left.chip %lld": ("jour", "jours"),
     "tax.calendar.days %lld %@": ("Jour", "Jours"),
     "tax.perDiem %lld %@": ("jour", "jours"),
-    "map.trips %lld": ("trajet", "trajets"),
+    "map.trips %lld": ("voyage", "voyages"),
     "notify.maintenance.tasks %lld %@": ("tâche", "tâches"),
 }
 

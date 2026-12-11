@@ -39,7 +39,7 @@ public enum RateMapGrade: String, CaseIterable, Sendable {
     case noData = "no_data"
     case lowData = "low_data"
     case above
-    case average = "avg"
+    case average
     case below
 }
 
@@ -53,8 +53,8 @@ public struct RateMapStateStat: Equatable, Sendable {
     public var rpmLoadedCents: Int64?
     /// $/mi on the chosen basis.
     public var rpmCents: Int64?
-    /// Percent vs the driver's period average on the same basis, half away from zero.
-    public var deltaPercent: Int?
+    /// Percent vs the driver's period average on the same basis, half away from zero; 0 without an average.
+    public var deltaPercent: Int
     public var grade: RateMapGrade
 }
 
@@ -73,7 +73,7 @@ public struct RateMapResult: Equatable, Sendable {
     public var period: RateMapPeriod
     /// The asked period when auto-widen moved away from it.
     public var widenedFrom: RateMapPeriod?
-    public var window: FinanceWindow?
+    public var window: FinanceWindow
     public var mappedTrips: Int
     /// Loads in the window whose active-direction state is non-US or blank.
     public var excludedCount: Int
@@ -126,11 +126,22 @@ public enum RateMapEngine {
         return code
     }
 
+    /// First period at or after `requested` (widen order) with mapped trips; else `requested`.
+    /// Android `RateMapEngine.choosePeriod` (vector op `choosePeriod`).
+    public static func choosePeriod(
+        requested: RateMapPeriod, mappedTrips: (RateMapPeriod) -> Int
+    ) -> RateMapPeriod {
+        let start = widenOrder.firstIndex(of: requested) ?? 0
+        return widenOrder[start...].first { mappedTrips($0) > 0 } ?? requested
+    }
+
+    /// Calendar window identical to My numbers (vector op `periodWindow`).
     public static func window(
         _ period: RateMapPeriod,
         today: FinanceDate,
         weekStart: FinanceWeekStart,
-        loads: [RateMapLoad]
+        earliest: FinanceDate?,
+        latest: FinanceDate?
     ) -> FinanceWindow {
         let kind: FinancePeriodKind
         switch period {
@@ -140,17 +151,23 @@ public enum RateMapEngine {
         case .ytd: kind = .ytd
         case .all: kind = .all
         }
-        let dates = loads.map(\.businessDate)
         return FinanceMetrics.window(
-            kind: kind,
-            anchor: today,
-            step: 0,
-            weekStart: weekStart,
-            earliest: dates.min(),
-            latest: dates.max()
+            kind: kind, anchor: today, step: 0, weekStart: weekStart, earliest: earliest, latest: latest
         )
     }
 
+    /// Usable loads (rate > 0, loaded miles > 0) whose business date is in `window`.
+    public static func inWindow(_ loads: [RateMapLoad], _ window: FinanceWindow) -> [RateMapLoad] {
+        loads.filter { isUsable($0) && window.contains($0.businessDate) }
+    }
+
+    public static func mappedCount(
+        _ loads: [RateMapLoad], direction: RateMapDirection, window: FinanceWindow
+    ) -> Int {
+        inWindow(loads, window).filter { state(of: $0, direction: direction) != nil }.count
+    }
+
+    /// Screen entry: picks the window (auto-widen on open), then `compute(window:)`.
     public static func compute(
         loads: [RateMapLoad],
         direction: RateMapDirection,
@@ -160,30 +177,36 @@ public enum RateMapEngine {
         weekStart: FinanceWeekStart,
         autoWiden: Bool = true
     ) -> RateMapResult {
-        let usable = loads.filter(isUsable)
-        var shown = period
-        var widened: RateMapPeriod?
-        let anyMapped = usable.contains { state(of: $0, direction: direction) != nil }
-        if autoWiden, anyMapped,
-           mapped(usable, direction, window(period, today: today, weekStart: weekStart, loads: usable)).isEmpty {
-            let start = (widenOrder.firstIndex(of: period) ?? 0) + 1
-            for next in widenOrder.dropFirst(start) {
-                let win = window(next, today: today, weekStart: weekStart, loads: usable)
-                if !mapped(usable, direction, win).isEmpty {
-                    shown = next
-                    widened = period
-                    break
-                }
-            }
+        let dates = loads.map(\.businessDate)
+        let earliest = dates.min()
+        let latest = dates.max()
+        func windowFor(_ item: RateMapPeriod) -> FinanceWindow {
+            window(item, today: today, weekStart: weekStart, earliest: earliest, latest: latest)
         }
-        let win = window(shown, today: today, weekStart: weekStart, loads: usable)
-        let inWindow = usable.filter { shown == .all || win.contains($0.businessDate) }
-        let rows = inWindow.compactMap { load in state(of: load, direction: direction).map { (load, $0) } }
+        let shown = autoWiden
+            ? choosePeriod(requested: period) { mappedCount(loads, direction: direction, window: windowFor($0)) }
+            : period
+        var result = compute(loads: loads, direction: direction, basis: basis, window: windowFor(shown))
+        result.period = shown
+        result.widenedFrom = shown == period ? nil : period
+        result.hasNoLoads = !loads.contains(where: isUsable)
+        return result
+    }
+
+    /// Shared core (vector op `compute`): every usable load in `window`, grouped by the direction's state.
+    public static func compute(
+        loads: [RateMapLoad],
+        direction: RateMapDirection,
+        basis: RateMapMilesBasis,
+        window: FinanceWindow
+    ) -> RateMapResult {
+        let inPeriod = inWindow(loads, window)
+        let rows = inPeriod.compactMap { load in state(of: load, direction: direction).map { (load, $0) } }
 
         let gross = rows.reduce(Int64(0)) { $0 + $1.0.rateCents }
         let loaded = rows.reduce(0.0) { $0 + $1.0.loadedMiles }
-        let all = rows.reduce(0.0) { $0 + $1.0.allMiles }
-        let rpmAll = FinanceMetrics.perMileCents(gross, miles: all)
+        let deadhead = rows.reduce(0.0) { $0 + max(0, $1.0.deadheadMiles) }
+        let rpmAll = FinanceMetrics.perMileCents(gross, miles: loaded + deadhead)
         let rpmLoaded = FinanceMetrics.perMileCents(gross, miles: loaded)
         let avg = basis == .allMiles ? rpmAll : rpmLoaded
 
@@ -201,19 +224,19 @@ public enum RateMapEngine {
             return lhs.code < rhs.code
         }
         return RateMapResult(
-            period: shown,
-            widenedFrom: widened,
-            window: shown == .all && usable.isEmpty ? nil : win,
+            period: .month,
+            widenedFrom: nil,
+            window: window,
             mappedTrips: rows.count,
-            excludedCount: inWindow.count - rows.count,
+            excludedCount: inPeriod.count - rows.count,
             grossCents: gross,
             loadedMiles: loaded,
-            allMiles: all,
+            allMiles: loaded + deadhead,
             rpmAllCents: rpmAll,
             rpmLoadedCents: rpmLoaded,
             avgRpmCents: avg,
             states: states,
-            hasNoLoads: usable.isEmpty
+            hasNoLoads: inPeriod.isEmpty
         )
     }
 
@@ -235,11 +258,8 @@ public enum RateMapEngine {
         code: String,
         limit: Int = 12
     ) -> [RateMapTrip] {
-        let rows = loads.filter { load in
-            isUsable(load)
-                && (result.period == .all || result.window?.contains(load.businessDate) == true)
-                && state(of: load, direction: direction) == code
-        }
+        let window = result.window
+        let rows = inWindow(loads, window).filter { state(of: $0, direction: direction) == code }
         return rows.sorted { lhs, rhs in
             lhs.businessDate != rhs.businessDate ? lhs.businessDate > rhs.businessDate : lhs.id < rhs.id
         }.prefix(limit).map { load in
@@ -254,23 +274,17 @@ public enum RateMapEngine {
         }
     }
 
-    private static func mapped(
-        _ loads: [RateMapLoad], _ direction: RateMapDirection, _ window: FinanceWindow
-    ) -> [RateMapLoad] {
-        loads.filter { window.contains($0.businessDate) && state(of: $0, direction: direction) != nil }
-    }
-
     private static func stat(
         code: String, loads: [RateMapLoad], basis: RateMapMilesBasis, avg: Int64?
     ) -> RateMapStateStat {
         let gross = loads.reduce(Int64(0)) { $0 + $1.rateCents }
         let loaded = loads.reduce(0.0) { $0 + $1.loadedMiles }
-        let all = loads.reduce(0.0) { $0 + $1.allMiles }
+        let all = loads.reduce(0.0) { $0 + $1.loadedMiles } + loads.reduce(0.0) { $0 + max(0, $1.deadheadMiles) }
         let rpmAll = FinanceMetrics.perMileCents(gross, miles: all)
         let rpmLoaded = FinanceMetrics.perMileCents(gross, miles: loaded)
         let rpm = basis == .allMiles ? rpmAll : rpmLoaded
-        var delta: Int?
-        if let rpm, let avg, avg > 0 {
+        var delta = 0
+        if let rpm, let avg, avg != 0 {
             delta = Int(FinanceMetrics.divHalfAway((rpm - avg) * 100, avg))
         }
         return RateMapStateStat(
