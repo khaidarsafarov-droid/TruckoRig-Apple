@@ -30,8 +30,11 @@ public enum StrictDateCore {
         return calendar
     }
 
+    /// Same window as Android `CalendarDates`: a clock time (`1430`) is not a year.
+    public static let yearRange = 1990...2100
+
     public static func isValid(year: Int, month: Int, day: Int) -> Bool {
-        guard (1...12).contains(month), (1...31).contains(day) else { return false }
+        guard yearRange.contains(year), (1...12).contains(month), (1...31).contains(day) else { return false }
         var parts = DateComponents()
         parts.year = year
         parts.month = month
@@ -44,15 +47,23 @@ public enum StrictDateCore {
             && calendar.component(.day, from: date) == day
     }
 
-    /// December dates pasted in January belong to the year that just ended.
+    /// December dates pasted in January belong to the year that just ended; January dates
+    /// pasted in December belong to the year that is about to start. Feb 29 moves to the
+    /// nearest leap year instead of failing.
     public static func inferYear(month: Int, day: Int, reference: Date) -> Int {
         let calendar = calendar
-        let year = calendar.component(.year, from: reference)
+        var year = calendar.component(.year, from: reference)
         let refMonth = calendar.component(.month, from: reference)
         if refMonth == 1, month == 12 {
-            return year - 1
+            year -= 1
+        } else if refMonth == 12, month == 1 {
+            year += 1
         }
-        _ = day
+        if month == 2, day == 29, !isValid(year: year, month: 2, day: 29) {
+            if let leap = (year...(year + 4)).first(where: { isValid(year: $0, month: 2, day: 29) }) {
+                return leap
+            }
+        }
         return year
     }
 
@@ -109,15 +120,38 @@ public enum StrictDateCore {
         return nil
     }
 
+    /// A full date needs the same separator twice and a 2- or 4-digit year. Only `/` may drop the
+    /// year (`3/15`), so `$12.05`, `1.2.3`, `12/7/365` and `INV-05-12-12345` are not dates.
+    /// Every candidate is tried, so `Ref 02/30/2026 Date: 03/01/2026` still finds March 1.
     private static func numericDate(_ text: String, defaultYear: Int, preferDayFirst: Bool) -> ParsedDate? {
-        guard let match = match(
-            #"(?<!\d)(\d{1,2})([./-])(\d{1,2})(?:\2(\d{2}|\d{4}))?(?!\d)"#,
-            in: text
-        ) else { return nil }
-        guard let first = Int(match[1]), let second = Int(match[3]) else { return nil }
-        let yearText = match.count > 4 ? match[4] : ""
-        if yearText.count == 3 { return nil }
+        let full = #"(?<![\d./-])(\d{1,2})([./-])(\d{1,2})\2(\d{2}|\d{4})(?!\d|[./-]\d)"#
+        for groups in matches(full, in: text) {
+            if let parsed = numericParts(groups, defaultYear: defaultYear, preferDayFirst: preferDayFirst) {
+                return parsed
+            }
+        }
+        let yearless = #"(?<![\d/$.,])(\d{1,2})(/)(\d{1,2})(?![\d/]|[.,]\d)"#
+        for groups in matches(yearless, in: text) {
+            if let parsed = numericParts(groups + [""], defaultYear: defaultYear, preferDayFirst: preferDayFirst) {
+                return parsed
+            }
+        }
+        return nil
+    }
+
+    private static func numericParts(_ match: [String], defaultYear: Int, preferDayFirst: Bool) -> ParsedDate? {
+        guard match.count > 4, let first = Int(match[1]), let second = Int(match[3]) else { return nil }
+        let separator = match[2]
+        let yearText = match[4]
         let year = year(from: yearText, defaultYear: defaultYear)
+        if separator == "." {
+            // Dots are day-month like Android (`04.03.26` is 4 March); a middle part above 12
+            // is a US date whose slashes OCR read as dots.
+            if second > 12, (1...12).contains(first) {
+                return finish(year, first, second, confidence: 0.9, warnings: [])
+            }
+            return finish(year, second, first, confidence: 0.9, warnings: [])
+        }
         var month = first
         var day = second
         var warnings = Set<ParseWarning>()
@@ -154,61 +188,44 @@ public enum StrictDateCore {
         ("aug", 8), ("sept", 9), ("sep", 9), ("oct", 10), ("nov", 11), ("dec", 12),
     ]
 
+    private static let monthPattern = "(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|"
+        + "aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\\.?"
+    /// A 2- or 4-digit year that is not the hour of a time (`10:45`, `10 AM`).
+    private static let yearPattern = "(?:,?\\s+(\\d{4}|\\d{2})(?![\\d:])(?!\\s*[ap]\\.?m\\b))?"
+    private static let ordinal = "(?:st|nd|rd|th)?"
+
+    /// `Jul 15, 2026`, `Nov 27th, 2025`, `Pickup: 15 Jul 2026`, `27th Nov 2025` anywhere in the text.
     private static func textMonth(_ text: String, defaultYear: Int) -> ParsedDate? {
         let lower = text.lowercased()
-        if let parsed = monthThenDay(lower, defaultYear: defaultYear) { return parsed }
-        return dayThenMonth(lower, defaultYear: defaultYear)
-    }
-
-    private static func monthThenDay(_ lower: String, defaultYear: Int) -> ParsedDate? {
-        for (name, month) in months {
-            guard let range = lower.range(of: name) else { continue }
-            if range.lowerBound != lower.startIndex, lower[lower.index(before: range.lowerBound)].isLetter {
-                continue
+        let monthDay = "(?<![a-z])" + monthPattern + "\\s+(\\d{1,2})" + ordinal + "(?![\\d:a-z])" + yearPattern
+        for groups in matches(monthDay, in: lower) {
+            guard let month = monthNumber(groups[1]), let day = Int(groups[2]) else { continue }
+            if let parsed = textDate(month: month, day: day, yearText: groups[3], defaultYear: defaultYear) {
+                return parsed
             }
-            var rest = lower[range.upperBound...]
-            if rest.hasPrefix(".") { rest = rest.dropFirst() }
-            guard rest.first == " " || rest.first == "\t" else { continue }
-            rest = rest.drop { $0 == " " || $0 == "\t" }
-            guard let day = leadingInt(String(rest), maxDigits: 2) else { continue }
-            let afterDay = rest.drop { $0.isNumber }
-            let yearText = yearToken(after: String(afterDay))
-            let year = self.year(from: yearText ?? "", defaultYear: defaultYear)
-            return finish(year, month, day.value, confidence: yearText == nil ? 0.8 : 0.95, warnings: [])
+        }
+        let dayMonth = "(?<![\\d.,$])(\\d{1,2})" + ordinal + "\\s+" + monthPattern + "(?![a-z])" + yearPattern
+        for groups in matches(dayMonth, in: lower) {
+            guard let day = Int(groups[1]), let month = monthNumber(groups[2]) else { continue }
+            if let parsed = textDate(month: month, day: day, yearText: groups[3], defaultYear: defaultYear) {
+                return parsed
+            }
         }
         return nil
     }
 
-    private static func dayThenMonth(_ lower: String, defaultYear: Int) -> ParsedDate? {
-        guard let day = leadingInt(lower, maxDigits: 2) else { return nil }
-        var rest = lower.drop { $0.isNumber }
-        rest = rest.drop { $0 == " " || $0 == "\t" }
-        for (name, month) in months where rest.hasPrefix(name) {
-            let after = rest.dropFirst(name.count)
-            if let next = after.first, next.isLetter { continue }
-            let yearText = yearToken(after: String(after))
-            let year = self.year(from: yearText ?? "", defaultYear: defaultYear)
-            return finish(year, month, day.value, confidence: yearText == nil ? 0.8 : 0.95, warnings: [])
+    private static func textDate(month: Int, day: Int, yearText: String, defaultYear: Int) -> ParsedDate? {
+        if !yearText.isEmpty, let parsed = finish(
+            year(from: yearText, defaultYear: defaultYear), month, day, confidence: 0.95, warnings: []
+        ) {
+            return parsed
         }
-        return nil
+        return finish(defaultYear, month, day, confidence: 0.8, warnings: [])
     }
 
-    /// A following `10:45` is a clock time, not the year 2010.
-    private static func yearToken(after text: String) -> String? {
-        var rest = text.drop { $0 == " " || $0 == "\t" || $0 == "," }
-        if rest.hasPrefix(".") { rest = rest.dropFirst() }
-        rest = rest.drop { $0 == " " || $0 == "\t" }
-        let digits = rest.prefix { $0.isNumber }
-        guard digits.count == 2 || digits.count == 4 else { return nil }
-        let tail = rest.dropFirst(digits.count)
-        if tail.first == ":" { return nil }
-        return String(digits)
-    }
-
-    private static func leadingInt(_ text: String, maxDigits: Int) -> (value: Int, digits: Int)? {
-        let digits = text.prefix { $0.isNumber }
-        guard (1...maxDigits).contains(digits.count), let value = Int(digits) else { return nil }
-        return (value, digits.count)
+    private static func monthNumber(_ word: String) -> Int? {
+        let stem = String(word.filter(\.isLetter).prefix(3))
+        return months.first { $0.0 == stem }?.1
     }
 
     private static func year(from raw: String, defaultYear: Int) -> Int {
@@ -216,6 +233,16 @@ public enum StrictDateCore {
         case 4: return Int(raw) ?? defaultYear
         case 2: return 2000 + (Int(raw) ?? (defaultYear % 100))
         default: return defaultYear
+        }
+    }
+
+    private static func matches(_ pattern: String, in text: String) -> [[String]] {
+        guard let regex = try? NSRegularExpression(pattern: pattern, options: []) else { return [] }
+        let range = NSRange(text.startIndex..<text.endIndex, in: text)
+        return regex.matches(in: text, options: [], range: range).map { found in
+            (0..<found.numberOfRanges).map { index in
+                Range(found.range(at: index), in: text).map { String(text[$0]) } ?? ""
+            }
         }
     }
 

@@ -25,7 +25,6 @@ struct InboundPresentedRoute: Identifiable {
         case addDiesel(location: String, receipt: String?, text: String?)
         case addPaycheck(text: String, source: String?)
         case expense(UIImage)
-        case maintenance
         case gallery
     }
 }
@@ -78,6 +77,8 @@ final class AppState {
 
     /// Screen a widget deep link asked to open. Cleared when the cover dismisses.
     var pendingPresentation: WidgetPresentation?
+    /// Set by a ТО alert's "Done": the maintenance screen opens this reminder's Done form once.
+    var pendingMaintenanceDoneTaskID: String?
 
     /// A file opened from Files, Mail, or Telegram that was not a load.
     var pendingOpenedFile: OpenedInboundFile?
@@ -87,9 +88,6 @@ final class AppState {
 
     /// Zip, exe, and other files the journals do not read.
     var showUnsupportedFile = false
-
-    /// Photo the maintenance screen should OCR into the archive dialog.
-    var pendingMaintenanceImage: UIImage?
 
     /// Loads just imported from the share sheet. The journal draws a gold stroke until this clears.
     var highlightedLoadIDs: Set<UUID> = []
@@ -277,8 +275,14 @@ final class AppState {
     }
 
     private func publishAfterReload(_ tables: JournalTables) {
-        if tables.contains(.loads) || tables.contains(.profile) {
-            WidgetBridge.publishWeek(loads: catalog.loads, settings: settings, premium: premium.isActive)
+        let financeTables: JournalTables = [.loads, .profile, .diesel, .expenses, .maintenance]
+        if !tables.isDisjoint(with: financeTables) {
+            WidgetBridge.publishWeek(
+                loads: catalog.loads,
+                finance: catalog.financeRecords(week: settings.truckingWeek),
+                settings: settings,
+                premium: premium.isActive
+            )
         }
         if tables.contains(.loads) {
             ShareImportIndexPublisher.publish(loads: catalog.loads)
@@ -531,9 +535,6 @@ final class AppState {
             if let image = UIImage(data: bytes) {
                 pendingRoute = InboundPresentedRoute(kind: .expense(image))
             }
-        case .maintenance:
-            pendingMaintenanceImage = UIImage(data: bytes)
-            pendingRoute = InboundPresentedRoute(kind: .maintenance)
         case .galleryTruck, .galleryOther:
             let category: ScanDocumentCategory = destination == .galleryTruck ? .truck : .other
             let media = mediaRepository(store: store)
@@ -566,9 +567,18 @@ final class AppState {
             if catalog.loads.contains(where: { $0.id == id }) {
                 highlightedLoadIDs = [id]
             }
-        case .trial, .maintenance:
+        case .maintenance:
+            openMaintenance(doneTaskID: nil)
+        case .trial:
             break
         }
+    }
+
+    /// Opens the ТО screen over the tabs. With a task id the "Done" form opens on it.
+    func openMaintenance(doneTaskID: String?) {
+        pendingMaintenanceDoneTaskID = doneTaskID
+        selectedTab = .journal
+        pendingPresentation = .maintenance
     }
 
     /// Settings → Delete all data (Android `AccountDeletionService`, G4-13).

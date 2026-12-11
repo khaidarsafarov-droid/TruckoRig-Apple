@@ -173,6 +173,8 @@ struct GoalHeroBasis {
     var fixedCosts: Double
     /// Gross-basis progress, for the "gross − diesel" line and the loads line.
     var grossProgress: WeeklyGoalProgress
+    /// Week Est. Operating Net, set in "After all costs" mode.
+    var weekNet: Double?
 }
 
 /// "Gross | After diesel" switch and the earned label above the amount.
@@ -183,6 +185,7 @@ struct GoalBasisHeader: View {
         Picker("goal.basis", selection: basis.mode) {
             Text("goal.basis.gross").tag(GoalViewMode.gross)
             Text("goal.basis.afterDiesel").tag(GoalViewMode.afterDiesel)
+            Text("goal.basis.afterAllCosts").tag(GoalViewMode.afterAllCosts)
         }
         .pickerStyle(.segmented)
         .frame(minHeight: 48)
@@ -192,7 +195,11 @@ struct GoalBasisHeader: View {
     }
 
     private var earnedLabel: LocalizedStringKey {
-        basis.mode.wrappedValue == .afterDiesel ? "goal.earned.afterDiesel" : "goal.earned.gross"
+        switch basis.mode.wrappedValue {
+        case .gross: return "goal.earned.gross"
+        case .afterDiesel: return "goal.earned.afterDiesel"
+        case .afterAllCosts: return "goal.earned.afterAllCosts"
+        }
     }
 }
 
@@ -208,6 +215,16 @@ struct GoalBasisFooter: View {
             let gross = Formatters.money(basis.grossProgress.currentGross)
             let diesel = Formatters.money(basis.weekDiesel)
             Text(String(localized: "goal.grossMinusDiesel \(gross) \(diesel)"))
+                .font(.appCaption)
+                .foregroundStyle(Color.forestTextSecondary)
+        }
+        if mode == .afterAllCosts {
+            let gross = basis.grossProgress.currentGross
+            let costs = max(0, gross - (basis.weekNet ?? gross))
+            Text(String(localized: "goal.grossMinusCosts \(Formatters.money(gross)) \(Formatters.money(costs))"))
+                .font(.appCaption)
+                .foregroundStyle(Color.forestTextSecondary)
+            Text("goal.afterAllCosts.fixedHint")
                 .font(.appCaption)
                 .foregroundStyle(Color.forestTextSecondary)
         }

@@ -67,6 +67,13 @@ final class AddressParserTests: XCTestCase {
         XCTAssertEqual(parts.state, "")
     }
 
+    func testCanadianPostalCodeStaysWithTheProvince() {
+        let parts = AddressParser.parseLine("Toronto, ON M5H 2N2")
+        XCTAssertEqual(parts.city, "Toronto")
+        XCTAssertEqual(parts.state, "ON")
+        XCTAssertEqual(parts.zip, "M5H 2N2")
+    }
+
     func testStateNormalization() {
         XCTAssertEqual(USStates.normalize("north carolina"), "NC")
         XCTAssertEqual(USStates.normalize("nc"), "NC")

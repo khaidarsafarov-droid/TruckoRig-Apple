@@ -75,6 +75,14 @@ final class ParserQuickWinsTests: XCTestCase {
         XCTAssertEqual(ParserInput.kilometresToMiles("Расстояние 805 км"), "Расстояние 500 mi")
         XCTAssertEqual(ParserInput.kilometresToMiles("Miles: 300 (483 km)"), "Miles: 300 (483 km)")
         XCTAssertEqual(ParserInput.kilometresToMiles("$1.10/km"), "$1.10/km")
+        // Michigan is not the miles unit, and the Russian plural is a real unit.
+        let michigan = "Delivery: Dearborn, MI\nDistance: 1,609 km"
+        XCTAssertEqual(ParserInput.kilometresToMiles(michigan), "Delivery: Dearborn, MI\nDistance: 1000 mi")
+        XCTAssertEqual(ParserInput.kilometresToMiles("805 километры"), "500 mi")
+        XCTAssertEqual(
+            ParserInput.kilometresToMiles("Distance: 99999999999999999999 km"),
+            "Distance: 99999999999999999999 km"
+        )
         let text = "Load ID: 112233445\nPickup: Columbus, OH 43215\nDelivery: Dallas, TX 75201\n" +
             "Total Rate: $2,400.00\nDistance: 1,609 km"
         XCTAssertEqual(LoadFieldsExtractor.extract(text, reference: reference).miles, 1000, accuracy: 0.5)
@@ -86,6 +94,9 @@ final class ParserQuickWinsTests: XCTestCase {
         // "Ставка 2400" in Windows-1251.
         let cp1251 = Data([0xD1, 0xF2, 0xE0, 0xE2, 0xEA, 0xE0, 0x20, 0x32, 0x34, 0x30, 0x30])
         XCTAssertEqual(TextDecoding.decode(cp1251), "Ставка 2400")
+        // Windows-1252 "Montréal" must not be read as Cyrillic "Montrйal".
+        let montreal = Data("Montr".utf8) + Data([0xE9]) + Data("al, QC".utf8)
+        XCTAssertEqual(TextDecoding.decode(montreal), "Montréal, QC")
         XCTAssertEqual(ParserInput.prepare("\u{FEFF}Load ID: 1"), "Load ID: 1")
         let utf16 = try XCTUnwrap(body.data(using: .utf16))
         XCTAssertEqual(TextDecoding.decode(utf16), body)

@@ -5,17 +5,50 @@ import Foundation
 ///
 /// Formulas (all whole-mile arithmetic):
 /// - targetOdometer = baseOdometer + targetInterval
-/// - milesSinceService = Σ load.miles where endDate >= serviceDate and endDate <= end of the
-///   current trucking week
+/// - milesSinceService = Σ load.miles over loads that were **completed after the service moment**
+///   (see `countsAfterService`)
 /// - currentOdometer = baseOdometer + milesSinceService
 /// - remainingMiles = targetOdometer - currentOdometer
 ///
-/// The trip end date is actualFinishDate, then last delivery, then the filing date. A same-day
-/// finish counts. Pickup date is not the cutoff.
+/// The base odometer is the reading at the service moment. A load already finished before the
+/// service, even on the same calendar day, is inside that reading and is not counted again. A load
+/// that is not finished yet (tomorrow's pickup, a trip still on the road) has not been driven.
 public enum MaintenanceMileage {
 
     /// Ignore single-load outliers (corrupt / non-mile values).
     public static let maxPlausibleLoadMiles: Int64 = 15_000
+
+    /// The instant a service happened, with the bounds of its calendar day.
+    public struct ServiceMoment: Equatable, Sendable {
+        public var atMillis: Int64
+        public var dayIso: String
+        public var dayEndMillis: Int64
+    }
+
+    public static func millis(_ date: Date) -> Int64 {
+        Int64((date.timeIntervalSince1970 * 1000).rounded(.down))
+    }
+
+    /// The service moment of a task. The task keeps the exact time it was added (or last marked
+    /// done) in `createdAt`; `startDate` is the day the driver picked.
+    /// - startDate is the local day of createdAt: the exact createdAt time.
+    /// - any other day (back-dated, future-dated, or an old date-only record): the **end** of that
+    ///   day. The safe fallback: only loads finished on a later day count.
+    public static func serviceMoment(startDate: String, createdAtMillis: Int64, calendar: Calendar) -> ServiceMoment {
+        let created = Date(timeIntervalSince1970: Double(createdAtMillis) / 1000)
+        let createdDay = isoDay(created, calendar: calendar)
+        let dayIso = parseDay(String(startDate.trimmingCharacters(in: .whitespaces).prefix(10)), calendar: calendar)
+            .map { isoDay($0, calendar: calendar) } ?? createdDay
+        let dayStart = parseDay(dayIso, calendar: calendar) ?? calendar.startOfDay(for: created)
+        let dayEnd = calendar.date(byAdding: .day, value: 1, to: dayStart) ?? dayStart.addingTimeInterval(86_400)
+        let dayEndMillis = millis(dayEnd)
+        let at = dayIso == createdDay ? createdAtMillis : dayEndMillis - 1
+        return ServiceMoment(atMillis: at, dayIso: dayIso, dayEndMillis: dayEndMillis)
+    }
+
+    public static func serviceMoment(task: MaintenanceTask, calendar: Calendar) -> ServiceMoment {
+        serviceMoment(startDate: task.startDate, createdAtMillis: task.createdAt, calendar: calendar)
+    }
 
     public struct LoadInput: Equatable, Sendable {
         public var tripId: String
@@ -58,36 +91,42 @@ public enum MaintenanceMileage {
         return min(Int64(raw.rounded(.toNearestOrAwayFromZero)), maxPlausibleLoadMiles)
     }
 
-    /// Inclusive upper bound: Saturday (or the configured week end) of the trucking week
-    /// that contains `today`.
-    public static func inclusiveEndDateCap(today: Date, week: TruckingWeek) -> String {
-        let ref = week.week(for: today)
-        guard let end = week.endDate(of: ref) else { return isoDay(today, calendar: week.calendar) }
-        return isoDay(end, calendar: week.calendar)
-    }
-
-    /// Trip end date: actualFinishDate → last delivery → filing date.
-    public static func resolveEndDate(_ load: LoadInput, calendar: Calendar) -> String? {
+    /// True when `load` was **completed after** `service` and already by `now`.
+    /// - Finish day typed by the driver (`actualFinishDate`): counts when that day is after the
+    ///   service day and not after today. On the service day itself it counts only when the last
+    ///   delivery time is known and lies after the service moment on that same day.
+    /// - Otherwise the last delivery instant: counts when `service < lastDelivery <= now`.
+    /// - Otherwise only the filing date: counts when it is after the service day and not after today.
+    /// A load still in progress, or one that has not started, never counts.
+    public static func countsAfterService(
+        _ load: LoadInput,
+        service: ServiceMoment,
+        now: Date,
+        calendar: Calendar
+    ) -> Bool {
+        let nowMillis = millis(now)
+        let todayIso = isoDay(now, calendar: calendar)
+        let lastDel = load.lastDeliveryAt.map(millis).flatMap { $0 > 0 ? $0 : nil }
         if let finish = load.actualFinishDate?.trimmingCharacters(in: .whitespacesAndNewlines), finish.count >= 10 {
-            return String(finish.prefix(10))
+            let finishDay = String(finish.prefix(10))
+            if finishDay > service.dayIso { return finishDay <= todayIso }
+            guard finishDay == service.dayIso, let del = lastDel else { return false }
+            return del > service.atMillis && del < service.dayEndMillis
         }
-        if let delivered = load.lastDeliveryAt {
-            return isoDay(delivered, calendar: calendar)
-        }
-        if load.date.count >= 10 { return String(load.date.prefix(10)) }
-        return nil
+        if let del = lastDel { return del > service.atMillis && del <= nowMillis }
+        guard load.date.count >= 10 else { return false }
+        let day = String(load.date.prefix(10))
+        return day > service.dayIso && day <= todayIso
     }
 
     public static func calculate(
         baseOdometer: Int64,
         targetInterval: Int64,
-        serviceDate: String,
+        service: ServiceMoment,
         loads: [LoadInput],
-        today: Date,
-        week: TruckingWeek
+        now: Date,
+        calendar: Calendar
     ) -> MileageSnapshot {
-        let service = String(serviceDate.prefix(10))
-        let endCap = inclusiveEndDateCap(today: today, week: week)
         var seen = Set<String>()
         var totalDriven: Int64 = 0
         var loadCount = 0
@@ -95,15 +134,27 @@ public enum MaintenanceMileage {
         for load in loads {
             let miles = milesAsLong(load.miles)
             if miles <= 0 { continue }
-            guard let endDate = resolveEndDate(load, calendar: week.calendar) else { continue }
-            if endDate < service { continue }
-            if endDate > endCap { continue }
+            if !countsAfterService(load, service: service, now: now, calendar: calendar) { continue }
             let key = load.tripId.isEmpty ? load.id : load.tripId
             if !seen.insert(key).inserted { continue }
             totalDriven += miles
             loadCount += 1
         }
+        return snapshot(
+            baseOdometer: baseOdometer,
+            targetInterval: targetInterval,
+            miles: totalDriven,
+            loadCount: loadCount
+        )
+    }
 
+    public static func snapshot(
+        baseOdometer: Int64,
+        targetInterval: Int64,
+        miles: Int64,
+        loadCount: Int
+    ) -> MileageSnapshot {
+        let totalDriven = max(0, miles)
         let safeBase = max(0, baseOdometer)
         let safeInterval = max(0, targetInterval)
         let target = safeBase + safeInterval
@@ -128,56 +179,107 @@ public enum MaintenanceMileage {
         )
     }
 
+    /// - Parameter truck: the truck's single odometer estimate. A reminder uses it when its newest
+    ///   reading is not older than the reminder's own service (same rule as Android).
     public static func progress(
         task: MaintenanceTask,
         loads: [LoadInput],
         today: Date,
-        week: TruckingWeek
+        week: TruckingWeek,
+        truck: MaintenanceOdometer.TruckEstimate? = nil
     ) -> MaintenanceProgress {
-        switch task.reminderType {
-        case .miles:
+        let calendar = week.calendar
+        var milesSnap: MileageSnapshot?
+        if hasMilesPart(task) {
             let base = max(0, Int64((task.odometerAtStart ?? 0).rounded(.toNearestOrAwayFromZero)))
-            let interval = max(0, Int64((task.intervalMiles ?? 0).rounded(.toNearestOrAwayFromZero)))
-            let snap = calculate(
-                baseOdometer: base,
-                targetInterval: interval,
-                serviceDate: task.startDate,
-                loads: loads,
-                today: today,
-                week: week
-            )
-            return MaintenanceProgress(
-                task: task,
-                milesDrivenSinceStart: Double(snap.milesSinceService),
-                estimatedOdometer: Double(snap.currentOdometer),
-                targetOdometer: Double(snap.targetOdometer),
-                milesRemaining: Double(max(0, snap.remainingMiles)),
-                daysRemaining: nil,
-                isDue: snap.isUrgent,
-                loadsCounted: snap.loadCount,
-                progressFraction: snap.progressFraction
-            )
-        case .date:
-            let due = task.dueDate.flatMap { parseDay(String($0.prefix(10)), calendar: week.calendar) }
-            let todayDay = week.calendar.startOfDay(for: today)
-            let daysLeft = due.map { Int64(dayDistance(from: todayDay, to: $0, calendar: week.calendar)) }
-            let isDue = due.map { todayDay >= $0 } ?? false
-            return MaintenanceProgress(
-                task: task,
-                milesDrivenSinceStart: 0,
-                estimatedOdometer: task.odometerAtStart,
-                targetOdometer: nil,
-                milesRemaining: nil,
-                daysRemaining: daysLeft,
-                isDue: isDue,
-                loadsCounted: 0,
-                progressFraction: 0
-            )
+            let rounded = max(0, Int64((task.intervalMiles ?? 0).rounded(.toNearestOrAwayFromZero)))
+            let interval = rounded > 0 ? rounded + max(0, task.snoozeMiles) : 0
+            let service = serviceMoment(task: task, calendar: calendar)
+            if let truck, truck.anchorAtMillis >= service.atMillis {
+                milesSnap = snapshot(
+                    baseOdometer: base,
+                    targetInterval: interval,
+                    miles: max(0, truck.value - base),
+                    loadCount: truck.loadsCounted
+                )
+            } else {
+                milesSnap = calculate(
+                    baseOdometer: base,
+                    targetInterval: interval,
+                    service: service,
+                    loads: loads,
+                    now: today,
+                    calendar: calendar
+                )
+            }
         }
+        let date = dateProgress(task: task, today: today, week: week)
+        guard let snap = milesSnap else { return date }
+        var result = progress(task: task, snapshot: snap)
+        if task.dueDate != nil {
+            result.daysRemaining = date.daysRemaining
+            result.isDue = result.isDue || date.isDue
+            result.progressFraction = max(result.progressFraction, date.progressFraction)
+        }
+        return result
     }
 
-    /// Legacy path used by callers that already summed the miles.
-    /// Same-day finish after the service counts, matching `MaintenanceProgressCalculator`.
+    /// True when the reminder tracks miles: an interval over zero and a miles or legacy base.
+    public static func hasMilesPart(_ task: MaintenanceTask) -> Bool {
+        if task.reminderType == .miles { return true }
+        guard let interval = task.intervalMiles, interval > 0 else { return false }
+        return task.odometerAtStart != nil
+    }
+
+    /// The exact instant `atMillis`, with the bounds of its local day.
+    public static func moment(atMillis: Int64, calendar: Calendar) -> ServiceMoment {
+        let date = Date(timeIntervalSince1970: Double(atMillis) / 1000)
+        let dayStart = calendar.startOfDay(for: date)
+        let dayEnd = calendar.date(byAdding: .day, value: 1, to: dayStart) ?? dayStart.addingTimeInterval(86_400)
+        return ServiceMoment(atMillis: atMillis, dayIso: isoDay(date, calendar: calendar), dayEndMillis: millis(dayEnd))
+    }
+
+    private static func progress(task: MaintenanceTask, snapshot snap: MileageSnapshot) -> MaintenanceProgress {
+        MaintenanceProgress(
+            task: task,
+            milesDrivenSinceStart: Double(snap.milesSinceService),
+            estimatedOdometer: Double(snap.currentOdometer),
+            targetOdometer: Double(snap.targetOdometer),
+            milesRemaining: Double(max(0, snap.remainingMiles)),
+            daysRemaining: nil,
+            isDue: snap.isUrgent,
+            loadsCounted: snap.loadCount,
+            progressFraction: snap.progressFraction,
+            signedMilesRemaining: Double(snap.remainingMiles)
+        )
+    }
+
+    private static func dateProgress(task: MaintenanceTask, today: Date, week: TruckingWeek) -> MaintenanceProgress {
+        let calendar = week.calendar
+        let due = task.dueDate.flatMap { parseDay(String($0.prefix(10)), calendar: calendar) }
+        let todayDay = calendar.startOfDay(for: today)
+        let daysLeft = due.map { Int64(dayDistance(from: todayDay, to: $0, calendar: calendar)) }
+        let isDue = due.map { todayDay >= $0 } ?? false
+        var fraction = 0.0
+        if let due, let start = parseDay(String(task.startDate.prefix(10)), calendar: calendar) {
+            let span = dayDistance(from: start, to: due, calendar: calendar)
+            let elapsed = dayDistance(from: start, to: todayDay, calendar: calendar)
+            fraction = span > 0 ? min(1, max(0, Double(elapsed) / Double(span))) : (isDue ? 1 : 0)
+        }
+        return MaintenanceProgress(
+            task: task,
+            milesDrivenSinceStart: 0,
+            estimatedOdometer: task.odometerAtStart,
+            targetOdometer: nil,
+            milesRemaining: nil,
+            daysRemaining: daysLeft,
+            isDue: isDue,
+            loadsCounted: 0,
+            progressFraction: fraction
+        )
+    }
+
+    /// Legacy path used by callers that already summed the miles since the service.
     public static func progress(
         task: MaintenanceTask,
         milesDrivenSinceStart: Double,
@@ -185,23 +287,20 @@ public enum MaintenanceMileage {
         week: TruckingWeek,
         loadsCounted: Int = 0
     ) -> MaintenanceProgress {
-        let loads: [LoadInput]
-        if milesDrivenSinceStart > 0 && task.reminderType == .miles {
-            loads = [
-                LoadInput(
-                    tripId: "SUM",
-                    id: "SUM",
-                    miles: milesDrivenSinceStart,
-                    date: task.startDate,
-                    actualFinishDate: task.startDate
-                ),
-            ]
-        } else {
-            loads = []
+        switch task.reminderType {
+        case .miles:
+            let base = max(0, Int64((task.odometerAtStart ?? 0).rounded(.toNearestOrAwayFromZero)))
+            let interval = max(0, Int64((task.intervalMiles ?? 0).rounded(.toNearestOrAwayFromZero)))
+            let snap = snapshot(
+                baseOdometer: base,
+                targetInterval: interval,
+                miles: milesAsLong(milesDrivenSinceStart),
+                loadCount: loadsCounted
+            )
+            return progress(task: task, snapshot: snap)
+        case .date:
+            return dateProgress(task: task, today: today, week: week)
         }
-        var result = progress(task: task, loads: loads, today: today, week: week)
-        if loadsCounted > 0 { result.loadsCounted = loadsCounted }
-        return result
     }
 
     public static func shouldNotify(_ progress: MaintenanceProgress) -> Bool {
@@ -236,14 +335,15 @@ public enum MaintenanceMileage {
 public enum MaintenanceVisits {
     public static func group(_ entries: [MaintenanceArchiveEntry]) -> [MaintenanceVisit] {
         let grouped = Dictionary(grouping: entries) { entry in
-            VisitKey(date: entry.serviceDate, photoPath: entry.photoPath ?? "", createdAt: entry.createdAt)
+            VisitKey(date: entry.serviceDate, createdAt: entry.createdAt)
         }
         return grouped.map { key, lines in
             let ordered = lines.sorted { $0.id < $1.id }
             return MaintenanceVisit(
                 shopName: ordered.first { !$0.serviceName.trimmingCharacters(in: .whitespaces).isEmpty }?.serviceName ?? "",
                 serviceDate: key.date,
-                photoPath: ordered.first { !($0.photoPath ?? "").isEmpty }?.photoPath,
+                photoPaths: ordered.lazy.map { MaintenancePhotoPaths.split($0.photoPath) }
+                    .first { !$0.isEmpty } ?? [],
                 createdAt: key.createdAt,
                 lines: ordered
             )
@@ -256,7 +356,6 @@ public enum MaintenanceVisits {
 
     private struct VisitKey: Hashable {
         var date: String
-        var photoPath: String
         var createdAt: Int64
     }
 }

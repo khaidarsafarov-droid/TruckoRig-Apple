@@ -552,7 +552,7 @@ struct DieselEditorView: View {
         isScanning = true
         scanMessage = nil
         pendingImage = image
-        let recognition = await OCRService.recognizeText(in: image)
+        let recognition = await OCRService.recognizeText(in: image, languageCorrection: false)
         isScanning = false
         guard let text = recognition?.text, !text.isEmpty else {
             scanMessage = String(localized: "diesel.scan.failed")

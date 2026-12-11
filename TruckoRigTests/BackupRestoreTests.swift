@@ -336,8 +336,9 @@ final class BackupRestoreTests: XCTestCase {
         let graph = try database.fetchGraph()
         XCTAssertEqual(graph.expenses.count, 1)
         XCTAssertEqual(graph.expenses[0].amount, 9.99, accuracy: 0.001)
-        // An Android path is not a file on this phone.
-        XCTAssertNil(graph.expenses[0].receiptFileName)
+        // An Android path is stripped to the bare name; the resolver finds it by name (or shows
+        // "Photo missing on device").
+        XCTAssertEqual(graph.expenses[0].receiptFileName, "a.jpg")
         XCTAssertEqual(graph.perDiemOverrides.count, 1)
     }
 

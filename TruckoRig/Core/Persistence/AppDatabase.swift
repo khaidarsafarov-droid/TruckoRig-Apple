@@ -68,6 +68,11 @@ final class AppDatabase {
         self.queue = queue
     }
 
+    /// Schema tests only (`AppDatabaseSchemaChecks`): wraps a queue that is already migrated.
+    convenience init(probeQueue: DatabaseQueue) {
+        self.init(queue: probeQueue)
+    }
+
     static func open(at url: URL, passphrase: Data) throws -> AppDatabase {
         try FileManager.default.createDirectory(
             at: url.deletingLastPathComponent(),
@@ -109,7 +114,15 @@ final class AppDatabase {
 
     // MARK: - Schema
 
+    static let paycheckSettlementMigration = "v11_paycheck_settlement"
+    static let expensesReportsMigration = "v12_expenses_reports"
+
     private func migrate() throws {
+        try Self.makeMigrator().migrate(queue)
+    }
+
+    /// Every schema step in order. Internal so tests can stop at an older version.
+    static func makeMigrator() -> DatabaseMigrator {
         var migrator = DatabaseMigrator()
         migrator.registerMigration("v1") { db in
             try Self.createSchema(db)
@@ -246,7 +259,90 @@ final class AppDatabase {
                 table.add(column: "experienceYears", .integer)
             }
         }
-        try migrator.migrate(queue)
+        migrator.registerMigration("v9_maintenance_redesign") { db in
+            // Additive only. Old rows read as: no day repeat, no visit odometer, category "other".
+            try db.alter(table: "maintenance_task") { table in
+                table.add(column: "repeatIntervalDays", .integer)
+            }
+            try db.alter(table: "maintenance_archive") { table in
+                table.add(column: "odometer", .integer)
+                table.add(column: "category", .text).notNull().defaults(to: MaintenanceCategory.other.rawValue)
+            }
+            try Self.deriveRepeatIntervals(db)
+        }
+        migrator.registerMigration("v10_maintenance_snooze_miles") { db in
+            // Android `snoozeMiles`: extra miles a snooze put on the mileage target. Old rows read 0.
+            try db.alter(table: "maintenance_task") { table in
+                table.add(column: "snoozeMiles", .integer).notNull().defaults(to: 0)
+            }
+        }
+        // Paycheck redesign: settlement fields the statement parser reads. Additive, all nullable;
+        // existing rows keep their pay date (`date`) and read the new fields as absent.
+        migrator.registerMigration(Self.paycheckSettlementMigration) { db in
+            try db.alter(table: "paycheck") { table in
+                table.add(column: "deductions", .double)
+                table.add(column: "miles", .double)
+                table.add(column: "settlementDate", .double)
+            }
+        }
+        // Expenses + My numbers redesign. Additive: old `amount`/`date` columns stay, unread.
+        // Cents = round_half_away(dollars x 100); dates = local date of the stored instant in the
+        // device zone at upgrade time; createdAt = updatedAt (the old rows never stored one).
+        migrator.registerMigration(Self.expensesReportsMigration) { db in
+            try db.alter(table: "misc_expense") { table in
+                table.add(column: "amountCents", .integer).notNull().defaults(to: 0)
+                table.add(column: "dateISO", .text).notNull().defaults(to: "")
+                table.add(column: "createdAt", .double)
+                table.add(column: "category", .text).notNull().defaults(to: ExpenseCategory.other.rawValue)
+                table.add(column: "reimbStatus", .text).notNull().defaults(to: ReimbursementStatus.none.rawValue)
+                table.add(column: "loadId", .text)
+            }
+            try db.alter(table: "diesel") { table in
+                table.add(column: "fillDateISO", .text).notNull().defaults(to: "")
+            }
+            try Self.backfillExpensesReports(db, zone: .current)
+            try db.create(index: "diesel_fillDateISO", on: "diesel", columns: ["fillDateISO"], ifNotExists: true)
+        }
+        return migrator
+    }
+
+    /// v12 backfill. Internal so the migration test can pin a zone.
+    static func backfillExpensesReports(_ db: Database, zone: TimeZone) throws {
+        let expenses = try Row.fetchAll(
+            db,
+            sql: "SELECT id, amount, date, updatedAt, receiptFileName FROM misc_expense"
+        )
+        for row in expenses {
+            let id: String = row["id"]
+            let dollars: Double = row["amount"] ?? 0
+            let seconds: Double = row["date"] ?? 0
+            let updated: Double = row["updatedAt"] ?? seconds
+            // Receipts are stored by bare file name from v12 on (Android does the same).
+            let storedReceipt: String? = row["receiptFileName"]
+            let receipt = ExpenseRecordRules.receiptName(storedReceipt)
+            try db.execute(
+                sql: """
+                UPDATE misc_expense SET amountCents = ?, dateISO = ?, createdAt = ?, receiptFileName = ?
+                WHERE id = ?
+                """,
+                arguments: [
+                    LegacyExpenseMigration.cents(fromDollars: dollars),
+                    LegacyExpenseMigration.localDate(epochSeconds: seconds, zone: zone),
+                    updated,
+                    receipt,
+                    id,
+                ]
+            )
+        }
+        let fills = try Row.fetchAll(db, sql: "SELECT id, date FROM diesel")
+        for row in fills {
+            let id: String = row["id"]
+            let seconds: Double = row["date"] ?? 0
+            try db.execute(
+                sql: "UPDATE diesel SET fillDateISO = ? WHERE id = ?",
+                arguments: [LegacyExpenseMigration.localDate(epochSeconds: seconds, zone: zone), id]
+            )
+        }
     }
 
     // MARK: - Reads
@@ -499,10 +595,33 @@ final class AppDatabase {
         try queue.write { try Self.upsert($0, entry) }
     }
 
-    /// Deletes archive rows and returns receipt paths that no remaining row still uses.
+    /// "Done": the new visit lines and the rolled-over (or closed) reminder in one write.
+    func logService(entries: [MaintenanceArchiveEntry], task: MaintenanceTask) throws {
+        try queue.write { db in
+            for entry in entries {
+                try Self.upsert(db, entry)
+            }
+            try Self.upsert(db, task)
+        }
+    }
+
+    /// Replaces the rows of one visit with the edited rows in a single write, so a failure
+    /// leaves the old visit as it was. Receipt files are not touched.
+    func replaceArchives(ids: [String], with entries: [MaintenanceArchiveEntry]) throws {
+        try queue.write { db in
+            for id in ids {
+                try db.execute(sql: "DELETE FROM maintenance_archive WHERE id = ?", arguments: [id])
+            }
+            for entry in entries {
+                try Self.upsert(db, entry)
+            }
+        }
+    }
+
+    /// Deletes archive rows and returns photo paths that no remaining row still uses.
     func deleteArchives(ids: [String]) throws -> [String] {
         try queue.write { db in
-            let paths = try ids.compactMap { id -> String? in
+            let stored = try ids.compactMap { id -> String? in
                 try String.fetchOne(
                     db,
                     sql: "SELECT photoPath FROM maintenance_archive WHERE id = ?",
@@ -512,16 +631,43 @@ final class AppDatabase {
             for id in ids {
                 try db.execute(sql: "DELETE FROM maintenance_archive WHERE id = ?", arguments: [id])
             }
-            return try paths.filter { path in
-                guard !path.isEmpty else { return false }
-                let stillUsed = try Int.fetchOne(
-                    db,
-                    sql: "SELECT COUNT(*) FROM maintenance_archive WHERE photoPath = ?",
-                    arguments: [path]
-                ) ?? 0
-                return stillUsed == 0
-            }
+            return try Self.unusedArchivePhotos(db, candidates: stored.flatMap(MaintenancePhotoPaths.split))
         }
+    }
+
+    /// Sets the photo list on every line of one visit. `change` gets the visit's current list
+    /// and returns the new one. Returns paths that no row uses after the change.
+    func updateArchivePhotos(
+        ids: [String],
+        change: ([String]) -> [String]
+    ) throws -> [String] {
+        try queue.write { db in
+            var before: [String] = []
+            for id in ids {
+                let stored = try String.fetchOne(
+                    db,
+                    sql: "SELECT photoPath FROM maintenance_archive WHERE id = ?",
+                    arguments: [id]
+                )
+                let current = MaintenancePhotoPaths.split(stored)
+                before.append(contentsOf: current)
+                try db.execute(
+                    sql: "UPDATE maintenance_archive SET photoPath = ? WHERE id = ?",
+                    arguments: [MaintenancePhotoPaths.join(change(current)), id]
+                )
+            }
+            return try Self.unusedArchivePhotos(db, candidates: before)
+        }
+    }
+
+    private static func unusedArchivePhotos(_ db: Database, candidates: [String]) throws -> [String] {
+        let remaining = try String.fetchAll(
+            db,
+            sql: "SELECT photoPath FROM maintenance_archive WHERE photoPath IS NOT NULL"
+        )
+        let used = Set(remaining.flatMap(MaintenancePhotoPaths.split))
+        var seen = Set<String>()
+        return candidates.filter { !used.contains($0) && seen.insert($0).inserted }
     }
 
     func save(_ photo: Photo) throws {
