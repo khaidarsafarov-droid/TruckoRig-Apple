@@ -162,10 +162,18 @@ enum MaintenanceReminderCenter {
 
     /// Marks the service done and, when it repeats, files the next occurrence.
     static func complete(_ task: MaintenanceTask, in appState: AppState, now: Date = Date()) {
+        let week = appState.settings.truckingWeek
+        let estimated = MaintenanceMileage.progress(
+            task: task,
+            loads: MaintenanceAlertPoster.mileageLoads(appState, week: week),
+            today: now,
+            week: week
+        ).estimatedOdometer
         let next = MaintenanceReminderSchedule.nextTask(
             after: task,
             now: now,
-            calendar: appState.settings.truckingWeek.calendar
+            calendar: week.calendar,
+            estimatedOdometer: estimated
         )
         MaintenanceSnoozeStore.clear(task.id)
         let repository = appState.financeRepository()

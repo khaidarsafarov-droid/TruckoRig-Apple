@@ -99,6 +99,12 @@ final class MaintenanceReminderScheduleTests: XCTestCase {
         let nextMiles = MaintenanceReminderSchedule.nextTask(after: oil, now: now, calendar: calendar)
         XCTAssertEqual(nextMiles?.reminderType, .miles)
         XCTAssertEqual(nextMiles?.odometerAtStart, 15_000)
+        // Done stamps the exact service moment: only loads finished after it count.
+        XCTAssertEqual(nextMiles?.createdAt, Int64(now.timeIntervalSince1970 * 1000))
+        let withEstimate = MaintenanceReminderSchedule.nextTask(
+            after: oil, now: now, calendar: calendar, estimatedOdometer: 15_618
+        )
+        XCTAssertEqual(withEstimate?.odometerAtStart, 15_618)
         XCTAssertEqual(nextMiles?.intervalMiles, 5_000)
         XCTAssertEqual(nextMiles?.notifiedAt, nil)
         XCTAssertEqual(nextMiles?.isCompleted, false)

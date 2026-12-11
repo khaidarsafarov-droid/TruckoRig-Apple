@@ -28138,7 +28138,7 @@
         "en": { "stringUnit": { "state": "translated", "value": "Rate Confirmation" } },
         "es": { "stringUnit": { "state": "translated", "value": "Confirmación de tarifa" } },
         "fr": { "stringUnit": { "state": "translated", "value": "Confirmation de tarif" } },
-        "ru": { "stringUnit": { "state": "translated", "value": "Подтверждение ставки" } }
+        "ru": { "stringUnit": { "state": "translated", "value": "Rate Confirmation" } }
       }
     },
     "share.kind.expenses": {
