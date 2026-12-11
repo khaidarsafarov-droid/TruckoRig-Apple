@@ -85,6 +85,8 @@ struct HomeWeekHeroCard: View {
     let loadCount: Int
     let dayLabels: [String]
     let elapsedDays: Int
+    /// Week Est. Operating Net; nil hides the line (no cost records this week).
+    var estNet: Double?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -103,6 +105,12 @@ struct HomeWeekHeroCard: View {
                         Text(String(localized: "home.week.ofGoal \(USMoneyFormat.currency(goal))"))
                             .font(.appCallout)
                             .foregroundStyle(Color.heroTextMuted)
+                    }
+                    if let estNet {
+                        Text(String(localized: "home.week.estNet \(USMoneyFormat.currency(estNet))"))
+                            .font(.appCallout)
+                            .foregroundStyle(Color.heroTextMuted)
+                            .accessibilityIdentifier("hero.estNet")
                     }
                 }
                 Spacer(minLength: 8)

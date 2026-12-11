@@ -30,6 +30,11 @@ public enum AddressParser {
         options: []
     )
     private static let cityStateZip = Rx(#"^(.+),\s*([A-Za-z]{2})\s+(\d{5}(?:-\d{4})?)\s*$"#, options: [])
+    private static let cityStatePostal = Rx(
+        #"^(.+),\s*(AB|BC|MB|NB|NL|NS|NT|NU|ON|PE|QC|SK|YT)(?:,\s*|\s+)([A-Za-z]\d[A-Za-z])[\s-]*(\d[A-Za-z]\d)"#
+            + #"(?:(?:,\s*|\s+)(?:Canada|CAN|CA))?\s*$"#,
+        options: [.caseInsensitive]
+    )
     private static let cityState = Rx(#"^(.+),\s*([A-Za-z]{2})\s*$"#, options: [])
     private static let cityFullStateZip = Rx(#"^(.+),\s*([A-Za-z][A-Za-z .]+[A-Za-z])\s*(\d{5}(?:-\d{4})?)?\s*$"#, options: [])
 
@@ -107,7 +112,9 @@ public enum AddressParser {
 
     /// `FACILITY, City, ST[ ZIP]`. Requires two commas so a plain `City, ST` stays a city/state pair.
     private static func parseFacilityCityState(_ line: String) -> AddressParts? {
-        guard let match = facilityCityState.firstMatch(in: line) else { return nil }
+        // "Toronto, ON M5H 2N2, CA" is a Canadian address with a country, not FACILITY, City, California.
+        guard !cityStatePostal.containsMatch(in: line),
+              let match = facilityCityState.firstMatch(in: line) else { return nil }
         let facility = match.groupOrEmpty(1)
         let city = match.groupOrEmpty(2)
         let stateRaw = match.groupOrEmpty(3)
@@ -130,6 +137,10 @@ public enum AddressParser {
         // Prefer a trailing two-letter state so "SWF2, Garner, NC" does not read Garner as the state.
         if let match = cityStateZip.firstMatch(in: trimmed) {
             return (cityFromLeft(match.groupOrEmpty(1)), match.groupOrEmpty(2).uppercased(), match.groupOrEmpty(3))
+        }
+        if let match = cityStatePostal.firstMatch(in: trimmed) {
+            let postal = (match.groupOrEmpty(3) + " " + match.groupOrEmpty(4)).uppercased()
+            return (cityFromLeft(match.groupOrEmpty(1)), match.groupOrEmpty(2).uppercased(), postal)
         }
         if let match = cityState.firstMatch(in: trimmed) {
             return (cityFromLeft(match.groupOrEmpty(1)), match.groupOrEmpty(2).uppercased(), "")

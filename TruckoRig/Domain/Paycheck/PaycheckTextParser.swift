@@ -9,6 +9,12 @@ public struct PaycheckParseResult: Equatable, Sendable {
     public var netAmount: Double
     public var confidence: String
     public var deductionsAmount: Double?
+    /// Paid miles printed on the statement.
+    public var miles: Double?
+    /// Settlement / check / pay date, `yyyy-MM-dd`.
+    public var settlementDate: String?
+    /// Carrier or company named on the statement.
+    public var company: String?
 
     public init(
         driverName: String?,
@@ -17,7 +23,10 @@ public struct PaycheckParseResult: Equatable, Sendable {
         grossAmount: Double?,
         netAmount: Double,
         confidence: String,
-        deductionsAmount: Double? = nil
+        deductionsAmount: Double? = nil,
+        miles: Double? = nil,
+        settlementDate: String? = nil,
+        company: String? = nil
     ) {
         self.driverName = driverName
         self.weekStartDate = weekStartDate
@@ -26,6 +35,9 @@ public struct PaycheckParseResult: Equatable, Sendable {
         self.netAmount = netAmount
         self.confidence = confidence
         self.deductionsAmount = deductionsAmount
+        self.miles = miles
+        self.settlementDate = settlementDate
+        self.company = company
     }
 }
 
@@ -55,6 +67,16 @@ public enum PaycheckTextParser {
     private static let methodNet = Rx(#"\d{1,3}\s*%[^\d$]{0,12}[$S]?\s*"# + moneyNumber, options: [.caseInsensitive, .dotMatchesLineSeparators])
     private static let totalLine = Rx(#"(?m)^[^\n]{0,48}\bTotal\b[^\n]{0,48}[$S]?\s*"# + moneyNumber)
     private static let deductionOrGross = Rx(#"deduct|gross|miles|load"#)
+    private static let milesPattern = Rx(
+        #"(?:Total\s*(?:Paid\s*|Loaded\s*)?Miles|Paid\s*Miles|Loaded\s*Miles|Miles\s*(?:Paid|Driven|Total))"#
+            + #"\s*[:#]?\s*(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)"#
+    )
+    private static let settlementDatePattern = Rx(
+        #"(?:Settlement|Check|Pay|Deposit|Payment)\s*Date\s*[:\s]*([^\n]+)"#
+    )
+    private static let companyPattern = Rx(
+        #"(?:Carrier|Company|Paid\s*By|Payer)(?:\s*Name)?\s*[:]\s*([A-Za-z0-9 .,&'-]{2,60})"#
+    )
 
     public static func looksLikePaycheck(_ text: String, fileName: String? = nil) -> Bool {
         let hay = haystack(text, fileName: fileName)
@@ -71,13 +93,17 @@ public enum PaycheckTextParser {
         let hay = haystack(text, fileName: fileName)
         let statement = isDriverStatement(hay)
         let takeHome = amountAfter(hay, statement ? statementTakeHomeLabel : simpleTakeHomeLabel)
-        let netPays = amountsAfter(hay, netPayLabel)
+        let netPays = currentNetPays(hay)
         let computed = statement ? computedTakeHome(hay) : nil
         let netAmount: Double?
         if statement, let takeHome {
+            // Grand Total / settlement total wins when both it and Net Pay are printed.
             netAmount = takeHome
         } else if !statement, let first = netPays.first {
             netAmount = first
+        } else if statement, netPays.count == 1, let only = netPays.first {
+            // One current Net Pay only. Several per-load lines fall through to the computed total.
+            netAmount = only
         } else if let takeHome {
             netAmount = takeHome
         } else if statement {
@@ -109,8 +135,25 @@ public enum PaycheckTextParser {
             grossAmount: grossAmount,
             netAmount: netAmount,
             confidence: confidence,
-            deductionsAmount: deductions
+            deductionsAmount: deductions,
+            miles: paidMiles(hay),
+            settlementDate: normalized(settlementDatePattern.firstMatch(in: hay)?.group(1), defaultYear: defaultYear),
+            company: companyPattern.firstMatch(in: text)?.group(1)?
+                .trimmingCharacters(in: .whitespacesAndNewlines)
+                .nonEmptyParsed
         )
+    }
+
+    /// Paid miles, 1 … 20 000. A YTD line is the year, not this settlement.
+    private static func paidMiles(_ hay: String) -> Double? {
+        let current = hay.components(separatedBy: "\n")
+            .filter { !ytdLine.containsMatch(in: $0) }
+            .joined(separator: "\n")
+        guard let raw = milesPattern.firstMatch(in: current)?.group(1) else { return nil }
+        guard let value = Double(raw.replacingOccurrences(of: ",", with: "")), value >= 1, value <= 20_000 else {
+            return nil
+        }
+        return value
     }
 
     static func isDriverStatement(_ text: String) -> Bool {
@@ -147,6 +190,14 @@ public enum PaycheckTextParser {
 
     private static func amountAfter(_ text: String, _ label: String) -> Double? {
         amountsAfter(text, label).first
+    }
+
+    private static let ytdLine = Rx(#"\bytd\b|year\s+to\s+date"#)
+
+    /// Current-period net pay. A YTD line is the year, not this settlement.
+    private static func currentNetPays(_ text: String) -> [Double] {
+        let current = text.components(separatedBy: "\n").filter { !ytdLine.containsMatch(in: $0) }
+        return amountsAfter(current.joined(separator: "\n"), netPayLabel)
     }
 
     private static func amountsAfter(_ text: String, _ label: String) -> [Double] {
@@ -216,4 +267,8 @@ public enum PaycheckSalaryFields {
             ? String(Int(amount))
             : String(format: "%.2f", amount)
     }
+}
+
+private extension String {
+    var nonEmptyParsed: String? { isEmpty ? nil : self }
 }

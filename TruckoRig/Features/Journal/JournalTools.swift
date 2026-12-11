@@ -60,6 +60,7 @@ struct JournalToolsMenu: View {
                 .minimumHitTarget()
         }
         .accessibilityLabel("profile.records")
+        .accessibilityIdentifier("journalToolsMenu")
     }
 }
 

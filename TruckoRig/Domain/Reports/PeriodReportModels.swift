@@ -144,8 +144,24 @@ public struct PeriodReportFuelFill: Equatable, Sendable {
     }
 }
 
-/// A non-fuel expense (parking, scales, a wash).
+/// A non-fuel expense (parking, scales, a wash). Only out-of-pocket rows (status `none`) are a
+/// cost; pending and reimbursed rows are left out of net and footnoted.
 public struct PeriodReportExpense: Equatable, Sendable {
+    public var amount: Double
+    public var date: Date
+    public var isOutOfPocket: Bool
+    public var isPending: Bool
+
+    public init(amount: Double, date: Date, isOutOfPocket: Bool = true, isPending: Bool = false) {
+        self.amount = amount
+        self.date = date
+        self.isOutOfPocket = isOutOfPocket
+        self.isPending = isPending
+    }
+}
+
+/// One maintenance visit line, by its service date.
+public struct PeriodReportMaintenance: Equatable, Sendable {
     public var amount: Double
     public var date: Date
 
@@ -167,6 +183,9 @@ public struct PeriodReportRequest: Sendable {
     public var language: PeriodReportLanguage
     public var measurementSystem: MeasurementSystem
     public var week: TruckingWeek
+    public var maintenance: [PeriodReportMaintenance]
+    /// "Include maintenance" toggle (default ON). OFF relabels the net line "Net (selected costs)".
+    public var includeMaintenance: Bool
 
     public init(
         driverName: String,
@@ -178,8 +197,12 @@ public struct PeriodReportRequest: Sendable {
         generatedAt: Date,
         language: PeriodReportLanguage,
         measurementSystem: MeasurementSystem,
-        week: TruckingWeek
+        week: TruckingWeek,
+        maintenance: [PeriodReportMaintenance] = [],
+        includeMaintenance: Bool = true
     ) {
+        self.maintenance = maintenance
+        self.includeMaintenance = includeMaintenance
         self.driverName = driverName
         self.scope = scope
         self.loads = loads
@@ -217,7 +240,14 @@ public struct PeriodReportTotals: Equatable, Sendable {
     public var fuelGallons: Double
     public var expenses: Double
     public var penalties: Double
-    /// Gross minus fuel, other expenses, and penalties. Paychecks are not subtracted.
+    /// Maintenance in the period (0 when the toggle is off).
+    public var maintenance: Double
+    /// Pending-reimbursement expenses left out of net ("Excl. $X pending").
+    public var pendingExcluded: Double
+    /// False when a cost toggle is off: the net line reads "Net (selected costs)".
+    public var includesAllCosts: Bool
+    /// Est. Operating Net: gross - penalties - fuel - out-of-pocket expenses - maintenance.
+    /// Paychecks are not subtracted.
     public var net: Double
     /// Weekly goal, or that goal times the weeks overlapping a month. Zero when no goal is set.
     public var goalTarget: Double
@@ -237,8 +267,14 @@ public struct PeriodReportTotals: Equatable, Sendable {
         penalties: Double,
         net: Double,
         goalTarget: Double,
-        goalPercent: Double
+        goalPercent: Double,
+        maintenance: Double = 0,
+        pendingExcluded: Double = 0,
+        includesAllCosts: Bool = true
     ) {
+        self.maintenance = maintenance
+        self.pendingExcluded = pendingExcluded
+        self.includesAllCosts = includesAllCosts
         self.gross = gross
         self.loadCount = loadCount
         self.loadedMiles = loadedMiles

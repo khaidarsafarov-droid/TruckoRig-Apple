@@ -8,12 +8,27 @@ public enum InboundFileKind: String, Codable, CaseIterable, Equatable, Sendable 
     case paycheck
     case rateConfirmation
     case expenses
-    case maintenance
     case truck
     case other
 
+    /// A share filed under the retired `maintenance` type before the receipt reader was removed
+    /// is read back as `other`, so a waiting record still opens. It lands in the gallery.
+    public init(from decoder: Decoder) throws {
+        let raw = try decoder.singleValueContainer().decode(String.self)
+        if raw == "maintenance" {
+            self = .other
+        } else if let kind = InboundFileKind(rawValue: raw) {
+            self = kind
+        } else {
+            throw DecodingError.dataCorrupted(.init(
+                codingPath: decoder.codingPath,
+                debugDescription: "Unknown file kind \(raw)"
+            ))
+        }
+    }
+
     public static let pickerOrder: [InboundFileKind] = [
-        .load, .diesel, .def, .paycheck, .rateConfirmation, .expenses, .maintenance, .truck, .other,
+        .load, .diesel, .def, .paycheck, .rateConfirmation, .expenses, .truck, .other,
     ]
 
     public var titleKey: String {
@@ -24,7 +39,6 @@ public enum InboundFileKind: String, Codable, CaseIterable, Equatable, Sendable 
         case .paycheck: return "share.kind.paycheck"
         case .rateConfirmation: return "share.kind.rateConfirmation"
         case .expenses: return "share.kind.expenses"
-        case .maintenance: return "share.kind.maintenance"
         case .truck: return "share.kind.truck"
         case .other: return "share.kind.other"
         }
@@ -50,7 +64,6 @@ public enum InboundFileDestination: String, Equatable, Sendable {
     case dieselDEF
     case addPaycheck
     case expenses
-    case maintenance
     case galleryTruck
     case galleryOther
 }
@@ -87,8 +100,6 @@ public enum InboundFileCatalog {
             return .addPaycheck
         case .expenses:
             return .expenses
-        case .maintenance:
-            return .maintenance
         case .truck:
             return .galleryTruck
         case .other:
@@ -154,7 +165,7 @@ public enum InboundFileCatalog {
             return receiptFormats
         case .rateConfirmation:
             return rateFormats
-        case .expenses, .maintenance:
+        case .expenses:
             return photoFormats
         case .truck, .other:
             return galleryFormats
@@ -343,7 +354,6 @@ public enum InboundTypeDetection {
         spreadsheetParsed: Bool
     ) -> InboundFileKind? {
         if spreadsheetParsed { return .diesel }
-        if maintenanceMatches(text, fileName) { return .maintenance }
         if let kind = fromKind(text, fileName) { return kind }
         if let kind = fromLooksLike(text, fileName) { return kind }
         let inferred = ScanDocumentFinder.infer(loadId: nil, fileName: fileName ?? "", ocrText: text)
@@ -381,13 +391,6 @@ public enum InboundTypeDetection {
         return rateMarkers.firstMatch(in: source, range: range) != nil
     }
 
-    private static func maintenanceMatches(_ text: String, _ fileName: String?) -> Bool {
-        let haystack = "\(fileName ?? "") \(text)".lowercased()
-        let trimmed = haystack.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else { return false }
-        return maintenanceTokens.contains { haystack.contains($0) }
-    }
-
     private static let rateMarkers: NSRegularExpression? = {
         let pattern = [
             #"rate[\s\-]*confirmation|load[\s\-]*confirmation|carrier[\s\-]*rate|"#,
@@ -396,23 +399,4 @@ public enum InboundTypeDetection {
         ].joined()
         return try? NSRegularExpression(pattern: pattern, options: [.caseInsensitive])
     }()
-
-    private static let maintenanceTokens = [
-        "oil change",
-        "preventive maintenance",
-        "pm service",
-        "pm inspection",
-        "shop invoice",
-        "work order",
-        "lube service",
-        "техобслуж",
-        "техосмотр",
-        "замена масла",
-        "сервисный чек",
-        "чек то",
-        "factura de taller",
-        "cambio de aceite",
-        "facture d'entretien",
-        "vidange",
-    ]
 }

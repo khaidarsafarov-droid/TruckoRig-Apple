@@ -34,9 +34,11 @@ enum MultilingualDate {
     private static let monthWord = "(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|" +
         "aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\\.?"
     /// `Dec 3`, `Dec 23, 2026`; a following `10:45` is a time, not a year.
-    private static let monthDay = Rx("\(letters)\(monthWord)\\s+(\\d{1,2})(?:,?\\s+(\\d{4}))?(?![\\d:])")
+    private static let monthDay = Rx(
+        "\(letters)\(monthWord)\\s+(\\d{1,2})(?:st|nd|rd|th)?(?:,?\\s+(\\d{4}))?(?![\\d:])"
+    )
     /// `23 Oct 2026`, `3 December`.
-    private static let dayMonth = Rx("(?<![\\d$.,])(\\d{1,2})\\s+\(monthWord)(?:,?\\s+(\\d{4}))?\(end)")
+    private static let dayMonth = Rx("(?<![\\d$.,])(\\d{1,2})(?:st|nd|rd|th)?\\s+\(monthWord)(?:,?\\s+(\\d{4}))?\(end)")
 
     /// `tier` 0 is an explicit date or a today/tomorrow word, 1 a bare weekday name.
     private typealias Hit = (tier: Int, at: String.Index, day: ParserDay)
@@ -104,10 +106,15 @@ enum MultilingualDate {
     }
 
     private static func dateOf(_ today: ParserDay, _ month: Int, _ day: Int, _ yearText: String) -> ParserDay? {
-        if let year = Int(yearText) {
-            return ParserDay(year: year < 100 ? year + 2000 : year, month: month, day: day)
+        // A 4-digit "year" outside 1990...2100 is a clock time (`Dec 23 1430`), so the date has no year.
+        if let year = Int(yearText).map({ $0 < 100 ? $0 + 2000 : $0 }), StrictDateCore.yearRange.contains(year) {
+            return ParserDay(year: year, month: month, day: day)
         }
-        guard let thisYear = ParserDay(year: today.year, month: month, day: day) else { return nil }
+        guard let thisYear = ParserDay(year: today.year, month: month, day: day) else {
+            // Yearless Feb 29 in a non-leap year is the next leap year's.
+            guard month == 2, day == 29 else { return nil }
+            return (1...4).lazy.compactMap { ParserDay(year: today.year + $0, month: 2, day: 29) }.first
+        }
         // A December date pasted in January is the year that just ended, not next December.
         if today.month == 1, month == 12, thisYear > today {
             return ParserDay(year: today.year - 1, month: month, day: day)

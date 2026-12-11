@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "id": "diesel-comma-decimals",
+      "parser": "diesel",
+      "year": 2026,
+      "input": "DIESEL #2\nGALLONS 120,543\nPRICE/GAL $3,899\nPUMP TOTAL $469.99",
+      "expected": {"gallons": 120.543, "ppg": 3.899, "totalAmount": 469.99, "decision": "autoAccept"}
+    },
+    {
+      "id": "diesel-discount-keeps-list",
+      "parser": "diesel",
+      "year": 2026,
+      "input": "Diesel\nGallons 100\nPrice $4.20 / gal\nDiscount price $3.80\nTotal Amount $380.00",
+      "expected": {"gallons": 100, "ppg": 4.2, "discount": 3.8, "totalAmount": 380, "decision": "autoAccept"}
+    }
+  ]
+}

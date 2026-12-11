@@ -1,0 +1,46 @@
+import Foundation
+import GRDB
+
+/// Schema checks for tests: a store stopped at an older migration, raw rows written the way that
+/// version wrote them, then the remaining steps. Nothing in the app calls these.
+extension AppDatabase {
+    static func ephemeral(stoppingAt migration: String) throws -> (AppDatabase, SchemaProbe) {
+        let probe = SchemaProbe(queue: try DatabaseQueue())
+        try makeMigrator().migrate(probe.queue, upTo: migration)
+        return (AppDatabase(probeQueue: probe.queue), probe)
+    }
+}
+
+/// Raw access to a test store. Values are plain Swift numbers, strings or `nil`.
+struct SchemaProbe {
+    fileprivate let queue: DatabaseQueue
+
+    func execute(_ sql: String, _ values: [Any?] = []) throws {
+        let arguments: [(any DatabaseValueConvertible)?] = values.map { $0 as? any DatabaseValueConvertible }
+        try queue.write { db in try AppDatabase.execute(db, sql, arguments) }
+    }
+
+    func migrateRemaining() throws {
+        try AppDatabase.makeMigrator().migrate(queue)
+    }
+
+    func appliedMigrations() throws -> [String] {
+        try queue.read { db in try AppDatabase.makeMigrator().appliedMigrations(db) }
+    }
+
+    func columns(of table: String) throws -> [String] {
+        try queue.read { db in try db.columns(in: table).map(\.name) }
+    }
+
+    func paychecks() throws -> [Paycheck] {
+        try queue.read { db in try AppDatabase.fetchPaychecks(db) }
+    }
+
+    func expenses() throws -> [MiscExpense] {
+        try queue.read { db in try AppDatabase.fetchExpenses(db) }
+    }
+
+    func diesel() throws -> [Diesel] {
+        try queue.read { db in try AppDatabase.fetchDiesel(db) }
+    }
+}

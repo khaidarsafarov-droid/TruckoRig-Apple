@@ -161,21 +161,60 @@ public enum BrokerRateTemplateEngine {
     private static func lastMoney(onLinesContaining label: String, in text: String) -> Double? {
         guard !label.isEmpty else { return nil }
         var found: Double?
-        for line in text.components(separatedBy: "\n") where line.range(of: label, options: .caseInsensitive) != nil {
-            let amounts = allGroups(#"\$?\s*([\d,]+(?:\.\d{2})?)"#, in: line)
-                .map(NumberParsing.parseMoney)
-                .filter { $0 > 0 }
+        for line in lines(text) where line.range(of: label, options: .caseInsensitive) != nil {
+            let amounts = amountsOnMoneyLine(line)
             if let last = amounts.last { found = last }
         }
         return found
     }
 
+    /// The first amount after the label on its line, with the same rules as a money line.
     private static func moneyAfter(_ label: String, _ text: String) -> Double? {
-        guard let range = text.range(of: label, options: .caseInsensitive) else { return nil }
-        let rest = String(text[range.upperBound...].prefix { $0 != "\n" })
-        guard let raw = firstGroup(#"\$?\s*([\d,]+(?:\.\d{2})?)"#, in: rest) else { return nil }
-        let value = NumberParsing.parseMoney(raw)
-        return value > 0 ? value : nil
+        for line in lines(text) {
+            guard let range = line.range(of: label, options: .caseInsensitive) else { continue }
+            let rest = String(line[range.upperBound...])
+            if let marked = marked(rest).first { return marked }
+            if isNonMoneyLine(line) { return nil }
+            return plain(rest).first
+        }
+        return nil
+    }
+
+    /// `\r\n` and a lone `\r` end a line too.
+    private static func lines(_ text: String) -> [String] {
+        text.split(omittingEmptySubsequences: false, whereSeparator: \.isNewline).map(String.init)
+    }
+
+    /// `$1,850.5`. Not `-$150.00`, `($150.00)` or a per-unit `$2.15/mi`; no third decimal.
+    private static let currencyMoney = #"(?<![-(])\$[ \t\u00A0]*(\d(?:[\d,]*\d)?(?:\.\d{1,2})?)"#
+        + #"(?!\d|\.\d|[ \t]*/[ \t]*[A-Za-z])"#
+    /// A bare number that is not part of a date, a negative, a 3-decimal number or a ratio.
+    private static let plainMoney = #"(?<![-(\d.,$/])(\d(?:[\d,]*\d)?(?:\.\d{1,2})?)(?![\d/]|[.,]\d|-\d)"#
+    /// Weight and count lines. `Overweight` is a permit note, not a weight.
+    private static let nonMoneyLine = #"\bweight\b|\bwgt\b|\bwt\b|(?<![A-Za-z])(?:lbs?|kgs?)\b|"#
+        + #"\b(?:miles?|mi|km|pieces?|pcs|pallets?|plts?|cases?|qty|quantity|stops?)\b"#
+    /// Dates and a ZIP after a state code are not the rate.
+    private static let notAmounts = #"\d{1,4}[./-]\d{1,2}[./-]\d{1,4}|\b[A-Z]{2}[ \t]+\d{5}(?:-\d{4})?\b"#
+
+    private static func marked(_ text: String) -> [Double] {
+        allGroups(currencyMoney, in: text).map(NumberParsing.parseMoney).filter { $0 > 0 }
+    }
+
+    private static func plain(_ text: String) -> [Double] {
+        let cleaned = text.replacingOccurrences(of: notAmounts, with: " ", options: .regularExpression)
+        return allGroups(plainMoney, in: cleaned).map(NumberParsing.parseMoney).filter { $0 > 0 }
+    }
+
+    private static func isNonMoneyLine(_ line: String) -> Bool {
+        line.range(of: nonMoneyLine, options: [.regularExpression, .caseInsensitive]) != nil
+    }
+
+    /// A dollar amount wins. A weight or count with no dollar sign is not the rate. One decimal stays whole.
+    private static func amountsOnMoneyLine(_ line: String) -> [Double] {
+        let dollars = marked(line)
+        if !dollars.isEmpty { return dollars }
+        if isNonMoneyLine(line) { return [] }
+        return plain(line)
     }
 
     private static func scope(_ text: String, _ section: String?) -> String {

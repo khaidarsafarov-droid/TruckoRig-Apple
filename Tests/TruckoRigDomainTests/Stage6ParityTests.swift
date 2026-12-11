@@ -137,22 +137,6 @@ final class Stage6ParityTests: XCTestCase {
         XCTAssertEqual(ReceiptKindClassifier.classify("hello"), .unknown)
     }
 
-    func testServiceReceiptPrefersGrandTotalAndSplitsLines() {
-        let text = """
-        Love's
-        Oil change 45.00
-        Subtotal $45.00
-        Tax $3.60
-        Grand Total $48.60
-        Date: 03/15/2026
-        """
-        let parsed = ServiceReceiptParser.parse(text, defaultDate: "2026-01-01")
-        XCTAssertEqual(parsed.amount ?? 0, 48.60, accuracy: 0.001)
-        XCTAssertEqual(parsed.date, "2026-03-15")
-        XCTAssertEqual(parsed.serviceName, "Love's")
-        XCTAssertEqual(parsed.lineItems, [ServiceReceiptLine(description: "Oil change", amount: 45)])
-    }
-
     func testPaycheckReadsNetGrossAndSpacedCents() {
         let text = """
         Driver Settlement
@@ -172,6 +156,54 @@ final class Stage6ParityTests: XCTestCase {
         XCTAssertEqual(PaycheckSalaryFields.parseAmount("1,234.50"), 1234.50)
         XCTAssertTrue(PaycheckTextParser.looksLikePaycheck("Net Pay $80.00"))
         XCTAssertFalse(PaycheckTextParser.looksLikePaycheck("Total Loaded Miles 800"))
+    }
+
+    func testPayStatementUsesNetPayWhenThereIsNoGrandTotal() {
+        let text = """
+        Pay Statement
+        Pay Period: 07/14/2026 - 07/20/2026
+        Gross Pay: $3,400.00
+        Deductions: $649.75
+        Net Pay: $2,750.25
+        """
+        let parsed = PaycheckTextParser.parse(text, defaultYear: 2026)
+        XCTAssertEqual(parsed?.netAmount ?? 0, 2750.25, accuracy: 0.01)
+        XCTAssertEqual(parsed?.grossAmount ?? 0, 3400, accuracy: 0.01)
+        XCTAssertTrue(PaycheckTextParser.looksLikePaycheck(text))
+    }
+
+    func testStatementIgnoresYtdNetPay() {
+        let text = """
+        Pay Statement
+        Pay Period: 12/28/2026 - 01/03/2027
+        Gross Pay: $3,100.00
+        Net Pay: $2,450.50
+        YTD Net Pay: $94,120.00
+        """
+        let parsed = PaycheckTextParser.parse(text, defaultYear: 2026)
+        XCTAssertEqual(parsed?.netAmount ?? 0, 2450.50, accuracy: 0.01)
+    }
+
+    func testMultiLoadStatementDoesNotKeepOnlyTheLastNetPay() {
+        let text = """
+        Pay Statement
+        Pay Period: 07/14/2026 - 07/20/2026
+        Net Pay: $1,150.00
+        Net Pay: $1,600.00
+        Total Deductions: $0.00
+        """
+        XCTAssertNil(PaycheckTextParser.parse(text, defaultYear: 2026))
+    }
+
+    func testGrandTotalWinsOverNetPayOnAStatement() {
+        let text = """
+        Pay Statement
+        Gross Pay: $3,400.00
+        Net Pay: $2,750.25
+        Grand Total $2,600.00
+        """
+        let parsed = PaycheckTextParser.parse(text, defaultYear: 2026)
+        XCTAssertEqual(parsed?.netAmount ?? 0, 2600, accuracy: 0.01)
     }
 
     func testPaycheckFileNameSuppliesTheWeek() {

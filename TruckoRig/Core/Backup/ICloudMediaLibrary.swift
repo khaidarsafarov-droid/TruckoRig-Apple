@@ -90,10 +90,12 @@ enum ICloudMediaLibrary {
             }
         }
         for entry in graph.maintenanceArchive {
-            if let path = entry.photoPath?.trimmingCharacters(in: .whitespacesAndNewlines), !path.isEmpty {
+            for path in MaintenancePhotoPaths.split(entry.photoPath) {
                 paths.append((entry.id, path))
             }
         }
+        var uploaded = Set<String>()
+        paths = paths.filter { uploaded.insert($0.path).inserted }
         for pair in paths {
             let fileName = (pair.path as NSString).lastPathComponent
             guard let relative = ICloudMediaPolicy.canonicalRelativePath(

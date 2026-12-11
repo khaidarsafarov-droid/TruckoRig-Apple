@@ -173,6 +173,57 @@ final class DieselSpreadsheetParserTests: XCTestCase {
         XCTAssertEqual(result.fills[0].totalAmount, 150, accuracy: 0.01)
     }
 
+    func testFuelQtyColumnIsVolumeNotTheProduct() throws {
+        let rows = [
+            ["Date", "Fuel Qty", "Fuel Type", "Amount"],
+            ["2026-08-18", "120.50", "Diesel", "469.99"],
+            ["2026-08-18", "5.00", "DEF", "20.00"],
+        ]
+        let result = try DieselSpreadsheetParser.parse(
+            rows: rows,
+            fileName: "fuel-qty.csv",
+            week: week,
+            metricFallback: false
+        )
+        XCTAssertEqual(result.fills.count, 1)
+        XCTAssertEqual(result.fills[0].gallons ?? 0, 120.50, accuracy: 0.01)
+        XCTAssertEqual(result.fills[0].totalAmount, 469.99, accuracy: 0.01)
+        XCTAssertEqual(result.fills[0].productLabel, "Diesel")
+    }
+
+    func testFuelCardAndDiscountAreNotTheProductWithoutAFuelTypeColumn() throws {
+        let rows = [
+            ["Date", "Fuel Card", "Fuel Discount", "Fuel Qty", "Fuel Cost", "Product Description"],
+            ["2026-08-18", "7083 0000 1111", "0.40", "120.50", "469.99", "ULSD Diesel"],
+            ["2026-08-18", "7083 0000 1111", "0.00", "5.00", "20.00", "DEF"],
+        ]
+        let result = try DieselSpreadsheetParser.parse(
+            rows: rows,
+            fileName: "comdata.csv",
+            week: week,
+            metricFallback: false
+        )
+        XCTAssertEqual(result.fills.count, 1)
+        XCTAssertEqual(result.fills[0].gallons ?? 0, 120.50, accuracy: 0.01)
+        XCTAssertEqual(result.fills[0].totalAmount, 469.99, accuracy: 0.01)
+        XCTAssertEqual(result.fills[0].productLabel, "ULSD Diesel")
+    }
+
+    func testFuelCardAloneDoesNotDropEveryRow() throws {
+        let rows = [
+            ["Date", "Fuel Card", "Fuel Tax", "Gallons", "Amount"],
+            ["2026-08-18", "7083 0000 1111", "12.00", "120.50", "469.99"],
+        ]
+        let result = try DieselSpreadsheetParser.parse(
+            rows: rows,
+            fileName: "efs.csv",
+            week: week,
+            metricFallback: false
+        )
+        XCTAssertEqual(result.fills.count, 1)
+        XCTAssertEqual(result.fills[0].totalAmount, 469.99, accuracy: 0.01)
+    }
+
     func testADatedRowThatMentionsTotalIsKept() throws {
         let rows = [
             ["Date", "Location", "Gallons", "Amount"],

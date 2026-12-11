@@ -23,6 +23,9 @@ public struct WidgetGoalSnapshot: Codable, Equatable, Sendable {
     /// Split-header range, e.g. `18 – 24 окт`.
     public var weekRange: String
     public var updatedAt: Date
+    /// Week Est. Operating Net (FinanceMetrics). `nil` when the week has no fuel, expense or
+    /// maintenance record, or the snapshot came from an older build.
+    public var net: Double?
 
     public init(
         target: Double,
@@ -77,6 +80,7 @@ public struct WidgetGoalSnapshot: Codable, Equatable, Sendable {
     private enum CodingKeys: String, CodingKey {
         case target, gross, remaining, progressPercent, rpm
         case dailyTargetNeeded, actualDailyYield, daysRemaining, paceStatus, weekLabel, weekRange, updatedAt
+        case net
     }
 
     public init(from decoder: Decoder) throws {
@@ -99,6 +103,7 @@ public struct WidgetGoalSnapshot: Codable, Equatable, Sendable {
         }
         rpm = try container.decodeIfPresent(Double.self, forKey: .rpm) ?? 0
         weekRange = try container.decodeIfPresent(String.self, forKey: .weekRange) ?? weekLabel
+        net = try container.decodeIfPresent(Double.self, forKey: .net)
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -115,6 +120,7 @@ public struct WidgetGoalSnapshot: Codable, Equatable, Sendable {
         try container.encode(weekLabel, forKey: .weekLabel)
         try container.encode(weekRange, forKey: .weekRange)
         try container.encode(updatedAt, forKey: .updatedAt)
+        try container.encodeIfPresent(net, forKey: .net)
     }
 }
 

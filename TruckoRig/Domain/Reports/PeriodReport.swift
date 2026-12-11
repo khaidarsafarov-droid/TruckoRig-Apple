@@ -87,8 +87,12 @@ public enum PeriodReportBuilder {
 
         let totals = summarize(
             loads: included,
-            fuel: request.fuel,
-            expenses: request.expenses,
+            costs: Costs(
+                fuel: request.fuel,
+                expenses: request.expenses,
+                maintenance: request.maintenance,
+                includeMaintenance: request.includeMaintenance
+            ),
             weeklyGoal: request.weeklyGoal,
             scope: request.scope,
             window: window,
@@ -159,21 +163,26 @@ public enum PeriodReportBuilder {
         case .week(let ref):
             return load.weekNumber == ref.weekNumber && load.year == ref.year
         case .month:
+            // The load's OWN date: actual finish, else last delivery, else load date. A load that
+            // spans two months counts once, in the month it finished.
             guard let window else { return false }
-            let begin = load.pickupAt ?? load.filedOn
-            let finish = load.finishAt ?? load.deliveryAt ?? begin
-            let first = calendar.startOfDay(for: min(begin, finish))
-            let last = calendar.startOfDay(for: max(begin, finish))
-            return first < window.endExclusive && last >= window.start
+            let own = calendar.startOfDay(for: load.finishAt ?? load.deliveryAt ?? load.filedOn)
+            return own >= window.start && own < window.endExclusive
         }
     }
 
     // MARK: - Totals
 
+    private struct Costs {
+        var fuel: [PeriodReportFuelFill]
+        var expenses: [PeriodReportExpense]
+        var maintenance: [PeriodReportMaintenance]
+        var includeMaintenance: Bool
+    }
+
     private static func summarize(
         loads: [PeriodReportLoadInput],
-        fuel: [PeriodReportFuelFill],
-        expenses: [PeriodReportExpense],
+        costs: Costs,
         weeklyGoal: Double,
         scope: PeriodReportScope,
         window: DateWindow?,
@@ -186,11 +195,16 @@ public enum PeriodReportBuilder {
         let penalties = money(loads.reduce(0) { total, load in
             total + load.penalties.reduce(0) { $0 + $1.amount }
         })
-        let fills = fuel.filter { contains($0.date, window) }
+        let fills = costs.fuel.filter { contains($0.date, window) }
         let fuelCost = money(fills.reduce(0) { $0 + $1.totalCost })
         let gallons = fills.reduce(0) { $0 + max(0, $1.gallons) }
-        let expenseTotal = money(expenses.filter { contains($0.date, window) }.reduce(0) { $0 + $1.amount })
-        let net = money(gross - fuelCost - expenseTotal - penalties)
+        let periodExpenses = costs.expenses.filter { contains($0.date, window) }
+        let expenseTotal = money(periodExpenses.filter(\.isOutOfPocket).reduce(0) { $0 + $1.amount })
+        let pending = money(periodExpenses.filter(\.isPending).reduce(0) { $0 + $1.amount })
+        let maintenance = costs.includeMaintenance
+            ? money(costs.maintenance.filter { contains($0.date, window) }.reduce(0) { $0 + $1.amount })
+            : 0
+        let net = money(gross - penalties - fuelCost - expenseTotal - maintenance)
         let rate = driven > 0 ? gross / driven : 0
         let goal = goalTarget(weeklyGoal: weeklyGoal, scope: scope, window: window, week: week)
         let percent = goal > 0 ? gross / goal * 100 : 0
@@ -207,11 +221,14 @@ public enum PeriodReportBuilder {
             penalties: penalties,
             net: net,
             goalTarget: goal,
-            goalPercent: percent
+            goalPercent: percent,
+            maintenance: maintenance,
+            pendingExcluded: pending,
+            includesAllCosts: costs.includeMaintenance
         )
     }
 
-    /// A week uses the weekly goal. A month uses that goal once per overlapping trucking week.
+    /// A week uses the weekly goal. A month uses weekly goal x days / 7 (same on Android).
     private static func goalTarget(
         weeklyGoal: Double,
         scope: PeriodReportScope,
@@ -224,25 +241,9 @@ public enum PeriodReportBuilder {
             return money(weeklyGoal)
         case .month:
             guard let window else { return money(weeklyGoal) }
-            return money(weeklyGoal * Double(weeksOverlapping(window, week: week)))
+            let days = week.calendar.dateComponents([.day], from: window.start, to: window.endExclusive).day ?? 30
+            return money(weeklyGoal * Double(max(1, days)) / 7)
         }
-    }
-
-    private static func weeksOverlapping(_ window: DateWindow, week: TruckingWeek) -> Int {
-        guard window.endExclusive > window.start else { return 1 }
-        let lastInstant = window.endExclusive.addingTimeInterval(-1)
-        var cursor = week.week(for: window.start)
-        let last = week.week(for: lastInstant)
-        var count = 0
-        var guardrail = 0
-        while cursor <= last && guardrail < 8 {
-            count += 1
-            let next = week.shift(cursor, by: 1)
-            if next <= cursor { break }
-            cursor = next
-            guardrail += 1
-        }
-        return max(count, 1)
     }
 
     private static func contains(_ date: Date, _ window: DateWindow?) -> Bool {
@@ -270,9 +271,18 @@ public enum PeriodReportBuilder {
             PeriodReportLine(label: copy.averageRate, value: rate(totals.averageRatePerMile, system: system)),
             PeriodReportLine(label: copy.fuel, value: fuelValue(totals, copy: copy, system: system)),
             PeriodReportLine(label: copy.expenses, value: dollars(totals.expenses)),
-            PeriodReportLine(label: copy.penalties, value: dollars(totals.penalties)),
-            PeriodReportLine(label: copy.net, value: dollars(totals.net)),
         ]
+        if totals.includesAllCosts {
+            lines.append(PeriodReportLine(label: copy.maintenance, value: dollars(totals.maintenance)))
+        }
+        lines.append(PeriodReportLine(label: copy.penalties, value: dollars(totals.penalties)))
+        lines.append(PeriodReportLine(
+            label: totals.includesAllCosts ? copy.net : copy.netSelectedCosts,
+            value: dollars(totals.net)
+        ))
+        if totals.pendingExcluded > 0 {
+            lines.append(PeriodReportLine(label: copy.pendingExcluded, value: dollars(totals.pendingExcluded)))
+        }
         if totals.goalTarget > 0 {
             lines.append(PeriodReportLine(label: copy.weeklyGoal, value: dollars(totals.goalTarget)))
             lines.append(PeriodReportLine(
