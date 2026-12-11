@@ -126,7 +126,7 @@ struct MaintenanceListView: View {
             Button("action.ok") {}
         }
         .alert(
-            pendingDeletion?.kind == .visit ? "maintenance.delete.visit.title" : "maintenance.delete.task.title",
+            deletionTitle,
             isPresented: Binding(get: { pendingDeletion != nil }, set: { if !$0 { pendingDeletion = nil } }),
             presenting: pendingDeletion
         ) { deletion in
@@ -136,8 +136,16 @@ struct MaintenanceListView: View {
             }
             Button("action.cancel", role: .cancel) { pendingDeletion = nil }
         } message: { deletion in
-            Text(deletion.kind == .visit ? "maintenance.delete.visit.message" : "maintenance.delete.task.message")
+            Text(deletionMessage(deletion))
         }
+    }
+
+    private var deletionTitle: LocalizedStringKey {
+        pendingDeletion?.kind == .visit ? "maintenance.delete.visit.title" : "maintenance.delete.task.title"
+    }
+
+    private func deletionMessage(_ deletion: MaintenanceDeletion) -> LocalizedStringKey {
+        deletion.kind == .visit ? "maintenance.delete.visit.message" : "maintenance.delete.task.message"
     }
 
     @ToolbarContentBuilder
