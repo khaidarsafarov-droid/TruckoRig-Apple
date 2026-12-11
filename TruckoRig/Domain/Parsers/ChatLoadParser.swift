@@ -151,15 +151,39 @@ enum ChatLoadParser {
     )
     private static let arrow = Rx("\\s*(?:->|→|—>|=>|➡️?)\\s*")
 
-    /// "Load ID", "Trip OK": a label followed by a word that happens to be a state code.
-    private static let labelWords: Set<String> = ["load", "trip", "rate", "order", "ref", "reply", "pickup", "delivery"]
+    /// "Load ID", "Trip OK", "Tour ID", "All IN": a label followed by a word that happens to be a
+    /// state or province code. Port of Android #651.
+    private static let labelWords: Set<String> = [
+        "load", "trip", "rate", "order", "ref", "reply", "pickup", "delivery",
+        "cargo", "total", "per", "net", "gross", "pay", "miles", "eta", "apt", "bol", "pod", "id",
+        "tour", "block", "stop", "driver", "truck", "trailer", "unit", "all", "check", "status", "docs",
+        "weight", "deliver", "arrive", "drop", "call", "text", "send", "pu", "del", "flat",
+        "груз", "рейс", "ставка", "заказ", "оплата", "загрузка", "выгрузка", "погрузка", "доставка",
+        "номер", "стоп", "трак",
+    ]
+
+    /// A label in front of a city (`Pickup Dallas TX`, `Load Chicago IL`) is dropped and the city kept.
+    /// A place whose last word is a label (`Total Miles OR`) is not a place. `Miles City, MT` is.
+    private static func cityWithoutLabels(_ raw: String) -> String? {
+        var words = raw.split(separator: " ").map(String.init)
+        while let first = words.first, words.count > 1, letters(first) != "miles", labelWords.contains(letters(first)) {
+            words.removeFirst()
+        }
+        guard let last = words.last, !letters(last).isEmpty, !labelWords.contains(letters(last)) else { return nil }
+        return words.joined(separator: " ")
+    }
+
+    /// Lowercased letters only, in any script: `Montréal` stays one word and `Даллас` is not empty.
+    private static func letters(_ word: String) -> String {
+        String(word.lowercased().filter(\.isLetter))
+    }
 
     private static func placesIn(_ segment: String) -> [String] {
-        place.matches(in: segment)
-            .filter {
-                StateCodes.all.contains($0.groupOrEmpty(2)) && !labelWords.contains($0.groupOrEmpty(1).lowercased())
-            }
-            .map { "\($0.groupOrEmpty(1)), \($0.groupOrEmpty(2))" }
+        place.matches(in: segment).compactMap { match in
+            guard StateCodes.all.contains(match.groupOrEmpty(2)),
+                  let city = cityWithoutLabels(match.groupOrEmpty(1)) else { return nil }
+            return "\(city), \(match.groupOrEmpty(2))"
+        }
     }
 
     private static func stops(_ text: String) -> (String?, String?) {
