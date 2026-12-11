@@ -145,3 +145,54 @@ public enum StateHeatmapPainter {
         }
     }
 }
+
+/// Rate map fills (Gemini B3): grades vs the driver's own average, slate for low / no data.
+public enum RateMapStyle {
+    public static let above = "4ADE80"
+    public static let average = "FDE047"
+    public static let below = "F87171"
+    public static let lowData = "475569"
+    public static let noData = "1E293B"
+    public static let border = "0F172A"
+    public static let lowDataBorder = "94A3B8"
+
+    public static func fill(_ grade: RateMapGrade) -> String {
+        switch grade {
+        case .above: return above
+        case .average: return average
+        case .below: return below
+        case .lowData: return lowData
+        case .noData: return noData
+        }
+    }
+}
+
+public enum RateMapPainter {
+    /// One painted ring per outline. The selected state gets the gold border on top.
+    public static func paint(
+        rings: [StatePolygon],
+        result: RateMapResult,
+        selectedCode: String?
+    ) -> [PaintedStatePolygon] {
+        let grades = Dictionary(uniqueKeysWithValues: result.states.map { ($0.code, $0.grade) })
+        return rings.map { ring in
+            let grade = grades[ring.stateCode] ?? .noData
+            let selected = selectedCode == ring.stateCode
+            let stroke: String
+            if selected {
+                stroke = StateOutlineStyle.selected
+            } else {
+                stroke = grade == .lowData ? RateMapStyle.lowDataBorder : RateMapStyle.border
+            }
+            return PaintedStatePolygon(
+                stateCode: ring.stateCode,
+                outer: ring.outer,
+                holes: ring.holes,
+                fillHex: RateMapStyle.fill(grade),
+                strokeHex: stroke,
+                strokeWidth: selected ? StateOutlineStyle.strokeSelected : StateOutlineStyle.strokeNormal,
+                zIndex: selected ? 10 : 0
+            )
+        }
+    }
+}

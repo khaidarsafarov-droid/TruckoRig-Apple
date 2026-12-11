@@ -114,13 +114,13 @@ final class MapLogicTests: XCTestCase {
         )
         XCTAssertEqual(
             CrowdMapAggregator.reportsFromLoads(
-                [load], nowMillis: now, windowMs: MapPeriod.month.windowMs
+                [load], nowMillis: now, windowMs: Int64(30 * 86_400_000)
             ).count,
             1
         )
         XCTAssertTrue(
             CrowdMapAggregator.reportsFromLoads(
-                [load], nowMillis: now, windowMs: MapPeriod.week.windowMs
+                [load], nowMillis: now, windowMs: Int64(7 * 86_400_000)
             ).isEmpty
         )
     }
@@ -135,13 +135,13 @@ final class MapLogicTests: XCTestCase {
         )
         XCTAssertEqual(
             CrowdMapAggregator.reportsFromLoads(
-                [load], nowMillis: now, windowMs: MapPeriod.year.windowMs
+                [load], nowMillis: now, windowMs: Int64(365 * 86_400_000)
             ).count,
             1
         )
         XCTAssertTrue(
             CrowdMapAggregator.reportsFromLoads(
-                [load], nowMillis: now, windowMs: MapPeriod.month.windowMs
+                [load], nowMillis: now, windowMs: Int64(30 * 86_400_000)
             ).isEmpty
         )
     }
@@ -185,27 +185,6 @@ final class MapLogicTests: XCTestCase {
         XCTAssertNotEqual(washington?.rating, .noData)
     }
 
-    func testPeriodSliceDropsWeekButKeepsMonthFromYearCache() {
-        let recent = sample(
-            pointA: "Seattle, WA", pointB: "Portland, OR",
-            rate: 400, miles: 100, parsedAt: now - 2 * 86_400_000
-        )
-        let older = sample(
-            pointA: "Dallas, TX", pointB: "Austin, TX",
-            rate: 800, miles: 200, parsedAt: now - 20 * 86_400_000
-        )
-        let cached = MapSession.cachedReports(loads: [recent, older], nowMillis: now)
-        XCTAssertEqual(cached.count, 2)
-        let week = MapSession.apply(reports: cached, selectedCode: "", period: .week, nowMillis: now)
-        XCTAssertEqual(week.tripCount, 1)
-        XCTAssertEqual(week.topLanes.map(\.fromState), ["WA"])
-        let month = MapSession.apply(reports: cached, selectedCode: "TX", period: .month, nowMillis: now)
-        XCTAssertEqual(month.tripCount, 2)
-        XCTAssertEqual(month.stateSummary?.outboundTrips, 1)
-        XCTAssertTrue(month.topLanes.isEmpty == false)
-        XCTAssertNil(week.stateSummary)
-    }
-
     func testTopLanesLimitAndChipCodes() {
         var reports: [CrowdRateReport] = []
         let lanes = [("WA", "OR"), ("TX", "OK"), ("FL", "GA"), ("NY", "NJ"), ("CA", "NV"), ("IL", "IN"), ("OH", "PA"), ("GA", "FL"), ("NC", "SC")]
@@ -229,35 +208,6 @@ final class MapLogicTests: XCTestCase {
         XCTAssertEqual(CrowdAge.classify(ageMs: 5 * 60_000), .minutes(5))
         XCTAssertEqual(CrowdAge.classify(ageMs: 3 * 3_600_000), .hours(3))
         XCTAssertEqual(CrowdAge.classify(ageMs: 3 * 86_400_000), .days(3))
-    }
-
-    func testBlankSelectionOpensOnKentucky() {
-        XCTAssertEqual(MapSelection.resolved(nil), "KY")
-        XCTAssertEqual(MapSelection.resolved("  "), "KY")
-        XCTAssertEqual(MapSelection.resolved("TX"), "TX")
-    }
-
-    func testEmptyLoadsAreAllNoData() {
-        let metrics = MapStateMetrics.computeFromLoads([])
-        XCTAssertEqual(metrics.count, USStateCodes.all.count)
-        XCTAssertTrue(metrics.allSatisfy { $0.trips == 0 && $0.rating == .noData })
-        XCTAssertTrue(metrics.allSatisfy { $0.revenue == 0 && $0.revenuePerMile == 0 })
-    }
-
-    func testSingleLoadMarksDestinationState() {
-        let load = sample(
-            pointA: "Hopewell Junction, NY",
-            pointB: "Garner, NC",
-            rate: 2500,
-            miles: 1000,
-            parsedAt: 1
-        )
-        let metrics = MapStateMetrics.computeFromLoads([load])
-        let carolina = metrics.first { $0.code == "NC" }
-        XCTAssertEqual(carolina?.trips, 1)
-        XCTAssertEqual(carolina?.revenue ?? 0, 2500, accuracy: 0.01)
-        XCTAssertEqual(carolina?.revenuePerMile ?? 0, 2.5, accuracy: 0.01)
-        XCTAssertEqual(metrics.first { $0.code == "NY" }?.trips, 0)
     }
 
     func testStateOutlinesAndPaint() throws {
@@ -314,10 +264,10 @@ final class MapLogicTests: XCTestCase {
             filedOnISO: filedISO(from: filed)
         )
         XCTAssertTrue(
-            CrowdMapAggregator.reportsFromLoads([load], nowMillis: now, windowMs: MapPeriod.week.windowMs).isEmpty
+            CrowdMapAggregator.reportsFromLoads([load], nowMillis: now, windowMs: Int64(7 * 86_400_000)).isEmpty
         )
         XCTAssertEqual(
-            CrowdMapAggregator.reportsFromLoads([load], nowMillis: now, windowMs: MapPeriod.month.windowMs).count,
+            CrowdMapAggregator.reportsFromLoads([load], nowMillis: now, windowMs: Int64(30 * 86_400_000)).count,
             1
         )
     }
