@@ -150,8 +150,8 @@ enum StructuredLoadParser {
         let rateAt = column(rateColumns)
         let ids = [column(["tripid"]), column(idColumns)].compactMap(firstValue)
         out.loadId = ids.first { $0.contains(where: \.isNumber) }
-        let amounts = values(rateAt).compactMap(number)
-        out.rate = amounts.isEmpty ? nil : amounts.reduce(0, +)
+        // One row is one load. Adding every rate in the file reported a trip the driver never ran.
+        out.rate = values(rateAt).compactMap(number).first
         out.miles = values(column(mileColumns)).compactMap(number).first
         out.pickup = place(firstValue(column(pickupCity)), firstValue(column(pickupState)))
             ?? firstValue(column(pickupWhole)).flatMap { $0.contains(",") ? $0 : nil }
