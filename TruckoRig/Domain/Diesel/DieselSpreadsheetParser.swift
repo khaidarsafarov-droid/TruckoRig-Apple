@@ -312,7 +312,7 @@ public enum DieselSpreadsheetParser {
             location: pick(normalized, locationHeaders),
             city: pick(normalized, cityHeaders),
             state: pick(normalized, stateHeaders),
-            product: pick(normalized, productHeaders),
+            product: pickProduct(normalized),
             driver: pick(normalized, driverHeaders),
             volumeMetric: volumeMetric,
             priceMetric: priceLooksMetric(
@@ -333,6 +333,27 @@ public enum DieselSpreadsheetParser {
     private static func isRollupAmount(_ cell: String) -> Bool {
         cell.contains("disc") || cell.contains("payable") || cell.contains("fee") ||
             cell.contains("qty") || cell.contains("adjustment") || cell.contains("discount")
+    }
+
+    /// Product is the fuel name. "Fuel Qty" and "Fuel Cost" contain the word fuel, but they are
+    /// the volume and the amount. An exact product header wins over a looser one.
+    private static func pickProduct(_ normalized: [String]) -> Int? {
+        if let exact = normalized.firstIndex(where: { productHeaders.contains($0) && !isQuantityOrMoneyHeader($0) }) {
+            return exact
+        }
+        return normalized.firstIndex { headerHit($0, productHeaders) && !isQuantityOrMoneyHeader($0) }
+    }
+
+    private static func isQuantityOrMoneyHeader(_ cell: String) -> Bool {
+        headerHit(cell, gallonsExact.union(litersHeaders)) ||
+            headerHit(cell, listPriceHeaders) ||
+            headerHit(cell, discountPriceHeaders) ||
+            amountExact.contains(cell) ||
+            headerHit(cell, amountLoose) ||
+            cell.contains("qty") ||
+            cell.contains("price") ||
+            cell.contains("cost") ||
+            cell.contains("amount")
     }
 
     private static func pickGallons(_ normalized: [String]) -> Int? {

@@ -157,6 +157,24 @@ final class DieselSpreadsheetParserTests: XCTestCase {
         XCTAssertEqual(result.fills[0].totalAmount, 150, accuracy: 0.01)
     }
 
+    func testFuelQtyColumnIsVolumeNotTheProduct() throws {
+        let rows = [
+            ["Date", "Fuel Qty", "Fuel Type", "Amount"],
+            ["2026-08-18", "120.50", "Diesel", "469.99"],
+            ["2026-08-18", "5.00", "DEF", "20.00"],
+        ]
+        let result = try DieselSpreadsheetParser.parse(
+            rows: rows,
+            fileName: "fuel-qty.csv",
+            week: week,
+            metricFallback: false
+        )
+        XCTAssertEqual(result.fills.count, 1)
+        XCTAssertEqual(result.fills[0].gallons ?? 0, 120.50, accuracy: 0.01)
+        XCTAssertEqual(result.fills[0].totalAmount, 469.99, accuracy: 0.01)
+        XCTAssertEqual(result.fills[0].productLabel, "Diesel")
+    }
+
     func testADatedRowThatMentionsTotalIsKept() throws {
         let rows = [
             ["Date", "Location", "Gallons", "Amount"],
