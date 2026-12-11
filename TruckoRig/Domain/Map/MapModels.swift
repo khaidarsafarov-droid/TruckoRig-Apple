@@ -1,20 +1,5 @@
 import Foundation
 
-/// Week, month, or year window. Lengths are exact day counts, same as Android `MapPeriod`.
-public enum MapPeriod: String, CaseIterable, Sendable, Equatable {
-    case week
-    case month
-    case year
-
-    public var windowMs: Int64 {
-        switch self {
-        case .week: return 7 * 86_400_000
-        case .month: return 30 * 86_400_000
-        case .year: return 365 * 86_400_000
-        }
-    }
-}
-
 /// One load reduced to the fields the map is allowed to read.
 ///
 /// Addresses stay only long enough to pull a 2-letter state. Trip id and raw text are not fields,
@@ -170,23 +155,10 @@ public enum USStateCodes {
     public static let known: Set<String> = Set(all)
 }
 
-/// Persisted map selection. A blank stored value opens on Kentucky, as Android does.
-public enum MapSelection {
-    public static let storageKey = "selected_stats_state"
-    public static let defaultCode = "KY"
-
-    public static func resolved(_ stored: String?) -> String {
-        let trimmed = (stored ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-        return trimmed.isEmpty ? defaultCode : trimmed
-    }
-}
-
-/// Continental US framing used by both the card and the fullscreen map.
+/// Initial map position before the CONUS bounds fit runs.
 public enum MapCamera {
     public static let latitude = 39.5
     public static let longitude = -98.35
-    public static let cardZoom: Float = 4
-    public static let fullscreenZoom: Float = 3.5
 }
 
 /// Age label bucket for a recent outbound rate. The UI localizes the words.
@@ -206,22 +178,4 @@ public enum CrowdAge: Equatable, Sendable {
         }
         return .days(Int(max(1, age / 86_400_000)))
     }
-}
-
-public struct MapSnapshot: Equatable, Sendable {
-    public var metrics: [USStateMetric]
-    public var selectedCode: String
-    public var period: MapPeriod
-    public var tripCount: Int
-    public var stateSummary: CrowdStateSummary?
-    public var topLanes: [CrowdLaneAggregate]
-
-    public static let empty = MapSnapshot(
-        metrics: [],
-        selectedCode: "",
-        period: .week,
-        tripCount: 0,
-        stateSummary: nil,
-        topLanes: []
-    )
 }

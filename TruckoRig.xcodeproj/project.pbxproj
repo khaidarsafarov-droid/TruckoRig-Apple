@@ -172,7 +172,6 @@
 		CA8ACB9E495C4E3C07380084 /* CrowdMapAggregator.swift */ = {isa = PBXBuildFile; fileRef = 2312523487B12A0A692A5520 /* CrowdMapAggregator.swift */; };
 		A4292F555DFC28F3761833C6 /* MapModels.swift */ = {isa = PBXBuildFile; fileRef = E9B6FE24C5C474C04FB9AE8C /* MapModels.swift */; };
 		FCDFD814B101492355F988D0 /* MapMoney.swift */ = {isa = PBXBuildFile; fileRef = 3719D8E23771B2BE98F43C6D /* MapMoney.swift */; };
-		F464EF135D2291683591BFEE /* MapStateMetrics.swift */ = {isa = PBXBuildFile; fileRef = BC2DBE45E6E199269647F92C /* MapStateMetrics.swift */; };
 		09CC97451978A66EF26CD5FE /* MapsAPIKey.swift */ = {isa = PBXBuildFile; fileRef = 7B1B2C22A62419E320B8C2D0 /* MapsAPIKey.swift */; };
 		29480169DD1CE974D50A628E /* StateOutlines.swift */ = {isa = PBXBuildFile; fileRef = 07EFC602FE4E2CFEC1772ED7 /* StateOutlines.swift */; };
 		7905649839F895CA5FB1EBC6 /* AttachLoadSelection.swift */ = {isa = PBXBuildFile; fileRef = F9068F57C9B52A0353C02FA1 /* AttachLoadSelection.swift */; };
@@ -484,7 +483,6 @@
 		D4FE1410D05F2BDB99F98813 /* CrowdMapAggregator.swift */ = {isa = PBXBuildFile; fileRef = 2312523487B12A0A692A5520 /* CrowdMapAggregator.swift */; };
 		335FEB7EFC8E219BF5FD905E /* MapModels.swift */ = {isa = PBXBuildFile; fileRef = E9B6FE24C5C474C04FB9AE8C /* MapModels.swift */; };
 		751EA49CDB3AA183E38E09A3 /* MapMoney.swift */ = {isa = PBXBuildFile; fileRef = 3719D8E23771B2BE98F43C6D /* MapMoney.swift */; };
-		09D6ADEE866A0FF68A138165 /* MapStateMetrics.swift */ = {isa = PBXBuildFile; fileRef = BC2DBE45E6E199269647F92C /* MapStateMetrics.swift */; };
 		4994A98DC39BA24B0E3B2B24 /* MapsAPIKey.swift */ = {isa = PBXBuildFile; fileRef = 7B1B2C22A62419E320B8C2D0 /* MapsAPIKey.swift */; };
 		39224D18B437218976AE9E1F /* StateOutlines.swift */ = {isa = PBXBuildFile; fileRef = 07EFC602FE4E2CFEC1772ED7 /* StateOutlines.swift */; };
 		53FBB75B0B6E18FB28BBD69C /* AttachLoadSelection.swift */ = {isa = PBXBuildFile; fileRef = F9068F57C9B52A0353C02FA1 /* AttachLoadSelection.swift */; };
@@ -867,7 +865,6 @@
 		2312523487B12A0A692A5520 /* CrowdMapAggregator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CrowdMapAggregator.swift"; sourceTree = "<group>"; };
 		E9B6FE24C5C474C04FB9AE8C /* MapModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MapModels.swift"; sourceTree = "<group>"; };
 		3719D8E23771B2BE98F43C6D /* MapMoney.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MapMoney.swift"; sourceTree = "<group>"; };
-		BC2DBE45E6E199269647F92C /* MapStateMetrics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MapStateMetrics.swift"; sourceTree = "<group>"; };
 		7B1B2C22A62419E320B8C2D0 /* MapsAPIKey.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MapsAPIKey.swift"; sourceTree = "<group>"; };
 		07EFC602FE4E2CFEC1772ED7 /* StateOutlines.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "StateOutlines.swift"; sourceTree = "<group>"; };
 		F9068F57C9B52A0353C02FA1 /* AttachLoadSelection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AttachLoadSelection.swift"; sourceTree = "<group>"; };
@@ -1651,7 +1648,6 @@
 				2312523487B12A0A692A5520 /* CrowdMapAggregator.swift */,
 				E9B6FE24C5C474C04FB9AE8C /* MapModels.swift */,
 				3719D8E23771B2BE98F43C6D /* MapMoney.swift */,
-				BC2DBE45E6E199269647F92C /* MapStateMetrics.swift */,
 				7B1B2C22A62419E320B8C2D0 /* MapsAPIKey.swift */,
 				07EFC602FE4E2CFEC1772ED7 /* StateOutlines.swift */,
 			);
@@ -2718,7 +2714,6 @@
 				CA8ACB9E495C4E3C07380084 /* CrowdMapAggregator.swift */,
 				A4292F555DFC28F3761833C6 /* MapModels.swift */,
 				FCDFD814B101492355F988D0 /* MapMoney.swift */,
-				F464EF135D2291683591BFEE /* MapStateMetrics.swift */,
 				09CC97451978A66EF26CD5FE /* MapsAPIKey.swift */,
 				29480169DD1CE974D50A628E /* StateOutlines.swift */,
 				7905649839F895CA5FB1EBC6 /* AttachLoadSelection.swift */,
@@ -3019,7 +3014,6 @@
 				D4FE1410D05F2BDB99F98813 /* CrowdMapAggregator.swift */,
 				335FEB7EFC8E219BF5FD905E /* MapModels.swift */,
 				751EA49CDB3AA183E38E09A3 /* MapMoney.swift */,
-				09D6ADEE866A0FF68A138165 /* MapStateMetrics.swift */,
 				4994A98DC39BA24B0E3B2B24 /* MapsAPIKey.swift */,
 				39224D18B437218976AE9E1F /* StateOutlines.swift */,
 				53FBB75B0B6E18FB28BBD69C /* AttachLoadSelection.swift */,
