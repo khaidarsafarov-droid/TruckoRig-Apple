@@ -372,8 +372,8 @@ public enum TelegramExportText {
     }
 
     private static func isSystem(sender: String, text: String) -> Bool {
-        let blocked = ["Telegram", "System", "Channel", "Group"]
-        if blocked.contains(where: { sender.range(of: $0, options: .caseInsensitive) != nil }) { return true }
+        let blocked = ["telegram", "system", "channel", "group"]
+        if blocked.contains(sender.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()) { return true }
         let lowered = text.lowercased()
         return lowered.contains("joined the group") || lowered.contains("pinned a message") || lowered.contains("changed the group photo")
     }
