@@ -12,15 +12,26 @@ enum PickupDateFinder {
         let lines = text.components(separatedBy: "\n")
         for (index, line) in lines.enumerated() {
             guard let hit = anchor.firstMatch(in: line) else { continue }
-            if let day = MultilingualDate.extract(String(line[hit.range.lowerBound...]), today: today, doc: text,
-                                                  explicitOnly: true) {
-                return day
-            }
+            if let day = dateOn(String(line[hit.range.lowerBound...]), today: today, doc: text) { return day }
             for next in lines[(index + 1)..<min(lines.count, index + 1 + windowLines)] {
                 if stopEnd.containsMatch(in: next) && !anchor.containsMatch(in: next) { break }
-                if let day = MultilingualDate.extract(next, today: today, doc: text, explicitOnly: true) { return day }
+                if let day = dateOn(next, today: today, doc: text) { return day }
             }
         }
         return nil
+    }
+
+    private static let isoDay = Rx(#"(?<!\d)(20\d{2})-(\d{2})-(\d{2})(?!\d)"#, options: [])
+
+    /// An ISO day (`Delivery window: 2026-12-03 06:00`) or an explicit date the multilingual reader finds.
+    /// Same order as Android `PickupDateFinder.dateOn`.
+    static func dateOn(_ line: String, today: ParserDay, doc: String) -> ParserDay? {
+        if let match = isoDay.firstMatch(in: line),
+           let year = Int(match.groupOrEmpty(1)), let month = Int(match.groupOrEmpty(2)),
+           let day = Int(match.groupOrEmpty(3)),
+           let parsed = ParserDay(year: year, month: month, day: day) {
+            return parsed
+        }
+        return MultilingualDate.extract(line, today: today, doc: doc, explicitOnly: true)
     }
 }

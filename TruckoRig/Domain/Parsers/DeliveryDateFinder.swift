@@ -37,7 +37,7 @@ enum DeliveryDateFinder {
     }
 
     private static func dateOn(_ line: String, today: ParserDay, doc: String) -> ParserDay? {
-        MultilingualDate.extract(line, today: today, doc: doc, explicitOnly: true)
+        PickupDateFinder.dateOn(line, today: today, doc: doc)
     }
 }
 
