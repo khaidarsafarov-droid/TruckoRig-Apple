@@ -76,14 +76,18 @@ public enum DecimalInput {
             text = String(text.dropFirst().dropLast()).trimmingCharacters(in: .whitespaces)
         }
         if let stripped = stripSign(text) {
-            negative.toggle()
+            // `(-50.00)` or `-50.00-` marks the sign twice; that is not a positive number.
+            if negative { return nil }
+            negative = true
             text = stripped
         } else {
             text = stripPlus(text)
         }
-        text = stripCurrency(text)
+        text = stripCurrency(text, kind: kind)
         if let stripped = stripSign(text) {
-            negative.toggle()
+            // `(-50.00)` or `-50.00-` marks the sign twice; that is not a positive number.
+            if negative { return nil }
+            negative = true
             text = stripped
         } else {
             text = stripPlus(text)
@@ -117,12 +121,12 @@ public enum DecimalInput {
         return text
     }
 
-    private static func stripCurrency(_ text: String) -> String {
+    private static func stripCurrency(_ text: String, kind: NumberKind) -> String {
         var out = text
         var changed = true
         while changed {
             changed = false
-            let next = stripCurrencySuffix(stripCurrencyPrefix(out))
+            let next = stripCurrencySuffix(stripCurrencyPrefix(out), kind: kind)
             if next != out {
                 out = next
                 changed = true
@@ -141,7 +145,7 @@ public enum DecimalInput {
         return text
     }
 
-    private static func stripCurrencySuffix(_ text: String) -> String {
+    private static func stripCurrencySuffix(_ text: String, kind: NumberKind) -> String {
         let lower = text.lowercased()
         for suffix in currencyPrefixes where lower.hasSuffix(suffix) {
             let head = text.dropLast(suffix.count)
@@ -150,6 +154,8 @@ public enum DecimalInput {
                 return String(head).trimmingCharacters(in: .whitespaces)
             }
         }
+        // `500 miles` is a distance; as an amount it is not money.
+        guard kind == .miles else { return text }
         let units = [" miles", " mile", " mi.", " mi"]
         for unit in units where lower.hasSuffix(unit) {
             return String(text.dropLast(unit.count)).trimmingCharacters(in: .whitespaces)
