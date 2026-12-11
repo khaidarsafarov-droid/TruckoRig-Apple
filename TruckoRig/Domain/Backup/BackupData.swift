@@ -70,13 +70,23 @@ public struct BackupData: Equatable, Sendable {
 }
 
 /// Android `BackupMiscExpense`. `uuid` is the iOS row id; Android ignores the key.
+///
+/// `category`, `reimbStatus`, `loadId` and `receiptFileName` are new keys (expenses redesign).
+/// Old readers ignore them; `receiptPhotoPath` keeps the same bare file name for them.
 public struct BackupMiscExpense: Equatable, Sendable {
     public var id: Int
     public var amountCents: Int64
     public var description: String
-    /// `yyyy-MM-dd`.
+    /// `yyyy-MM-dd` as written. Readers also accept a `yyyy-MM-dd[T ]...` prefix.
     public var date: String
+    /// Set when the file stored `date` as epoch ms instead of a string.
+    public var dateEpochMillis: Int64?
     public var receiptPhotoPath: String?
+    public var receiptFileName: String?
+    public var category: String?
+    public var reimbStatus: String?
+    /// Id of the linked load in the same file's `loads[]`, as text. Written as a number when numeric.
+    public var loadId: String?
     public var createdAt: Int64
     public var updatedAt: Int64
     public var uuid: String?
@@ -86,7 +96,12 @@ public struct BackupMiscExpense: Equatable, Sendable {
         amountCents: Int64 = 0,
         description: String = "",
         date: String = "",
+        dateEpochMillis: Int64? = nil,
         receiptPhotoPath: String? = nil,
+        receiptFileName: String? = nil,
+        category: String? = nil,
+        reimbStatus: String? = nil,
+        loadId: String? = nil,
         createdAt: Int64 = 0,
         updatedAt: Int64 = 0,
         uuid: String? = nil
@@ -95,10 +110,91 @@ public struct BackupMiscExpense: Equatable, Sendable {
         self.amountCents = amountCents
         self.description = description
         self.date = date
+        self.dateEpochMillis = dateEpochMillis
         self.receiptPhotoPath = receiptPhotoPath
+        self.receiptFileName = receiptFileName
+        self.category = category
+        self.reimbStatus = reimbStatus
+        self.loadId = loadId
         self.createdAt = createdAt
         self.updatedAt = updatedAt
         self.uuid = uuid
+    }
+}
+
+/// A backup expense row after the read rules (spec section 2): defaults filled, bare receipt
+/// name, `createdAt` kept (missing = `updatedAt`), business date resolved.
+public struct ExpenseBackupModel: Equatable, Sendable {
+    public var amountCents: Int64
+    public var description: String
+    public var date: FinanceDate
+    public var category: ExpenseCategory
+    public var reimbStatus: ReimbursementStatus
+    public var loadId: String?
+    public var receiptFileName: String?
+    public var createdAtMillis: Int64
+    public var updatedAtMillis: Int64
+
+    public init(
+        amountCents: Int64,
+        description: String,
+        date: FinanceDate,
+        category: ExpenseCategory,
+        reimbStatus: ReimbursementStatus,
+        loadId: String?,
+        receiptFileName: String?,
+        createdAtMillis: Int64,
+        updatedAtMillis: Int64
+    ) {
+        self.amountCents = amountCents
+        self.description = description
+        self.date = date
+        self.category = category
+        self.reimbStatus = reimbStatus
+        self.loadId = loadId
+        self.receiptFileName = receiptFileName
+        self.createdAtMillis = createdAtMillis
+        self.updatedAtMillis = updatedAtMillis
+    }
+
+    public init(row: BackupMiscExpense, zone: TimeZone) {
+        let created = row.createdAt > 0 ? row.createdAt : row.updatedAt
+        let date = ExpenseRecordRules.parseBackupDate(
+            rawString: row.date,
+            rawEpochMillis: row.dateEpochMillis,
+            zone: zone,
+            createdAtMillis: created > 0 ? created : nil
+        ) ?? FinanceDate.of(epochMillis: 0, zone: zone)
+        let loadId = row.loadId?.trimmingCharacters(in: .whitespacesAndNewlines)
+        self.init(
+            amountCents: row.amountCents,
+            description: row.description,
+            date: date,
+            category: ExpenseCategory(raw: row.category),
+            reimbStatus: ReimbursementStatus(raw: row.reimbStatus),
+            loadId: (loadId?.isEmpty ?? true) ? nil : loadId,
+            receiptFileName: ExpenseRecordRules.receiptName(fileName: row.receiptFileName, photoPath: row.receiptPhotoPath),
+            createdAtMillis: created,
+            updatedAtMillis: row.updatedAt
+        )
+    }
+
+    /// The row the writer emits. `receiptPhotoPath` repeats the bare name for old readers.
+    public func backupRow(id: Int, uuid: String?) -> BackupMiscExpense {
+        BackupMiscExpense(
+            id: id,
+            amountCents: amountCents,
+            description: description,
+            date: date.iso,
+            receiptPhotoPath: receiptFileName,
+            receiptFileName: receiptFileName,
+            category: category.rawValue,
+            reimbStatus: reimbStatus.rawValue,
+            loadId: loadId,
+            createdAt: createdAtMillis,
+            updatedAt: updatedAtMillis,
+            uuid: uuid
+        )
     }
 }
 

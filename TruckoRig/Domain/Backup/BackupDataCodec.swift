@@ -319,6 +319,7 @@ public enum BackupDataCodec {
             fields.append(("sourceFileName", BackupJSON.escape(sourceFileName)))
         }
         fields.append(("addedAt", String(fill.addedAt)))
+        if let fillDate = nonEmpty(fill.fillDate) { fields.append(("fillDate", BackupJSON.escape(fillDate))) }
         return object(fields)
     }
 
@@ -373,6 +374,13 @@ public enum BackupDataCodec {
             ("description", BackupJSON.escape(expense.description)),
             ("date", BackupJSON.escape(expense.date)),
         ]
+        if let category = nonEmpty(expense.category) { fields.append(("category", BackupJSON.escape(category))) }
+        if let status = nonEmpty(expense.reimbStatus) { fields.append(("reimbStatus", BackupJSON.escape(status))) }
+        if let loadId = nonEmpty(expense.loadId) {
+            let numeric = loadId.allSatisfy { ("0"..."9").contains($0) } && Int64(loadId) != nil
+            fields.append(("loadId", numeric ? loadId : BackupJSON.escape(loadId)))
+        }
+        if let name = expense.receiptFileName { fields.append(("receiptFileName", BackupJSON.escape(name))) }
         if let path = expense.receiptPhotoPath { fields.append(("receiptPhotoPath", BackupJSON.escape(path))) }
         fields.append(("createdAt", String(expense.createdAt)))
         fields.append(("updatedAt", String(expense.updatedAt)))
@@ -599,7 +607,8 @@ public enum BackupDataCodec {
             location: string(row["location"]),
             rawExtractedText: string(row["rawExtractedText"]) ?? "",
             sourceFileName: string(row["sourceFileName"]),
-            addedAt: int64(row["addedAt"]) ?? 0
+            addedAt: int64(row["addedAt"]) ?? 0,
+            fillDate: string(row["fillDate"]).flatMap { FinanceDate(iso: String($0.prefix(10)))?.iso }
         )
     }
 
@@ -657,12 +666,21 @@ public enum BackupDataCodec {
 
     private static func expense(_ value: Any) throws -> BackupMiscExpense {
         let row = try dictionary(value)
+        let loadId: String? = {
+            if let text = string(row["loadId"]) { return text }
+            return int64(row["loadId"]).map(String.init)
+        }()
         return BackupMiscExpense(
             id: int(row["id"]) ?? 0,
             amountCents: int64(row["amountCents"]) ?? 0,
             description: string(row["description"]) ?? "",
             date: string(row["date"]) ?? "",
+            dateEpochMillis: string(row["date"]) == nil ? int64(row["date"]) : nil,
             receiptPhotoPath: string(row["receiptPhotoPath"]),
+            receiptFileName: string(row["receiptFileName"]),
+            category: string(row["category"]),
+            reimbStatus: string(row["reimbStatus"]),
+            loadId: loadId,
             createdAt: int64(row["createdAt"]) ?? 0,
             updatedAt: int64(row["updatedAt"]) ?? 0,
             uuid: string(row["uuid"])

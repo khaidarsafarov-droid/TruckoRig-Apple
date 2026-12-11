@@ -22,6 +22,7 @@ let package = Package(
             resources: [
                 .copy("Resources/ratecon-corpus"),
                 .copy("Resources/parser-corpus"),
+                .copy("Resources/finance_test_vectors.json"),
             ]
         ),
     ]
