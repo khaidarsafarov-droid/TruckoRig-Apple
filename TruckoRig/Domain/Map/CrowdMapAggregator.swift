@@ -6,7 +6,7 @@ import Foundation
 /// Heatmap buckets are the origin state. A report id is `anon:<index>`, never a trip id.
 public enum CrowdMapAggregator {
 
-    public static let weekMs: Int64 = MapPeriod.week.windowMs
+    public static let weekMs: Int64 = 7 * 86_400_000
     private static let skewMs: Int64 = 3_600_000
 
     public static func reportsFromLoads(
@@ -277,37 +277,5 @@ public enum CrowdMapAggregator {
             )
         }
         return metrics.sorted { $0.revenue > $1.revenue }
-    }
-}
-
-/// Year-long cache, then a period slice. Same two steps as `MapViewModel`.
-public enum MapSession {
-    public static func cachedReports(loads: [MapLoadInput], nowMillis: Int64) -> [CrowdRateReport] {
-        CrowdMapAggregator.reportsFromLoads(
-            loads,
-            nowMillis: nowMillis,
-            windowMs: MapPeriod.year.windowMs
-        )
-    }
-
-    public static func apply(
-        reports: [CrowdRateReport],
-        selectedCode: String,
-        period: MapPeriod,
-        nowMillis: Int64
-    ) -> MapSnapshot {
-        let cutoff = nowMillis - period.windowMs
-        let windowed = reports.filter { $0.reportedAtMillis >= cutoff }
-        let summary = selectedCode.isEmpty
-            ? nil
-            : CrowdMapAggregator.stateSummary(windowed, stateCode: selectedCode)
-        return MapSnapshot(
-            metrics: CrowdMapAggregator.heatmapFromOutbound(windowed),
-            selectedCode: selectedCode,
-            period: period,
-            tripCount: windowed.count,
-            stateSummary: summary,
-            topLanes: CrowdMapAggregator.topLanes(windowed)
-        )
     }
 }

@@ -303,6 +303,33 @@ struct FinanceRepository {
         saved(.perDiem)
     }
 
+    // MARK: - Taxes
+
+    func saveTaxSettings(_ settings: TaxSettings) throws {
+        try database.saveTaxSettings(settings)
+        saved(.tax)
+    }
+
+    /// Ignores a quarter outside 1...4 or a non-positive amount (Android `recordPayment`).
+    func recordTaxPayment(taxYear: Int, quarter: Int, amountCents: Int64, paidDate: FinanceDate, note: String) throws {
+        guard (1...4).contains(quarter), amountCents > 0 else { return }
+        let payment = TaxPayment(
+            id: UUID().uuidString,
+            taxYear: taxYear,
+            quarter: quarter,
+            amountCents: amountCents,
+            paidDate: paidDate.iso,
+            confirmationNote: note.trimmingCharacters(in: .whitespacesAndNewlines)
+        )
+        try database.saveTaxPayment(payment)
+        saved(.tax)
+    }
+
+    func deleteTaxPayment(id: String) throws {
+        try database.deleteTaxPayment(id: id)
+        saved(.tax)
+    }
+
     func delete(_ task: MaintenanceTask) throws {
         try database.delete(task)
         saved(.maintenance)

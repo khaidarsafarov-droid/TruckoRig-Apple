@@ -4,7 +4,7 @@ import Foundation
 ///
 /// Each record goes by its OWN business date: loads by actual finish, else last delivery, else
 /// load date (penalties ride with their load); fuel by `fillDateISO`; expenses by `dateISO`;
-/// maintenance by `serviceDate`; paychecks by the work-week END date.
+/// maintenance by `serviceDate`; paychecks by the work-week END date (Taxes use `taxDate`).
 enum FinanceRecordsBuilder {
     static func records(
         loads: [Load],
@@ -32,14 +32,29 @@ enum FinanceRecordsBuilder {
             },
             paychecks: paychecks.compactMap { paycheck in
                 guard let end = week.endDate(of: paycheck.weekRef) ?? Optional(paycheck.date) else { return nil }
+                let zone = week.calendar.timeZone
                 return FinancePaycheck(
                     id: paycheck.id.uuidString,
-                    weekEndDate: FinanceDate.of(date: end, zone: week.calendar.timeZone),
+                    weekEndDate: FinanceDate.of(date: end, zone: zone),
                     netCents: FinanceMetrics.cents(fromDollars: paycheck.amount),
-                    grossCents: paycheck.grossAmount.map(FinanceMetrics.cents(fromDollars:))
+                    grossCents: paycheck.grossAmount.map(FinanceMetrics.cents(fromDollars:)),
+                    depositDate: depositDate(paycheck, week: week),
+                    settlementDate: paycheck.settlementDate.map { FinanceDate.of(date: $0, zone: zone) }
                 )
             }
         )
+    }
+
+    /// The pay date (`Paycheck.date`, Android `depositDate`). Restores of older files that had no
+    /// deposit date put noon of the week's first day there as a stand-in; that day is not a deposit,
+    /// so Taxes fall back to settlement, then week end, like Android does for a missing deposit.
+    static func depositDate(_ paycheck: Paycheck, week: TruckingWeek) -> FinanceDate? {
+        let zone = week.calendar.timeZone
+        let day = FinanceDate.of(date: paycheck.date, zone: zone)
+        if let start = week.startDate(of: paycheck.weekRef), FinanceDate.of(date: start, zone: zone) == day {
+            return nil
+        }
+        return day
     }
 
     static func financeLoad(_ load: Load, zone: TimeZone = .current) -> FinanceLoad {
