@@ -10,6 +10,7 @@ public struct DieselParseResult: Equatable, Sendable {
     public var location: String?
     public var vendor: String?
     public var confidence: String
+    public var decision: ParseDecision
 
     public init(
         date: String?,
@@ -19,7 +20,8 @@ public struct DieselParseResult: Equatable, Sendable {
         discountPricePerGallon: Double? = nil,
         location: String?,
         vendor: String?,
-        confidence: String
+        confidence: String,
+        decision: ParseDecision = .autoAccept
     ) {
         self.date = date
         self.totalAmount = totalAmount
@@ -29,6 +31,7 @@ public struct DieselParseResult: Equatable, Sendable {
         self.location = location
         self.vendor = vendor
         self.confidence = confidence
+        self.decision = decision
     }
 }
 
@@ -54,7 +57,8 @@ public enum DieselTextParser {
     public static func looksLikeDiesel(_ text: String) -> Bool { parse(text) != nil }
 
     public static func parse(_ text: String, defaultYear: Int = Calendar.current.component(.year, from: Date())) -> DieselParseResult? {
-        labeled(text, defaultYear: defaultYear) ?? fromReceiptFields(text, defaultYear: defaultYear)
+        let folded = OcrHomoglyphs.fold(text)
+        return labeled(folded, defaultYear: defaultYear) ?? fromReceiptFields(folded, defaultYear: defaultYear)
     }
 
     private static func labeled(_ text: String, defaultYear: Int) -> DieselParseResult? {
@@ -64,8 +68,13 @@ public enum DieselTextParser {
         let totalAmount = DecimalInput.parse(totalRaw) ?? 0
         guard totalAmount > 0 else { return nil }
         let extra = DieselReceiptExtractor.extract(text)
-        let gallons = extra.gallons ?? gallonsPattern.firstMatch(in: text).flatMap { DecimalInput.parse($0.groupOrEmpty(1)) }
-        let ppg = extra.pricePerGallon ?? ppgPattern.firstMatch(in: text).flatMap { DecimalInput.parse($0.groupOrEmpty(1)) }
+        let gallons = extra.gallons ?? gallonsPattern.firstMatch(in: text).flatMap {
+            DecimalInput.parse($0.groupOrEmpty(1), kind: .quantity)
+        }
+        let ppg = extra.pricePerGallon ?? ppgPattern.firstMatch(in: text).flatMap {
+            DecimalInput.parse($0.groupOrEmpty(1), kind: .unitPrice)
+        }
+        let verdict = verdict(gallons: gallons, price: ppg, discount: extra.discountPricePerGallon, total: totalAmount)
         return DieselParseResult(
             date: findDate(text, defaultYear: defaultYear),
             totalAmount: totalAmount,
@@ -74,7 +83,8 @@ public enum DieselTextParser {
             discountPricePerGallon: extra.discountPricePerGallon,
             location: locationPattern.firstMatch(in: text)?.group(1) ?? extra.location,
             vendor: vendorPattern.firstMatch(in: text)?.group(1) ?? extra.vendor,
-            confidence: "high"
+            confidence: verdict.confidence,
+            decision: verdict.decision
         )
     }
 
@@ -84,17 +94,47 @@ public enum DieselTextParser {
         guard let total, total > 0 else { return nil }
         let hasCue = fuelCue.containsMatch(in: text) || fields.vendor != nil || fields.gallons != nil
         guard hasCue else { return nil }
-        let confident = fields.gallons != nil && fields.pricePerGallon != nil
+        let price = fields.pricePerGallon ?? fields.discountPricePerGallon
+        let verdict = verdict(
+            gallons: fields.gallons,
+            price: price,
+            discount: fields.discountPricePerGallon,
+            total: total
+        )
         return DieselParseResult(
             date: findDate(text, defaultYear: defaultYear),
             totalAmount: total,
             gallons: fields.gallons,
-            pricePerGallon: fields.pricePerGallon ?? fields.discountPricePerGallon,
+            pricePerGallon: price,
             discountPricePerGallon: fields.discountPricePerGallon,
             location: fields.location,
             vendor: fields.vendor,
-            confidence: confident ? "high" : "medium"
+            confidence: verdict.confidence,
+            decision: verdict.decision
         )
+    }
+
+    /// Gallons times the list or the fleet discount price have to land on the total.
+    /// A miss is "please check", not a quiet save.
+    private static func verdict(
+        gallons: Double?,
+        price: Double?,
+        discount: Double?,
+        total: Double
+    ) -> (confidence: String, decision: ParseDecision) {
+        let checked = gallons != nil && (price != nil || discount != nil)
+        let passed = checked && [price, discount].contains { candidate in
+            guard let candidate else { return false }
+            return CrossCheck.product(gallons ?? 0, candidate, equals: total)
+        }
+        let assessment = ParseAssessment.assess(
+            confidence: passed ? 0.95 : (checked ? 0.5 : 0.7),
+            uncertainFields: passed ? [] : ["gallons", "pricePerGallon", "total"],
+            hasValue: total > 0,
+            crossCheckPassed: passed || !checked
+        )
+        let label = assessment.decision == .autoAccept ? "high" : "medium"
+        return (label, assessment.decision)
     }
 
     private static func derivedTotal(_ gallons: Double?, _ ppg: Double?) -> Double? {

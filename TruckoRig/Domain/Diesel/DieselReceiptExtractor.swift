@@ -8,6 +8,8 @@ public struct DieselReceiptFields: Equatable, Sendable {
     public var totalAmount: Double?
     public var location: String?
     public var vendor: String?
+    /// The receipt total matches the discounted price, and the list price was left alone.
+    public var totalMatchesDiscount: Bool
 
     public init(
         gallons: Double? = nil,
@@ -15,7 +17,8 @@ public struct DieselReceiptFields: Equatable, Sendable {
         discountPricePerGallon: Double? = nil,
         totalAmount: Double? = nil,
         location: String? = nil,
-        vendor: String? = nil
+        vendor: String? = nil,
+        totalMatchesDiscount: Bool = false
     ) {
         self.gallons = gallons
         self.pricePerGallon = pricePerGallon
@@ -23,6 +26,7 @@ public struct DieselReceiptFields: Equatable, Sendable {
         self.totalAmount = totalAmount
         self.location = location
         self.vendor = vendor
+        self.totalMatchesDiscount = totalMatchesDiscount
     }
 
     public var hasAnyField: Bool {
@@ -77,8 +81,22 @@ public enum DieselReceiptExtractor {
     private static let ppgCue = Rx(#"price\s*/?\s*gal|price\s*per\s*gal|ppg|ppu|unit\s*price|\$\s*/\s*g|цена\s*за\s*гал"#)
     private static let discountCue = Rx(#"disc(?:ount)?|fleet\s*price|cash\s*price|скидк"#)
     private static let totalCue = Rx(#"total|amount\s*due|итого|pump\s*total|fuel\s*sale|fuel\s*amount|sale\s*amount|\bsale\b|\bamt\b"#)
-    private static let numberToken = Rx(#"\$?\s*([\d]{1,4}(?:[.,]\d{1,4})?)"#)
-    private static let fuelGrade = Rx(#"#\s*\d|\bgrade\b"#)
+    private static let numberToken = Rx(#"(?<![\d.,])(\d[\d.,]*\d|\d)(?![\d.,])"#)
+    /// `#2` counts as a fuel grade only next to the diesel words. `STORE #420` does not.
+    private static let fuelGrade = Rx(#"(?:diesel|ulsd)\s*#\s*[12]|#\s*[12]\s*(?:diesel|ulsd)"#)
+    private static let dieselProductLine = Rx(
+        #"\bulsd\b|diesel\s*#\s*[12]|#\s*[12]\s*diesel|"#
+            + #"(?<!def\s)(?<!def\sfor\s)\bdiesel\b(?!\s*(?:exh|def\b))"#
+    )
+    private static let defItemLine = Rx(#"\bdef\b|ad[\s\-]?blue|blue[\s\-]?def|exhaust\s*fluid|exh\.?\s*fl|мочевин"#)
+    private static let metaNumberLine = Rx(
+        #"\b(?:pump|lane|store|card|auth|tran(?:s(?:action)?)?|invoice|terminal|seq|receipt|ticket|truck|"#
+            + #"unit(?!\s*price)|odo(?:meter)?|hub)\b"#
+    )
+    /// A DEF item's own quantity or price line, such as `8.500 GAL @ $3.499` under a bare `DEF` line.
+    private static let itemDetailLine = Rx(#"\bgal|@|ppg|ppu|price|qty"#)
+    /// `-$45.00` and `($45.00)` are refunds or discounts, not a gallon count, price or total.
+    private static let negativeLead = Rx(#"(?:-|\()\s*\$?\s*$"#)
 
     private static let knownStops: [(Rx, String)] = [
         (Rx(#"love'?s"#), "Love's Travel Stop"),
@@ -99,24 +117,30 @@ public enum DieselReceiptExtractor {
         (Rx(#"ambest"#), "Ambest"),
     ]
 
-    private static let gradeGallonsMax = 9.0
+    /// Only `#1` and `#2` are diesel grades, so only a 1 or 2 "gallon" reading can be the grade.
+    private static let gradeGallonsMax = 2.0
     private static let gallonsRange = 0.1...400.0
     private static let ppgRange = 0.5...12.0
     private static let totalRange = 1.0...8_000.0
 
     public static func extract(_ text: String) -> DieselReceiptFields {
-        let raw = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        let raw = OcrHomoglyphs.fold(text.trimmingCharacters(in: .whitespacesAndNewlines))
         guard !raw.isEmpty else { return DieselReceiptFields() }
+        let allLines = raw.split(whereSeparator: \.isNewline)
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+            .filter { !$0.isEmpty }
+        // DEF items never feed the diesel gallons, price or discount.
+        let lines = withoutDefItems(allLines)
+        let fuelText = lines.joined(separator: "\n")
 
-        var gallons = firstPositive(raw, gallonsInline, asGallons)
-        if gallons == nil && fuelProduct.containsMatch(in: raw) {
-            gallons = firstPositive(raw, qtyInline, asGallons)
+        var gallons = gallonsFromDieselLine(lines) ?? firstPositive(fuelText, gallonsInline, asGallons)
+        if gallons == nil && fuelProduct.containsMatch(in: fuelText) {
+            gallons = firstPositive(fuelText, qtyInline, asGallons)
         }
-        var ppg = firstPositive(raw, ppgInline, asPpg)
-        var discount = firstPositive(raw, discountInline, asPpg)
-        var total = firstPositive(raw, totalInline) { asTotal(DecimalInput.parse($0) ?? 0) }
+        var ppg = firstPositive(fuelText, ppgInline, asPpg)
+        var discount = firstPositive(fuelText, discountInline, asPpg)
+        var total = firstPositive(fuelText, totalInline) { asTotal(DecimalInput.parse($0) ?? 0) }
 
-        let lines = raw.split(whereSeparator: \.isNewline).map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
         let adjacent = harvestAdjacent(lines)
         if gallons == nil { gallons = adjacent.gallons }
         if ppg == nil { ppg = adjacent.ppg }
@@ -159,7 +183,8 @@ public enum DieselReceiptExtractor {
             return copy
         }
         if let discount = fields.discountPricePerGallon, fields.pricePerGallon != nil, close(gallons * discount, total) {
-            copy.pricePerGallon = discount
+            // The total is already the discounted amount. Keep the list price so savings stay visible.
+            copy.totalMatchesDiscount = true
             return copy
         }
         let grade = gallons <= gradeGallonsMax && fuelGrade.containsMatch(in: text)
@@ -192,17 +217,22 @@ public enum DieselReceiptExtractor {
             let next = index + 1 < lines.count ? lines[index + 1] : ""
             let previous = index > 0 ? lines[index - 1] : ""
             let afterNext = index + 2 < lines.count ? lines[index + 2] : ""
-            let here = firstNumber(line)
-            let below = firstNumber(next)
-            if isGallonsLine(line, previous: previous, next: next), let below, gallons == nil {
+            let hereGallons = firstNumber(line, kind: .quantity)
+            let belowGallons = firstNumber(next, kind: .quantity)
+            let herePrice = firstNumber(line, kind: .unitPrice)
+            let belowPrice = firstNumber(next, kind: .unitPrice)
+            let belowTotal = firstNumber(next, kind: .amount)
+            let hereUsable = !metaNumberLine.containsMatch(in: line)
+            if isGallonsLine(line, previous: previous, next: next), let below = belowGallons, gallons == nil {
                 gallons = asGallons(below)
-            } else if isGallonsLine(next, previous: line, next: afterNext), let here, gallons == nil {
+            } else if isGallonsLine(next, previous: line, next: afterNext),
+                      let here = hereGallons, hereUsable, gallons == nil {
                 gallons = asGallons(here)
             }
-            if isPpgLine(line), let below, ppg == nil { ppg = asPpg(below) }
-            if isPpgLine(next), let here, ppg == nil { ppg = asPpg(here) }
-            if isDiscountLine(line), let below, discount == nil { discount = asPpg(below) }
-            if isTotalLine(line), let below, total == nil { total = asTotal(below) }
+            if isPpgLine(line), let below = belowPrice, ppg == nil { ppg = asPpg(below) }
+            if isPpgLine(next), let here = herePrice, hereUsable, ppg == nil { ppg = asPpg(here) }
+            if isDiscountLine(line), let below = belowPrice, discount == nil { discount = asPpg(below) }
+            if isTotalLine(line), let below = belowTotal, total == nil { total = asTotal(below) }
         }
         return (gallons, ppg, discount, total)
     }
@@ -238,9 +268,42 @@ public enum DieselReceiptExtractor {
         return convert(raw)
     }
 
-    private static func firstNumber(_ line: String) -> Double? {
-        guard let raw = numberToken.firstMatch(in: line)?.group(1) else { return nil }
-        return DecimalInput.parse(raw).flatMap { $0 > 0 ? $0 : nil }
+    /// Gallons on the diesel line itself, or on the line right under `DIESEL #2`.
+    private static func gallonsFromDieselLine(_ lines: [String]) -> Double? {
+        for index in lines.indices where dieselProductLine.containsMatch(in: lines[index]) {
+            if let value = firstPositive(lines[index], gallonsInline, asGallons) { return value }
+            if index + 1 < lines.count, !dieselProductLine.containsMatch(in: lines[index + 1]),
+               let value = firstPositive(lines[index + 1], gallonsInline, asGallons) {
+                return value
+            }
+        }
+        return nil
+    }
+
+    /// Drops DEF lines and, under a bare `DEF` line, the item's own quantity and price lines.
+    private static func withoutDefItems(_ lines: [String]) -> [String] {
+        var kept: [String] = []
+        var inDefItem = false
+        for line in lines {
+            if defItemLine.containsMatch(in: line) {
+                inDefItem = !line.contains(where: \.isNumber)
+                continue
+            }
+            if inDefItem, itemDetailLine.containsMatch(in: line), !dieselProductLine.containsMatch(in: line),
+               !totalCue.containsMatch(in: line) {
+                continue
+            }
+            inDefItem = false
+            kept.append(line)
+        }
+        return kept
+    }
+
+    private static func firstNumber(_ line: String, kind: NumberKind) -> Double? {
+        guard let match = numberToken.firstMatch(in: line), let raw = match.group(1) else { return nil }
+        let before = String(line[..<match.range.lowerBound])
+        if negativeLead.containsMatch(in: before) { return nil }
+        return DecimalInput.parse(raw, kind: kind).flatMap { $0 > 0 ? $0 : nil }
     }
 
     private static func isGallonsLine(_ line: String, previous: String, next: String) -> Bool {
@@ -262,12 +325,12 @@ public enum DieselReceiptExtractor {
 
     private static func asGallons(_ value: Double) -> Double? { gallonsRange.contains(value) ? value : nil }
     private static func asGallons(_ raw: String) -> Double? {
-        guard let value = DecimalInput.parse(raw) else { return nil }
+        guard let value = DecimalInput.parse(raw, kind: .quantity) else { return nil }
         return asGallons(value)
     }
     private static func asPpg(_ value: Double) -> Double? { ppgRange.contains(value) ? value : nil }
     private static func asPpg(_ raw: String) -> Double? {
-        guard let value = DecimalInput.parse(raw) else { return nil }
+        guard let value = DecimalInput.parse(raw, kind: .unitPrice) else { return nil }
         return asPpg(value)
     }
     private static func asTotal(_ value: Double) -> Double? { totalRange.contains(value) ? value : nil }
