@@ -29,6 +29,13 @@ public struct BackupData: Equatable, Sendable {
     public var paycheckOffDutyWeeks: [String]?
     /// Optional. `nil` when the file has no calibration; restore then keeps the phone's.
     public var odometerCalibration: BackupOdometerCalibration?
+    /// Driver type, filing status, quarterly mode. `nil` = the file predates the field (driver type
+    /// is then inferred) and restore keeps the phone's profile.
+    public var taxProfile: BackupTaxProfile?
+    /// Recorded 1040-ES payments. `nil` = the file predates the field; local rows stay.
+    public var taxPayments: [BackupTaxPayment]?
+    /// Rate map direction, period, miles basis, state. `nil` = the file predates the field.
+    public var rateMapPrefs: BackupRateMapPrefs?
 
     public init(
         schemaVersion: Int = 0,
@@ -47,7 +54,10 @@ public struct BackupData: Equatable, Sendable {
         perDiemOverrides: [BackupPerDiemOverride]? = nil,
         trialStartedAt: Int64? = nil,
         paycheckOffDutyWeeks: [String]? = nil,
-        odometerCalibration: BackupOdometerCalibration? = nil
+        odometerCalibration: BackupOdometerCalibration? = nil,
+        taxProfile: BackupTaxProfile? = nil,
+        taxPayments: [BackupTaxPayment]? = nil,
+        rateMapPrefs: BackupRateMapPrefs? = nil
     ) {
         self.schemaVersion = schemaVersion
         self.version = version
@@ -66,6 +76,9 @@ public struct BackupData: Equatable, Sendable {
         self.trialStartedAt = trialStartedAt
         self.paycheckOffDutyWeeks = paycheckOffDutyWeeks
         self.odometerCalibration = odometerCalibration
+        self.taxProfile = taxProfile
+        self.taxPayments = taxPayments
+        self.rateMapPrefs = rateMapPrefs
     }
 }
 
@@ -228,6 +241,10 @@ public struct BackupJournal: Equatable, Sendable {
     public var perDiemOverrides: [BackupPerDiemOverride]
     public var paycheckOffDutyWeeks: [String]?
     public var odometerCalibration: BackupOdometerCalibration?
+    /// `nil` here means "leave the phone's value alone" when the journal is applied.
+    public var taxProfile: BackupTaxProfile?
+    public var taxPayments: [BackupTaxPayment]?
+    public var rateMapPrefs: BackupRateMapPrefs?
 
     public init(
         loads: [BackupLoad] = [],
@@ -239,7 +256,10 @@ public struct BackupJournal: Equatable, Sendable {
         miscExpenses: [BackupMiscExpense] = [],
         perDiemOverrides: [BackupPerDiemOverride] = [],
         paycheckOffDutyWeeks: [String]? = nil,
-        odometerCalibration: BackupOdometerCalibration? = nil
+        odometerCalibration: BackupOdometerCalibration? = nil,
+        taxProfile: BackupTaxProfile? = nil,
+        taxPayments: [BackupTaxPayment]? = nil,
+        rateMapPrefs: BackupRateMapPrefs? = nil
     ) {
         self.loads = loads
         self.paychecks = paychecks
@@ -251,6 +271,9 @@ public struct BackupJournal: Equatable, Sendable {
         self.perDiemOverrides = perDiemOverrides
         self.paycheckOffDutyWeeks = paycheckOffDutyWeeks
         self.odometerCalibration = odometerCalibration
+        self.taxProfile = taxProfile
+        self.taxPayments = taxPayments
+        self.rateMapPrefs = rateMapPrefs
     }
 }
 
@@ -266,4 +289,148 @@ public enum BackupRestoreRejection: Equatable, Sendable {
 public enum BackupRestoreOutcome: Equatable, Sendable {
     case replaced(BackupJournal)
     case rejected(BackupRestoreRejection)
+}
+
+/// Backup `taxProfile` (Android `BackupTaxProfile`). Maps are keyed by year as a string.
+public struct BackupTaxProfile: Equatable, Sendable {
+    public var driverType: String?
+    public var filingStatus: String
+    public var allowNetFallbackOnMissingGross: Bool?
+    public var quarterlyMode: String
+    public var priorYearTaxCentsByYear: [String: Int64]?
+    public var priorYearHighAgiByYear: [String: Bool]?
+
+    public init(
+        driverType: String? = nil,
+        filingStatus: String = FilingStatus.single.key,
+        allowNetFallbackOnMissingGross: Bool? = nil,
+        quarterlyMode: String = QuarterlyMode.actualYtd.key,
+        priorYearTaxCentsByYear: [String: Int64]? = nil,
+        priorYearHighAgiByYear: [String: Bool]? = nil
+    ) {
+        self.driverType = driverType
+        self.filingStatus = filingStatus
+        self.allowNetFallbackOnMissingGross = allowNetFallbackOnMissingGross
+        self.quarterlyMode = quarterlyMode
+        self.priorYearTaxCentsByYear = priorYearTaxCentsByYear
+        self.priorYearHighAgiByYear = priorYearHighAgiByYear
+    }
+
+    public init(settings: TaxSettings) {
+        self.init(
+            driverType: settings.driverType?.key,
+            filingStatus: settings.filingStatus.key,
+            allowNetFallbackOnMissingGross: settings.allowNetFallback,
+            quarterlyMode: settings.quarterlyMode.key,
+            priorYearTaxCentsByYear: Dictionary(
+                uniqueKeysWithValues: settings.priorYearTaxCentsByYear.map { (String($0.key), $0.value) }
+            ),
+            priorYearHighAgiByYear: Dictionary(
+                uniqueKeysWithValues: settings.priorYearHighAgiByYear.map { (String($0.key), $0.value) }
+            )
+        )
+    }
+
+    public var settings: TaxSettings {
+        TaxSettings(
+            driverType: DriverType(key: driverType),
+            filingStatus: FilingStatus(key: filingStatus),
+            allowNetFallback: allowNetFallbackOnMissingGross,
+            quarterlyMode: QuarterlyMode(key: quarterlyMode),
+            priorYearTaxCentsByYear: Self.byYear(priorYearTaxCentsByYear),
+            priorYearHighAgiByYear: Self.byYear(priorYearHighAgiByYear)
+        )
+    }
+
+    private static func byYear<Value>(_ map: [String: Value]?) -> [Int: Value] {
+        var result: [Int: Value] = [:]
+        for (key, value) in map ?? [:] {
+            if let year = Int(key.trimmingCharacters(in: .whitespaces)) { result[year] = value }
+        }
+        return result
+    }
+}
+
+/// Backup `taxPayments[]` (Android `BackupTaxPayment`).
+public struct BackupTaxPayment: Equatable, Sendable {
+    public var id: String
+    public var taxYear: Int
+    public var quarter: Int
+    public var amountCents: Int64
+    public var paidDate: String
+    public var confirmationNote: String
+
+    public init(
+        id: String = "",
+        taxYear: Int = 0,
+        quarter: Int = 0,
+        amountCents: Int64 = 0,
+        paidDate: String = "",
+        confirmationNote: String = ""
+    ) {
+        self.id = id
+        self.taxYear = taxYear
+        self.quarter = quarter
+        self.amountCents = amountCents
+        self.paidDate = paidDate
+        self.confirmationNote = confirmationNote
+    }
+
+    public init(payment: TaxPayment) {
+        self.init(
+            id: payment.id,
+            taxYear: payment.taxYear,
+            quarter: payment.quarter,
+            amountCents: payment.amountCents,
+            paidDate: payment.paidDate,
+            confirmationNote: payment.confirmationNote
+        )
+    }
+
+    public var payment: TaxPayment {
+        TaxPayment(
+            id: id, taxYear: taxYear, quarter: quarter, amountCents: amountCents,
+            paidDate: paidDate, confirmationNote: confirmationNote
+        )
+    }
+
+    public var isValid: Bool { payment.isValid }
+}
+
+/// Backup `rateMapPrefs` (Android `BackupRateMapPrefs`).
+public struct BackupRateMapPrefs: Equatable, Sendable {
+    public var direction: String
+    public var period: String
+    public var milesBasis: String
+    public var selectedState: String?
+
+    public init(
+        direction: String = RateMapDirection.outbound.key,
+        period: String = RateMapPeriod.month.key,
+        milesBasis: String = RateMapMilesBasis.allMiles.key,
+        selectedState: String? = nil
+    ) {
+        self.direction = direction
+        self.period = period
+        self.milesBasis = milesBasis
+        self.selectedState = selectedState
+    }
+
+    public init(prefs: RateMapPrefs) {
+        self.init(
+            direction: prefs.direction.key,
+            period: prefs.period.key,
+            milesBasis: prefs.milesBasis.key,
+            selectedState: prefs.selectedState
+        )
+    }
+
+    public var prefs: RateMapPrefs {
+        RateMapPrefs(
+            direction: RateMapDirection(key: direction),
+            period: RateMapPeriod(key: period),
+            milesBasis: RateMapMilesBasis(key: milesBasis),
+            selectedState: selectedState
+        )
+    }
 }

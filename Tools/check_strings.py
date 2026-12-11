@@ -54,7 +54,6 @@ FRENCH_PLURALS = {
     "maintenance.overdue %lld": ("jour", "jours"),
     "goal.days.left.chip %lld": ("jour", "jours"),
     "tax.calendar.days %lld %@": ("Jour", "Jours"),
-    "tax.inDays %lld": ("jour", "jours"),
     "tax.perDiem %lld %@": ("jour", "jours"),
     "map.subtitle.week %lld": ("voyage", "voyages"),
     "map.subtitle.month %lld": ("voyage", "voyages"),

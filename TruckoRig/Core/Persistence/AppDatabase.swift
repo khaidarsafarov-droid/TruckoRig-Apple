@@ -14,9 +14,11 @@ struct JournalTables: OptionSet, Sendable, Equatable {
     static let profile = JournalTables(rawValue: 1 << 6)
     static let expenses = JournalTables(rawValue: 1 << 7)
     static let perDiem = JournalTables(rawValue: 1 << 8)
+    /// Tax profile and recorded 1040-ES payments.
+    static let tax = JournalTables(rawValue: 1 << 9)
 
     static let all: JournalTables = [
-        .loads, .paychecks, .diesel, .maintenance, .photos, .scans, .profile, .expenses, .perDiem,
+        .loads, .paychecks, .diesel, .maintenance, .photos, .scans, .profile, .expenses, .perDiem, .tax,
     ]
 }
 
@@ -303,6 +305,10 @@ final class AppDatabase {
             try Self.backfillExpensesReports(db, zone: .current)
             try db.create(index: "diesel_fillDateISO", on: "diesel", columns: ["fillDateISO"], ifNotExists: true)
         }
+        // Taxes stage 2: tax profile + 1040-ES payments (Android Room MIGRATION_49_50).
+        migrator.registerMigration(Self.taxProfileMigration) { db in
+            try Self.createTaxTables(db)
+        }
         return migrator
     }
 
@@ -532,6 +538,7 @@ final class AppDatabase {
                     )
                 }
             }
+            try Self.applyTax(db, settings: plan.taxSettings, payments: plan.taxPayments)
             return RemovedMedia(photos: [], scans: [])
         }
     }
@@ -811,6 +818,8 @@ final class AppDatabase {
         var profile: DriverProfile?
         var expenses: [MiscExpense]
         var perDiemOverrides: [PerDiemOverride]
+        var taxSettings: TaxSettings? = nil
+        var taxPayments: [TaxPayment] = []
     }
 
 }

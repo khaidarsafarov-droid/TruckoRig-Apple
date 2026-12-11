@@ -19,7 +19,7 @@ final class TaxYearSummaryTests: XCTestCase {
             records: FinanceRecords(),
             loads: [load],
             year: 2026,
-            profile: TaxProfile(),
+            profile: TaxSettings(),
             overrides: PerDiemOverrideSnapshot(),
             today: makeDate(2027, 2, 1),
             calendar: calendar
@@ -30,7 +30,7 @@ final class TaxYearSummaryTests: XCTestCase {
             records: FinanceRecords(),
             loads: [load],
             year: 2027,
-            profile: TaxProfile(),
+            profile: TaxSettings(),
             overrides: PerDiemOverrideSnapshot(),
             today: makeDate(2027, 2, 1),
             calendar: calendar
@@ -43,16 +43,16 @@ final class TaxYearSummaryTests: XCTestCase {
             FinancePaycheck(id: "p1", weekEndDate: try day("2026-03-07"), netCents: 150_000, grossCents: 250_000),
             FinancePaycheck(id: "p2", weekEndDate: try day("2026-03-14"), netCents: 140_000, grossCents: nil),
         ])
-        func compute(_ profile: TaxProfile) -> TaxYearSummary {
+        func compute(_ profile: TaxSettings) -> TaxYearSummary {
             TaxYearSummary.compute(
                 records: records, loads: [], year: 2026, profile: profile,
                 overrides: PerDiemOverrideSnapshot(), today: makeDate(2026, 6, 1), calendar: calendar
             )
         }
-        let undecided = compute(TaxProfile())
+        let undecided = compute(TaxSettings())
         XCTAssertTrue(undecided.allowNetFallback)
         XCTAssertEqual(undecided.income.incomeCents, 390_000)
-        let strict = compute(TaxProfile(allowNetFallback: false))
+        let strict = compute(TaxSettings(allowNetFallback: false))
         XCTAssertEqual(strict.income.incomeCents, 250_000)
         XCTAssertEqual(strict.income.missingGrossCount, 1)
     }
@@ -62,14 +62,14 @@ final class TaxYearSummaryTests: XCTestCase {
             FinanceLoad(id: "l1", tripId: "l1", loadDate: try day("2026-02-01"), rateCents: 500_000, loadedMiles: 900),
         ])
         let inferred = TaxYearSummary.compute(
-            records: records, loads: [], year: 2026, profile: TaxProfile(),
+            records: records, loads: [], year: 2026, profile: TaxSettings(),
             overrides: PerDiemOverrideSnapshot(), today: makeDate(2026, 6, 1), calendar: calendar
         )
         XCTAssertEqual(inferred.driverType, .ownerOperatorAuthority)
         XCTAssertTrue(inferred.driverTypeInferred)
         XCTAssertEqual(inferred.income.incomeCents, 500_000)
         let w2 = TaxYearSummary.compute(
-            records: records, loads: [], year: 2026, profile: TaxProfile(driverType: .companyW2),
+            records: records, loads: [], year: 2026, profile: TaxSettings(driverType: .companyW2),
             overrides: PerDiemOverrideSnapshot(), today: makeDate(2026, 6, 1), calendar: calendar
         )
         XCTAssertTrue(w2.summaryOnly)
