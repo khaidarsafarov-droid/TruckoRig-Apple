@@ -70,10 +70,14 @@ public enum ServiceReceiptParser {
         "Interstate Batteries", "Truck Service",
     ]
 
+    private static let amountTail = #"\s*[:\s]*\$?\s*([\d\s,]+\.?\d*)"#
+    private static let notACount = #"(?!\s*(?:miles|hours|items|weight|wt))"#
     private static let labeledTotals: [(Int, Rx)] = [
-        (100, Rx(#"(?:Grand\s*Total|Amount\s*Due|Balance\s*Due|Total\s*Due|Total\s*Amount|Amount\s*Paid|Итого\s*к\s*оплате|Всего\s*к\s*оплате)\s*[:\s]*\$?\s*([\d\s,]+\.?\d*)"#)),
-        (80, Rx(#"(?:^|\n)\s*(?:TOTAL|ИТОГО|ВСЕГО|СУММА)\s*[:\s]*\$?\s*([\d\s,]+\.?\d*)"#)),
-        (60, Rx(#"(?:Total|Итого|Всего|Сумма)\s*[:\s]*\$?\s*([\d\s,]+\.?\d*)"#)),
+        (110, Rx(#"(?:Grand\s*Total|Amount\s*Due|Balance\s*Due|Total\s*Due|Total\s*Amount|"# +
+            #"Итого\s*к\s*оплате|Всего\s*к\s*оплате)"# + amountTail)),
+        (90, Rx(#"(?:Amount\s*Paid|Amt\s*Paid)"# + amountTail)),
+        (80, Rx(#"(?:^|\n)\s*(?:TOTAL|ИТОГО|ВСЕГО|СУММА)"# + notACount + amountTail)),
+        (60, Rx(#"(?:Total|Итого|Всего|Сумма)"# + notACount + amountTail)),
     ]
 
     private static let bareDollar = Rx(#"\$\s*([\d,]+\.\d{2})\b"#)
@@ -270,36 +274,8 @@ enum ReceiptDates {
         guard let raw else { return nil }
         let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         if trimmed.isEmpty { return "" }
-        if let iso = Rx(#"(\d{4})-(\d{2})-(\d{2})"#).firstMatch(in: trimmed)?.group(0) { return iso }
-        if let eu = Rx(#"(\d{2})\.(\d{2})\.(\d{4})"#).firstMatch(in: trimmed),
-           let day = eu.group(1), let month = eu.group(2), let year = eu.group(3) {
-            return "\(year)-\(month)-\(day)"
-        }
-        if let dashed = Rx(#"(\d{1,2})[./-](\d{1,2})[./-](\d{2,4})"#).firstMatch(in: trimmed),
-           let aRaw = dashed.group(1), let bRaw = dashed.group(2), let yearRaw = dashed.group(3),
-           let a = Int(aRaw), let b = Int(bRaw) {
-            let year: Int
-            if yearRaw.count == 4 { year = Int(yearRaw) ?? 2000 }
-            else if yearRaw.count == 2 { year = 2000 + (Int(yearRaw) ?? 0) }
-            else { year = 2000 }
-            let month: Int
-            let day: Int
-            if a > 12 && (1...12).contains(b) {
-                month = b
-                day = a
-            } else if b > 12 && (1...12).contains(a) {
-                month = a
-                day = b
-            } else {
-                month = a
-                day = b
-            }
-            if (1...12).contains(month), (1...31).contains(day) {
-                return String(format: "%04d-%02d-%02d", year, month, day)
-            }
-        }
-        if let text = normalizeTextMonth(trimmed), !text.isEmpty { return text }
-        return ""
+        let year = Calendar(identifier: .gregorian).component(.year, from: Date())
+        return ReceiptDateParser.normalize(trimmed, defaultYear: year)
     }
 
     static func normalizeTextMonth(_ raw: String?) -> String? {
