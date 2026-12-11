@@ -174,6 +174,31 @@ final class Stage6ParityTests: XCTestCase {
         XCTAssertFalse(PaycheckTextParser.looksLikePaycheck("Total Loaded Miles 800"))
     }
 
+    func testPayStatementUsesNetPayWhenThereIsNoGrandTotal() {
+        let text = """
+        Pay Statement
+        Pay Period: 07/14/2026 - 07/20/2026
+        Gross Pay: $3,400.00
+        Deductions: $649.75
+        Net Pay: $2,750.25
+        """
+        let parsed = PaycheckTextParser.parse(text, defaultYear: 2026)
+        XCTAssertEqual(parsed?.netAmount ?? 0, 2750.25, accuracy: 0.01)
+        XCTAssertEqual(parsed?.grossAmount ?? 0, 3400, accuracy: 0.01)
+        XCTAssertTrue(PaycheckTextParser.looksLikePaycheck(text))
+    }
+
+    func testGrandTotalWinsOverNetPayOnAStatement() {
+        let text = """
+        Pay Statement
+        Gross Pay: $3,400.00
+        Net Pay: $2,750.25
+        Grand Total $2,600.00
+        """
+        let parsed = PaycheckTextParser.parse(text, defaultYear: 2026)
+        XCTAssertEqual(parsed?.netAmount ?? 0, 2600, accuracy: 0.01)
+    }
+
     func testPaycheckFileNameSuppliesTheWeek() {
         let parsed = PaycheckTextParser.parse("Net Pay $900.00", fileName: "week-3.02-3.08.pdf", defaultYear: 2026)
         XCTAssertEqual(parsed?.netAmount ?? 0, 900, accuracy: 0.001)

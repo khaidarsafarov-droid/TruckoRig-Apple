@@ -75,9 +75,12 @@ public enum PaycheckTextParser {
         let computed = statement ? computedTakeHome(hay) : nil
         let netAmount: Double?
         if statement, let takeHome {
+            // Grand Total / settlement total wins when both it and Net Pay are printed.
             netAmount = takeHome
         } else if !statement, let first = netPays.first {
             netAmount = first
+        } else if statement, let last = netPays.last {
+            netAmount = last
         } else if let takeHome {
             netAmount = takeHome
         } else if statement {
