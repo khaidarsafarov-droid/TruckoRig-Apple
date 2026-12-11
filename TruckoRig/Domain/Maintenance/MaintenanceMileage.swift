@@ -140,7 +140,12 @@ public enum MaintenanceMileage {
             totalDriven += miles
             loadCount += 1
         }
-        return snapshot(baseOdometer: baseOdometer, targetInterval: targetInterval, miles: totalDriven, loadCount: loadCount)
+        return snapshot(
+            baseOdometer: baseOdometer,
+            targetInterval: targetInterval,
+            miles: totalDriven,
+            loadCount: loadCount
+        )
     }
 
     public static func snapshot(

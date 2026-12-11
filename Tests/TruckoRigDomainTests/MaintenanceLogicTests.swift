@@ -73,11 +73,20 @@ final class MaintenanceLogicTests: XCTestCase {
         )
     }
 
-    private func delLoad(_ tripId: String, _ miles: Double, _ date: String, _ lastDel: Date) -> MaintenanceMileage.LoadInput {
+    private func delLoad(
+        _ tripId: String,
+        _ miles: Double,
+        _ date: String,
+        _ lastDel: Date
+    ) -> MaintenanceMileage.LoadInput {
         MaintenanceMileage.LoadInput(tripId: tripId, id: tripId, miles: miles, date: date, lastDeliveryAt: lastDel)
     }
 
-    private func progress(_ task: MaintenanceTask, _ loads: [MaintenanceMileage.LoadInput], now: Date) -> MaintenanceProgress {
+    private func progress(
+        _ task: MaintenanceTask,
+        _ loads: [MaintenanceMileage.LoadInput],
+        now: Date
+    ) -> MaintenanceProgress {
         MaintenanceMileage.progress(task: task, loads: loads, today: now, week: week)
     }
 
