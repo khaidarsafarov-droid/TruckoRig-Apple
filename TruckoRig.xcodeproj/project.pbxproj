@@ -254,7 +254,10 @@
 		CA5961FFC39B43FC1EE890DC /* TrialReminderPolicy.swift */ = {isa = PBXBuildFile; fileRef = 2A9F8837588A03E3CD3F76A9 /* TrialReminderPolicy.swift */; };
 		9A186BE72C200226986F26A9 /* ReceiptKindClassifier.swift */ = {isa = PBXBuildFile; fileRef = 36A6A01FAC6EB6FFDDC4977B /* ReceiptKindClassifier.swift */; };
 		E6A37D0FCA3DB1A901A4698F /* ReceiptParsingEngine.swift */ = {isa = PBXBuildFile; fileRef = 15F870CFFD6159679F2D5581 /* ReceiptParsingEngine.swift */; };
+		4C113DC6625472E97A95EBD7 /* ScanDuplicateGuard.swift */ = {isa = PBXBuildFile; fileRef = 12FF2EFAAB6C59064EC158B6 /* ScanDuplicateGuard.swift */; };
 		E2139AC5F95E4C26EECFAB63 /* ScanReview.swift */ = {isa = PBXBuildFile; fileRef = A5667BCB93A62978C524134D /* ScanReview.swift */; };
+		2A4A2C75ADF0064667BCC0CC /* ServiceReceiptEngine.swift */ = {isa = PBXBuildFile; fileRef = DCDB260559578132CC11DD17 /* ServiceReceiptEngine.swift */; };
+		0C96BE66B3A0F31CED96FB67 /* ServiceReceiptTextParser.swift */ = {isa = PBXBuildFile; fileRef = 48C55084AFB8040F6B9420EE /* ServiceReceiptTextParser.swift */; };
 		178C97B43782483CF548C962 /* PeriodReport.swift */ = {isa = PBXBuildFile; fileRef = C73D31A58C7FCA611A5344A3 /* PeriodReport.swift */; };
 		5B98BF4D0F70F9C7D5C7917E /* PeriodReportCopy.swift */ = {isa = PBXBuildFile; fileRef = 9EB1129D1682843697FA15AC /* PeriodReportCopy.swift */; };
 		62B63782F75609D80A9BA2F4 /* PeriodReportModels.swift */ = {isa = PBXBuildFile; fileRef = 6F3F8D84BEAB20C4362705CC /* PeriodReportModels.swift */; };
@@ -565,7 +568,10 @@
 		8354DDAE51D81084CD85BDF6 /* TrialReminderPolicy.swift */ = {isa = PBXBuildFile; fileRef = 2A9F8837588A03E3CD3F76A9 /* TrialReminderPolicy.swift */; };
 		3CB376D9D779CBFF72C3DA28 /* ReceiptKindClassifier.swift */ = {isa = PBXBuildFile; fileRef = 36A6A01FAC6EB6FFDDC4977B /* ReceiptKindClassifier.swift */; };
 		1DBBC3C5DE863CA9BBF02B6D /* ReceiptParsingEngine.swift */ = {isa = PBXBuildFile; fileRef = 15F870CFFD6159679F2D5581 /* ReceiptParsingEngine.swift */; };
+		23E5E08293911870A2026E62 /* ScanDuplicateGuard.swift */ = {isa = PBXBuildFile; fileRef = 12FF2EFAAB6C59064EC158B6 /* ScanDuplicateGuard.swift */; };
 		A4CE54064AE98017E081A3CB /* ScanReview.swift */ = {isa = PBXBuildFile; fileRef = A5667BCB93A62978C524134D /* ScanReview.swift */; };
+		30FF2A35BEC24825F19B8291 /* ServiceReceiptEngine.swift */ = {isa = PBXBuildFile; fileRef = DCDB260559578132CC11DD17 /* ServiceReceiptEngine.swift */; };
+		72C95A5E5FECB816C43E9343 /* ServiceReceiptTextParser.swift */ = {isa = PBXBuildFile; fileRef = 48C55084AFB8040F6B9420EE /* ServiceReceiptTextParser.swift */; };
 		A4D6D5DA972EDCAFC4210333 /* PeriodReport.swift */ = {isa = PBXBuildFile; fileRef = C73D31A58C7FCA611A5344A3 /* PeriodReport.swift */; };
 		E16F4E3A3CB77A6A7E953900 /* PeriodReportCopy.swift */ = {isa = PBXBuildFile; fileRef = 9EB1129D1682843697FA15AC /* PeriodReportCopy.swift */; };
 		F194395D6B5C41E2992B23C4 /* PeriodReportModels.swift */ = {isa = PBXBuildFile; fileRef = 6F3F8D84BEAB20C4362705CC /* PeriodReportModels.swift */; };
@@ -944,7 +950,10 @@
 		2A9F8837588A03E3CD3F76A9 /* TrialReminderPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TrialReminderPolicy.swift"; sourceTree = "<group>"; };
 		36A6A01FAC6EB6FFDDC4977B /* ReceiptKindClassifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ReceiptKindClassifier.swift"; sourceTree = "<group>"; };
 		15F870CFFD6159679F2D5581 /* ReceiptParsingEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ReceiptParsingEngine.swift"; sourceTree = "<group>"; };
+		12FF2EFAAB6C59064EC158B6 /* ScanDuplicateGuard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ScanDuplicateGuard.swift"; sourceTree = "<group>"; };
 		A5667BCB93A62978C524134D /* ScanReview.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ScanReview.swift"; sourceTree = "<group>"; };
+		DCDB260559578132CC11DD17 /* ServiceReceiptEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ServiceReceiptEngine.swift"; sourceTree = "<group>"; };
+		48C55084AFB8040F6B9420EE /* ServiceReceiptTextParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ServiceReceiptTextParser.swift"; sourceTree = "<group>"; };
 		C73D31A58C7FCA611A5344A3 /* PeriodReport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PeriodReport.swift"; sourceTree = "<group>"; };
 		9EB1129D1682843697FA15AC /* PeriodReportCopy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PeriodReportCopy.swift"; sourceTree = "<group>"; };
 		6F3F8D84BEAB20C4362705CC /* PeriodReportModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PeriodReportModels.swift"; sourceTree = "<group>"; };
@@ -1795,7 +1804,10 @@
 			children = (
 				36A6A01FAC6EB6FFDDC4977B /* ReceiptKindClassifier.swift */,
 				15F870CFFD6159679F2D5581 /* ReceiptParsingEngine.swift */,
+				12FF2EFAAB6C59064EC158B6 /* ScanDuplicateGuard.swift */,
 				A5667BCB93A62978C524134D /* ScanReview.swift */,
+				DCDB260559578132CC11DD17 /* ServiceReceiptEngine.swift */,
+				48C55084AFB8040F6B9420EE /* ServiceReceiptTextParser.swift */,
 			);
 			path = "Receipts";
 			sourceTree = "<group>";
@@ -2781,7 +2793,10 @@
 				CA5961FFC39B43FC1EE890DC /* TrialReminderPolicy.swift */,
 				9A186BE72C200226986F26A9 /* ReceiptKindClassifier.swift */,
 				E6A37D0FCA3DB1A901A4698F /* ReceiptParsingEngine.swift */,
+				4C113DC6625472E97A95EBD7 /* ScanDuplicateGuard.swift */,
 				E2139AC5F95E4C26EECFAB63 /* ScanReview.swift */,
+				2A4A2C75ADF0064667BCC0CC /* ServiceReceiptEngine.swift */,
+				0C96BE66B3A0F31CED96FB67 /* ServiceReceiptTextParser.swift */,
 				178C97B43782483CF548C962 /* PeriodReport.swift */,
 				5B98BF4D0F70F9C7D5C7917E /* PeriodReportCopy.swift */,
 				62B63782F75609D80A9BA2F4 /* PeriodReportModels.swift */,
@@ -3081,7 +3096,10 @@
 				8354DDAE51D81084CD85BDF6 /* TrialReminderPolicy.swift */,
 				3CB376D9D779CBFF72C3DA28 /* ReceiptKindClassifier.swift */,
 				1DBBC3C5DE863CA9BBF02B6D /* ReceiptParsingEngine.swift */,
+				23E5E08293911870A2026E62 /* ScanDuplicateGuard.swift */,
 				A4CE54064AE98017E081A3CB /* ScanReview.swift */,
+				30FF2A35BEC24825F19B8291 /* ServiceReceiptEngine.swift */,
+				72C95A5E5FECB816C43E9343 /* ServiceReceiptTextParser.swift */,
 				A4D6D5DA972EDCAFC4210333 /* PeriodReport.swift */,
 				E16F4E3A3CB77A6A7E953900 /* PeriodReportCopy.swift */,
 				F194395D6B5C41E2992B23C4 /* PeriodReportModels.swift */,
