@@ -38382,6 +38382,35 @@
           }
         }
       }
+    },
+    "scanner.duplicateWarning %@ %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Possible duplicate: %@ on %@ is already saved. Check before you save it again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Posible duplicado: %@ del %@ ya está guardado. Revísalo antes de guardarlo otra vez."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Doublon possible : %@ du %@ est déjà enregistré. Vérifiez avant de l'enregistrer à nouveau."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Возможен дубликат: запись на %@ от %@ уже сохранена. Проверьте, прежде чем сохранять ещё раз."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

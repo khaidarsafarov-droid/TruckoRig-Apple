@@ -1,0 +1,177 @@
+{
+  "comment": "Shared with iOS Tests/TruckoRigDomainTests/Resources/service_vectors.json. Keep both files identical. Amounts are cents. Every date carries a year so the vectors never depend on the current year.",
+  "vectors": [
+    {
+      "id": "speedco_oil",
+      "kind": "maintenance",
+      "text": "SPEEDCO #45\nCARLISLE, PA\nINVOICE DATE: 12/04/2026\nOIL CHANGE DD15 15W-40      $389.00\nFILTER KIT                  $112.50\nSUBTOTAL                    $501.50\nSALES TAX                    $30.09\nGRAND TOTAL                 $531.59\nTHANK YOU",
+      "expect": {
+        "date": "2026-12-04",
+        "totalCents": "53159",
+        "vendor": "SPEEDCO #45"
+      }
+    },
+    {
+      "id": "loves_tire",
+      "kind": "maintenance",
+      "text": "LOVE'S TRUCK CARE\nOKLAHOMA CITY OK\nDate: 2026-11-28\nSteer tire 295/75R22.5   2 @ 450.00   900.00\nMount and balance                     80.00\nTax                                   54.10\nAmount Due: $1,034.10",
+      "expect": {
+        "date": "2026-11-28",
+        "totalCents": "103410",
+        "vendor": "LOVE'S TRUCK CARE"
+      }
+    },
+    {
+      "id": "ta_repair_amount_paid",
+      "kind": "maintenance",
+      "text": "TA Truck Service\nIndianapolis, IN\nService Date 11/30/2026\nBrake chamber replace 145.00\nLabor 2.0 hrs 260.00\nAmount Paid $405.00",
+      "expect": {
+        "date": "2026-11-30",
+        "totalCents": "40500",
+        "vendor": "TA Truck Service"
+      }
+    },
+    {
+      "id": "bare_dollar_fallback",
+      "kind": "maintenance",
+      "text": "FLEETPRIDE\nAllentown PA 18106\n12/02/2026\nAir dryer cartridge   $64.99\nGladhand seals        $8.50\n$73.49",
+      "expect": {
+        "date": "2026-12-02",
+        "totalCents": "7349",
+        "vendor": "FLEETPRIDE"
+      }
+    },
+    {
+      "id": "shop_russian",
+      "kind": "maintenance",
+      "text": "Автосервис Трак\nДата: 05.12.2026\nЗамена масла 350.00\nФильтр 80.00\nИТОГО К ОПЛАТЕ: 430.00",
+      "expect": {
+        "date": "2026-12-05",
+        "totalCents": "43000",
+        "vendor": "Автосервис Трак"
+      }
+    },
+    {
+      "id": "total_digit_o",
+      "kind": "maintenance",
+      "text": "TRUCKPRO\nDate: 12/06/2026\nBattery group 31     21O.0O\nCore charge          2O.00\nTOTAL $23O.0O",
+      "expect": {
+        "date": "2026-12-06",
+        "totalCents": "23000",
+        "vendor": "TRUCKPRO"
+      }
+    },
+    {
+      "id": "text_month_date",
+      "kind": "maintenance",
+      "text": "Jiffy Lube\nDec 3, 2026\nFull service 89.99\nTotal 89.99",
+      "expect": {
+        "date": "2026-12-03",
+        "totalCents": "8999",
+        "vendor": "Jiffy Lube"
+      }
+    },
+    {
+      "id": "lumper_capstone",
+      "kind": "expense",
+      "text": "CAPSTONE LOGISTICS\nUnloading Service Receipt\nDate: 12/07/2026\nPO 4500123\nLumper fee $275.00\nTotal $275.00",
+      "expect": {
+        "category": "lumper",
+        "date": "2026-12-07",
+        "reimbursable": "true",
+        "totalCents": "27500",
+        "vendor": "CAPSTONE LOGISTICS"
+      }
+    },
+    {
+      "id": "tolls_ezpass",
+      "kind": "expense",
+      "text": "E-ZPass Pennsylvania Turnpike\nTransaction Date 12/01/2026\nClass 5 toll\nAmount $48.90",
+      "expect": {
+        "category": "tolls",
+        "date": "2026-12-01",
+        "totalCents": "4890",
+        "vendor": "E-ZPass Pennsylvania Turnpike"
+      }
+    },
+    {
+      "id": "scales_cat",
+      "kind": "expense",
+      "text": "CAT SCALE CO\nPILOT #384\nDate: 12/08/2026\nWeigh ticket 1st weigh\nTotal $14.50",
+      "expect": {
+        "category": "scales",
+        "date": "2026-12-08",
+        "totalCents": "1450",
+        "vendor": "PILOT #384"
+      }
+    },
+    {
+      "id": "wash_blue_beacon",
+      "kind": "expense",
+      "text": "BLUE BEACON TRUCK WASH\nEllensburg WA\n11/29/2026\nTractor + trailer wash\nTOTAL $65.00",
+      "expect": {
+        "category": "wash",
+        "date": "2026-11-29",
+        "totalCents": "6500",
+        "vendor": "BLUE BEACON TRUCK WASH"
+      }
+    },
+    {
+      "id": "showers_loves",
+      "kind": "expense",
+      "text": "LOVE'S #512\nShower credit redeemed\nDate 12/09/2026\nTotal $0.00",
+      "expect": {
+        "category": "showers",
+        "date": "2026-12-09",
+        "vendor": "LOVE'S #512"
+      }
+    },
+    {
+      "id": "parking_reserve",
+      "kind": "expense",
+      "text": "Pilot Flying J\nPrime Parking Reserve-It\nDate: 12/05/2026\nAmount Due $18.00",
+      "expect": {
+        "category": "parking",
+        "date": "2026-12-05",
+        "totalCents": "1800",
+        "vendor": "Pilot Flying J"
+      }
+    },
+    {
+      "id": "expense_unknown_category",
+      "kind": "expense",
+      "text": "WALMART SUPERCENTER\n12/10/2026\nRATCHET STRAPS 2PK  24.97\nBUNGEE CORDS        6.48\nSUBTOTAL 31.45\nTAX 1.89\nTOTAL 33.34",
+      "expect": {
+        "date": "2026-12-10",
+        "totalCents": "3334",
+        "vendor": "WALMART SUPERCENTER"
+      }
+    },
+    {
+      "id": "expense_russian_lumper",
+      "kind": "expense",
+      "text": "Склад Восток\nДата: 03.12.2026\nРазгрузка паллет\nИТОГО 150.00",
+      "expect": {
+        "category": "lumper",
+        "date": "2026-12-03",
+        "reimbursable": "true",
+        "totalCents": "15000",
+        "vendor": "Склад Восток"
+      }
+    },
+    {
+      "id": "blank",
+      "kind": "expense",
+      "text": "   \n  ",
+      "expect": {}
+    },
+    {
+      "id": "no_amount",
+      "kind": "maintenance",
+      "text": "Peterbilt of Allentown\nPreventive maintenance reminder\nNext service due at 150,000 miles",
+      "expect": {
+        "vendor": "Peterbilt of Allentown"
+      }
+    }
+  ]
+}

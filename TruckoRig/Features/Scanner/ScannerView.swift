@@ -52,7 +52,8 @@ struct ScannerView: View {
                     onLibrary: { showLibrary = true },
                     onClose: { closeResults() },
                     onCreateEntry: attached ? nil : { kind in Task { await createEntry(kind) } },
-                    onRetake: { retakeLast() }
+                    onRetake: { retakeLast() },
+                    savedAmounts: savedAmounts
                 )
             } else if VNDocumentCameraViewController.isSupported {
                 EmptyStateView(
@@ -158,6 +159,27 @@ struct ScannerView: View {
             shareURL = pending?.fileURL
             if shareURL != nil { isSharing = true }
         }
+    }
+
+    /// Diesel totals and paycheck nets already in the journal, for the duplicate warning (Android `savedAmounts`).
+    private var savedAmounts: [ReceiptKind: [SavedAmount]] {
+        let catalog = appState.catalog
+        return [
+            .diesel: catalog.diesel.map {
+                SavedAmount(
+                    id: $0.id.uuidString,
+                    date: $0.fillDateISO,
+                    totalCents: Int64(($0.totalCost * 100).rounded())
+                )
+            },
+            .paycheck: catalog.paychecks.map {
+                SavedAmount(
+                    id: $0.id.uuidString,
+                    date: FinanceDate.of(date: $0.date).iso,
+                    totalCents: Int64(($0.amount * 100).rounded())
+                )
+            },
+        ]
     }
 
     /// Drops the last unsaved scan (and the merged PDF built from it) and reopens the scanner. Android `retakeLast`.
@@ -364,6 +386,8 @@ struct ScanResultView: View {
     var onCreateEntry: ((ScanEntryKind) -> Void)? = nil
     /// "No text found": drop this scan and open the scanner again.
     var onRetake: (() -> Void)? = nil
+    /// Saved diesel totals and paycheck nets for the duplicate warning.
+    var savedAmounts: [ReceiptKind: [SavedAmount]] = [:]
 
     @State private var showText = false
 
@@ -432,6 +456,14 @@ struct ScanResultView: View {
 
                 if let review {
                     ScanReviewCard(review: review)
+                    if !pending.savedToDatabase,
+                       let match = ScanDuplicateGuard.find(
+                           date: review.businessDate,
+                           totalCents: review.amountCents,
+                           saved: savedAmounts[review.kind] ?? []
+                       ) {
+                        ScanDuplicateBanner(match: match)
+                    }
                 }
 
                 SoftCard {

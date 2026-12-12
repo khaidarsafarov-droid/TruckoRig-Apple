@@ -29,6 +29,14 @@ public struct ScanReview: Equatable, Sendable {
     /// The date came only from the pickup line, so the driver should confirm the delivery date.
     public var needsDeliveryConfirm: Bool { fields.contains { $0.key == "pickupOnly" && $0.value == "true" } }
 
+    /// The business day the entry would be saved under (fill date, delivery date or week ending).
+    public var businessDate: String? { fields.first { $0.key == "date" || $0.key == "weekEndDate" }?.value }
+
+    /// The amount the duplicate guard compares: diesel total or paycheck net, in cents.
+    public var amountCents: Int64? {
+        fields.first { $0.key == "totalCents" || $0.key == "netCents" }?.value.flatMap { Int64($0) }
+    }
+
     private static let layout: [ReceiptKind: [(String, Bool)]] = [
         .diesel: [("date", true), ("totalCents", true), ("gallonsMilli", false), ("ppgMilli", false)],
         .load: [("date", true)],

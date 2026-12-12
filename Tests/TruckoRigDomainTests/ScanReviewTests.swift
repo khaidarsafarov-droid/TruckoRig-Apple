@@ -70,4 +70,13 @@ final class ScanReviewTests: XCTestCase {
         XCTAssertEqual(ScanDocumentFinder.infer(loadId: nil, fileName: "a.pdf", ocrText: "BOL #4471 signed"), .load)
         XCTAssertEqual(ScanDocumentFinder.infer(loadId: nil, fileName: "a.pdf", ocrText: "Товарная накладная"), .load)
     }
+
+    func testDuplicateKeysComeFromTheBusinessDateAndAmount() {
+        let text = "PILOT\nDATE: 12/09/2026\nDIESEL 112.345 GAL @ $3.899/GAL\nFUEL TOTAL $438.02"
+        let diesel = ScanReview.of(ReceiptParsingEngine.read(text, kind: .diesel))
+        XCTAssertEqual(diesel.businessDate, "2026-12-09")
+        XCTAssertEqual(diesel.amountCents, 43_802)
+        let load = ScanReview.of(ReceiptParsingEngine.read("Pickup: 12/10/2026 Dallas, TX", kind: .load))
+        XCTAssertNil(load.amountCents)
+    }
 }
