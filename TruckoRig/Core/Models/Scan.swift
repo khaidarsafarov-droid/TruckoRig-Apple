@@ -18,6 +18,9 @@ final class Scan: Identifiable {
     var category: String
     /// Persisted foreign key. `load` is filled in when the catalog is assembled.
     var loadId: UUID?
+    /// Record this scan belongs to: `ScanLinkType` key (`expense`, `maintenance`, …) and that record's id.
+    var linkedEntityType: String?
+    var linkedEntityId: String?
 
     var load: Load? {
         didSet { loadId = load?.id }
@@ -32,7 +35,9 @@ final class Scan: Identifiable {
         timestamp: Date = Date(),
         fileSizeBytes: Int64 = 0,
         pageCount: Int = 1,
-        category: String = ScanDocumentCategory.other.rawValue
+        category: String = ScanDocumentCategory.other.rawValue,
+        linkedEntityType: String? = nil,
+        linkedEntityId: String? = nil
     ) {
         self.id = id
         self.fileName = fileName
@@ -43,7 +48,11 @@ final class Scan: Identifiable {
         self.fileSizeBytes = fileSizeBytes
         self.pageCount = pageCount
         self.category = category
+        self.linkedEntityType = linkedEntityType
+        self.linkedEntityId = linkedEntityId
     }
+
+    var link: ScanLinkType? { ScanLinkType.fromKey(linkedEntityType) }
 
     var documentCategory: ScanDocumentCategory {
         get { ScanDocumentCategory.fromStored(category) }

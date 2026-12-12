@@ -6,6 +6,8 @@ public enum ScanDocumentCategory: String, Equatable, Sendable, CaseIterable {
     case paycheck = "PAYCHECK"
     case diesel = "DIESEL"
     case truck = "TRUCK"
+    case maintenance = "MAINTENANCE"
+    case expense = "EXPENSE"
     case other = "OTHER"
 
     public static func fromStored(_ value: String?) -> ScanDocumentCategory {
@@ -64,7 +66,9 @@ public enum ScanDocumentFinder {
         return hay.joined(separator: "\n").lowercased().contains(needle)
     }
 
-    private static let preferOrder: [ScanDocumentCategory] = [.load, .paycheck, .diesel, .truck]
+    private static let preferOrder: [ScanDocumentCategory] = [
+        .load, .paycheck, .diesel, .truck, .maintenance, .expense,
+    ]
 
     private static let keywords: [ScanDocumentCategory: [String]] = [
         .load: [
@@ -80,6 +84,14 @@ public enum ScanDocumentFinder {
             "insurance", "registration", "inspection", "ifta", "irp", "cdl", "title",
             "страхов", "регистрац", "техосмотр", "допуск", "медкниж",
         ],
+        .maintenance: [
+            "repair order", "work order", "oil change", "labor", "parts", "tire", "tires", "alignment",
+            "ремонт", "запчаст", "шиномонтаж", "замена масла",
+        ],
+        .expense: [
+            "lumper", "toll", "tolls", "scale ticket", "cat scale", "parking", "truck wash", "shower",
+            "грузчик", "стоянк", "парковк", "мойк",
+        ],
     ]
 
     private static let searchAliases: [ScanDocumentCategory: [String]] = [
@@ -87,6 +99,8 @@ public enum ScanDocumentFinder {
         .paycheck: ["зарплата", "paycheck", "settlement"],
         .diesel: ["дизель", "diesel", "fuel"],
         .truck: ["машина", "truck", "insurance", "cdl"],
+        .maintenance: ["ремонт", "maintenance", "repair"],
+        .expense: ["расход", "expense", "lumper", "toll"],
         .other: ["другое", "other"],
     ]
 }

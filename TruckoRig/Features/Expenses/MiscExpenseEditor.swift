@@ -7,6 +7,8 @@ struct MiscExpenseEditor: View {
     let expense: MiscExpense?
     /// Called with the expense after the driver confirms Delete; the list runs the Undo window.
     var onDelete: ((MiscExpense) -> Void)?
+    /// Called with a newly added expense (scan -> expense links the scan to it).
+    var onAdded: ((MiscExpense) -> Void)?
 
     @Environment(AppState.self) private var appState
     @Environment(\.dismiss) private var dismiss
@@ -36,6 +38,18 @@ struct MiscExpenseEditor: View {
         _loadId = State(initialValue: expense?.loadId)
         _receiptName = State(initialValue: expense?.receiptFileName)
         _pendingImage = State(initialValue: photo)
+    }
+
+    /// Scan -> expense: amount, date, category and vendor read from the receipt; a lumper receipt
+    /// starts as "Pending reimbursement". Every field stays editable.
+    init(seed: ExpenseScanSeed, photo: UIImage?, onAdded: ((MiscExpense) -> Void)?) {
+        self.init(expense: nil, photo: photo)
+        self.onAdded = onAdded
+        _amountText = State(initialValue: seed.totalCents.map { MoneyCents(cents: $0).formatPlain() } ?? "")
+        _category = State(initialValue: ExpenseCategory(raw: seed.categoryKey))
+        _descriptionText = State(initialValue: seed.vendor ?? "")
+        _date = State(initialValue: seed.date.flatMap { FinanceDate(iso: $0)?.noon() } ?? Date())
+        _status = State(initialValue: seed.reimbursable ? .pending : .none)
     }
 
     private var media: MediaStore { MediaStore(scope: appState.persistence.scope) }
@@ -279,7 +293,8 @@ struct MiscExpenseEditor: View {
                     store.deleteReceipt(named: previous)
                 }
             } else {
-                _ = try repository.addExpense(draft)
+                let added = try repository.addExpense(draft)
+                onAdded?(added)
             }
             dismiss()
         } catch {
