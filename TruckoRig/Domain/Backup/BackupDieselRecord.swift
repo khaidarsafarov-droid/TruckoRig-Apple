@@ -18,6 +18,12 @@ public struct BackupDiesel: Equatable, Sendable {
     public var addedAt: Int64
     /// Local `yyyy-MM-dd` of the fill. Missing = local date of `addedAt`.
     public var fillDate: String?
+    /// Camera/Scan (Android `Diesel`, Room 51). Saved receipt image or PDF, bare file name.
+    public var receiptFileName: String?
+    /// Total printed on the receipt, in cents. Kept apart from the entered total so a mismatch can be shown.
+    public var printedTotalCents: Int64?
+    /// Price per gallon printed on the receipt, in thousandths of a dollar (Android "mills").
+    public var printedPricePerGallonMills: Int64?
 
     public init(
         id: Int = 0,
@@ -34,7 +40,10 @@ public struct BackupDiesel: Equatable, Sendable {
         rawExtractedText: String = "",
         sourceFileName: String? = nil,
         addedAt: Int64 = 0,
-        fillDate: String? = nil
+        fillDate: String? = nil,
+        receiptFileName: String? = nil,
+        printedTotalCents: Int64? = nil,
+        printedPricePerGallonMills: Int64? = nil
     ) {
         self.id = id
         self.weekNumber = weekNumber
@@ -51,5 +60,8 @@ public struct BackupDiesel: Equatable, Sendable {
         self.sourceFileName = sourceFileName
         self.addedAt = addedAt
         self.fillDate = fillDate
+        self.receiptFileName = receiptFileName
+        self.printedTotalCents = printedTotalCents
+        self.printedPricePerGallonMills = printedPricePerGallonMills
     }
 }
