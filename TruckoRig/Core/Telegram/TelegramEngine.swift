@@ -749,10 +749,21 @@ final class TelegramEngine {
         }
         let salt = draft.kind == "def" ? "def" : nil
         let fingerprint = TelegramFingerprint.diesel(draft.text, salt: salt)
-        let duplicate = ((try? database.fetchGraph().diesel) ?? []).contains {
+        let fills = (try? database.fetchGraph().diesel) ?? []
+        let sameText = fills.contains {
             TelegramFingerprint.diesel($0.rawText ?? "", salt: $0.sourceFileName == "def" ? "def" : nil) == fingerprint
         }
-        if duplicate { return TelegramCopy.text("sync_duplicate_diesel", language) }
+        // Camera scan first, then the same receipt sent to the bot: same total on the same or next day.
+        // Same rule as the scanner warning and Android `TelegramJournalIngest.isDuplicateFill`.
+        let saved = fills.map {
+            SavedAmount(id: $0.id.uuidString, date: $0.fillDateISO, totalCents: Int64(($0.totalCost * 100).rounded()))
+        }
+        let sameTotal = ScanDuplicateGuard.find(
+            date: FinanceDate.of(date: date).iso,
+            totalCents: Int64((amount * 100).rounded()),
+            saved: saved
+        ) != nil
+        if sameText || sameTotal { return TelegramCopy.text("sync_duplicate_diesel", language) }
         let gallons = draft.gallons ?? 0
         let price = draft.pricePerGallon ?? (gallons > 0 ? amount / gallons : 0)
         do {

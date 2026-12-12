@@ -397,6 +397,22 @@ struct DieselEditorView: View {
         )
     }
 
+    /// A saved fill with the same total on the same or the next day: the receipt was probably sent twice
+    /// (camera scan, then shared from Telegram or another app). Android `AddDieselViewModel.duplicateOf`.
+    private var duplicate: SavedAmount? {
+        guard let total = totalCost > 0 ? totalCost : paidTotal else { return nil }
+        let saved = appState.catalog.diesel
+            .filter { $0.id != fill?.id }
+            .map {
+                SavedAmount(id: $0.id.uuidString, date: $0.fillDateISO, totalCents: Int64(($0.totalCost * 100).rounded()))
+            }
+        return ScanDuplicateGuard.find(
+            date: FinanceDate.of(date: date).iso,
+            totalCents: Int64((total * 100).rounded()),
+            saved: saved
+        )
+    }
+
     private var savings: Double? {
         DieselPurchaseMath.savings(
             gallons: gallons > 0 ? gallons : nil,
@@ -408,6 +424,9 @@ struct DieselEditorView: View {
     var body: some View {
         NavigationStack {
             Form {
+                if let duplicate {
+                    Section { ScanDuplicateBanner(match: duplicate) }
+                }
                 Section("diesel.receipt") {
                     Text(system == .kilometers ? "diesel.scan.hint.metric" : "diesel.scan.hint")
                         .font(.appCaption)
