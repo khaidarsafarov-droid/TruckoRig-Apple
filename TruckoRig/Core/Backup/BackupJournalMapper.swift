@@ -195,7 +195,8 @@ enum BackupJournalMapper {
             timestamp: millis(scan.timestamp),
             fileSizeBytes: scan.fileSizeBytes,
             pageCount: scan.pageCount,
-            ocrText: scan.ocrText ?? "",
+            // A token in a scanned page must never reach the file (the iCloud secret check would refuse it all).
+            ocrText: ICloudMediaPolicy.redactBackupText(scan.ocrText ?? ""),
             loadId: (scan.loadId ?? scan.load?.id).flatMap { loadIds[$0] },
             category: scan.category,
             linkedEntityType: linkId == nil ? nil : scan.linkedEntityType,
