@@ -21,16 +21,18 @@ public enum LoadPickupDate {
         valid(pickupDate) ?? loadDate
     }
 
-    /// When the pickup notification fires: the parsed pickup time, else the start of the stored pickup
-    /// day while that is still ahead. Nil means no notification.
+    /// When the pickup notification fires: the parsed pickup time, else the start of the pickup day
+    /// (`alarmDay`: the stored pickup date, else the load date, like Android) while that is still ahead.
+    /// Nil means no notification.
     public static func alarmInstant(
         firstPickupAt: Date?,
         pickupDate: String?,
+        loadDate: String? = nil,
         now: Date = Date(),
         timeZone: TimeZone = .current
     ) -> Date? {
         if let firstPickupAt { return firstPickupAt }
-        guard let day = valid(pickupDate).flatMap(FinanceDate.init(iso:)) else { return nil }
+        guard let day = (valid(pickupDate) ?? valid(loadDate)).flatMap(FinanceDate.init(iso:)) else { return nil }
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = timeZone
         let start = calendar.startOfDay(for: day.noon(in: timeZone))
