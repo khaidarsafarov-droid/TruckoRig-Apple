@@ -20,6 +20,10 @@ final class Diesel: Identifiable {
     var sourceFileName: String?
     /// Local `yyyy-MM-dd` of the fill, set at save from the picker. Never recomputed from an instant.
     var fillDateISO: String
+    /// Total printed on the receipt, in cents. Kept apart from `totalCost` (what the driver confirmed).
+    var printedTotalCents: Int64?
+    /// Price per gallon printed on the receipt, in thousandths of a dollar.
+    var printedPricePerGallonMills: Int64?
     var updatedAt: Date
 
     init(
@@ -36,7 +40,9 @@ final class Diesel: Identifiable {
         receiptFileName: String? = nil,
         sourceFileName: String? = nil,
         fillDateISO: String? = nil,
-        updatedAt: Date = Date()
+        updatedAt: Date = Date(),
+        printedTotalCents: Int64? = nil,
+        printedPricePerGallonMills: Int64? = nil
     ) {
         self.id = id
         self.gallons = gallons
@@ -55,6 +61,8 @@ final class Diesel: Identifiable {
         self.sourceFileName = sourceFileName
         self.fillDateISO = fillDateISO.flatMap { FinanceDate(iso: $0)?.iso } ?? FinanceDate.of(date: date).iso
         self.updatedAt = updatedAt
+        self.printedTotalCents = printedTotalCents
+        self.printedPricePerGallonMills = printedPricePerGallonMills
     }
 
     var fillDate: FinanceDate { FinanceDate(iso: fillDateISO) ?? FinanceDate.of(date: date) }

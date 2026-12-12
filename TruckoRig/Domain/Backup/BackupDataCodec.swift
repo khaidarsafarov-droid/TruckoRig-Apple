@@ -250,6 +250,11 @@ public enum BackupDataCodec {
         if let originalMiles = load.originalMiles {
             fields.append(("originalMiles", BackupJSON.renderDouble(originalMiles)))
         }
+        // Camera/Scan keys are written only when set, so files without them stay byte-identical.
+        if let pickupDate = nonEmpty(load.pickupDate) { fields.append(("pickupDate", BackupJSON.escape(pickupDate))) }
+        if let rateCon = nonEmpty(load.rateConFileName) {
+            fields.append(("rateConFileName", BackupJSON.escape(rateCon)))
+        }
         return object(fields)
     }
 
@@ -336,6 +341,14 @@ public enum BackupDataCodec {
         }
         fields.append(("addedAt", String(fill.addedAt)))
         if let fillDate = nonEmpty(fill.fillDate) { fields.append(("fillDate", BackupJSON.escape(fillDate))) }
+        // Camera/Scan keys are written only when set, so files without them stay byte-identical.
+        if let receipt = nonEmpty(fill.receiptFileName) {
+            fields.append(("receiptFileName", BackupJSON.escape(receipt)))
+        }
+        if let printed = fill.printedTotalCents { fields.append(("printedTotalCents", String(printed))) }
+        if let mills = fill.printedPricePerGallonMills {
+            fields.append(("printedPricePerGallonMills", String(mills)))
+        }
         return object(fields)
     }
 
@@ -579,7 +592,9 @@ public enum BackupDataCodec {
             isCancelled: boolValue(row["isCancelled"]) ?? false,
             cancelledAt: int64(row["cancelledAt"]),
             originalRateCents: try cents(row["originalRate"]),
-            originalMiles: double(row["originalMiles"])
+            originalMiles: double(row["originalMiles"]),
+            pickupDate: string(row["pickupDate"]).flatMap { FinanceDate(iso: String($0.prefix(10)))?.iso },
+            rateConFileName: string(row["rateConFileName"])
         )
     }
 
@@ -662,7 +677,10 @@ public enum BackupDataCodec {
             rawExtractedText: string(row["rawExtractedText"]) ?? "",
             sourceFileName: string(row["sourceFileName"]),
             addedAt: int64(row["addedAt"]) ?? 0,
-            fillDate: string(row["fillDate"]).flatMap { FinanceDate(iso: String($0.prefix(10)))?.iso }
+            fillDate: string(row["fillDate"]).flatMap { FinanceDate(iso: String($0.prefix(10)))?.iso },
+            receiptFileName: string(row["receiptFileName"]),
+            printedTotalCents: int64(row["printedTotalCents"]),
+            printedPricePerGallonMills: int64(row["printedPricePerGallonMills"])
         )
     }
 

@@ -131,6 +131,10 @@ public struct BackupLoad: Equatable, Sendable {
     /// Android `Load.originalRate`: nullable `Money`, so Gson boxes it as `{"cents":…}`.
     public var originalRateCents: Int64?
     public var originalMiles: Double?
+    /// Camera/Scan (Android `Load.pickupDate`, Room 51): first pickup, `yyyy-MM-dd`. Nil = unknown.
+    public var pickupDate: String?
+    /// Camera/Scan (Android `Load.rateConFileName`): saved rate confirmation, bare file name.
+    public var rateConFileName: String?
 
     public init(
         id: String = "",
@@ -167,7 +171,9 @@ public struct BackupLoad: Equatable, Sendable {
         isCancelled: Bool = false,
         cancelledAt: Int64? = nil,
         originalRateCents: Int64? = nil,
-        originalMiles: Double? = nil
+        originalMiles: Double? = nil,
+        pickupDate: String? = nil,
+        rateConFileName: String? = nil
     ) {
         self.id = id
         self.tripId = tripId
@@ -204,5 +210,7 @@ public struct BackupLoad: Equatable, Sendable {
         self.cancelledAt = cancelledAt
         self.originalRateCents = originalRateCents
         self.originalMiles = originalMiles
+        self.pickupDate = pickupDate
+        self.rateConFileName = rateConFileName
     }
 }

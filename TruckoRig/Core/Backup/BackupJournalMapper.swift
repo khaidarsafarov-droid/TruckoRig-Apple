@@ -614,7 +614,10 @@ enum BackupJournalMapper {
             rawExtractedText: fill.rawText ?? "",
             sourceFileName: blankToNil(fill.sourceFileName),
             addedAt: extra.addedAt ?? millis(fill.updatedAt),
-            fillDate: fill.fillDateISO
+            fillDate: fill.fillDateISO,
+            receiptFileName: blankToNil(fill.receiptFileName),
+            printedTotalCents: fill.printedTotalCents,
+            printedPricePerGallonMills: fill.printedPricePerGallonMills
         )
     }
 
@@ -651,10 +654,13 @@ enum BackupJournalMapper {
             odometer: extra.odometer,
             discountPricePerGallon: fill.discountPricePerGallonThousandths.map { Double($0) / 1000 },
             rawText: blankToNil(fill.rawExtractedText),
-            receiptFileName: extra.receiptFileName,
+            // The shared key wins; a file from before it falls back to this phone's own note.
+            receiptFileName: blankToNil(fill.receiptFileName) ?? extra.receiptFileName,
             sourceFileName: fill.sourceFileName,
             fillDateISO: (fillDate ?? FinanceDate.of(date: date)).iso,
-            updatedAt: instant(fill.addedAt) ?? date
+            updatedAt: instant(fill.addedAt) ?? date,
+            printedTotalCents: fill.printedTotalCents,
+            printedPricePerGallonMills: fill.printedPricePerGallonMills
         )
     }
 
