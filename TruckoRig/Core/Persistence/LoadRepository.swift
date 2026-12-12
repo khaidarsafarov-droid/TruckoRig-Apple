@@ -208,6 +208,15 @@ struct LoadRepository {
 
     /// Broker cancelled the load. It stays in the journal with `tonu` as its rate and 0 loaded
     /// miles; deadhead stays. Calling it again on a cancelled load only changes the TONU.
+    /// Camera/Scan: keeps the document's pickup day and rate con file with a saved load.
+    func setDocumentFields(_ load: Load, pickupDate: String?, rateConFileName: String?) throws {
+        if let pickupDate = LoadPickupDate.valid(pickupDate) { load.pickupDate = pickupDate }
+        if let rateConFileName { load.rateConFileName = rateConFileName }
+        load.touch()
+        try persist(load)
+        PickupAlarmCenter.schedule(for: load)
+    }
+
     func cancel(_ load: Load, tonu: Double, now: Date = Date()) throws {
         guard LoadCancellation.isValidTonu(tonu) else { return }
         let previous = load.cancellationState

@@ -31,8 +31,8 @@ extension AppDatabase {
             weekNumber, year, rawMessage, parsedAt, updatedAt, isDispute, disputeCompleted,
             disputeResponseDate, disputeAmount, actualFinishDate, firstPickupAt, lastDeliveryAt, durationDays,
             disputeApplyToLoad, disputeAmountApplied, equipmentType, deadheadMiles,
-            isCancelled, cancelledAt, originalRate, originalMiles
-        ) VALUES (\(marks(31)))
+            isCancelled, cancelledAt, originalRate, originalMiles, pickupDate, rateConFileName
+        ) VALUES (\(marks(33)))
         ON CONFLICT(id) DO UPDATE SET
             tripId = excluded.tripId,
             date = excluded.date,
@@ -63,7 +63,9 @@ extension AppDatabase {
             isCancelled = excluded.isCancelled,
             cancelledAt = excluded.cancelledAt,
             originalRate = excluded.originalRate,
-            originalMiles = excluded.originalMiles
+            originalMiles = excluded.originalMiles,
+            pickupDate = excluded.pickupDate,
+            rateConFileName = excluded.rateConFileName
         """, [
             load.id.uuidString, load.tripId, load.date.timeIntervalSince1970, load.totalRate, load.totalMiles,
             load.pointA, load.pointB, load.puCount, load.delCount, load.stopCount, load.weekNumber, load.year,
@@ -75,6 +77,7 @@ extension AppDatabase {
             load.disputeApplyToLoad ? 1 : 0, load.disputeAmountApplied ? 1 : 0,
             load.equipmentType, load.deadheadMiles,
             load.isCancelled ? 1 : 0, load.cancelledAt?.timeIntervalSince1970, load.originalRate, load.originalMiles,
+            load.pickupDate, load.rateConFileName,
         ])
         try db.execute(sql: "DELETE FROM stop WHERE loadId = ?", arguments: [load.id.uuidString])
         try db.execute(sql: "DELETE FROM penalty WHERE loadId = ?", arguments: [load.id.uuidString])
@@ -177,7 +180,9 @@ extension AppDatabase {
             isCancelled: bool(row, "isCancelled"),
             cancelledAt: date(row, "cancelledAt"),
             originalRate: double(row, "originalRate"),
-            originalMiles: double(row, "originalMiles")
+            originalMiles: double(row, "originalMiles"),
+            pickupDate: string(row, "pickupDate"),
+            rateConFileName: string(row, "rateConFileName")
         )
     }
 

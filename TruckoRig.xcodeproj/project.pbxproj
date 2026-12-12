@@ -227,6 +227,7 @@
 		58B84BCFF8975E85FECBFAA8 /* LoadFieldsExtractor.swift */ = {isa = PBXBuildFile; fileRef = 8FF21A4176AA936C7407272F /* LoadFieldsExtractor.swift */; };
 		C847EC90E302FE861D39555A /* LoadMessageParser+Stops.swift */ = {isa = PBXBuildFile; fileRef = 3E85FFBBC720C322DADCAF64 /* LoadMessageParser+Stops.swift */; };
 		68CA7F22083534B474DDF67C /* LoadMessageParser.swift */ = {isa = PBXBuildFile; fileRef = 027730AD621A8AB3D50A37C0 /* LoadMessageParser.swift */; };
+		0E72FDDB591EED0FA6DE9C6E /* LoadPickupDate.swift */ = {isa = PBXBuildFile; fileRef = 6AE0B96F45258BA8475241FC /* LoadPickupDate.swift */; };
 		1EB54D67395EB671DBA74CB8 /* LoadReviewAnalyzer.swift */ = {isa = PBXBuildFile; fileRef = 25D12022B8E962E2DE5DD507 /* LoadReviewAnalyzer.swift */; };
 		14685DC48AFDF9D02908F990 /* MessageClassifier.swift */ = {isa = PBXBuildFile; fileRef = 9743A44A081DA5F426F9FCE9 /* MessageClassifier.swift */; };
 		21752E577ECA496E29FE236A /* MultilingualDate.swift */ = {isa = PBXBuildFile; fileRef = 967E947FCC9671C860A72322 /* MultilingualDate.swift */; };
@@ -552,6 +553,7 @@
 		7147193F547397C7D26BD277 /* LoadFieldsExtractor.swift */ = {isa = PBXBuildFile; fileRef = 8FF21A4176AA936C7407272F /* LoadFieldsExtractor.swift */; };
 		7515112073A3AAB981176690 /* LoadMessageParser+Stops.swift */ = {isa = PBXBuildFile; fileRef = 3E85FFBBC720C322DADCAF64 /* LoadMessageParser+Stops.swift */; };
 		6B14D84B8128A0C35BFB096D /* LoadMessageParser.swift */ = {isa = PBXBuildFile; fileRef = 027730AD621A8AB3D50A37C0 /* LoadMessageParser.swift */; };
+		C8CCD44F8BFCFB354661A575 /* LoadPickupDate.swift */ = {isa = PBXBuildFile; fileRef = 6AE0B96F45258BA8475241FC /* LoadPickupDate.swift */; };
 		129CA6DF49AB1A38E6E584D3 /* LoadReviewAnalyzer.swift */ = {isa = PBXBuildFile; fileRef = 25D12022B8E962E2DE5DD507 /* LoadReviewAnalyzer.swift */; };
 		3059CD6678CB8AAAB8CF3EE7 /* MessageClassifier.swift */ = {isa = PBXBuildFile; fileRef = 9743A44A081DA5F426F9FCE9 /* MessageClassifier.swift */; };
 		94D712C719F14E6688121E6E /* MultilingualDate.swift */ = {isa = PBXBuildFile; fileRef = 967E947FCC9671C860A72322 /* MultilingualDate.swift */; };
@@ -959,6 +961,7 @@
 		8FF21A4176AA936C7407272F /* LoadFieldsExtractor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "LoadFieldsExtractor.swift"; sourceTree = "<group>"; };
 		3E85FFBBC720C322DADCAF64 /* LoadMessageParser+Stops.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "LoadMessageParser+Stops.swift"; sourceTree = "<group>"; };
 		027730AD621A8AB3D50A37C0 /* LoadMessageParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "LoadMessageParser.swift"; sourceTree = "<group>"; };
+		6AE0B96F45258BA8475241FC /* LoadPickupDate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "LoadPickupDate.swift"; sourceTree = "<group>"; };
 		25D12022B8E962E2DE5DD507 /* LoadReviewAnalyzer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "LoadReviewAnalyzer.swift"; sourceTree = "<group>"; };
 		9743A44A081DA5F426F9FCE9 /* MessageClassifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MessageClassifier.swift"; sourceTree = "<group>"; };
 		967E947FCC9671C860A72322 /* MultilingualDate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MultilingualDate.swift"; sourceTree = "<group>"; };
@@ -1805,6 +1808,7 @@
 				8FF21A4176AA936C7407272F /* LoadFieldsExtractor.swift */,
 				3E85FFBBC720C322DADCAF64 /* LoadMessageParser+Stops.swift */,
 				027730AD621A8AB3D50A37C0 /* LoadMessageParser.swift */,
+				6AE0B96F45258BA8475241FC /* LoadPickupDate.swift */,
 				25D12022B8E962E2DE5DD507 /* LoadReviewAnalyzer.swift */,
 				9743A44A081DA5F426F9FCE9 /* MessageClassifier.swift */,
 				967E947FCC9671C860A72322 /* MultilingualDate.swift */,
@@ -2853,6 +2857,7 @@
 				58B84BCFF8975E85FECBFAA8 /* LoadFieldsExtractor.swift */,
 				C847EC90E302FE861D39555A /* LoadMessageParser+Stops.swift */,
 				68CA7F22083534B474DDF67C /* LoadMessageParser.swift */,
+				0E72FDDB591EED0FA6DE9C6E /* LoadPickupDate.swift */,
 				1EB54D67395EB671DBA74CB8 /* LoadReviewAnalyzer.swift */,
 				14685DC48AFDF9D02908F990 /* MessageClassifier.swift */,
 				21752E577ECA496E29FE236A /* MultilingualDate.swift */,
@@ -3167,6 +3172,7 @@
 				7147193F547397C7D26BD277 /* LoadFieldsExtractor.swift */,
 				7515112073A3AAB981176690 /* LoadMessageParser+Stops.swift */,
 				6B14D84B8128A0C35BFB096D /* LoadMessageParser.swift */,
+				C8CCD44F8BFCFB354661A575 /* LoadPickupDate.swift */,
 				129CA6DF49AB1A38E6E584D3 /* LoadReviewAnalyzer.swift */,
 				3059CD6678CB8AAAB8CF3EE7 /* MessageClassifier.swift */,
 				94D712C719F14E6688121E6E /* MultilingualDate.swift */,

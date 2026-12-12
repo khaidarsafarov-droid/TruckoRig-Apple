@@ -303,7 +303,9 @@ enum BackupJournalMapper {
             isCancelled: load.isCancelled,
             cancelledAt: load.cancelledAt.map(millis),
             originalRateCents: load.originalRate.map { MoneyCents.fromDollars($0).cents },
-            originalMiles: load.originalMiles
+            originalMiles: load.originalMiles,
+            pickupDate: LoadPickupDate.valid(load.pickupDate),
+            rateConFileName: blankToNil(load.rateConFileName)
         )
     }
 
@@ -389,7 +391,9 @@ enum BackupJournalMapper {
             isCancelled: load.isCancelled,
             cancelledAt: load.cancelledAt.flatMap(instant),
             originalRate: load.originalRateCents.map { Double($0) / 100 },
-            originalMiles: load.originalMiles
+            originalMiles: load.originalMiles,
+            pickupDate: LoadPickupDate.valid(load.pickupDate),
+            rateConFileName: blankToNil(load.rateConFileName)
         )
         imported.stops = load.stops.map { importStop($0, loadID: id, loadDate: date, book: &book) }
         // Stop appointments carry instants again. Only the PU/DEL caches are filled here: the

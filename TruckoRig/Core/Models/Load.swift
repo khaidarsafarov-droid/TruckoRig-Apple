@@ -59,6 +59,10 @@ final class Load: Identifiable, Hashable {
     var originalRate: Double?
     /// Loaded miles before the cancellation, restored by "Restore load".
     var originalMiles: Double?
+    /// First pickup day `yyyy-MM-dd` read from the rate con (document imports). Nil: unknown.
+    var pickupDate: String?
+    /// Saved rate confirmation file (bare name under `scans/`).
+    var rateConFileName: String?
 
     var stops: [Stop]?
     var penalties: [Penalty]?
@@ -100,7 +104,9 @@ final class Load: Identifiable, Hashable {
         isCancelled: Bool = false,
         cancelledAt: Date? = nil,
         originalRate: Double? = nil,
-        originalMiles: Double? = nil
+        originalMiles: Double? = nil,
+        pickupDate: String? = nil,
+        rateConFileName: String? = nil
     ) {
         self.id = id
         self.tripId = TripID.normalize(tripId)
@@ -133,5 +139,7 @@ final class Load: Identifiable, Hashable {
         self.cancelledAt = cancelledAt
         self.originalRate = originalRate
         self.originalMiles = originalMiles
+        self.pickupDate = pickupDate
+        self.rateConFileName = rateConFileName
     }
 }
