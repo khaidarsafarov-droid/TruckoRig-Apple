@@ -187,6 +187,7 @@
 		08697B21DBF3394754716613 /* PhotoCapture.swift */ = {isa = PBXBuildFile; fileRef = 4E5DAA1C2571C437FC94FF17 /* PhotoCapture.swift */; };
 		B4135ED5D548F0685BBB7393 /* ScanCapture.swift */ = {isa = PBXBuildFile; fileRef = CCD2B4260C8AB65C0EC85995 /* ScanCapture.swift */; };
 		102DBB4E070157550FF85DEF /* ScanEntryKind.swift */ = {isa = PBXBuildFile; fileRef = 4AD7AB8B65D0F609F142958F /* ScanEntryKind.swift */; };
+		8D2B2C47C46AB8A5B388D147 /* ScanLink.swift */ = {isa = PBXBuildFile; fileRef = 5650839555037A13DBD080C6 /* ScanLink.swift */; };
 		5BB0A0D36A5BC25C9A783CF2 /* DisputePayout.swift */ = {isa = PBXBuildFile; fileRef = 9A6EDBC5ABC70DC9C51367E7 /* DisputePayout.swift */; };
 		09BE046892F03AE2D6B57FDB /* EquipmentType.swift */ = {isa = PBXBuildFile; fileRef = 8E8E476614D1087EE8926696 /* EquipmentType.swift */; };
 		0E4E85FA4B4ECB47EA299194 /* LoadCancellation.swift */ = {isa = PBXBuildFile; fileRef = 6A99A5A3EA6B487ABACC7F74 /* LoadCancellation.swift */; };
@@ -511,6 +512,7 @@
 		D8C14C457E0A51529B867233 /* PhotoCapture.swift */ = {isa = PBXBuildFile; fileRef = 4E5DAA1C2571C437FC94FF17 /* PhotoCapture.swift */; };
 		80367C07B6B775E548CD8A9B /* ScanCapture.swift */ = {isa = PBXBuildFile; fileRef = CCD2B4260C8AB65C0EC85995 /* ScanCapture.swift */; };
 		7A5D45927A40285BD8AA84AF /* ScanEntryKind.swift */ = {isa = PBXBuildFile; fileRef = 4AD7AB8B65D0F609F142958F /* ScanEntryKind.swift */; };
+		4EAE2B3138AAC266BA29AB39 /* ScanLink.swift */ = {isa = PBXBuildFile; fileRef = 5650839555037A13DBD080C6 /* ScanLink.swift */; };
 		A17713DC87EB8440D385FCD0 /* DisputePayout.swift */ = {isa = PBXBuildFile; fileRef = 9A6EDBC5ABC70DC9C51367E7 /* DisputePayout.swift */; };
 		EE2538900C1BFB8A629927EB /* EquipmentType.swift */ = {isa = PBXBuildFile; fileRef = 8E8E476614D1087EE8926696 /* EquipmentType.swift */; };
 		A452970EF904B4F25415470A /* LoadCancellation.swift */ = {isa = PBXBuildFile; fileRef = 6A99A5A3EA6B487ABACC7F74 /* LoadCancellation.swift */; };
@@ -913,6 +915,7 @@
 		4E5DAA1C2571C437FC94FF17 /* PhotoCapture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PhotoCapture.swift"; sourceTree = "<group>"; };
 		CCD2B4260C8AB65C0EC85995 /* ScanCapture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ScanCapture.swift"; sourceTree = "<group>"; };
 		4AD7AB8B65D0F609F142958F /* ScanEntryKind.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ScanEntryKind.swift"; sourceTree = "<group>"; };
+		5650839555037A13DBD080C6 /* ScanLink.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ScanLink.swift"; sourceTree = "<group>"; };
 		9A6EDBC5ABC70DC9C51367E7 /* DisputePayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DisputePayout.swift"; sourceTree = "<group>"; };
 		8E8E476614D1087EE8926696 /* EquipmentType.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "EquipmentType.swift"; sourceTree = "<group>"; };
 		6A99A5A3EA6B487ABACC7F74 /* LoadCancellation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "LoadCancellation.swift"; sourceTree = "<group>"; };
@@ -1726,6 +1729,7 @@
 				4E5DAA1C2571C437FC94FF17 /* PhotoCapture.swift */,
 				CCD2B4260C8AB65C0EC85995 /* ScanCapture.swift */,
 				4AD7AB8B65D0F609F142958F /* ScanEntryKind.swift */,
+				5650839555037A13DBD080C6 /* ScanLink.swift */,
 			);
 			path = "Media";
 			sourceTree = "<group>";
@@ -2809,6 +2813,7 @@
 				08697B21DBF3394754716613 /* PhotoCapture.swift */,
 				B4135ED5D548F0685BBB7393 /* ScanCapture.swift */,
 				102DBB4E070157550FF85DEF /* ScanEntryKind.swift */,
+				8D2B2C47C46AB8A5B388D147 /* ScanLink.swift */,
 				5BB0A0D36A5BC25C9A783CF2 /* DisputePayout.swift */,
 				09BE046892F03AE2D6B57FDB /* EquipmentType.swift */,
 				0E4E85FA4B4ECB47EA299194 /* LoadCancellation.swift */,
@@ -3122,6 +3127,7 @@
 				D8C14C457E0A51529B867233 /* PhotoCapture.swift */,
 				80367C07B6B775E548CD8A9B /* ScanCapture.swift */,
 				7A5D45927A40285BD8AA84AF /* ScanEntryKind.swift */,
+				4EAE2B3138AAC266BA29AB39 /* ScanLink.swift */,
 				A17713DC87EB8440D385FCD0 /* DisputePayout.swift */,
 				EE2538900C1BFB8A629927EB /* EquipmentType.swift */,
 				A452970EF904B4F25415470A /* LoadCancellation.swift */,

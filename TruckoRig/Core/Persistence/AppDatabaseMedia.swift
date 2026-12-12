@@ -54,17 +54,19 @@ extension AppDatabase {
     static func upsert(_ db: Database, _ scan: Scan) throws {
         try execute(db, """
         INSERT INTO scan (
-            id, loadId, fileName, filePath, ocrText, title, timestamp, fileSizeBytes, pageCount, category
-        ) VALUES (\(marks(10)))
+            id, loadId, fileName, filePath, ocrText, title, timestamp, fileSizeBytes, pageCount, category,
+            linkedEntityType, linkedEntityId
+        ) VALUES (\(marks(12)))
         ON CONFLICT(id) DO UPDATE SET
             loadId = excluded.loadId, fileName = excluded.fileName, filePath = excluded.filePath,
             ocrText = excluded.ocrText, title = excluded.title, timestamp = excluded.timestamp,
             fileSizeBytes = excluded.fileSizeBytes, pageCount = excluded.pageCount,
-            category = excluded.category
+            category = excluded.category, linkedEntityType = excluded.linkedEntityType,
+            linkedEntityId = excluded.linkedEntityId
         """, [
             scan.id.uuidString, (scan.loadId ?? scan.load?.id)?.uuidString, scan.fileName, scan.filePath,
             scan.ocrText, scan.title, scan.timestamp.timeIntervalSince1970, scan.fileSizeBytes,
-            scan.pageCount, scan.category,
+            scan.pageCount, scan.category, scan.linkedEntityType, scan.linkedEntityId,
         ])
     }
 
@@ -97,7 +99,9 @@ extension AppDatabase {
             timestamp: date(row, "timestamp") ?? Date(timeIntervalSince1970: 0),
             fileSizeBytes: int64(row, "fileSizeBytes") ?? 0,
             pageCount: int(row, "pageCount") ?? 1,
-            category: string(row, "category") ?? ScanDocumentCategory.other.rawValue
+            category: string(row, "category") ?? ScanDocumentCategory.other.rawValue,
+            linkedEntityType: string(row, "linkedEntityType"),
+            linkedEntityId: string(row, "linkedEntityId")
         )
         scan.loadId = uuid(row, "loadId")
         return scan

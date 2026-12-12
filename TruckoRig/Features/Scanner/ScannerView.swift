@@ -1,3 +1,4 @@
+import PDFKit
 import PhotosUI
 import SwiftUI
 import UIKit
@@ -125,6 +126,22 @@ struct ScannerView: View {
                 DieselEditorView(fill: nil, textSeed: entry.source.text)
             case .paycheck:
                 PaycheckEditorView(paycheck: nil, textSeed: entry.source.text)
+            case .expense:
+                MiscExpenseEditor(
+                    seed: ExpenseScanSeed.from(entry.source.text),
+                    photo: Self.firstPageImage(entry.source.data)
+                ) { expense in
+                    linkScan(entry, to: .expense, id: expense.id.uuidString)
+                }
+            case .maintenance:
+                let calendar = appState.settings.truckingWeek.calendar
+                MaintenanceArchiveEditor(draft: Self.repairDraft(entry, calendar: calendar)) { entries, photos in
+                    let store = MediaStore(scope: appState.persistence.scope)
+                    try appState.financeRepository().addVisit(entries, photos: photos, store: store)
+                    if let createdAt = entries.first?.createdAt {
+                        linkScan(entry, to: .maintenance, id: String(createdAt))
+                    }
+                }
             }
         }
         .loadingOverlay(isProcessing, message: "scanner.processing")
@@ -347,6 +364,31 @@ struct ScannerView: View {
         entry = ScanEntry(kind: kind, source: source)
     }
 
+    /// After the record is saved, the scan points at it (`scan.linkedEntityType/Id`).
+    private func linkScan(_ entry: ScanEntry, to type: ScanLinkType, id: String) {
+        guard let name = entry.source.existingScanFileName else { return }
+        _ = try? appState.mediaRepository().link(scanFileName: name, to: type, id: id)
+    }
+
+    /// The receipt photo for an expense made from a scan: page 1 of the PDF.
+    static func firstPageImage(_ data: Data) -> UIImage? {
+        guard let page = PDFDocument(data: data)?.page(at: 0) else { return nil }
+        let bounds = page.bounds(for: .mediaBox)
+        let scale = min(2, 2_000 / max(bounds.width, bounds.height, 1))
+        return page.thumbnail(of: CGSize(width: bounds.width * scale, height: bounds.height * scale), for: .mediaBox)
+    }
+
+    /// Scan -> repair: a new visit with the shop, date and total read from the invoice.
+    static func repairDraft(_ entry: ScanEntry, calendar: Calendar) -> MaintenanceArchiveDraft {
+        let seed = MaintenanceScanSeed.from(entry.source.text)
+        let amount = seed.totalCents.map { MaintenanceArchiveDraft.formatAmount(Double($0) / 100) } ?? ""
+        return MaintenanceArchiveDraft(
+            serviceName: seed.vendor ?? "",
+            serviceDate: seed.date ?? MaintenanceMileage.isoDay(Date(), calendar: calendar),
+            lines: [MaintenanceArchiveLineDraft(amount: amount)]
+        )
+    }
+
     private func discardUnsaved() {
         let store = MediaStore(scope: appState.persistence.scope)
         for piece in session where !piece.savedToDatabase {
@@ -556,6 +598,8 @@ extension ScanDocumentCategory {
         case .paycheck: return "scanner.category.paycheck"
         case .diesel: return "scanner.category.diesel"
         case .truck: return "scanner.category.truck"
+        case .maintenance: return "scanner.category.maintenance"
+        case .expense: return "scanner.category.expense"
         case .other: return "scanner.category.other"
         }
     }
@@ -566,6 +610,8 @@ extension ScanDocumentCategory {
         case .paycheck: return "scanner.category.paycheck"
         case .diesel: return "scanner.category.diesel"
         case .truck: return "scanner.category.truck"
+        case .maintenance: return "scanner.category.maintenance"
+        case .expense: return "scanner.category.expense"
         case .other: return "scanner.category.other"
         }
     }
@@ -732,6 +778,8 @@ extension ScanEntryKind {
         case .load: base = String(localized: "scanner.createLoad")
         case .diesel: base = String(localized: "scanner.createDiesel")
         case .paycheck: base = String(localized: "scanner.createPaycheck")
+        case .maintenance: base = String(localized: "scanner.createRepair")
+        case .expense: base = String(localized: "scanner.createExpense")
         }
         return LocalizedStringKey(base + " · " + amount)
     }
@@ -741,6 +789,8 @@ extension ScanEntryKind {
         case .load: return "scanner.createLoad"
         case .diesel: return "scanner.createDiesel"
         case .paycheck: return "scanner.createPaycheck"
+        case .maintenance: return "scanner.createRepair"
+        case .expense: return "scanner.createExpense"
         }
     }
 }

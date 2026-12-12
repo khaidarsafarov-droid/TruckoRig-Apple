@@ -92,6 +92,17 @@ struct MediaRepository {
         saves.saved(.scans)
     }
 
+    /// Links the saved scan named `fileName` to a record. False when there is no such scan.
+    @discardableResult
+    func link(scanFileName fileName: String, to type: ScanLinkType, id: String) throws -> Bool {
+        guard let scan = try database.scan(fileName: fileName) else { return false }
+        scan.linkedEntityType = type.rawValue
+        scan.linkedEntityId = id
+        try database.save(scan)
+        saves.saved(.scans)
+        return true
+    }
+
     func updateCategory(_ scan: Scan, category: ScanDocumentCategory) throws {
         scan.documentCategory = category
         try database.save(scan)
