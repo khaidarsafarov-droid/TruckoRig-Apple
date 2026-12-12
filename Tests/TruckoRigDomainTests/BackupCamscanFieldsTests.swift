@@ -50,7 +50,9 @@ final class BackupCamscanFieldsTests: XCTestCase {
         XCTAssertNil(backup.diesel.first?.printedTotalCents)
         XCTAssertNil(backup.diesel.first?.printedPricePerGallonMills)
         let json = BackupDataCodec.encode(backup)
-        let keys = ["pickupDate", "rateConFileName", "receiptFileName", "printedTotalCents", "printedPricePerGallonMills"]
+        let keys = [
+            "pickupDate", "rateConFileName", "receiptFileName", "printedTotalCents", "printedPricePerGallonMills",
+        ]
         for key in keys {
             XCTAssertFalse(json.contains(key), key)
         }
