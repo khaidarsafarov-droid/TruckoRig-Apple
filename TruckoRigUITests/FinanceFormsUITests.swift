@@ -43,11 +43,12 @@ final class FinanceFormsUITests: XCTestCase {
         let app = UITestDriver.launch(self)
         ensurePremium(app)
         UITestDriver.openTool(app, "qa.tool.tax", titles: ["Taxes", "Налоги"])
-        let day = UITestDriver.any(app, "qa.tax.day.1")
-        XCTAssertTrue(UITestDriver.reveal(day, in: app), app.debugDescription)
-        day.tap()
+        // The per-diem calendar lives in a sheet behind "Edit days"; the total stays on the screen.
+        let edit = UITestDriver.any(app, "taxEditPerDiem")
+        XCTAssertTrue(UITestDriver.reveal(edit, in: app), app.debugDescription)
+        toggleFirstOfMonth(app, edit: edit)
         XCTAssertTrue(UITestDriver.waitForText(app, "Per diem (1"), app.debugDescription)
-        day.tap()
+        toggleFirstOfMonth(app, edit: edit)
         XCTAssertTrue(UITestDriver.waitForText(app, "Per diem (0"), app.debugDescription)
         UITestDriver.openTool(app, "qa.tool.map", titles: ["Map", "Rate map", "Карта"])
         let monthChip = UITestDriver.any(app, "qa.map.month")
@@ -56,6 +57,17 @@ final class FinanceFormsUITests: XCTestCase {
             UITestDriver.tap(app, "qa.map.ytd")
             UITestDriver.tap(app, "qa.map.week")
         }
+    }
+
+    /// Opens the per-diem sheet, taps day 1, and closes the sheet.
+    private func toggleFirstOfMonth(_ app: XCUIApplication, edit: XCUIElement) {
+        edit.tap()
+        let day = UITestDriver.any(app, "qa.tax.day.1")
+        XCTAssertTrue(UITestDriver.reveal(day, in: app), app.debugDescription)
+        day.tap()
+        let done = app.buttons["Done"].firstMatch
+        XCTAssertTrue(done.waitForExistence(timeout: 6), app.debugDescription)
+        done.tap()
     }
 
     private func ensurePremium(_ app: XCUIApplication) {
