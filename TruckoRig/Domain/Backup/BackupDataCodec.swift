@@ -65,6 +65,9 @@ public enum BackupDataCodec {
         if let prefs = backup.rateMapPrefs {
             fields.append(("rateMapPrefs", encodeRateMapPrefs(prefs)))
         }
+        if let scans = backup.scans {
+            fields.append(("scans", array(scans.map(encodeScan))))
+        }
         return object(fields)
     }
 
@@ -134,7 +137,8 @@ public enum BackupDataCodec {
             odometerCalibration: calibration(root["odometerCalibration"]),
             taxProfile: taxProfile(root["taxProfile"]),
             taxPayments: taxPayments(root["taxPayments"]),
-            rateMapPrefs: rateMapPrefs(root["rateMapPrefs"])
+            rateMapPrefs: rateMapPrefs(root["rateMapPrefs"]),
+            scans: try optionalArray(root["scans"], encode: scan)
         )
     }
 
@@ -681,6 +685,41 @@ public enum BackupDataCodec {
             receiptFileName: string(row["receiptFileName"]),
             printedTotalCents: int64(row["printedTotalCents"]),
             printedPricePerGallonMills: int64(row["printedPricePerGallonMills"])
+        )
+    }
+
+    private static func encodeScan(_ scan: BackupScan) -> String {
+        var fields: [(String, String)] = [
+            ("id", BackupJSON.escape(scan.id)),
+            ("fileName", BackupJSON.escape(scan.fileName)),
+            ("filePath", BackupJSON.escape(scan.filePath)),
+            ("timestamp", String(scan.timestamp)),
+            ("fileSizeBytes", String(scan.fileSizeBytes)),
+            ("pageCount", String(scan.pageCount)),
+            ("ocrText", BackupJSON.escape(scan.ocrText)),
+        ]
+        if let loadId = scan.loadId { fields.append(("loadId", BackupJSON.escape(loadId))) }
+        fields.append(("category", BackupJSON.escape(scan.category)))
+        if let type = scan.linkedEntityType { fields.append(("linkedEntityType", BackupJSON.escape(type))) }
+        if let id = scan.linkedEntityId { fields.append(("linkedEntityId", BackupJSON.escape(id))) }
+        return object(fields)
+    }
+
+    /// Android `BackupScan` defaults: blank strings, one page, category OTHER, no load, no link.
+    private static func scan(_ value: Any) throws -> BackupScan {
+        let row = try dictionary(value)
+        return BackupScan(
+            id: string(row["id"]) ?? "",
+            fileName: string(row["fileName"]) ?? "",
+            filePath: string(row["filePath"]) ?? "",
+            timestamp: int64(row["timestamp"]) ?? 0,
+            fileSizeBytes: int64(row["fileSizeBytes"]) ?? 0,
+            pageCount: int(row["pageCount"]) ?? 1,
+            ocrText: string(row["ocrText"]) ?? "",
+            loadId: string(row["loadId"]),
+            category: string(row["category"]) ?? "OTHER",
+            linkedEntityType: string(row["linkedEntityType"]),
+            linkedEntityId: string(row["linkedEntityId"])
         )
     }
 

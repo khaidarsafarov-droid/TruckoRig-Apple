@@ -36,6 +36,8 @@ public struct BackupData: Equatable, Sendable {
     public var taxPayments: [BackupTaxPayment]?
     /// Rate map direction, period, miles basis, state. `nil` = the file predates the field.
     public var rateMapPrefs: BackupRateMapPrefs?
+    /// Saved documents (Android `scans`). `nil` = the file predates the key; the phone's scans stay.
+    public var scans: [BackupScan]?
 
     public init(
         schemaVersion: Int = 0,
@@ -57,7 +59,8 @@ public struct BackupData: Equatable, Sendable {
         odometerCalibration: BackupOdometerCalibration? = nil,
         taxProfile: BackupTaxProfile? = nil,
         taxPayments: [BackupTaxPayment]? = nil,
-        rateMapPrefs: BackupRateMapPrefs? = nil
+        rateMapPrefs: BackupRateMapPrefs? = nil,
+        scans: [BackupScan]? = nil
     ) {
         self.schemaVersion = schemaVersion
         self.version = version
@@ -79,6 +82,7 @@ public struct BackupData: Equatable, Sendable {
         self.taxProfile = taxProfile
         self.taxPayments = taxPayments
         self.rateMapPrefs = rateMapPrefs
+        self.scans = scans
     }
 }
 

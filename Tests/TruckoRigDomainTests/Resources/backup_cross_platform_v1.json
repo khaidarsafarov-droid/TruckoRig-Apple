@@ -1,0 +1,185 @@
+{
+  "schemaVersion": 2,
+  "version": 2,
+  "exportedAt": 1765480000000,
+  "accountId": "user-abc",
+  "loads": [
+    {
+      "id": "L-ROUNDTRIP",
+      "tripId": "T-116KYL6KW",
+      "date": "2026-07-21",
+      "totalRate": 250000,
+      "totalMiles": 850.0,
+      "pointA": "Garner, NC",
+      "pointB": "Dallas, TX",
+      "puCount": 1,
+      "delCount": 1,
+      "weekNumber": 30,
+      "year": 2026,
+      "rawMessage": "Trip ID: T-116KYL6KW",
+      "parsedAt": 1721548800000,
+      "updatedAt": 1721552400000,
+      "route": "",
+      "firstPuCityState": "",
+      "lastDelCityState": "",
+      "durationDays": 1.5,
+      "pace": 166667,
+      "stopCount": 0,
+      "isDispute": false,
+      "disputeCompleted": false,
+      "disputeApplyToLoad": false,
+      "disputeAmountApplied": false,
+      "actualFinishDate": "2026-07-22 18:00",
+      "stops": [
+        {
+          "id": 11,
+          "loadId": "L-ROUNDTRIP",
+          "stopNumber": 1,
+          "type": "PU",
+          "puNumber": "PU-1",
+          "note": "gate 4",
+          "scheduledTime": "",
+          "timezone": "EDT",
+          "facilityCode": "SWF2",
+          "fullAddress": "SWF2, Garner, NC",
+          "city": "Garner",
+          "state": "NC",
+          "zip": "27529"
+        },
+        {
+          "id": 12,
+          "loadId": "L-ROUNDTRIP",
+          "stopNumber": 2,
+          "type": "DEL",
+          "scheduledTime": "",
+          "timezone": "CDT",
+          "facilityCode": "DFW9",
+          "fullAddress": "Dallas, TX",
+          "city": "Dallas",
+          "state": "TX",
+          "zip": "75201"
+        }
+      ],
+      "penalties": [
+        {
+          "id": 21,
+          "loadId": "L-ROUNDTRIP",
+          "description": "layover",
+          "amount": 15000
+        }
+      ],
+      "equipmentType": "DRY_VAN",
+      "deadheadMiles": 0.0,
+      "isCancelled": false,
+      "pickupDate": "2026-07-20",
+      "rateConFileName": "scan_20260720_081500_a1b2c3.pdf"
+    }
+  ],
+  "paychecks": [
+    {
+      "id": 31,
+      "weekNumber": 30,
+      "year": 2026,
+      "weekLabel": "Week 30",
+      "weekStartDate": "2026-07-20",
+      "weekEndDate": "2026-07-26",
+      "driverName": "Test Driver",
+      "grossAmount": {
+        "cents": 320000
+      },
+      "netAmount": 280000,
+      "rawExtractedText": "gross 3200",
+      "sourceFileName": "pay.pdf",
+      "addedAt": 1721560000000
+    }
+  ],
+  "diesel": [
+    {
+      "id": 41,
+      "weekNumber": 30,
+      "year": 2026,
+      "weekLabel": "Week 30",
+      "weekStartDate": "2026-07-20",
+      "weekEndDate": "2026-07-26",
+      "totalAmount": 54025,
+      "gallons": 120.0,
+      "pricePerGallon": {
+        "thousandths": 4502
+      },
+      "location": "Pilot, NC",
+      "rawExtractedText": "diesel 540.25",
+      "sourceFileName": "fuel.jpg",
+      "addedAt": 1721560000000,
+      "fillDate": "2026-07-21",
+      "receiptFileName": "rcpt_20260721_143000_d4e5f6.jpg",
+      "printedTotalCents": 54025,
+      "printedPricePerGallonMills": 4502
+    }
+  ],
+  "maintenanceTasks": [],
+  "maintenanceArchive": [],
+  "miscExpenses": [
+    {
+      "id": 5,
+      "amountCents": 7500,
+      "description": "Lumper",
+      "date": "2026-07-21",
+      "receiptPhotoPath": "rcpt_20260721_160000_0a0b0c.jpg",
+      "createdAt": 1721580000000,
+      "updatedAt": 1721580000000,
+      "category": "lumper",
+      "reimbStatus": "pending",
+      "loadId": "L-ROUNDTRIP",
+      "receiptFileName": "rcpt_20260721_160000_0a0b0c.jpg"
+    }
+  ],
+  "scans": [
+    {
+      "id": "6f1c2a9e-0b4d-4c55-9f3a-1d2e3f405162",
+      "fileName": "scan_20260720_081500_a1b2c3.pdf",
+      "filePath": "scans/scan_20260720_081500_a1b2c3.pdf",
+      "timestamp": 1721477700000,
+      "fileSizeBytes": 182044,
+      "pageCount": 2,
+      "ocrText": "RATE CONFIRMATION Trip ID: T-116KYL6KW",
+      "loadId": "L-ROUNDTRIP",
+      "category": "LOAD",
+      "linkedEntityType": "load",
+      "linkedEntityId": "L-ROUNDTRIP"
+    },
+    {
+      "id": "7a2d3b0f-1c5e-4d66-8a4b-2e3f40516273",
+      "fileName": "scan_20260721_160500_112233.pdf",
+      "filePath": "scans/scan_20260721_160500_112233.pdf",
+      "timestamp": 1721580300000,
+      "fileSizeBytes": 64210,
+      "pageCount": 1,
+      "ocrText": "LUMPER RECEIPT TOTAL 75.00",
+      "category": "EXPENSE",
+      "linkedEntityType": "expense",
+      "linkedEntityId": "5"
+    },
+    {
+      "id": "8b3e4c10-2d6f-4e77-9b5c-3f4051627384",
+      "fileName": "scan_20260722_090000_445566.pdf",
+      "filePath": "scans/scan_20260722_090000_445566.pdf",
+      "timestamp": 1721653200000,
+      "fileSizeBytes": 98765,
+      "pageCount": 1,
+      "ocrText": "REPAIR ORDER oil change",
+      "category": "MAINTENANCE",
+      "linkedEntityType": "maintenance",
+      "linkedEntityId": "1721653200000"
+    },
+    {
+      "id": "9c4f5d21-3e70-4f88-8c6d-405162738495",
+      "fileName": "scan_20260601_120000_778899.pdf",
+      "filePath": "scans/scan_20260601_120000_778899.pdf",
+      "timestamp": 1717243200000,
+      "fileSizeBytes": 12000,
+      "pageCount": 1,
+      "ocrText": "",
+      "category": "OTHER"
+    }
+  ]
+}
