@@ -403,8 +403,12 @@ struct DieselEditorView: View {
         guard let total = totalCost > 0 ? totalCost : paidTotal else { return nil }
         let saved = appState.catalog.diesel
             .filter { $0.id != fill?.id }
-            .map {
-                SavedAmount(id: $0.id.uuidString, date: $0.fillDateISO, totalCents: Int64(($0.totalCost * 100).rounded()))
+            .map { saved in
+                SavedAmount(
+                    id: saved.id.uuidString,
+                    date: saved.fillDateISO,
+                    totalCents: Int64((saved.totalCost * 100).rounded())
+                )
             }
         return ScanDuplicateGuard.find(
             date: FinanceDate.of(date: date).iso,
