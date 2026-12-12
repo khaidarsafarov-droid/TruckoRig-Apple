@@ -135,7 +135,8 @@ struct AddLoadView: View {
     }
 
     private static var documentTypes: [UTType] {
-        var types: [UTType] = [.pdf, .plainText, .text]
+        // Same file kinds as Android: PDF, photos, text, CSV, JSON, HTML, Word, Excel.
+        var types: [UTType] = [.pdf, .image, .plainText, .text, .commaSeparatedText, .json, .html]
         if let docx = UTType(filenameExtension: "docx") { types.append(docx) }
         if let xlsx = UTType(filenameExtension: "xlsx") { types.append(xlsx) }
         return types

@@ -14,10 +14,28 @@ enum ScanPDFWriter {
         for image in images {
             UIGraphicsBeginPDFPage()
             let inset = bounds.insetBy(dx: 24, dy: 24)
-            image.draw(in: aspectFit(image.size, in: inset))
+            let stored = storedPage(image)
+            stored.draw(in: aspectFit(stored.size, in: inset))
         }
         UIGraphicsEndPDFContext()
         return data as Data
+    }
+
+    /// JPEG 0.75, longest edge at most 1600 px (`OCRImageRules`, same as Android). A full-size VisionKit page
+    /// would otherwise go into the PDF uncompressed.
+    static func storedPage(_ image: UIImage) -> UIImage {
+        let pixelWidth = Int(image.size.width * image.scale)
+        let pixelHeight = Int(image.size.height * image.scale)
+        let target = OCRImageRules.storedPixels(width: pixelWidth, height: pixelHeight)
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        let size = CGSize(width: target.width, height: target.height)
+        let resized = UIGraphicsImageRenderer(size: size, format: format).image { _ in
+            image.draw(in: CGRect(origin: .zero, size: size))
+        }
+        guard let jpeg = resized.jpegData(compressionQuality: OCRImageRules.storedJPEGQuality),
+              let compressed = UIImage(data: jpeg) else { return resized }
+        return compressed
     }
 
     static func merge(sources: [URL], to destination: URL) -> Bool {
@@ -38,12 +56,16 @@ enum ScanPDFWriter {
         return render(page, scale: 1)
     }
 
-    /// Pages for OCR of an image-only PDF (first eight plus the last), rendered at 2x so Vision can read
-    /// small print. Empty when the data is not a PDF.
+    /// Pages for OCR of an image-only PDF (first eight plus the last), rendered at 200 DPI (longest edge 2048 px,
+    /// same as Android) so Vision can read small print. Empty when the data is not a PDF.
     static func ocrPageImages(data: Data) -> [UIImage] {
         guard let document = PDFDocument(data: data) else { return [] }
         return OCRPageSelection.indices(pageCount: document.pageCount).compactMap { index in
-            document.page(at: index).map { render($0, scale: 2) }
+            document.page(at: index).map { page in
+                let bounds = page.bounds(for: .mediaBox)
+                let scale = OCRImageRules.ocrScale(widthPt: Double(bounds.width), heightPt: Double(bounds.height))
+                return render(page, scale: CGFloat(scale))
+            }
         }
     }
 

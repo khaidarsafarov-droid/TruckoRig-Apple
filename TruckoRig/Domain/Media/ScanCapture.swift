@@ -22,12 +22,28 @@ public enum ScanDocumentFinder {
         }
         let hay = "\(fileName)\n\(ocrText)".lowercased()
         let scored = preferOrder.map { category in
-            (category, keywords[category, default: []].filter { hay.contains($0) }.count)
+            (category, keywords[category, default: []].filter { hasKeyword(hay, $0) }.count)
         }
         guard let best = scored.max(by: { $0.1 < $1.1 }), best.1 > 0 else { return .other }
         let tied = Set(scored.filter { $0.1 == best.1 }.map(\.0))
         return preferOrder.first { tied.contains($0) } ?? .other
     }
+
+    /// A keyword starts a word; a Latin keyword must also end one ("bol" is not in "symbol" or "bolt").
+    /// Cyrillic keywords are stems ("накладн" matches "накладная"). Same rule as Android.
+    static func hasKeyword(_ hay: String, _ keyword: String) -> Bool {
+        let stem = keyword.unicodeScalars.contains { (0x0400...0x04FF).contains($0.value) }
+        var searchStart = hay.startIndex
+        while let range = hay.range(of: keyword, range: searchStart..<hay.endIndex) {
+            let startOk = range.lowerBound == hay.startIndex || !isWordChar(hay[hay.index(before: range.lowerBound)])
+            let endOk = stem || range.upperBound == hay.endIndex || !isWordChar(hay[range.upperBound])
+            if startOk && endOk { return true }
+            searchStart = hay.index(after: range.lowerBound)
+        }
+        return false
+    }
+
+    private static func isWordChar(_ char: Character) -> Bool { char.isLetter || char.isNumber }
 
     public static func matches(
         storedCategory: String,

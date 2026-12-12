@@ -51,7 +51,9 @@ struct ScannerView: View {
                     onAddAnother: { presentScannerAgain() },
                     onLibrary: { showLibrary = true },
                     onClose: { closeResults() },
-                    onCreateEntry: attached ? nil : { kind in Task { await createEntry(kind) } }
+                    onCreateEntry: attached ? nil : { kind in Task { await createEntry(kind) } },
+                    onRetake: { retakeLast() },
+                    savedAmounts: savedAmounts
                 )
             } else if VNDocumentCameraViewController.isSupported {
                 EmptyStateView(
@@ -161,6 +163,40 @@ struct ScannerView: View {
             shareURL = pending?.fileURL
             if shareURL != nil { isSharing = true }
         }
+    }
+
+    /// Diesel totals and paycheck nets already in the journal, for the duplicate warning (Android `savedAmounts`).
+    private var savedAmounts: [ReceiptKind: [SavedAmount]] {
+        let catalog = appState.catalog
+        return [
+            .diesel: catalog.diesel.map {
+                SavedAmount(
+                    id: $0.id.uuidString,
+                    date: $0.fillDateISO,
+                    totalCents: Int64(($0.totalCost * 100).rounded())
+                )
+            },
+            .paycheck: catalog.paychecks.map {
+                SavedAmount(
+                    id: $0.id.uuidString,
+                    date: FinanceDate.of(date: $0.date).iso,
+                    totalCents: Int64(($0.amount * 100).rounded())
+                )
+            },
+        ]
+    }
+
+    /// Drops the last unsaved scan (and the merged PDF built from it) and reopens the scanner. Android `retakeLast`.
+    private func retakeLast() {
+        guard let last = session.last, !last.savedToDatabase, !isProcessing else { return }
+        let store = MediaStore(scope: appState.persistence.scope)
+        store.delete(fileName: last.fileName, filePath: last.filePath, kind: .scan)
+        if let pending, pending.isMerged, !pending.savedToDatabase {
+            store.delete(fileName: pending.fileName, filePath: pending.filePath, kind: .scan)
+        }
+        session.removeLast()
+        pending = session.isEmpty ? nil : (try? mergeSession(store: store, timestamp: Date()))
+        presentScannerAgain()
     }
 
     private func presentScannerAgain() {
@@ -352,8 +388,26 @@ struct ScanResultView: View {
     var onClose: () -> Void
     /// Nil when attached to a load; otherwise turns a rate con, fuel receipt or settlement into its record.
     var onCreateEntry: ((ScanEntryKind) -> Void)? = nil
+    /// "No text found": drop this scan and open the scanner again.
+    var onRetake: (() -> Void)? = nil
+    /// Saved diesel totals and paycheck nets for the duplicate warning.
+    var savedAmounts: [ReceiptKind: [SavedAmount]] = [:]
 
     @State private var showText = false
+
+    /// Re-read from the cached OCR text whenever the category chip changes.
+    private var review: ScanReview? {
+        let kind = ScanReview.kind(for: pending.category)
+        let text = pending.ocrText.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard kind != .unknown, !text.isEmpty else { return nil }
+        return ScanReview.of(ReceiptParsingEngine.read(pending.ocrText, kind: kind))
+    }
+
+    private var entryAmount: String? {
+        review?.fields.first { $0.key == "totalCents" || $0.key == "netCents" }?.value
+            .flatMap(Int64.init)
+            .map(ScanReviewFormat.money)
+    }
 
     private var entryKind: ScanEntryKind? {
         onCreateEntry == nil ? nil : ScanEntryKind.forCategory(pending.category)
@@ -363,20 +417,10 @@ struct ScanResultView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: Spacing.section) {
                 SoftCard {
-                    Text(pending.fileName)
+                    // Stage 3 polish: no raw file name, byte size or session counter (same as Android).
+                    Text("scanner.pages \(pending.pageCount)")
                         .font(.appBodyMedium)
                         .foregroundStyle(Color.forestText)
-                    Text("scanner.pages \(pending.pageCount)")
-                        .font(.appCaption)
-                        .foregroundStyle(Color.forestTextSecondary)
-                    if sessionCount > 1 {
-                        Text("scanner.sessionCount \(sessionCount)")
-                            .font(.appCaption)
-                            .foregroundStyle(Color.forestPrimary)
-                    }
-                    Text("scanner.size \(ScanCapture.formatFileSize(pending.fileSizeBytes))")
-                        .font(.appCaption)
-                        .foregroundStyle(Color.forestTextSecondary)
                     Text(PhotoMetadataDisplay.dateLine(timestamp: pending.timestamp, locale: AppLocale.locale))
                         .font(.appCaption)
                         .foregroundStyle(Color.forestTextSecondary)
@@ -414,6 +458,18 @@ struct ScanResultView: View {
                     }
                 }
 
+                if let review {
+                    ScanReviewCard(review: review)
+                    if !pending.savedToDatabase,
+                       let match = ScanDuplicateGuard.find(
+                           date: review.businessDate,
+                           totalCents: review.amountCents,
+                           saved: savedAmounts[review.kind] ?? []
+                       ) {
+                        ScanDuplicateBanner(match: match)
+                    }
+                }
+
                 SoftCard {
                     SectionHeader(title: "scanner.recognizedText")
                     Text(languageLine)
@@ -423,6 +479,10 @@ struct ScanResultView: View {
                         Text("scanner.noText")
                             .font(.appCaption)
                             .foregroundStyle(Color.forestTextSecondary)
+                        if let onRetake, !pending.savedToDatabase {
+                            SoftButton(title: "scanner.retake", role: .secondary, action: onRetake)
+                                .accessibilityIdentifier("uitest.scanRetake")
+                        }
                     } else {
                         Button(showText ? "scanner.hideText" : "scanner.showText") {
                             showText.toggle()
@@ -451,7 +511,7 @@ struct ScanResultView: View {
                 } else {
                     if let entryKind, let onCreateEntry {
                         // One gold action: the record. Saving only the PDF is secondary.
-                        SoftButton(title: entryKind.createTitle) { onCreateEntry(entryKind) }
+                        SoftButton(title: entryKind.createLabel(amount: entryAmount)) { onCreateEntry(entryKind) }
                             .accessibilityIdentifier("uitest.scanCreateEntry")
                     }
                     SoftButton(
@@ -664,6 +724,18 @@ struct ScanEntry: Identifiable {
 }
 
 extension ScanEntryKind {
+    /// "Create diesel entry · $438.02" when the scan has an amount.
+    func createLabel(amount: String?) -> LocalizedStringKey {
+        guard let amount else { return createTitle }
+        let base: String
+        switch self {
+        case .load: base = String(localized: "scanner.createLoad")
+        case .diesel: base = String(localized: "scanner.createDiesel")
+        case .paycheck: base = String(localized: "scanner.createPaycheck")
+        }
+        return LocalizedStringKey(base + " · " + amount)
+    }
+
     var createTitle: LocalizedStringKey {
         switch self {
         case .load: return "scanner.createLoad"
