@@ -51,20 +51,23 @@ extension AppDatabase {
         try execute(db, """
         INSERT INTO diesel (
             id, gallons, totalCost, pricePerGallon, location, state, date, odometer, updatedAt,
-            discountPricePerGallon, rawText, receiptFileName, sourceFileName, fillDateISO
-        ) VALUES (\(marks(14)))
+            discountPricePerGallon, rawText, receiptFileName, sourceFileName, fillDateISO,
+            printedTotalCents, printedPricePerGallonMills
+        ) VALUES (\(marks(16)))
         ON CONFLICT(id) DO UPDATE SET
             gallons = excluded.gallons, totalCost = excluded.totalCost, pricePerGallon = excluded.pricePerGallon,
             location = excluded.location, state = excluded.state, date = excluded.date,
             odometer = excluded.odometer, updatedAt = excluded.updatedAt,
             discountPricePerGallon = excluded.discountPricePerGallon, rawText = excluded.rawText,
             receiptFileName = excluded.receiptFileName, sourceFileName = excluded.sourceFileName,
-            fillDateISO = excluded.fillDateISO
+            fillDateISO = excluded.fillDateISO,
+            printedTotalCents = excluded.printedTotalCents,
+            printedPricePerGallonMills = excluded.printedPricePerGallonMills
         """, [
             fill.id.uuidString, fill.gallons, fill.totalCost, fill.pricePerGallon, fill.location, fill.state,
             fill.date.timeIntervalSince1970, fill.odometer, fill.updatedAt.timeIntervalSince1970,
             fill.discountPricePerGallon, fill.rawText, fill.receiptFileName, fill.sourceFileName,
-            fill.fillDateISO,
+            fill.fillDateISO, fill.printedTotalCents, fill.printedPricePerGallonMills,
         ])
     }
 
@@ -128,7 +131,9 @@ extension AppDatabase {
             receiptFileName: string(row, "receiptFileName"),
             sourceFileName: string(row, "sourceFileName"),
             fillDateISO: string(row, "fillDateISO"),
-            updatedAt: date(row, "updatedAt") ?? Date(timeIntervalSince1970: 0)
+            updatedAt: date(row, "updatedAt") ?? Date(timeIntervalSince1970: 0),
+            printedTotalCents: int64(row, "printedTotalCents"),
+            printedPricePerGallonMills: int64(row, "printedPricePerGallonMills")
         )
     }
 

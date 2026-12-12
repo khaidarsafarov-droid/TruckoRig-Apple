@@ -40,6 +40,19 @@ struct SchemaProbe {
         try queue.read { db in try AppDatabase.fetchExpenses(db) }
     }
 
+    func rowCount(of table: String) throws -> Int {
+        try queue.read { db in try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM \(table)") ?? 0 }
+    }
+
+    func save(_ fill: Diesel) throws {
+        try queue.write { db in try AppDatabase.upsert(db, fill) }
+    }
+
+    /// Runs the Camera/Scan step again on a store that already has it.
+    func rerunCamscanStep() throws {
+        try queue.write { db in try AppDatabase.addCamscanColumns(db) }
+    }
+
     func diesel() throws -> [Diesel] {
         try queue.read { db in try AppDatabase.fetchDiesel(db) }
     }

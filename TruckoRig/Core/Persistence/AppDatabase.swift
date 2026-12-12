@@ -309,6 +309,10 @@ final class AppDatabase {
         migrator.registerMigration(Self.taxProfileMigration) { db in
             try Self.createTaxTables(db)
         }
+        // Camera/Scan: receipt numbers, pickup date, rate confirmation and scan links (Android MIGRATION_50_51).
+        migrator.registerMigration(Self.camscanLinksMigration) { db in
+            try Self.addCamscanColumns(db)
+        }
         return migrator
     }
 
