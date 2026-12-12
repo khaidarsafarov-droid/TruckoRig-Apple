@@ -9,7 +9,8 @@ final class LoadPickupDateTests: XCTestCase {
     private var today: Date { FinanceDate(iso: "2026-12-11")?.noon(in: zone) ?? Date() }
 
     func testReadsTheFirstStopsPickupDate() {
-        let text = "RATE CONFIRMATION\nPickup: Acme Foods, Dallas TX\n12/14/2026 08:00\nDelivery: Atlanta GA\n12/16/2026"
+        let text = "RATE CONFIRMATION\nPickup: Acme Foods, Dallas TX\n12/14/2026 08:00\n"
+            + "Delivery: Atlanta GA\n12/16/2026"
         XCTAssertEqual(LoadPickupDate.fromDocument(text, today: today, timeZone: zone), "2026-12-14")
     }
 
