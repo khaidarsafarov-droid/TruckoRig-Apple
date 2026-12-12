@@ -27,6 +27,20 @@ enum JournalTool: String, CaseIterable, Identifiable, Hashable {
         }
     }
 
+    /// Stable id for UI tests. Not a localized string.
+    var uiTestID: String {
+        switch self {
+        case .analytics: return "qa.tool.analytics"
+        case .paycheck: return "qa.tool.paycheck"
+        case .diesel: return "qa.tool.diesel"
+        case .expenses: return "qa.tool.expenses"
+        case .tax: return "qa.tool.tax"
+        case .maintenance: return "qa.tool.maintenance"
+        case .gallery: return "qa.tool.gallery"
+        case .map: return "qa.tool.map"
+        }
+    }
+
     var systemImage: String {
         switch self {
         case .analytics: return "chart.bar"
@@ -52,6 +66,7 @@ struct JournalToolsMenu: View {
                 } label: {
                     Label(tool.title, systemImage: tool.systemImage)
                 }
+                .accessibilityIdentifier(tool.uiTestID)
             }
         } label: {
             Image(systemName: "line.3.horizontal")
@@ -69,6 +84,7 @@ struct JournalToolScreen: View {
 
     var body: some View {
         screen
+            .navigationTitle(tool.title)
             .toolbar(.visible, for: .navigationBar)
     }
 

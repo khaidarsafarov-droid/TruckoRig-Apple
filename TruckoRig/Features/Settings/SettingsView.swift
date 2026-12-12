@@ -14,6 +14,8 @@ struct SettingsView: View {
     @State private var isImporting = false
     @State private var statusMessage: String?
     @State private var errorMessage: String?
+    @State private var showTelegramToken = false
+    @State private var showTelegramPaywall = false
 
     private var settings: AppSettings { appState.settings }
 
@@ -95,6 +97,7 @@ struct SettingsView: View {
                                     )
                             }
                             .buttonStyle(.plain)
+                            .accessibilityIdentifier(mode.uiTestID)
                             .accessibilityAddTraits(settings.themeMode == mode ? .isSelected : AccessibilityTraits())
                         }
                     }
@@ -104,6 +107,7 @@ struct SettingsView: View {
                 } label: {
                     Label("widget.configure.title", systemImage: "rectangle.3.group")
                 }
+                .accessibilityIdentifier("qa.settings.widget")
                 if settings.themeMode.showsOledToggle {
                     Toggle("settings.oled.title", isOn: $settings.oledDark)
                     Text("settings.oled.subtitle")
@@ -118,6 +122,7 @@ struct SettingsView: View {
                         Text(language.displayName).tag(language)
                     }
                 }
+                .accessibilityIdentifier("qa.settings.language")
                 VStack(alignment: .leading, spacing: 8) {
                     Text("settings.units")
                         .font(.appBodyMedium)
@@ -134,7 +139,11 @@ struct SettingsView: View {
                                     .frame(maxWidth: .infinity)
                                     .padding(.vertical, 8)
                                     .padding(.horizontal, 4)
-                                    .foregroundStyle(settings.measurementSystem == system ? Color.forestOnPrimary : Color.forestText)
+                                    .foregroundStyle(
+                                        settings.measurementSystem == system
+                                            ? Color.forestOnPrimary
+                                            : Color.forestText
+                                    )
                                     .background(
                                         settings.measurementSystem == system
                                             ? AnyShapeStyle(Color.forestPrimary)
@@ -143,6 +152,7 @@ struct SettingsView: View {
                                     )
                             }
                             .buttonStyle(.plain)
+                            .accessibilityIdentifier(system == .miles ? "qa.units.miles" : "qa.units.kilometers")
                             .accessibilityAddTraits(settings.measurementSystem == system ? .isSelected : AccessibilityTraits())
                         }
                     }
@@ -155,6 +165,7 @@ struct SettingsView: View {
                         Text(weekdayName(day)).tag(day)
                     }
                 }
+                .accessibilityIdentifier("qa.settings.weekStart")
                 .onChange(of: settings.weekStart) { reindexWeeks() }
                 Text("settings.weekStart.hint")
                     .font(.appCaption)
@@ -164,10 +175,12 @@ struct SettingsView: View {
                         Text(weekdayName(day)).tag(day)
                     }
                 }
+                .accessibilityIdentifier("qa.settings.dieselWeek")
                 Text("settings.dieselWeekStart.hint")
                     .font(.appCaption)
                     .foregroundStyle(Color.forestTextSecondary)
                 Toggle("settings.reduceMotion", isOn: $settings.reduceMotion)
+                    .accessibilityIdentifier("qa.settings.motion")
                 Text("settings.reduceMotion.hint")
                     .font(.appCaption)
                     .foregroundStyle(Color.forestTextSecondary)
@@ -184,6 +197,7 @@ struct SettingsView: View {
                 .onChange(of: settings.soundEnabled) { _, isOn in
                     if isOn { FeedbackManager.previewSound() }
                 }
+                .accessibilityIdentifier("qa.settings.sound")
                 Toggle(isOn: $settings.vibrationEnabled) {
                     Label {
                         VStack(alignment: .leading, spacing: 2) {
@@ -197,18 +211,22 @@ struct SettingsView: View {
                 .onChange(of: settings.vibrationEnabled) { _, isOn in
                     if isOn { FeedbackManager.previewVibration() }
                 }
+                .accessibilityIdentifier("qa.settings.vibration")
             }
 
             Section {
                 Toggle("settings.notify.missing", isOn: $settings.notifyMissingWeek)
+                    .accessibilityIdentifier("qa.settings.notifyMissing")
                 Text("settings.notify.missing.subtitle")
                     .font(.appCaption)
                     .foregroundStyle(Color.forestTextSecondary)
                 Toggle("settings.notify.maintenance", isOn: $settings.notifyMaintenance)
+                    .accessibilityIdentifier("qa.settings.notifyMaintenance")
                 Text("settings.notify.maintenance.subtitle")
                     .font(.appCaption)
                     .foregroundStyle(Color.forestTextSecondary)
                 Toggle("settings.quiet.title", isOn: $settings.quietHoursEnabled)
+                    .accessibilityIdentifier("qa.settings.quiet")
                 Text("settings.quiet.desc")
                     .font(.appCaption)
                     .foregroundStyle(Color.forestTextSecondary)
@@ -233,11 +251,13 @@ struct SettingsView: View {
             Section(UnitCopy.settingsRate(settings.measurementSystem)) {
                 SoftNumberField(
                     title: "settings.rpm.min",
-                    value: UnitEntry.perDistance(stored: $settings.rpmMinProfit, system: settings.measurementSystem)
+                    value: UnitEntry.perDistance(stored: $settings.rpmMinProfit, system: settings.measurementSystem),
+                    fieldID: "qa.settings.rpmMin"
                 )
                 SoftNumberField(
                     title: "settings.rpm.target",
-                    value: UnitEntry.perDistance(stored: $settings.rpmTargetProfit, system: settings.measurementSystem)
+                    value: UnitEntry.perDistance(stored: $settings.rpmTargetProfit, system: settings.measurementSystem),
+                    fieldID: "qa.settings.rpmTarget"
                 )
                 if let failure = settings.rpmThresholds.validationFailure {
                     Text(failure.localizedMessage)
@@ -264,7 +284,10 @@ struct SettingsView: View {
             ICloudBackupSection()
             #endif
 
-            TelegramSettingsSection()
+            TelegramSettingsSection(
+                showTokenDialog: $showTelegramToken,
+                showPaywall: $showTelegramPaywall
+            )
 
             Section {
                 SettingsPremiumSection()
@@ -274,8 +297,11 @@ struct SettingsView: View {
 
             Section("settings.more") {
                 NavigationLink { PrivacyView() } label: { Label("screen.privacy", systemImage: "lock") }
+                    .accessibilityIdentifier("qa.settings.privacy")
                 NavigationLink { AboutView() } label: { Label("screen.about", systemImage: "info.circle") }
+                    .accessibilityIdentifier("qa.settings.about")
                 NavigationLink { ImprovementFeedbackView() } label: { Label("improve.title", systemImage: "envelope") }
+                    .accessibilityIdentifier("qa.settings.feedback")
                 ShareLink(
                     item: Self.shareAppText,
                     subject: Text("settings.shareApp.chooser"),
@@ -318,6 +344,14 @@ struct SettingsView: View {
         .navigationTitle("screen.settings")
         .scrollContentBackground(.hidden)
         .forestBackground()
+        .sheet(isPresented: $showTelegramToken) {
+            TelegramTokenSheet(onClose: { showTelegramToken = false })
+                .environment(appState)
+        }
+        .sheet(isPresented: $showTelegramPaywall) {
+            PremiumPaywallSheet(entry: .telegram, onClose: { showTelegramPaywall = false })
+                .environment(appState)
+        }
         .onAppear { SettingsChrome.install() }
         .onDisappear { SettingsChrome.remove() }
         .fileExporter(

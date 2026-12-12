@@ -41,6 +41,7 @@ struct ProfileView: View {
                     LabeledContent("premium.title", value: premiumStatus)
                 }
                 .disabled(appState.premium.subscriptionActive)
+                .accessibilityIdentifier(premiumIdentifier)
                 NavigationLink { SettingsView() } label: {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("profile.backup")
@@ -49,6 +50,7 @@ struct ProfileView: View {
                             .foregroundStyle(Color.forestTextSecondary)
                     }
                 }
+                .accessibilityIdentifier("qa.profile.backup")
             }
             .listRowBackground(Color.forestCard)
 
@@ -68,6 +70,7 @@ struct ProfileView: View {
                     NavigationLink { SettingsView() } label: {
                         Label("screen.settings", systemImage: "gearshape")
                     }
+                    .accessibilityIdentifier("qa.open.settings")
                 }
                 .listRowBackground(Color.forestCard)
             }
@@ -94,6 +97,11 @@ struct ProfileView: View {
             return String(localized: "profile.premium.active")
         }
         return String(localized: "profile.premium.inactive")
+    }
+
+    /// Stable id for the billing UI test. VoiceOver still speaks the localized status.
+    private var premiumIdentifier: String {
+        appState.premium.subscriptionActive ? "profile.premium.active" : "profile.premium.inactive"
     }
 
     private var backupStatus: String {
@@ -226,8 +234,18 @@ struct ProfileEditorView: View {
         NavigationStack {
             Form {
                 Section("profile.driver") {
-                    SoftTextField(title: "onboard.givenName", text: $givenName, autocapitalization: .words)
-                    SoftTextField(title: "onboard.familyName", text: $familyName, autocapitalization: .words)
+                    SoftTextField(
+                        title: "onboard.givenName",
+                        text: $givenName,
+                        autocapitalization: .words,
+                        fieldID: "qa.profile.given"
+                    )
+                    SoftTextField(
+                        title: "onboard.familyName",
+                        text: $familyName,
+                        autocapitalization: .words,
+                        fieldID: "qa.profile.family"
+                    )
                 }
                 Section("profile.truck") {
                     Picker("profile.truck.type", selection: $truckType) {
@@ -247,6 +265,7 @@ struct ProfileEditorView: View {
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("action.save") { save() }
+                        .accessibilityIdentifier("qa.profile.save")
                 }
                 ToolbarItem(placement: .cancellationAction) {
                     Button("action.cancel") { dismiss() }

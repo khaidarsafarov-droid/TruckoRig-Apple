@@ -27,6 +27,8 @@ final class LocationProvider: NSObject {
     }
 
     func requestAuthorization() {
+        // UI tests must not raise the system location prompt.
+        guard !UITestLaunch.isEnabled else { return }
         guard authorizationStatus == .notDetermined else { return }
         manager.requestWhenInUseAuthorization()
     }
@@ -38,7 +40,11 @@ final class LocationProvider: NSObject {
     /// or none, is used so saving a photo never hangs on a weak signal in a steel trailer.
     static let fixTimeout: Duration = .milliseconds(2_500)
 
+    /// UI tests receive a fixed Dallas pin so a geotag path can run without GPS.
     func currentLocation() async -> CLLocation? {
+        if UITestLaunch.isEnabled {
+            return CLLocation(latitude: 32.7767, longitude: -96.7970)
+        }
         guard isAuthorized else { return nil }
         return await withCheckedContinuation { continuation in
             continuations.append(continuation)

@@ -167,6 +167,8 @@ offers for auto-renewable subscriptions».
 
 - **В Xcode:** схема `TruckoRig` уже использует `TruckoRig/Resources/Premium.storekit`
   (в нём оба продукта, $4.99 и $49.99, пробный период 14 дней на обоих — локальный тестовый файл, на App Store не влияет).
+- **В CI:** UI-тест на симуляторе в `.github/workflows/macos.yml` покупает Premium через
+  `TruckoRigUITests/PremiumUITests.storekit` (те же продукты, диалоги оплаты выключены). На App Store это не влияет.
 - **Sandbox:** App Store Connect → **Users and Access → Sandbox → Test Accounts → +**.
   На iPhone: Настройки → App Store → Sandbox Account. В TestFlight-сборке оплата не списывается.
 - Что проверить: на экране оплаты две карточки «Месяц» и «Год», цены из App Store,

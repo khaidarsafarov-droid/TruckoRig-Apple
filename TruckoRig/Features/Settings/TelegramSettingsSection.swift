@@ -3,9 +3,10 @@ import UIKit
 
 /// Telegram bot block on Settings. The token is entered in a sheet and kept in the Keychain.
 struct TelegramSettingsSection: View {
+    @Binding var showTokenDialog: Bool
+    @Binding var showPaywall: Bool
+
     @Environment(AppState.self) private var appState
-    @State private var showTokenDialog = false
-    @State private var showPaywall = false
 
     var body: some View {
         let telegram = appState.telegram
@@ -57,6 +58,8 @@ struct TelegramSettingsSection: View {
                 } else {
                     Button("settings.telegram.add") { showTokenDialog = true }
                         .disabled(telegram.busy)
+                        .accessibilityIdentifier("qa.telegram.add")
+                        .accessibilityAction { showTokenDialog = true }
                     Button("onboard.telegram.botfather") { TelegramLinks.openBotFather() }
                 }
                 if telegram.busy { ProgressView() }
@@ -70,14 +73,6 @@ struct TelegramSettingsSection: View {
         .task {
             telegram.refresh()
             await telegram.refreshUsername()
-        }
-        .sheet(isPresented: $showTokenDialog) {
-            TelegramTokenSheet(onClose: { showTokenDialog = false })
-                .environment(appState)
-        }
-        .sheet(isPresented: $showPaywall) {
-            PremiumPaywallSheet(entry: .telegram, onClose: { showPaywall = false })
-                .environment(appState)
         }
     }
 
@@ -140,6 +135,7 @@ struct TelegramTokenSheet: View {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("action.cancel") { onClose() }
                         .disabled(appState.telegram.busy)
+                        .accessibilityIdentifier("qa.telegram.cancel")
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(appState.telegram.busy ? "settings.telegram.checking" : "action.save") {

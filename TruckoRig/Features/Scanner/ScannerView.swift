@@ -104,8 +104,12 @@ struct ScannerView: View {
             .ignoresSafeArea()
         }
         .sheet(isPresented: $showLibrary) {
-            LibraryPagePicker(limit: ScanCapture.pageLimit) { images in
-                Task { await accept(images) }
+            if UITestLaunch.isEnabled {
+                UITestLibraryStandIn { showLibrary = false }
+            } else {
+                LibraryPagePicker(limit: ScanCapture.pageLimit) { images in
+                    Task { await accept(images) }
+                }
             }
         }
         .sheet(isPresented: $isSharing) {
@@ -127,7 +131,7 @@ struct ScannerView: View {
         .task {
             guard !didLaunch else { return }
             didLaunch = true
-            if VNDocumentCameraViewController.isSupported {
+            if VNDocumentCameraViewController.isSupported, !UITestLaunch.isEnabled {
                 isPresentingScanner = true
             }
         }

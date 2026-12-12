@@ -34,6 +34,14 @@ enum AppThemeMode: Int, CaseIterable, Identifiable {
     /// Android shows the OLED row for Dark and System, and hides it for Light.
     var showsOledToggle: Bool { self != .light }
 
+    var uiTestID: String {
+        switch self {
+        case .system: return "qa.theme.system"
+        case .light: return "qa.theme.light"
+        case .dark: return "qa.theme.dark"
+        }
+    }
+
     static func fromOrdinal(_ ordinal: Int) -> AppThemeMode {
         AppThemeMode(rawValue: ordinal) ?? .system
     }

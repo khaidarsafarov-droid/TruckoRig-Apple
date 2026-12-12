@@ -30,7 +30,7 @@ final class AddLoadNotesUITests: XCTestCase {
 
         let addLoad = button(app, id: "journal.addLoad", labels: ["Add load", "Добавить рейс"])
         if !addLoad.waitForExistence(timeout: 20) {
-            app.buttons["uitest.menu"].tap()
+            app.buttons["journalToolsMenu"].tap()
         }
         XCTAssertTrue(addLoad.waitForExistence(timeout: 8), app.debugDescription)
         dismissSystemAlerts()
@@ -112,13 +112,13 @@ final class AddLoadNotesUITests: XCTestCase {
     }
 
     private func notesField(_ app: XCUIApplication) -> XCUIElement {
-        let field = app.textFields["addLoad.notes"]
+        let field = UITestDriver.field(app, "addLoad.notes")
         if field.exists { return field }
         return app.textViews["addLoad.notes"]
     }
 
     private func waitForNotes(_ app: XCUIApplication) -> XCUIElement {
-        let field = app.textFields["addLoad.notes"]
+        let field = UITestDriver.field(app, "addLoad.notes")
         let view = app.textViews["addLoad.notes"]
         let appeared = NSPredicate { _, _ in field.exists || view.exists }
         wait(for: [XCTNSPredicateExpectation(predicate: appeared, object: nil)], timeout: 8)

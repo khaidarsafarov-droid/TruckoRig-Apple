@@ -146,7 +146,11 @@ private struct MapScreenBody: View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
                 ForEach(RateMapPeriod.allCases, id: \.self) { item in
-                    MapChip(title: periodTitle(item), selected: item == result.period) {
+                    MapChip(
+                        title: periodTitle(item),
+                        selected: item == result.period,
+                        identifier: "qa.map.\(item.rawValue)"
+                    ) {
                         didChoosePeriod = true
                         appState.settings.rateMapPrefs.period = item
                     }
@@ -592,6 +596,7 @@ private struct RateMapStateDetail: View {
 private struct MapChip: View {
     var title: LocalizedStringKey
     var selected: Bool
+    var identifier: String = ""
     var action: () -> Void
 
     var body: some View {
@@ -607,6 +612,7 @@ private struct MapChip: View {
                 )
         }
         .buttonStyle(.plain)
+        .modifier(ActionIdentifier(identifier: identifier.isEmpty ? nil : identifier))
     }
 }
 

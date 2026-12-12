@@ -450,6 +450,7 @@ struct TaxTrackerView: View {
         .buttonStyle(.plain)
         .disabled(future)
         .accessibilityLabel(iso)
+        .accessibilityIdentifier("qa.tax.day.\(day)")
     }
 
     private func monthDays() -> [Int] {

@@ -79,12 +79,21 @@ final class PremiumController {
     }
 
     /// StoreKit-backed controller used by the running app.
+    /// UI tests use a local stand-in: xcodebuild does not attach the StoreKit file on this simulator.
     convenience init() {
-        self.init(
-            gateway: StoreKitPremiumGateway(),
-            notifications: SystemTrialNotificationCenter(),
-            store: PremiumLocalStore.standard()
-        )
+        if UITestLaunch.isEnabled {
+            self.init(
+                gateway: UITestPremiumGateway(),
+                notifications: SystemTrialNotificationCenter(),
+                store: PremiumLocalStore.standard()
+            )
+        } else {
+            self.init(
+                gateway: StoreKitPremiumGateway(),
+                notifications: SystemTrialNotificationCenter(),
+                store: PremiumLocalStore.standard()
+            )
+        }
         prepareForLaunch()
     }
 

@@ -44,6 +44,15 @@ enum MainTab: String, CaseIterable, Identifiable {
         }
     }
 
+    /// Stable id for UI tests. Not a localized string.
+    var uiTestID: String {
+        switch self {
+        case .journal: return "qa.tab.journal"
+        case .goal: return "qa.tab.goal"
+        case .profile: return "qa.tab.profile"
+        }
+    }
+
     var systemImage: String {
         switch self {
         case .journal: return "list.bullet.rectangle"

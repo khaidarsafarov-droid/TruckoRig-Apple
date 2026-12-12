@@ -4,6 +4,12 @@ import Foundation
 enum UITestLaunch {
     static let argument = "-TruckoRigUITest"
     static let environmentKey = "TRUCKORIG_UI_TEST"
+    /// With the UI-test argument, show onboarding instead of skipping it.
+    static let onboardingArgument = "-TruckoRigUITestOnboarding"
+
+    static var showsOnboarding: Bool {
+        ProcessInfo.processInfo.arguments.contains(onboardingArgument)
+    }
 
     static var isEnabled: Bool {
         isEnabled(

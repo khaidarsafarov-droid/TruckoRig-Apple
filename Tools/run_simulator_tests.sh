@@ -138,10 +138,49 @@ run_tests() {
   "$@" 2>&1 | tee "$LOG"
 }
 
+prepare_billing_uitest() {
+  if [[ "$ONLY" != *UITests* ]]; then
+    return
+  fi
+  local storekit="$ROOT/TruckoRigUITests/PremiumUITests.storekit"
+  python3 "$ROOT/Tools/attach_storekit_config.py" "$XCTESTRUN" "$storekit"
+  local bundled=""
+  while IFS= read -r candidate; do
+    bundled="$candidate"
+    break
+  done < <(find "$DERIVED/Build/Products" -path '*TruckoRigUITests.xctest/PremiumUITests.storekit')
+  if [[ -z "$bundled" ]]; then
+    echo "::error::TruckoRigUITests.xctest is missing PremiumUITests.storekit" >&2
+    exit 1
+  fi
+  # A retried UI test can leave a StoreKit test purchase in the simulator.
+  local device_root="$HOME/Library/Developer/CoreSimulator/Devices/$UDID/data"
+  local cache
+  for cache in \
+    "$device_root/Library/Caches/com.apple.storekitagent" \
+    "$device_root/Containers/Data/InternalDaemon/com.apple.storekitd"
+  do
+    if [[ -d "$cache" ]]; then
+      rm -rf "$cache"
+    fi
+  done
+  # xcodebuild on the iOS 26 simulator does not copy the scheme's StoreKit file
+  # into storekitd. Drop the same file where that daemon reads it.
+  local octane
+  while IFS= read -r octane; do
+    [[ -z "$octane" ]] && continue
+    mkdir -p "$octane"
+    cp "$storekit" "$octane/Configuration.storekit"
+    echo "Seeded StoreKit configuration at $octane"
+  done < <(find "$device_root/Containers/Shared/AppGroup" -type d -path '*/Documents/Persistence/Octane/com.truckorig' 2>/dev/null || true)
+}
+
 boot_simulator "$UDID"
+prepare_billing_uitest
 if ! run_tests; then
   echo "Tests failed; booting the simulator again and retrying once." >&2
   boot_simulator "$UDID"
+  prepare_billing_uitest
   run_tests
 fi
 

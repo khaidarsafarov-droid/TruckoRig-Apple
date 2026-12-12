@@ -1,0 +1,245 @@
+import XCTest
+
+/// Settings, the weekly goal, profile, onboarding, a load's chips, and delete-all.
+final class SettingsAndLoadUITests: XCTestCase {
+    override func setUpWithError() throws {
+        continueAfterFailure = false
+    }
+
+    func testGoalProfileAndSettingsControls() {
+        let app = UITestDriver.launch(self)
+        let goal = app.tabBars.buttons["Goal"]
+        XCTAssertTrue(goal.waitForExistence(timeout: 15), app.debugDescription)
+        goal.tap()
+        UITestDriver.tap(app, "qa.goal.edit")
+        let amount = UITestDriver.field(app, "qa.goal.amount")
+        XCTAssertTrue(amount.waitForExistence(timeout: 6), app.debugDescription)
+        UITestDriver.replaceText(amount, "8000", in: app)
+        let nudges = app.switches.firstMatch
+        if nudges.exists { nudges.tap() }
+        UITestDriver.save(app)
+        XCTAssertTrue(UITestDriver.waitForText(app, "8,000") || UITestDriver.waitForText(app, "8000"))
+
+        app.tabBars.buttons["Profile"].tap()
+        let inactive = UITestDriver.any(app, "profile.premium.inactive")
+        if inactive.waitForExistence(timeout: 6) {
+            inactive.tap()
+            let subscribe = UITestDriver.any(app, "paywall.subscribe")
+            if subscribe.waitForExistence(timeout: 8) {
+                UITestDriver.press(app, subscribe)
+            }
+            _ = UITestDriver.any(app, "profile.premium.active").waitForExistence(timeout: 12)
+        }
+        let backup = app.staticTexts["Backup"].firstMatch
+        XCTAssertTrue(backup.waitForExistence(timeout: 8), app.debugDescription)
+        backup.tap()
+        XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 8), app.debugDescription)
+        UITestDriver.tap(app, "qa.theme.dark")
+        UITestDriver.tap(app, "qa.theme.light")
+        UITestDriver.tap(app, "qa.theme.system")
+        UITestDriver.tap(app, "qa.units.kilometers")
+        UITestDriver.tap(app, "qa.units.miles")
+        openPicker(app, "qa.settings.language", label: "Language")
+        backToSettings(app)
+        openPicker(app, "qa.settings.weekStart", label: "Week starts on")
+        choose(app, "Sunday")
+        backToSettings(app)
+        openPicker(app, "qa.settings.dieselWeek", label: "Diesel week starts")
+        choose(app, "Monday")
+        backToSettings(app)
+        let rpm = UITestDriver.field(app, "qa.settings.rpmMin")
+        if UITestDriver.reveal(rpm, in: app) {
+            UITestDriver.typeDigits(rpm, "2", in: app)
+        }
+        toggle(app, "qa.settings.motion")
+        toggle(app, "qa.settings.sound")
+        toggle(app, "qa.settings.vibration")
+        toggle(app, "qa.settings.notifyMissing")
+        toggle(app, "qa.settings.notifyMaintenance")
+        toggle(app, "qa.settings.quiet")
+        UITestDriver.tap(app, "qa.settings.widget")
+        let gross = app.switches.firstMatch
+        if gross.waitForExistence(timeout: 4) { gross.tap() }
+        UITestDriver.save(app)
+        app.navigationBars.buttons.firstMatch.tap()
+        let addBot = app.buttons.matching(identifier: "qa.telegram.add").firstMatch
+        XCTAssertTrue(UITestDriver.reveal(addBot, in: app), app.debugDescription)
+        if addBot.exists, !addBot.isHittable {
+            app.swipeUp()
+        }
+        XCTAssertTrue(addBot.waitForExistence(timeout: 4), app.debugDescription)
+        if addBot.isHittable {
+            addBot.tap()
+        } else {
+            UITestDriver.press(app, addBot)
+        }
+        let cancel = app.buttons.matching(identifier: "qa.telegram.cancel").firstMatch
+        let tokenSheet = app.navigationBars["Telegram bot token"]
+        XCTAssertTrue(
+            cancel.waitForExistence(timeout: 8) || tokenSheet.waitForExistence(timeout: 2),
+            app.debugDescription
+        )
+        if cancel.exists, cancel.isHittable {
+            cancel.tap()
+        }
+
+        for _ in 0..<3 {
+            if app.buttons["Edit"].exists { break }
+            let back = app.navigationBars.buttons.firstMatch
+            if back.exists, back.isHittable { back.tap() } else { break }
+        }
+        let edit = app.buttons["Edit"]
+        XCTAssertTrue(edit.waitForExistence(timeout: 6), app.debugDescription)
+        edit.tap()
+        let given = UITestDriver.field(app, "qa.profile.given")
+        XCTAssertTrue(given.waitForExistence(timeout: 6), app.debugDescription)
+        UITestDriver.replaceText(given, "QA", in: app)
+        let family = UITestDriver.field(app, "qa.profile.family")
+        if family.exists {
+            family.tap()
+            family.typeText("DRIVER")
+        }
+        UITestDriver.tap(app, "qa.profile.save")
+        XCTAssertTrue(UITestDriver.waitForText(app, "QA") || app.navigationBars["Edit profile"].exists)
+    }
+
+    func testLoadChipsOpenAndTheLoadCanBeDeleted() {
+        let app = UITestDriver.launch(self)
+        let add = UITestDriver.any(app, "journal.addLoad")
+        XCTAssertTrue(add.waitForExistence(timeout: 15), app.debugDescription)
+        add.tap()
+        let trip = UITestDriver.field(app, "addLoad.tripId")
+        XCTAssertTrue(trip.waitForExistence(timeout: 8), app.debugDescription)
+        trip.tap()
+        trip.typeText("QADETAIL")
+        UITestDriver.typeDigits(UITestDriver.field(app, "addLoad.rate"), "900", in: app)
+        UITestDriver.typeDigits(UITestDriver.field(app, "addLoad.miles"), "300", in: app)
+        let save = app.buttons["addLoad.save"].firstMatch
+        let enabled = NSPredicate(format: "isEnabled == true")
+        let ready = XCTNSPredicateExpectation(predicate: enabled, object: save)
+        XCTAssertEqual(XCTWaiter().wait(for: [ready], timeout: 8), .completed, app.debugDescription)
+        save.tap()
+        XCTAssertTrue(UITestDriver.waitForText(app, "QADETAIL"), app.debugDescription)
+
+        let camera = UITestDriver.any(app, "qa.load.camera")
+        if camera.waitForExistence(timeout: 3) {
+            UITestDriver.press(app, camera)
+            if app.buttons["Cancel"].firstMatch.waitForExistence(timeout: 3) {
+                app.buttons["Cancel"].firstMatch.tap()
+            } else if app.navigationBars["Take a photo"].exists {
+                let top = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3))
+                let bottom = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.95))
+                top.press(forDuration: 0.05, thenDragTo: bottom)
+                let close = app.navigationBars["Take a photo"].buttons.firstMatch
+                if close.exists { UITestDriver.press(app, close) }
+            }
+        }
+
+        let row = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "QADETAIL")).firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 6), app.debugDescription)
+        UITestDriver.press(app, row)
+
+        for chip in ["uitest.chip.miles", "uitest.chip.deadhead", "uitest.chip.finish", "uitest.chip.dispute"] {
+            UITestDriver.tap(app, chip)
+            let cancel = app.buttons["Cancel"].firstMatch
+            XCTAssertTrue(cancel.waitForExistence(timeout: 6), app.debugDescription)
+            cancel.tap()
+        }
+
+        UITestDriver.tap(app, "qa.load.more")
+        let delete = app.buttons["Delete"].firstMatch
+        XCTAssertTrue(delete.waitForExistence(timeout: 4), app.debugDescription)
+        delete.tap()
+        let confirm = app.buttons["Delete"].firstMatch
+        if confirm.waitForExistence(timeout: 3) { confirm.tap() }
+        XCTAssertFalse(UITestDriver.waitForText(app, "QADETAIL", timeout: 3))
+    }
+
+    func testOnboardingContinueAndSkip() {
+        let skipped = UITestDriver.launch(self, onboarding: true)
+        let skip = skipped.buttons["Skip"]
+        XCTAssertTrue(skip.waitForExistence(timeout: 12), skipped.debugDescription)
+        skip.tap()
+        XCTAssertTrue(UITestDriver.any(skipped, "journal.addLoad").waitForExistence(timeout: 8))
+
+        let app = UITestDriver.launch(self, onboarding: true)
+        let given = UITestDriver.field(app, "qa.onboard.given")
+        XCTAssertTrue(given.waitForExistence(timeout: 8), app.debugDescription)
+        given.tap()
+        given.typeText("Sam")
+        let family = UITestDriver.field(app, "qa.onboard.family")
+        family.tap()
+        family.typeText("Haul")
+        app.buttons["Continue"].tap()
+        let later = app.buttons["Later"]
+        XCTAssertTrue(later.waitForExistence(timeout: 8), app.debugDescription)
+        later.tap()
+        XCTAssertTrue(UITestDriver.any(app, "journal.addLoad").waitForExistence(timeout: 8))
+    }
+
+    private func toggle(_ app: XCUIApplication, _ identifier: String) {
+        let control = UITestDriver.any(app, identifier)
+        XCTAssertTrue(UITestDriver.reveal(control, in: app), app.debugDescription)
+        control.tap()
+    }
+
+    private func openPicker(_ app: XCUIApplication, _ identifier: String, label: String) {
+        let control = UITestDriver.any(app, identifier)
+        if control.waitForExistence(timeout: 2) {
+            UITestDriver.press(app, control)
+            return
+        }
+        let row = app.staticTexts[label].firstMatch
+        XCTAssertTrue(UITestDriver.reveal(row, in: app), app.debugDescription)
+        UITestDriver.press(app, row)
+    }
+
+    private func choose(_ app: XCUIApplication, _ label: String) {
+        let option = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label == %@", label))
+            .firstMatch
+        if option.waitForExistence(timeout: 3) {
+            if option.isHittable {
+                option.tap()
+            } else {
+                option.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+            }
+        }
+    }
+
+    private func backToSettings(_ app: XCUIApplication) {
+        if app.navigationBars["Settings"].waitForExistence(timeout: 1) { return }
+        let back = app.navigationBars.buttons["Settings"].firstMatch
+        if back.waitForExistence(timeout: 1), back.isHittable {
+            back.tap()
+        }
+    }
+}
+
+/// Runs last so the other UI tests still have their rows.
+final class ZDeleteAllDataUITests: XCTestCase {
+    func testDeleteAllClearsSeededDiesel() {
+        let app = UITestDriver.launch(self)
+        UITestDriver.openTool(app, "qa.tool.diesel", titles: ["Diesel", "Дизель"])
+        UITestDriver.tap(app, "qa.diesel.add")
+        let gallons = UITestDriver.field(app, "qa.diesel.volume")
+        XCTAssertTrue(gallons.waitForExistence(timeout: 6), app.debugDescription)
+        UITestDriver.typeDigits(gallons, "10", in: app)
+        let price = UITestDriver.field(app, "qa.diesel.price")
+        XCTAssertTrue(UITestDriver.reveal(price, in: app), app.debugDescription)
+        UITestDriver.typeDigits(price, "4", in: app)
+        let place = UITestDriver.field(app, "qa.diesel.location")
+        XCTAssertTrue(UITestDriver.reveal(place, in: app), app.debugDescription)
+        place.tap()
+        place.typeText("QASTOP")
+        UITestDriver.save(app)
+        XCTAssertTrue(UITestDriver.waitForText(app, "QASTOP"), app.debugDescription)
+
+        app.tabBars.buttons["Profile"].tap()
+        UITestDriver.tap(app, "qa.open.settings")
+        UITestDriver.tap(app, "truckorig.settings.deleteAll")
+        UITestDriver.tap(app, "qa.deleteAll.confirm")
+        let reset = app.navigationBars["What’s your name?"]
+        XCTAssertTrue(reset.waitForExistence(timeout: 8), app.debugDescription)
+    }
+}

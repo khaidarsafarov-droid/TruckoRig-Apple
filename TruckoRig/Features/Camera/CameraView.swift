@@ -77,14 +77,21 @@ struct CameraView: View {
         }
         .task {
             // Only devices with a camera ask; the simulator and camera-less iPads go straight to the library.
-            if cameraAvailable { cameraDenied = await CameraPermission.resolveDenied() }
+            // UI tests never raise the system camera prompt.
+            if cameraAvailable, !UITestLaunch.isEnabled {
+                cameraDenied = await CameraPermission.resolveDenied()
+            }
             prepare()
         }
         .sheet(isPresented: $showLibrary) {
-            ImagePicker(sourceType: .photoLibrary) { image in
-                Task { await process(image) }
+            if UITestLaunch.isEnabled {
+                UITestLibraryStandIn { showLibrary = false }
+            } else {
+                ImagePicker(sourceType: .photoLibrary) { image in
+                    Task { await process(image) }
+                }
+                .ignoresSafeArea()
             }
-            .ignoresSafeArea()
         }
         .sheet(isPresented: $isSharing) {
             ActivityShare(items: shareItems)
@@ -464,5 +471,22 @@ enum CameraPermission {
         default:
             return false
         }
+    }
+}
+
+/// In-app stand-in for the photo library. The simulator picker does not finish under XCUITest.
+struct UITestLibraryStandIn: View {
+    var onClose: () -> Void
+
+    var body: some View {
+        VStack(spacing: 16) {
+            Text("camera.unavailableMessage")
+                .font(.appBody)
+                .multilineTextAlignment(.center)
+            Button("action.done", action: onClose)
+                .accessibilityIdentifier("qa.camera.done")
+        }
+        .padding(24)
+        .accessibilityIdentifier("qa.camera.library")
     }
 }

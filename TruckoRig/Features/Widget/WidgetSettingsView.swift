@@ -65,6 +65,7 @@ struct WidgetSettingsView: View {
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
                 Button("widget.configure.save") { save() }
+                    .accessibilityIdentifier("qa.form.save")
             }
         }
         .onAppear {

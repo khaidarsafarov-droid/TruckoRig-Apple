@@ -31,6 +31,7 @@ struct DeleteAllDataSection: View {
         .confirmationDialog("settings.deleteAll.confirm.title", isPresented: $confirming, titleVisibility: .visible) {
             Button("settings.backup.export") { exportFirst() }
             Button("settings.deleteAll.confirm.button", role: .destructive) { erase() }
+                .accessibilityIdentifier("qa.deleteAll.confirm")
             Button("action.cancel", role: .cancel) {}
         } message: {
             Text("settings.deleteAll.confirm.message")

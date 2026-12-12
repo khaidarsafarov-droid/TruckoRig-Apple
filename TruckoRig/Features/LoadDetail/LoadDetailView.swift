@@ -66,6 +66,7 @@ struct LoadDetailView: View {
                 } label: {
                     Label("action.more", systemImage: "ellipsis.circle")
                 }
+                .accessibilityIdentifier("qa.load.more")
             }
         }
         .sheet(isPresented: $isEditing) {

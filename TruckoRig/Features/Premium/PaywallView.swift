@@ -108,6 +108,7 @@ struct PaywallView: View {
                                 .frame(maxWidth: .infinity)
                         }
                         .foregroundStyle(Color.forestTextSecondary)
+                        .accessibilityIdentifier("qa.paywall.close")
                     }
                     .padding(16)
                     .frame(maxWidth: .infinity, alignment: .leading)

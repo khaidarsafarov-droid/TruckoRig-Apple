@@ -35202,19 +35202,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Per diem (%lld days · 80% of IRS rate): -%@"
+            "value": "Per diem (%lld days · 80%% of IRS rate): -%@"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Per diem (%lld días · 80% de la tarifa IRS): -%@"
+            "value": "Per diem (%lld días · 80%% de la tarifa IRS): -%@"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Per diem (%lld дн. · 80% ставки IRS): -%@"
+            "value": "Per diem (%lld дн. · 80%% ставки IRS): -%@"
           }
         },
         "fr": {
@@ -35223,13 +35223,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "Per diem (%lld jour · 80 % du taux IRS) : -%@"
+                  "value": "Per diem (%lld jour · 80 %% du taux IRS) : -%@"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "Per diem (%lld jours · 80 % du taux IRS) : -%@"
+                  "value": "Per diem (%lld jours · 80 %% du taux IRS) : -%@"
                 }
               }
             }
