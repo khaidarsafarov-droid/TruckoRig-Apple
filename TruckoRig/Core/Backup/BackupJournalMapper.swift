@@ -65,6 +65,16 @@ enum BackupJournalMapper {
         let archive = graph.maintenanceArchive.map { entry in
             exportArchive(entry, book: &book, used: &usedMaintenance)
         }
+        let loadIds = Dictionary(
+            zip(graph.loads.map(\.id), loads.map(\.id)), uniquingKeysWith: { first, _ in first }
+        )
+        let expenses = exportExpenses(graph.expenses, loadIds: loadIds)
+        let linkTables: [ScanLinkType: [String: String]] = [
+            .load: pairs(graph.loads.map(\.id.uuidString), loads.map(\.id)),
+            .expense: pairs(expenses.compactMap(\.uuid), expenses.filter { $0.uuid != nil }.map { String($0.id) }),
+            .diesel: pairs(graph.diesel.map(\.id.uuidString), diesel.map { String($0.id) }),
+            .paycheck: pairs(graph.paychecks.map(\.id.uuidString), paychecks.map { String($0.id) }),
+        ]
         adoptStoredThemeIfNeeded(settings, extra: &book.settingsExtra)
         identity.save(book)
         return BackupData(
@@ -78,12 +88,7 @@ enum BackupJournalMapper {
             maintenanceTasks: tasks,
             maintenanceArchive: archive,
             appSettings: exportSettings(settings, extra: book.settingsExtra),
-            miscExpenses: exportExpenses(
-                graph.expenses,
-                loadIds: Dictionary(
-                    zip(graph.loads.map(\.id), loads.map(\.id)), uniquingKeysWith: { first, _ in first }
-                )
-            ),
+            miscExpenses: expenses,
             perDiemOverrides: graph.perDiemOverrides.map {
                 BackupPerDiemOverride(date: $0.isoDate, included: $0.included)
             },
@@ -93,7 +98,8 @@ enum BackupJournalMapper {
             },
             taxProfile: graph.taxSettings.map(BackupTaxProfile.init(settings:)),
             taxPayments: graph.taxPayments.map(BackupTaxPayment.init(payment:)),
-            rateMapPrefs: BackupRateMapPrefs(prefs: settings.rateMapPrefs)
+            rateMapPrefs: BackupRateMapPrefs(prefs: settings.rateMapPrefs),
+            scans: graph.scans.map { exportScan($0, loadIds: loadIds, links: linkTables) }
         )
     }
 
@@ -167,6 +173,92 @@ enum BackupJournalMapper {
             settings.odometerCalibration = OdometerCalibration(value: calibration.value, at: calibration.at)
         }
         identity.save(book)
+    }
+
+    // MARK: - Scans
+
+    private static func pairs(_ keys: [String], _ values: [String]) -> [String: String] {
+        Dictionary(zip(keys, values), uniquingKeysWith: { first, _ in first })
+    }
+
+    /// Android `BackupScan`. Load and record links are rewritten to the ids written in this file.
+    private static func exportScan(
+        _ scan: Scan,
+        loadIds: [UUID: String],
+        links: [ScanLinkType: [String: String]]
+    ) -> BackupScan {
+        let linkId = BackupScanLinks.translate(type: scan.linkedEntityType, id: scan.linkedEntityId, tables: links)
+        return BackupScan(
+            id: scan.id.uuidString,
+            fileName: scan.fileName,
+            filePath: scan.filePath ?? ScanCapture.relativePath(fileName: scan.fileName),
+            timestamp: millis(scan.timestamp),
+            fileSizeBytes: scan.fileSizeBytes,
+            pageCount: scan.pageCount,
+            // A token in a scanned page must never reach the file (the iCloud secret check would refuse it all).
+            ocrText: ICloudMediaPolicy.redactBackupText(scan.ocrText ?? ""),
+            loadId: (scan.loadId ?? scan.load?.id).flatMap { loadIds[$0] },
+            category: scan.category,
+            linkedEntityType: linkId == nil ? nil : scan.linkedEntityType,
+            linkedEntityId: linkId
+        )
+    }
+
+    /// Restores scan rows after the journal commits. A scan already on this phone (same file name) gets
+    /// the file's category, load and record link; a missing row is added only when its file is here
+    /// (iCloud media brings the bytes otherwise). Returns how many rows changed.
+    @discardableResult
+    static func restoreScans(
+        _ backup: BackupData,
+        plan: BackupJournalPlan,
+        database: AppDatabase,
+        media: MediaStore
+    ) throws -> Int {
+        guard let rows = backup.scans, !rows.isEmpty else { return 0 }
+        let book = plan.identityBook
+        let loadIds = Set(plan.loads.map(\.id.uuidString))
+        var expenseIds: [String: String] = [:]
+        for row in backup.miscExpenses ?? [] {
+            let uuid = row.uuid.flatMap(UUID.init(uuidString:))
+                ?? BackupIdentity.deterministicUUID("misc-expense-\(row.id)")
+            expenseIds[String(row.id)] = uuid.uuidString
+        }
+        let tables: [ScanLinkType: [String: String]] = [
+            .load: book.loadUUIDByAndroid.filter { loadIds.contains($0.value) },
+            .expense: expenseIds,
+            .diesel: book.dieselUUIDByAndroid,
+            .paycheck: book.paycheckUUIDByAndroid,
+        ]
+        var changed = 0
+        for row in rows where !row.fileName.isEmpty {
+            let linkId = BackupScanLinks.translate(type: row.linkedEntityType, id: row.linkedEntityId, tables: tables)
+            let loadId = row.loadId.flatMap { tables[.load]?[$0] }.flatMap(UUID.init(uuidString:))
+            let scan: Scan
+            if let existing = try database.scan(fileName: row.fileName) {
+                scan = existing
+            } else if media.existingFile(fileName: row.fileName, filePath: row.filePath, kind: .scan) != nil {
+                scan = Scan(
+                    id: UUID(uuidString: row.id) ?? BackupIdentity.deterministicUUID("scan-\(row.id)"),
+                    fileName: row.fileName,
+                    filePath: ScanCapture.relativePath(fileName: row.fileName),
+                    ocrText: row.ocrText.isEmpty ? nil : row.ocrText,
+                    timestamp: instant(row.timestamp) ?? Date(timeIntervalSince1970: 0),
+                    fileSizeBytes: row.fileSizeBytes,
+                    pageCount: max(row.pageCount, 1)
+                )
+            } else {
+                continue
+            }
+            scan.category = ScanDocumentCategory.fromStored(row.category).rawValue
+            if let loadId { scan.loadId = loadId }
+            if let linkId {
+                scan.linkedEntityType = row.linkedEntityType
+                scan.linkedEntityId = linkId
+            }
+            try database.save(scan)
+            changed += 1
+        }
+        return changed
     }
 
     // MARK: - Misc expenses

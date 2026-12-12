@@ -173,6 +173,12 @@ enum BackupService {
             media.delete(fileName: scan.fileName, filePath: scan.filePath, kind: .scan)
         }
         BackupJournalMapper.commitSideEffects(plan, settings: settings, identity: identity)
+        // Scan rows and their links ride on top of the journal; one bad row must not undo the restore.
+        do {
+            try BackupJournalMapper.restoreScans(backup, plan: plan, database: database, media: media)
+        } catch {
+            AppLog.media.notice("Backup restore: scan rows were not restored")
+        }
         if let profile = try database.fetchGraph().profile {
             profile.weeklyGoal = settings.weeklyGoal
             try database.save(profile)
