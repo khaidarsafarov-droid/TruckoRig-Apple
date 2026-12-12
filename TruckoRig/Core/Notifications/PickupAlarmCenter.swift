@@ -11,7 +11,10 @@ enum PickupAlarmCenter {
         let center = UNUserNotificationCenter.current()
         let identifier = identifier(for: load.id)
         center.removePendingNotificationRequests(withIdentifiers: [identifier])
-        guard !load.isCancelled, let when = load.firstPickupAt else { return }
+        // Parsed pickup time first; a document's pickup day (start of day) when no time is known.
+        guard !load.isCancelled,
+              let when = LoadPickupDate.alarmInstant(firstPickupAt: load.firstPickupAt, pickupDate: load.pickupDate)
+        else { return }
         if UITestLaunch.suppressesSystemPrompts { return }
         let immediate = when.timeIntervalSinceNow <= 60
         Task {

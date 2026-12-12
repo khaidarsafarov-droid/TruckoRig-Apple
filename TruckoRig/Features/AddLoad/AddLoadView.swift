@@ -174,7 +174,12 @@ struct AddLoadView: View {
         let repository = appState.loadRepository()
         if viewModel.save(using: repository) {
             if let source, let load = viewModel.savedLoad {
-                LoadSourceAttachment.attach(source, to: load, appState: appState)
+                let fileName = LoadSourceAttachment.attach(source, to: load, appState: appState)
+                // The pickup day printed on the rate con drives the pickup alarm (Android does the same).
+                let pickupDate = LoadPickupDate.fromDocument(source.text)
+                if pickupDate != nil || fileName != nil {
+                    try? repository.setDocumentFields(load, pickupDate: pickupDate, rateConFileName: fileName)
+                }
             }
             dismiss()
         }

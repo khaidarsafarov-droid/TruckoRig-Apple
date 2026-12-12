@@ -53,13 +53,15 @@ enum LoadSourceReader {
 /// Mirrors Android `LoadSourceDocument.attach`.
 @MainActor
 enum LoadSourceAttachment {
-    static func attach(_ source: LoadSourceFile, to load: Load, appState: AppState) {
+    /// Returns the bare file name now filed with the load, or nil when it could not be kept.
+    @discardableResult
+    static func attach(_ source: LoadSourceFile, to load: Load, appState: AppState) -> String? {
         let media = appState.mediaRepository()
         do {
             if let existing = source.existingScanFileName,
                let scan = try appState.persistence.database.scan(fileName: existing) {
                 try media.attach(scan, to: load)
-                return
+                return existing
             }
             let ext = source.fileExtension
             let name = MediaNames.bare(prefix: MediaNames.prefix(forExtension: ext), extension: ext)
@@ -74,9 +76,11 @@ enum LoadSourceAttachment {
                 category: ScanDocumentCategory.load.rawValue
             )
             _ = try media.saveScan(fields: fields, pdf: source.data, load: load)
+            return name
         } catch {
             // The load is saved; losing the copy of its file is not worth failing the save.
             AppLog.media.notice("Could not keep the rate con file with the load")
+            return nil
         }
     }
 }
