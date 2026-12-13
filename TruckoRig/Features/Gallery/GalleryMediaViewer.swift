@@ -1,7 +1,7 @@
 import SwiftUI
 import UIKit
 
-/// One load's photos or scans. A tap opens the full-screen viewer; Select shares or deletes several files.
+/// One load's photos or scans. A tap opens the full-screen viewer; Select shares, moves, or deletes several files.
 struct GalleryLoadGrid: View {
     let title: String
     let items: [GalleryItem]
@@ -14,8 +14,15 @@ struct GalleryLoadGrid: View {
     @State private var shareURLs: [URL] = []
     @State private var errorMessage: String?
     @State private var confirmingBulkDelete = false
+    @State private var movingSelection = false
+    @State private var sort: GalleryRules.Sort = .newest
 
     private let columns = [GridItem(.adaptive(minimum: 104), spacing: 8)]
+
+    /// Items in the chosen order (newest or oldest first). The viewer pages in the same order.
+    private var shown: [GalleryItem] {
+        GalleryRules.sorted(items, by: sort, date: \.timestamp)
+    }
 
     var body: some View {
         ScrollView {
@@ -27,7 +34,7 @@ struct GalleryLoadGrid: View {
                 )
             } else {
                 LazyVGrid(columns: columns, spacing: 8) {
-                    ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
+                    ForEach(Array(shown.enumerated()), id: \.element.id) { index, item in
                         Button {
                             if selecting {
                                 toggle(item.id)
@@ -55,29 +62,7 @@ struct GalleryLoadGrid: View {
         .forestBackground()
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                Button(selecting ? "action.done" : "gallery.select") {
-                    selecting.toggle()
-                    if !selecting { selected = [] }
-                }
-                .disabled(items.isEmpty)
-                .accessibilityIdentifier("qa.gallery.select")
-            }
-            if selecting {
-                ToolbarItem(placement: .principal) {
-                    Text(String(localized: "gallery.selectedCount \(selected.count)"))
-                        .font(.appBodyMedium)
-                        .monospacedDigit()
-                }
-                ToolbarItem(placement: .topBarLeading) {
-                    Button(allSelected ? "gallery.deselectAll" : "gallery.selectAll") {
-                        selected = GalleryRules.toggleAll(selected: selected, all: items.map(\.id))
-                    }
-                    .accessibilityIdentifier("qa.gallery.selectAll")
-                }
-            }
-        }
+        .toolbar { toolbarContent }
         .safeAreaInset(edge: .bottom) {
             if selecting {
                 selectionBar
@@ -96,14 +81,23 @@ struct GalleryLoadGrid: View {
         } message: {
             Text("gallery.bulkDelete.message")
         }
+        .sheet(isPresented: $movingSelection) {
+            GalleryLoadPickerSheet(mode: .move, loads: appState.catalog.loads, counts: counts) { load in
+                moveSelected(to: load)
+            }
+        }
         .fullScreenCover(isPresented: viewerPresented) {
-                GalleryPageViewer(
-                    items: items,
-                    index: viewerSelection,
-                    store: store,
-                    onDelete: deleteFromViewer,
-                    onClose: { viewerIndex = nil }
-                )
+            GalleryPageViewer(
+                items: shown,
+                index: viewerSelection,
+                store: store,
+                loads: appState.catalog.loads,
+                counts: counts,
+                onDelete: deleteFromViewer,
+                onMove: moveFromViewer,
+                onCategory: categoryFromViewer,
+                onClose: { viewerIndex = nil }
+            )
             .environment(appState)
         }
         .sheet(isPresented: sharePresented) {
@@ -117,26 +111,86 @@ struct GalleryLoadGrid: View {
         )
     }
 
+    @ToolbarContentBuilder
+    private var toolbarContent: some ToolbarContent {
+        ToolbarItem(placement: .topBarTrailing) {
+            Button(selecting ? "action.done" : "gallery.select") {
+                selecting.toggle()
+                if !selecting { selected = [] }
+            }
+            .disabled(items.isEmpty)
+            .accessibilityIdentifier("qa.gallery.select")
+        }
+        if selecting {
+            ToolbarItem(placement: .principal) {
+                Text(String(localized: "gallery.selectedCount \(selected.count)"))
+                    .font(.appBodyMedium)
+                    .monospacedDigit()
+            }
+            ToolbarItem(placement: .topBarLeading) {
+                Button(allSelected ? "gallery.deselectAll" : "gallery.selectAll") {
+                    selected = GalleryRules.toggleAll(selected: selected, all: items.map(\.id))
+                }
+                .accessibilityIdentifier("qa.gallery.selectAll")
+            }
+        } else if items.count > 1 {
+            ToolbarItem(placement: .topBarTrailing) {
+                Menu {
+                    Picker("gallery.sort", selection: $sort) {
+                        Text("gallery.sort.newest").tag(GalleryRules.Sort.newest)
+                        Text("gallery.sort.oldest").tag(GalleryRules.Sort.oldest)
+                    }
+                } label: {
+                    Label("gallery.sort", systemImage: "arrow.up.arrow.down")
+                }
+                .accessibilityIdentifier("qa.gallery.sort")
+            }
+        }
+    }
+
+    private var counts: [UUID: Int] {
+        GalleryRules.countsByLoad(appState.catalog.photos.map(\.loadId) + appState.catalog.scans.map(\.loadId))
+    }
+
     private var allSelected: Bool {
         !items.isEmpty && Set(items.map(\.id)).isSubset(of: selected)
     }
 
-    /// Thumb-reachable actions for the selected files: Share and Delete (with confirmation).
+    private var selectedItems: [GalleryItem] {
+        shown.filter { selected.contains($0.id) }
+    }
+
+    /// Thumb-reachable actions for the selected files: Share, Move to load, and Delete (with confirmation).
     private var selectionBar: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: 8) {
             Button {
-                share(items.filter { selected.contains($0.id) })
+                share(selectedItems)
             } label: {
                 Label("camera.share", systemImage: "square.and.arrow.up")
+                    .labelStyle(.titleAndIcon)
+                    .lineLimit(2)
                     .frame(maxWidth: .infinity, minHeight: 48)
             }
             .buttonStyle(.softSecondary)
             .disabled(selected.isEmpty)
             .accessibilityIdentifier("qa.gallery.shareSelected")
+            Button {
+                movingSelection = true
+            } label: {
+                Label("gallery.move", systemImage: "folder")
+                    .labelStyle(.titleAndIcon)
+                    .lineLimit(2)
+                    .frame(maxWidth: .infinity, minHeight: 48)
+            }
+            .buttonStyle(.softSecondary)
+            .disabled(selected.isEmpty)
+            .accessibilityIdentifier("qa.gallery.moveSelected")
             Button(role: .destructive) {
                 confirmingBulkDelete = true
             } label: {
                 Label("action.delete", systemImage: "trash")
+                    .labelStyle(.titleAndIcon)
+                    .lineLimit(2)
                     .frame(maxWidth: .infinity, minHeight: 48)
             }
             .buttonStyle(.softDestructive)
@@ -149,16 +203,23 @@ struct GalleryLoadGrid: View {
     }
 
     private func deleteSelected() {
-        let chosen = items.filter { selected.contains($0.id) }
-        var failures: [String] = []
-        for item in chosen {
-            if let message = deleteReportingError(item) { failures.append(message) }
+        var failure: String?
+        for item in selectedItems {
+            if let message = GalleryMediaActions.delete(item, appState: appState, store: store) {
+                failure = failure ?? message
+            } else {
+                selected.remove(item.id)
+            }
         }
         selected = []
         selecting = false
-        if let first = failures.first {
-            errorMessage = first
-        }
+        errorMessage = failure
+    }
+
+    private func moveSelected(to load: Load?) {
+        errorMessage = GalleryMediaActions.move(selectedItems, to: load, appState: appState, store: store)
+        selected = []
+        selecting = false
     }
 
     private var viewerPresented: Binding<Bool> {
@@ -193,9 +254,8 @@ struct GalleryLoadGrid: View {
         }
     }
 
-    private func deleteFromViewer(_ index: Int) {
-        guard items.indices.contains(index) else { return }
-        delete(items[index])
+    /// After the current file leaves this load (deleted or moved), stay on a neighbour or close.
+    private func afterRemoving(_ index: Int) {
         if items.count <= 1 {
             viewerIndex = nil
         } else if index >= items.count - 1 {
@@ -203,33 +263,31 @@ struct GalleryLoadGrid: View {
         }
     }
 
-    private func delete(_ item: GalleryItem) {
-        if let message = deleteReportingError(item) {
+    private func deleteFromViewer(_ index: Int) {
+        let list = shown
+        guard list.indices.contains(index) else { return }
+        if let message = GalleryMediaActions.delete(list[index], appState: appState, store: store) {
             errorMessage = message
+            return
         }
+        afterRemoving(index)
     }
 
-    /// Deletes the file and its row. Returns the error text instead of showing it, so a bulk delete reports once.
-    private func deleteReportingError(_ item: GalleryItem) -> String? {
-        let repository = appState.mediaRepository(store: store)
-        do {
-            switch item.kind {
-            case .photo:
-                if let photo = appState.catalog.photos.first(where: { $0.id == item.id })
-                    ?? appState.catalog.loads.compactMap({ $0.photos?.first { $0.id == item.id } }).first {
-                    try repository.delete(photo)
-                }
-            case .scan:
-                if let scan = appState.catalog.scans.first(where: { $0.id == item.id })
-                    ?? appState.catalog.loads.compactMap({ $0.scans?.first { $0.id == item.id } }).first {
-                    try repository.delete(scan)
-                }
-            }
-            selected.remove(item.id)
-            return nil
-        } catch {
-            return error.localizedDescription
+    private func moveFromViewer(_ index: Int, _ load: Load?) {
+        let list = shown
+        guard list.indices.contains(index) else { return }
+        let item = list[index]
+        if let message = GalleryMediaActions.move([item], to: load, appState: appState, store: store) {
+            errorMessage = message
+            return
         }
+        if load?.id != item.loadID { afterRemoving(index) }
+    }
+
+    private func categoryFromViewer(_ index: Int, _ category: ScanDocumentCategory) {
+        let list = shown
+        guard list.indices.contains(index) else { return }
+        errorMessage = GalleryMediaActions.setCategory(list[index], category, appState: appState, store: store)
     }
 }
 
@@ -274,12 +332,17 @@ struct GalleryPageViewer: View {
     let items: [GalleryItem]
     @Binding var index: Int
     let store: MediaStore
+    var loads: [Load] = []
+    var counts: [UUID: Int] = [:]
     var onDelete: (Int) -> Void
+    var onMove: (Int, Load?) -> Void = { _, _ in }
+    var onCategory: (Int, ScanDocumentCategory) -> Void = { _, _ in }
     var onClose: () -> Void
 
     @State private var zoomed = false
     @State private var shareURLs: [URL] = []
     @State private var confirmingDelete: Int?
+    @State private var moving = false
 
     var body: some View {
         ZStack {
@@ -299,6 +362,7 @@ struct GalleryPageViewer: View {
                         viewerButton("square.and.arrow.up", label: "camera.share") {
                             shareCurrent()
                         }
+                        moreMenu
                     }
                     viewerButton("trash", label: "action.delete") { confirmingDelete = index }
                 }
@@ -310,6 +374,17 @@ struct GalleryPageViewer: View {
         .preferredColorScheme(.dark)
         .sheet(isPresented: sharePresented) {
             ActivityShare(items: shareURLs)
+        }
+        .sheet(isPresented: $moving) {
+            GalleryLoadPickerSheet(
+                mode: .move,
+                loads: loads,
+                counts: counts,
+                selectedID: items.indices.contains(index) ? items[index].loadID : nil
+            ) { load in
+                onMove(index, load)
+            }
+            .preferredColorScheme(nil)
         }
         .simultaneousGesture(closeDrag)
         .onChange(of: index) { _, _ in zoomed = false }
@@ -331,6 +406,40 @@ struct GalleryPageViewer: View {
 
     private var sharePresented: Binding<Bool> {
         Binding(get: { !shareURLs.isEmpty }, set: { if !$0 { shareURLs = [] } })
+    }
+
+    /// ⋯ menu: Move to load, and on scans the document type.
+    private var moreMenu: some View {
+        Menu {
+            Button {
+                moving = true
+            } label: {
+                Label("gallery.move", systemImage: "folder")
+            }
+            .accessibilityIdentifier("qa.gallery.viewer.move")
+            if items[index].kind == .scan {
+                Menu {
+                    ForEach(ScanDocumentCategory.allCases, id: \.self) { category in
+                        Button {
+                            onCategory(index, category)
+                        } label: {
+                            Text(category.title)
+                        }
+                    }
+                } label: {
+                    Label("gallery.docType", systemImage: "tag")
+                }
+                .accessibilityIdentifier("qa.gallery.viewer.docType")
+            }
+        } label: {
+            Image(systemName: "ellipsis")
+                .font(.body.weight(.semibold))
+                .foregroundStyle(Color.white)
+                .frame(width: 44, height: 44)
+                .background(Color.white.opacity(0.18), in: Circle())
+        }
+        .accessibilityLabel(Text("gallery.more"))
+        .accessibilityIdentifier("qa.gallery.viewer.more")
     }
 
     private func shareCurrent() {

@@ -38534,6 +38534,177 @@
         "ru": { "stringUnit": { "state": "translated", "value": "Оценить TruckoRig" } },
         "fr": { "stringUnit": { "state": "translated", "value": "Noter TruckoRig" } }
       }
+    },
+    "gallery.loads.search": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Trip ID or route" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Trip ID o ruta" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Trip ID или маршрут" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Trip ID ou trajet" } }
+      }
+    },
+    "gallery.move.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Move to load" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Mover a carga" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Перенести в груз" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Déplacer vers un chargement" } }
+      }
+    },
+    "gallery.move": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Move" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Mover" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Перенести" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Déplacer" } }
+      }
+    },
+    "gallery.docType": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Document type" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Tipo de documento" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Тип документа" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Type de document" } }
+      }
+    },
+    "gallery.more": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "More" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Más" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Ещё" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Plus" } }
+      }
+    },
+    "gallery.sort": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Sort" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Ordenar" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Сортировка" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Trier" } }
+      }
+    },
+    "gallery.sort.newest": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Newest first" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Más recientes primero" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Сначала новые" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Plus récents d’abord" } }
+      }
+    },
+    "gallery.sort.oldest": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Oldest first" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Más antiguos primero" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Сначала старые" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Plus anciens d’abord" } }
+      }
+    },
+    "gallery.storage.line %@ %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Storage: %@ (%lld files)" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Espacio: %@ (%lld archivos)" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Занято: %@ (файлов: %lld)" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Stockage : %@ (%lld fichiers)" } }
+      }
+    },
+    "gallery.storage.cleanUp": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Clean up" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Liberar espacio" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Очистить" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Nettoyer" } }
+      }
+    },
+    "gallery.storage.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Storage on this device" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Espacio en este dispositivo" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Место на устройстве" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Stockage sur cet appareil" } }
+      }
+    },
+    "gallery.storage.total": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Total" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Total" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Всего" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Total" } }
+      }
+    },
+    "gallery.storage.value %@ %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%@ · %lld files" } },
+        "es": { "stringUnit": { "state": "translated", "value": "%@ · %lld archivos" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "%@ · файлов: %lld" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "%@ · %lld fichiers" } }
+      }
+    },
+    "gallery.cleanup.backupFirst": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "No backup in the last 7 days. Make one in Settings → Backup & sync before deleting." } },
+        "es": { "stringUnit": { "state": "translated", "value": "No hay respaldo en los últimos 7 días. Haz uno en Ajustes → Respaldo y sincronización antes de borrar." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "За последние 7 дней бэкапа нет. Сделайте его в Настройки → Резервная копия, прежде чем удалять." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Aucune sauvegarde depuis 7 jours. Faites-en une dans Réglages → Sauvegarde et synchro avant de supprimer." } }
+      }
+    },
+    "gallery.cleanup.old %lld %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Delete files older than 12 months (%lld, %@)" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Borrar archivos de más de 12 meses (%lld, %@)" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Удалить файлы старше 12 месяцев (%lld, %@)" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Supprimer les fichiers de plus de 12 mois (%lld, %@)" } }
+      }
+    },
+    "gallery.cleanup.hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Files are removed from their loads and from this device. The loads themselves stay." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Los archivos se quitan de sus cargas y de este dispositivo. Las cargas se conservan." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Файлы удаляются из грузов и с устройства. Сами грузы остаются." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Les fichiers sont retirés de leurs chargements et de cet appareil. Les chargements restent." } }
+      }
+    },
+    "gallery.cleanup.done %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Deleted files: %lld." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Archivos borrados: %lld." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Удалено файлов: %lld." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Fichiers supprimés : %lld." } }
+      }
+    },
+    "gallery.cleanup.confirmNoBackup": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "You have no recent backup. These files are removed from this device and can't be restored." } },
+        "es": { "stringUnit": { "state": "translated", "value": "No tienes un respaldo reciente. Estos archivos se borran de este dispositivo y no se pueden recuperar." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Свежего бэкапа нет. Файлы удалятся с устройства, восстановить их будет нельзя." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Vous n’avez pas de sauvegarde récente. Ces fichiers seront supprimés de cet appareil sans retour possible." } }
+      }
+    },
+    "gallery.unlinked.assign": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Assign to a load" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Asignar a una carga" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Привязать к грузу" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Associer à un chargement" } }
+      }
     }
   },
   "version": "1.0"
