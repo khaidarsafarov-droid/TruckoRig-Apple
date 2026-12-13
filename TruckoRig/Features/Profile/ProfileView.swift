@@ -262,6 +262,7 @@ struct ProfileEditorView: View {
             }
             .navigationTitle("profile.edit")
             .navigationBarTitleDisplayMode(.inline)
+            .keyboardDismissable()
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("action.save") { save() }

@@ -500,6 +500,7 @@ struct DieselEditorView: View {
             .navigationTitle(fill == nil ? "diesel.add" : "diesel.edit")
             .navigationBarTitleDisplayMode(.inline)
             .onAppear(perform: presentOdometer)
+            .keyboardDismissable()
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("action.save") { save() }

@@ -341,6 +341,7 @@ struct SettingsView: View {
                 }
             }
         }
+        .keyboardDismissable()
         .navigationTitle("screen.settings")
         .scrollContentBackground(.hidden)
         .forestBackground()

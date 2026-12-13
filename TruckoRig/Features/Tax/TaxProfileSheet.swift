@@ -93,6 +93,7 @@ struct TaxProfileSheet: View {
             .forestBackground()
             .navigationTitle("tax.profile.title")
             .navigationBarTitleDisplayMode(.inline)
+            .keyboardDismissable()
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("tax.profile.done") { dismiss() }

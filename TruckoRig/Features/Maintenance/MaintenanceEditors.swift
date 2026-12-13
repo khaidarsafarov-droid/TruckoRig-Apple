@@ -114,6 +114,7 @@ struct MaintenanceTaskEditor: View {
             .onAppear(perform: load)
             .onChange(of: start) { _, _ in syncDueDate() }
             .onChange(of: draft.repeatDays) { _, _ in syncDueDate() }
+            .keyboardDismissable()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("action.cancel") { dismiss() }
@@ -325,6 +326,7 @@ struct MaintenanceArchiveEditor: View {
                     odometer = format.fieldText(miles)
                 }
             }
+            .keyboardDismissable()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("action.cancel") { dismiss() }
@@ -480,6 +482,7 @@ struct MaintenanceDoneSheet: View {
             .navigationTitle("maintenance.done.title")
             .navigationBarTitleDisplayMode(.inline)
             .onAppear(perform: load)
+            .keyboardDismissable()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("action.cancel") { dismiss() }
@@ -591,6 +594,7 @@ struct MaintenanceOdometerSheet: View {
             }
             .navigationTitle("maintenance.odometer.update")
             .navigationBarTitleDisplayMode(.inline)
+            .keyboardDismissable()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("action.cancel") { dismiss() }

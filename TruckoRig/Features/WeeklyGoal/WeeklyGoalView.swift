@@ -68,6 +68,8 @@ struct WeeklyGoalView: View {
             }
         }
         .forestBackground()
+        // The offer field uses a decimal pad, which has no Return key: Done / drag / tap-away must close it.
+        .keyboardDismissable()
         .sheet(isPresented: $showPaywall) {
             PremiumPaywallSheet(entry: .goal, onClose: { showPaywall = false })
                 .environment(appState)

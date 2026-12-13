@@ -79,6 +79,7 @@ struct LoadCancelSheet: View {
             .forestBackground()
             .navigationTitle(titleKey)
             .navigationBarTitleDisplayMode(.inline)
+            .keyboardDismissable()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("action.back") { dismiss() }
