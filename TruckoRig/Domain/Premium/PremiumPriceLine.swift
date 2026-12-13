@@ -11,7 +11,7 @@ public enum PremiumPriceLine: Equatable, Sendable {
     case unavailable
 
     /// How long the card waits for the first answer before it offers Retry.
-    public static let loadingTimeout: TimeInterval = 10
+    public static let loadingTimeout: TimeInterval = 15
 
     public static func state(price: String?, didRefresh: Bool, timedOut: Bool, retrying: Bool = false) -> Self {
         if let price, !price.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
