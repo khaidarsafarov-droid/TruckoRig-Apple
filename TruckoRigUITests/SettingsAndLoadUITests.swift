@@ -231,9 +231,11 @@ final class SettingsAndLoadUITests: XCTestCase {
     private func backToSettings(_ app: XCUIApplication) {
         for _ in 0..<4 {
             if app.navigationBars["Settings"].waitForExistence(timeout: 1) { return }
-            let back = app.navigationBars.buttons["Settings"].firstMatch
-            if back.exists, back.isHittable {
-                back.tap()
+            // The back button is found by its identifier: its label is the previous screen's title,
+            // which is not always "Settings" (e.g. on a pushed picker).
+            let backButton = app.navigationBars.buttons["BackButton"].firstMatch
+            if backButton.exists, backButton.isHittable {
+                backButton.tap()
                 continue
             }
             let first = app.navigationBars.buttons.firstMatch
