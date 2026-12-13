@@ -39,7 +39,7 @@ final class DrawerP1Tests: XCTestCase {
 
     func testCleanupPicksFilesOlderThanTwelveMonths() {
         var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = TimeZone(identifier: "UTC")!
+        calendar.timeZone = TimeZone(secondsFromGMT: 0) ?? .current
         let now = Date(timeIntervalSince1970: 1_800_000_000)
         let cutoff = GalleryRules.cleanupCutoff(now: now, calendar: calendar)
         let old = Item(name: "old", date: cutoff.addingTimeInterval(-day))

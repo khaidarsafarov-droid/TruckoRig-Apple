@@ -21451,30 +21451,10 @@
     "improve.intro": {
       "extractionState": "manual",
       "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Write what to add, what to improve, what works, or what is broken. The message goes to the developer by email."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Escribe qué agregar, qué mejorar, qué funciona o qué está roto. El mensaje llega al desarrollador por correo."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Напишите, что добавить, что улучшить, что работает или что сломалось. Сообщение уйдёт разработчику на почту."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Écrivez quoi ajouter, quoi améliorer, ce qui fonctionne ou ce qui est brisé. Le message est envoyé au développeur par courriel."
-          }
-        }
+        "en": { "stringUnit": { "state": "translated", "value": "Tell us what is broken, what to improve, what to add, or what you love. The message goes to the developer by email." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Cuéntanos qué falla, qué mejorar, qué agregar o qué te encanta. El mensaje llega al desarrollador por correo." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Напишите, что сломалось, что улучшить, что добавить или что нравится. Сообщение уйдёт разработчику на почту." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Dites-nous ce qui est brisé, quoi améliorer, quoi ajouter ou ce que vous aimez. Le message est envoyé au développeur par courriel." } }
       }
     },
     "improve.to %@": {
@@ -21538,117 +21518,37 @@
     "improve.topic.add": {
       "extractionState": "manual",
       "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Add"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Agregar"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Добавить"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ajouter"
-          }
-        }
+        "en": { "stringUnit": { "state": "translated", "value": "New feature" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Función nueva" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Новая функция" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Nouvelle fonction" } }
       }
     },
     "improve.topic.improve": {
       "extractionState": "manual",
       "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Improve"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mejorar"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Улучшить"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Améliorer"
-          }
-        }
+        "en": { "stringUnit": { "state": "translated", "value": "Improvement" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Mejora" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Улучшение" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Amélioration" } }
       }
     },
     "improve.topic.works": {
       "extractionState": "manual",
       "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Works"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Funciona"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Работает"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fonctionne"
-          }
-        }
+        "en": { "stringUnit": { "state": "translated", "value": "Love it" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Me encanta" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Нравится" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "J’adore" } }
       }
     },
     "improve.topic.broken": {
       "extractionState": "manual",
       "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Broken"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Roto"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Не работает"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Brisé"
-          }
-        }
+        "en": { "stringUnit": { "state": "translated", "value": "Bug / broken" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Error / falla" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Ошибка" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Bogue / panne" } }
       }
     },
     "improve.message": {
@@ -38615,6 +38515,24 @@
         "es": { "stringUnit": { "state": "translated", "value": "Zona de peligro" } },
         "ru": { "stringUnit": { "state": "translated", "value": "Опасная зона" } },
         "fr": { "stringUnit": { "state": "translated", "value": "Zone de danger" } }
+      }
+    },
+    "improve.rate.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Glad TruckoRig helps on the road! A quick App Store rating helps other drivers find us." } },
+        "es": { "stringUnit": { "state": "translated", "value": "¡Nos alegra que TruckoRig te ayude en la ruta! Una calificación rápida en App Store ayuda a otros conductores a encontrarnos." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Рады, что TruckoRig помогает в пути! Оценка в App Store поможет другим водителям найти приложение." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Ravis que TruckoRig vous aide sur la route ! Une note rapide sur l’App Store aide d’autres chauffeurs à nous trouver." } }
+      }
+    },
+    "improve.rate.button": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Rate TruckoRig" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Calificar TruckoRig" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Оценить TruckoRig" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Noter TruckoRig" } }
       }
     }
   },
