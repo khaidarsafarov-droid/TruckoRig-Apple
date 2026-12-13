@@ -1,6 +1,11 @@
 import SwiftUI
 
 /// Driver name, truck, and the link to settings. Load tools live on the journal.
+/// Screens Profile pushes onto its navigation stack.
+enum ProfileRoute: Hashable {
+    case settings
+}
+
 struct ProfileView: View {
 
     @Environment(AppState.self) private var appState
@@ -42,7 +47,7 @@ struct ProfileView: View {
                 }
                 .disabled(appState.premium.subscriptionActive)
                 .accessibilityIdentifier(premiumIdentifier)
-                NavigationLink { SettingsView() } label: {
+                NavigationLink(value: ProfileRoute.settings) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("profile.backup")
                         Text(backupStatus)
@@ -67,7 +72,7 @@ struct ProfileView: View {
 
             if horizontalSizeClass != .regular {
                 Section {
-                    NavigationLink { SettingsView() } label: {
+                    NavigationLink(value: ProfileRoute.settings) {
                         Label("screen.settings", systemImage: "gearshape")
                     }
                     .accessibilityIdentifier("qa.open.settings")
@@ -79,6 +84,12 @@ struct ProfileView: View {
         .scrollContentBackground(.hidden)
         .forestBackground()
         .navigationTitle("tab.profile")
+        // Value-based push: Settings stays open when the journal reloads under it (e.g. after a week-start change).
+        .navigationDestination(for: ProfileRoute.self) { route in
+            switch route {
+            case .settings: SettingsView()
+            }
+        }
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button("action.edit") { isEditing = true }
