@@ -141,6 +141,7 @@ struct MiscExpenseEditor: View {
             .forestBackground()
             .navigationTitle(expense == nil ? "expense.add" : "expense.edit")
             .navigationBarTitleDisplayMode(.inline)
+            .keyboardDismissable()
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("action.save") { save() }

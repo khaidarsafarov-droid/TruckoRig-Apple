@@ -230,6 +230,7 @@ struct RecordPaymentSheet: View {
             .forestBackground()
             .navigationTitle(Text("tax.payment.title \(String(taxYear))"))
             .navigationBarTitleDisplayMode(.inline)
+            .keyboardDismissable()
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("tax.profile.done") { dismiss() }

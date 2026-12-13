@@ -91,6 +91,14 @@ extension View {
     }
 }
 
+extension View {
+    /// Drag-to-dismiss plus the keyboard Done bar. Use on any screen with a number or decimal pad:
+    /// those keyboards have no Return key, so without this the driver cannot close them.
+    func keyboardDismissable() -> some View {
+        scrollDismissesKeyboard(.interactively).keyboardDone()
+    }
+}
+
 /// Scroll view that brings the focused id above the keyboard and offers Done.
 struct KeyboardAvoidingScroll<ID: Hashable, Content: View>: View {
     @FocusState.Binding var focus: ID?

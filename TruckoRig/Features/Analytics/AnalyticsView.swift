@@ -105,6 +105,8 @@ struct AnalyticsView: View {
         )
         .navigationBarBackButtonHidden(true)
         .toolbar(.hidden, for: .navigationBar)
+        // A hidden bar switches the edge-swipe back gesture off; keep it for the pushed screen.
+        .background(SwipeBackEnabler(isActive: showsBackButton))
     }
 
     @ViewBuilder
@@ -468,4 +470,36 @@ struct AnalyticsView: View {
 struct AnalyticsShareFile: Identifiable {
     let url: URL
     var id: String { url.lastPathComponent }
+}
+
+/// Hiding the navigation bar disables the interactive pop gesture. This puts it back, but only when
+/// there is a screen to go back to, so the root never freezes.
+private struct SwipeBackEnabler: UIViewControllerRepresentable {
+    var isActive: Bool
+
+    func makeUIViewController(context: Context) -> Controller { Controller() }
+
+    func updateUIViewController(_ controller: Controller, context: Context) {
+        controller.isActive = isActive
+        controller.apply()
+    }
+
+    final class Controller: UIViewController, UIGestureRecognizerDelegate {
+        var isActive = true
+
+        override func viewDidAppear(_ animated: Bool) {
+            super.viewDidAppear(animated)
+            apply()
+        }
+
+        func apply() {
+            guard isActive, let recognizer = navigationController?.interactivePopGestureRecognizer else { return }
+            recognizer.delegate = self
+            recognizer.isEnabled = true
+        }
+
+        func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
+            (navigationController?.viewControllers.count ?? 0) > 1
+        }
+    }
 }
