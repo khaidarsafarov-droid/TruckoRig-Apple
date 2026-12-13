@@ -11511,64 +11511,6 @@
         }
       }
     },
-    "settings.about": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "About"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Acerca de"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "О приложении"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "À propos"
-          }
-        }
-      }
-    },
-    "settings.about.account": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Database"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Base de datos"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "База данных"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Base de données"
-          }
-        }
-      }
-    },
     "settings.about.fontFallback": {
       "extractionState": "manual",
       "localizations": {
@@ -11623,35 +11565,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Problème de stockage : %@"
-          }
-        }
-      }
-    },
-    "settings.about.version": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Version"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Versión"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Версия"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Version"
           }
         }
       }
@@ -13471,35 +13384,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Wi-Fi seulement"
-          }
-        }
-      }
-    },
-    "settings.general": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "General"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "General"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Основное"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Général"
           }
         }
       }
@@ -21164,35 +21048,6 @@
         }
       }
     },
-    "settings.more": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "More"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Más"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ещё"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Plus"
-          }
-        }
-      }
-    },
     "tax.calendar.hint": {
       "extractionState": "manual",
       "localizations": {
@@ -21587,30 +21442,10 @@
     "improve.title": {
       "extractionState": "manual",
       "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "What to improve"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Qué mejorar"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Что улучшить"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quoi améliorer"
-          }
-        }
+        "en": { "stringUnit": { "state": "translated", "value": "Send feedback" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Enviar comentarios" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Отправить отзыв" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Envoyer un avis" } }
       }
     },
     "improve.intro": {
@@ -38681,6 +38516,105 @@
         "es": { "stringUnit": { "state": "translated", "value": "Se eliminarán de sus cargas y de este dispositivo. No se puede deshacer." } },
         "ru": { "stringUnit": { "state": "translated", "value": "Они будут удалены из грузов и с этого устройства. Отменить нельзя." } },
         "fr": { "stringUnit": { "state": "translated", "value": "Ils seront retirés de leurs chargements et de cet appareil. Action irréversible." } }
+      }
+    },
+    "settings.section.backup": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Backup & export" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Respaldo y exportación" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Резервные копии и экспорт" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Sauvegarde et export" } }
+      }
+    },
+    "settings.page.backup": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Backup & sync" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Respaldo y sincronización" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Резервная копия" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Sauvegarde et synchro" } }
+      }
+    },
+    "settings.section.loads": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Loads & dispatch" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Cargas y despacho" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Грузы и диспетчер" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Chargements et répartition" } }
+      }
+    },
+    "settings.page.weeks": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Settlement weeks" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Semanas de liquidación" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Расчётные недели" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Semaines de paie" } }
+      }
+    },
+    "settings.page.weeks.value %@ %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Loads: %@ • Diesel: %@" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Cargas: %@ • Diésel: %@" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Грузы: %@ • Дизель: %@" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Chargements : %@ • Diesel : %@" } }
+      }
+    },
+    "settings.page.notifications": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Reminders & quiet hours" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Recordatorios y horas de silencio" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Напоминания и тихие часы" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Rappels et heures calmes" } }
+      }
+    },
+    "settings.section.app": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "App & security" } },
+        "es": { "stringUnit": { "state": "translated", "value": "App y seguridad" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Приложение и безопасность" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "App et sécurité" } }
+      }
+    },
+    "settings.page.language": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Language & units" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Idioma y unidades" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Язык и единицы" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Langue et unités" } }
+      }
+    },
+    "settings.section.support": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Support & legal" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Soporte y legal" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Поддержка и документы" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Assistance et mentions légales" } }
+      }
+    },
+    "settings.page.about": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "About & quick guide" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Acerca de y guía rápida" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "О приложении и справка" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "À propos et guide rapide" } }
+      }
+    },
+    "settings.section.danger": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Danger zone" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Zona de peligro" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Опасная зона" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Zone de danger" } }
       }
     }
   },

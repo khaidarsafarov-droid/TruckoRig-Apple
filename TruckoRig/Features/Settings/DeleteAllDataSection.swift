@@ -27,6 +27,9 @@ struct DeleteAllDataSection: View {
             Text("settings.deleteAll.subtitle")
                 .font(.appCaption)
                 .foregroundStyle(Color.forestTextSecondary)
+        } header: {
+            Text("settings.section.danger")
+                .foregroundStyle(Color.forestError)
         }
         .confirmationDialog("settings.deleteAll.confirm.title", isPresented: $confirming, titleVisibility: .visible) {
             Button("settings.backup.export") { exportFirst() }

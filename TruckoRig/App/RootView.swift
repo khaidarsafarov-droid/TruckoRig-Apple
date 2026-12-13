@@ -313,7 +313,7 @@ struct SidebarView: View {
 
     enum SidebarItem: String, CaseIterable, Identifiable, Hashable {
         case journal, goal, analytics, paycheck, diesel, expenses, tax, map,
-             camera, scanner, gallery, maintenance, profile, settings, feedback, privacy, about
+             camera, scanner, gallery, maintenance, profile, settings, feedback, about
 
         var id: Self { self }
 
@@ -334,7 +334,6 @@ struct SidebarView: View {
             case .profile: return "tab.profile"
             case .settings: return "screen.settings"
             case .feedback: return "improve.title"
-            case .privacy: return "screen.privacy"
             case .about: return "screen.about"
             }
         }
@@ -356,7 +355,6 @@ struct SidebarView: View {
             case .profile: return "person.crop.circle"
             case .settings: return "gearshape"
             case .feedback: return "envelope"
-            case .privacy: return "lock"
             case .about: return "info.circle"
             }
         }
@@ -405,7 +403,6 @@ struct SidebarView: View {
         case .profile: ProfileView()
         case .settings: SettingsView()
         case .feedback: ImprovementFeedbackView()
-        case .privacy: PrivacyView()
         case .about: AboutView()
         }
     }
@@ -419,7 +416,7 @@ private struct SidebarReadable: ViewModifier {
         switch item {
         case .journal, .analytics, .diesel, .maintenance, .map, .gallery:
             content
-        case .goal, .paycheck, .expenses, .tax, .profile, .settings, .privacy, .about,
+        case .goal, .paycheck, .expenses, .tax, .profile, .settings, .about,
              .camera, .scanner, .feedback:
             content.padReadable()
         }

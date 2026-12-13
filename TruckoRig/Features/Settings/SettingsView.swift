@@ -3,7 +3,7 @@ import UIKit
 import UniformTypeIdentifiers
 
 /// Settings hub: Premium at the top, then short sections that open their own pages
-/// (Backup & export, Loads, App & security, Support & legal, Delete all data). Same order as Android.
+/// (Backup & export, Loads & dispatch, App & security, Support & legal, then the Danger zone). Same order as Android.
 struct SettingsView: View {
 
     @Environment(AppState.self) private var appState
@@ -34,9 +34,8 @@ struct SettingsView: View {
             }
 
             Section("settings.section.backup") {
-                BackupStatusRow()
                 NavigationLink { SettingsBackupPage() } label: {
-                    SettingsRowLabel(title: "settings.page.backup", systemImage: "externaldrive")
+                    BackupStatusRow()
                 }
                 .accessibilityIdentifier("qa.settings.page.backup")
                 SettingsJournalExport()
@@ -59,12 +58,16 @@ struct SettingsView: View {
                 }
                 .accessibilityIdentifier("qa.settings.page.telegram")
                 NavigationLink { SettingsNotificationsPage() } label: {
-                    SettingsRowLabel(title: "settings.page.notifications", systemImage: "bell")
+                    SettingsRowLabel(title: "settings.page.notifications", systemImage: "moon")
                 }
                 .accessibilityIdentifier("qa.settings.page.notifications")
             }
 
             Section("settings.section.app") {
+                NavigationLink { SettingsSecurityPage() } label: {
+                    SettingsRowLabel(title: "settings.security", systemImage: "faceid")
+                }
+                .accessibilityIdentifier("qa.settings.page.security")
                 NavigationLink { SettingsAppearancePage() } label: {
                     SettingsRowLabel(title: "settings.appearance", systemImage: "paintpalette")
                 }
@@ -73,19 +76,23 @@ struct SettingsView: View {
                     SettingsRowLabel(title: "settings.page.language", systemImage: "globe", value: languageValue)
                 }
                 .accessibilityIdentifier("qa.settings.page.language")
-                NavigationLink { SettingsSecurityPage() } label: {
-                    SettingsRowLabel(title: "settings.security", systemImage: "faceid")
-                }
-                .accessibilityIdentifier("qa.settings.page.security")
             }
 
-            Section("settings.more") {
-                NavigationLink { ImprovementFeedbackView() } label: { Label("improve.title", systemImage: "envelope") }
-                    .accessibilityIdentifier("qa.settings.feedback")
-                NavigationLink { AboutView() } label: { Label("screen.about", systemImage: "info.circle") }
-                    .accessibilityIdentifier("qa.settings.about")
-                NavigationLink { PrivacyView() } label: { Label("screen.privacy", systemImage: "lock") }
-                    .accessibilityIdentifier("qa.settings.privacy")
+            Section("settings.section.support") {
+                NavigationLink { ImprovementFeedbackView() } label: {
+                    SettingsRowLabel(title: "improve.title", systemImage: "envelope")
+                }
+                .accessibilityIdentifier("qa.settings.feedback")
+                NavigationLink { AboutView() } label: {
+                    SettingsRowLabel(title: "settings.page.about", systemImage: "info.circle", value: Self.appVersion)
+                }
+                .accessibilityIdentifier("qa.settings.about")
+                NavigationLink { PrivacyView() } label: {
+                    SettingsRowLabel(title: "screen.privacy", systemImage: "lock")
+                }
+                .accessibilityIdentifier("qa.settings.privacy")
+                LegalDocumentLinks()
+                SupportContactRow()
                 ShareLink(
                     item: Self.shareAppText,
                     subject: Text("settings.shareApp.chooser"),
@@ -101,33 +108,37 @@ struct SettingsView: View {
                 .accessibilityIdentifier("settingsShareApp")
             }
 
-            DeleteAllDataSection(onExportBackup: { exportRequest += 1 })
-
-            Section("settings.about") {
-                LabeledContent("settings.about.version", value: Self.appVersion)
-                LegalDocumentLinks()
-                SupportContactRow()
-                LabeledContent("settings.about.account", value: appState.persistence.scope.storeKey)
-                if !AppFont.isBundled {
-                    Text("settings.about.fontFallback")
-                        .font(.appCaption)
-                        .foregroundStyle(Color.forestTextSecondary)
-                }
-                if let failure = appState.persistence.storeFailure {
-                    Text("settings.about.storeFailure \(failure)")
-                        .font(.appCaption)
-                        .foregroundStyle(Color.forestError)
-                }
-                if let failure = appState.journalWriteFailure {
-                    Text("settings.about.storeFailure \(failure)")
-                        .font(.appCaption)
-                        .foregroundStyle(Color.forestError)
+            if hasDiagnostics {
+                Section {
+                    if !AppFont.isBundled {
+                        Text("settings.about.fontFallback")
+                            .font(.appCaption)
+                            .foregroundStyle(Color.forestTextSecondary)
+                    }
+                    if let failure = appState.persistence.storeFailure {
+                        Text("settings.about.storeFailure \(failure)")
+                            .font(.appCaption)
+                            .foregroundStyle(Color.forestError)
+                    }
+                    if let failure = appState.journalWriteFailure {
+                        Text("settings.about.storeFailure \(failure)")
+                            .font(.appCaption)
+                            .foregroundStyle(Color.forestError)
+                    }
                 }
             }
+
+            // Danger zone stays last, away from everyday rows.
+            DeleteAllDataSection(onExportBackup: { exportRequest += 1 })
         }
         .navigationTitle("screen.settings")
         .settingsPageChrome()
         .modifier(BackupFileFlow(exportRequest: $exportRequest, importRequest: $importRequest, handlesRestore: false))
+    }
+
+    /// Font and database failures still surface; the plain "Database: local" row is gone.
+    private var hasDiagnostics: Bool {
+        !AppFont.isBundled || appState.persistence.storeFailure != nil || appState.journalWriteFailure != nil
     }
 
     private var weeksValue: String {
@@ -136,8 +147,12 @@ struct SettingsView: View {
         return String(localized: "settings.page.weeks.value \(loads) \(diesel)")
     }
 
+    /// "English • Miles": language and units share one page, like Android.
     private var languageValue: String {
-        settings.language.displayName
+        let units = settings.measurementSystem == .miles
+            ? String(localized: "settings.units.miles")
+            : String(localized: "settings.units.kilometers")
+        return "\(settings.language.displayName) • \(units)"
     }
 
     static var appVersion: String {

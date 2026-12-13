@@ -34,34 +34,47 @@ final class SettingsAndLoadUITests: XCTestCase {
         XCTAssertTrue(backup.waitForExistence(timeout: 8), app.debugDescription)
         backup.tap()
         XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 8), app.debugDescription)
+        // Settings is a hub; each group opens its own page.
+        openPage(app, "qa.settings.page.appearance")
         UITestDriver.tap(app, "qa.theme.dark")
         UITestDriver.tap(app, "qa.theme.light")
         UITestDriver.tap(app, "qa.theme.system")
-        UITestDriver.tap(app, "qa.units.kilometers")
-        UITestDriver.tap(app, "qa.units.miles")
-        openPicker(app, "qa.settings.language", label: "Language")
-        backToSettings(app)
-        openPicker(app, "qa.settings.weekStart", label: "Week starts on")
-        choose(app, "Sunday")
-        backToSettings(app)
-        openPicker(app, "qa.settings.dieselWeek", label: "Diesel week starts")
-        choose(app, "Monday")
-        backToSettings(app)
-        let rpm = UITestDriver.field(app, "qa.settings.rpmMin")
-        if UITestDriver.reveal(rpm, in: app) {
-            UITestDriver.typeDigits(rpm, "2", in: app)
-        }
         toggle(app, "qa.settings.motion")
         toggle(app, "qa.settings.sound")
         toggle(app, "qa.settings.vibration")
-        toggle(app, "qa.settings.notifyMissing")
-        toggle(app, "qa.settings.notifyMaintenance")
-        toggle(app, "qa.settings.quiet")
         UITestDriver.tap(app, "qa.settings.widget")
         let gross = app.switches.firstMatch
         if gross.waitForExistence(timeout: 4) { gross.tap() }
         UITestDriver.save(app)
-        app.navigationBars.buttons.firstMatch.tap()
+        backToSettings(app)
+
+        openPage(app, "qa.settings.page.language")
+        UITestDriver.tap(app, "qa.units.kilometers")
+        UITestDriver.tap(app, "qa.units.miles")
+        openPicker(app, "qa.settings.language", label: "Language")
+        backToSettings(app)
+
+        openPage(app, "qa.settings.page.weeks")
+        openPicker(app, "qa.settings.weekStart", label: "Week starts on")
+        choose(app, "Sunday")
+        openPicker(app, "qa.settings.dieselWeek", label: "Diesel week starts")
+        choose(app, "Monday")
+        backToSettings(app)
+
+        openPage(app, "qa.settings.page.rpm")
+        let rpm = UITestDriver.field(app, "qa.settings.rpmMin")
+        if UITestDriver.reveal(rpm, in: app) {
+            UITestDriver.typeDigits(rpm, "2", in: app)
+        }
+        backToSettings(app)
+
+        openPage(app, "qa.settings.page.notifications")
+        toggle(app, "qa.settings.notifyMissing")
+        toggle(app, "qa.settings.notifyMaintenance")
+        toggle(app, "qa.settings.quiet")
+        backToSettings(app)
+
+        openPage(app, "qa.settings.page.telegram")
         let addBot = app.buttons.matching(identifier: "qa.telegram.add").firstMatch
         XCTAssertTrue(UITestDriver.reveal(addBot, in: app), app.debugDescription)
         if addBot.exists, !addBot.isHittable {
@@ -83,7 +96,7 @@ final class SettingsAndLoadUITests: XCTestCase {
             cancel.tap()
         }
 
-        for _ in 0..<3 {
+        for _ in 0..<4 {
             if app.buttons["Edit"].exists { break }
             let back = app.navigationBars.buttons.firstMatch
             if back.exists, back.isHittable { back.tap() } else { break }
@@ -207,12 +220,26 @@ final class SettingsAndLoadUITests: XCTestCase {
         }
     }
 
+    private func openPage(_ app: XCUIApplication, _ identifier: String) {
+        backToSettings(app)
+        let link = UITestDriver.any(app, identifier)
+        XCTAssertTrue(UITestDriver.reveal(link, in: app), app.debugDescription)
+        link.tap()
+    }
+
+    /// Back to the Settings hub from a page, a pushed picker, or an open menu (the first tap may only close it).
     private func backToSettings(_ app: XCUIApplication) {
-        if app.navigationBars["Settings"].waitForExistence(timeout: 1) { return }
-        let back = app.navigationBars.buttons["Settings"].firstMatch
-        if back.waitForExistence(timeout: 1), back.isHittable {
-            back.tap()
+        for _ in 0..<4 {
+            if app.navigationBars["Settings"].waitForExistence(timeout: 1) { return }
+            let back = app.navigationBars.buttons["Settings"].firstMatch
+            if back.exists, back.isHittable {
+                back.tap()
+                continue
+            }
+            let first = app.navigationBars.buttons.firstMatch
+            if first.exists, first.isHittable { first.tap() }
         }
+        XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 3), app.debugDescription)
     }
 }
 

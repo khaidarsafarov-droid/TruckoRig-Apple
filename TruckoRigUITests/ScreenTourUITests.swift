@@ -150,7 +150,11 @@ final class ScreenTourUITests: XCTestCase {
 
         openSettingsPage(app, id: "qa.settings.privacy", titles: ["Privacy", "Приватность"])
         openSettingsPage(app, id: "qa.settings.about", titles: ["About", "О приложении"])
-        openSettingsPage(app, id: "qa.settings.feedback", titles: ["What to improve", "Что улучшить"])
+        openSettingsPage(
+            app,
+            id: "qa.settings.feedback",
+            titles: ["Send feedback", "Отправить отзыв", "What to improve", "Что улучшить"]
+        )
     }
 
     private func openTool(_ app: XCUIApplication, id: String, titles: [String]) {
