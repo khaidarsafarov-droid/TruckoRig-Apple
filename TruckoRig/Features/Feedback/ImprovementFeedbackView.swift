@@ -146,7 +146,7 @@ struct ImprovementFeedbackView: View {
                         .padding(.horizontal, 8)
                         .foregroundStyle(selected ? Color.brandGoldInk : Color.forestText)
                         .background(
-                            selected ? Color.brandGold.opacity(0.18) : Color.forestSurfaceMuted,
+                            selected ? AnyShapeStyle(Color.brandGold.opacity(0.18)) : AnyShapeStyle(Color.forestSurfaceMuted),
                             in: RoundedRectangle(cornerRadius: Spacing.controlRadius, style: .continuous)
                         )
                         .overlay(
