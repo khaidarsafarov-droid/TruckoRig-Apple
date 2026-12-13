@@ -7,6 +7,8 @@ struct RootView: View {
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.scenePhase) private var scenePhase
     @State private var lockWindow = AppLockWindow()
+    /// Profile → Settings path, kept above the language `.id` so reloads inside the tabs cannot reset it.
+    @State private var profilePath: [ProfileRoute] = []
 
     var body: some View {
         screens
@@ -138,9 +140,9 @@ struct RootView: View {
             if !appState.settings.onboardingComplete {
                 OnboardingView()
             } else if horizontalSizeClass == .regular {
-                SidebarView()
+                SidebarView(profilePath: $profilePath)
             } else {
-                MainTabView()
+                MainTabView(profilePath: $profilePath)
             }
         }
         .modifier(WidgetRouteCover(route: presentation))
@@ -273,15 +275,24 @@ private struct WidgetPresentationCover: View {
 struct MainTabView: View {
 
     @Environment(AppState.self) private var appState
+    @Binding var profilePath: [ProfileRoute]
 
     var body: some View {
         @Bindable var state = appState
 
         TabView(selection: $state.selectedTab) {
             ForEach(MainTab.allCases) { tab in
-                NavigationStack {
-                    destination(for: tab)
-                        .profileRouteDestinations()
+                Group {
+                    if tab == .profile {
+                        NavigationStack(path: $profilePath) {
+                            destination(for: tab)
+                                .profileRouteDestinations()
+                        }
+                    } else {
+                        NavigationStack {
+                            destination(for: tab)
+                        }
+                    }
                 }
                 .tabItem {
                     Label(tab.title, systemImage: tab.systemImage)
@@ -310,6 +321,7 @@ struct MainTabView: View {
 struct SidebarView: View {
 
     @Environment(AppState.self) private var appState
+    @Binding var profilePath: [ProfileRoute]
     @State private var selection: SidebarItem? = .journal
 
     enum SidebarItem: String, CaseIterable, Identifiable, Hashable {
@@ -374,7 +386,7 @@ struct SidebarView: View {
                 FeedbackManager.play(.navSelect)
             }
         } detail: {
-            NavigationStack {
+            NavigationStack(path: $profilePath) {
                 destination(for: selection ?? .journal)
                     .modifier(SidebarReadable(item: selection ?? .journal))
                     .profileRouteDestinations()
