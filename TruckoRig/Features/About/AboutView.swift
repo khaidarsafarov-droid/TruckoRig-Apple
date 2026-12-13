@@ -285,23 +285,29 @@ enum AboutGuide {
 struct AboutWhatsNewSheet: View {
     @Environment(\.dismiss) private var dismiss
 
-    private let items: [(String, LocalizedStringKey)] = [
-        ("gearshape", "about.whatsNew.settings"),
-        ("photo.on.rectangle", "about.whatsNew.gallery"),
-        ("envelope", "about.whatsNew.feedback"),
-        ("book", "about.whatsNew.guide"),
+    private struct Item: Identifiable {
+        let symbol: String
+        let text: LocalizedStringKey
+        var id: String { symbol }
+    }
+
+    private let items: [Item] = [
+        Item(symbol: "gearshape", text: "about.whatsNew.settings"),
+        Item(symbol: "photo.on.rectangle", text: "about.whatsNew.gallery"),
+        Item(symbol: "envelope", text: "about.whatsNew.feedback"),
+        Item(symbol: "book", text: "about.whatsNew.guide"),
     ]
 
     var body: some View {
         NavigationStack {
             List {
-                ForEach(items, id: \.0) { symbol, text in
+                ForEach(items) { item in
                     Label {
-                        Text(text)
+                        Text(item.text)
                             .font(.appBody)
                             .fixedSize(horizontal: false, vertical: true)
                     } icon: {
-                        Image(systemName: symbol)
+                        Image(systemName: item.symbol)
                             .foregroundStyle(Color.brandGoldInk)
                             .accessibilityHidden(true)
                     }
