@@ -10,6 +10,12 @@ public enum ImprovementFeedbackMail {
         case improve
         case works
         case broken
+
+        /// Chip order on both platforms: Bug / broken, Improvement, New feature, Love it.
+        public static let displayOrder: [Topic] = [.broken, .improve, .add, .works]
+
+        /// "Love it" offers the store rating card (the note can still be sent).
+        public var offersStoreRating: Bool { self == .works }
     }
 
     public struct Draft: Equatable, Sendable {
@@ -49,18 +55,43 @@ public enum ImprovementFeedbackMail {
         public var clearsMessage: Bool { self == .sent }
     }
 
-    /// One line with the app version, the OS, and the device model, e.g. `TruckoRig 1.6.5 (7) · iOS 18.4 · iPhone15,2`.
+    /// One line with the app version, the OS, the device model, the plan, and the locale,
+    /// e.g. `TruckoRig 1.6.5 (7) · iOS 18.4 · iPhone15,2 · Plan: Premium · en_US`.
     public static func diagnosticsLine(
         appVersion: String,
         systemName: String,
         systemRelease: String,
-        deviceModel: String?
+        deviceModel: String?,
+        plan: String? = nil,
+        locale: String? = nil
     ) -> String {
+        diagnosticsParts(
+            appVersion: appVersion, systemName: systemName, systemRelease: systemRelease,
+            deviceModel: deviceModel, plan: plan, locale: locale
+        )
+        .joined(separator: " · ")
+    }
+
+    /// Diagnostics stay in English key-value form so support can read them in any app language.
+    static func diagnosticsParts(
+        appVersion: String,
+        systemName: String,
+        systemRelease: String,
+        deviceModel: String?,
+        plan: String?,
+        locale: String?
+    ) -> [String] {
         var parts = ["\(displayName) \(appVersion)", "\(systemName) \(systemRelease)"]
         if let model = deviceModel?.trimmingCharacters(in: .whitespacesAndNewlines), !model.isEmpty {
             parts.append(model)
         }
-        return parts.joined(separator: " · ")
+        if let plan = plan?.trimmingCharacters(in: .whitespacesAndNewlines), !plan.isEmpty {
+            parts.append("Plan: \(plan)")
+        }
+        if let locale = locale?.trimmingCharacters(in: .whitespacesAndNewlines), !locale.isEmpty {
+            parts.append("Locale: \(locale)")
+        }
+        return parts
     }
 
     /// Empty text is rejected. The topic heading comes from the localized catalog (`Topic:`, `Тема:`, …).
@@ -74,7 +105,9 @@ public enum ImprovementFeedbackMail {
         systemRelease: String,
         topicHeading: String,
         deviceModel: String? = nil,
-        includeDiagnostics: Bool = true
+        includeDiagnostics: Bool = true,
+        plan: String? = nil,
+        locale: String? = nil
     ) -> Draft? {
         let text = message.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty else { return nil }
@@ -85,10 +118,10 @@ public enum ImprovementFeedbackMail {
         \(text)
         """
         if includeDiagnostics {
-            var footer = ["—", "\(displayName) \(appVersion)", "\(systemName) \(systemRelease)"]
-            if let model = deviceModel?.trimmingCharacters(in: .whitespacesAndNewlines), !model.isEmpty {
-                footer.append(model)
-            }
+            let footer = ["—"] + diagnosticsParts(
+                appVersion: appVersion, systemName: systemName, systemRelease: systemRelease,
+                deviceModel: deviceModel, plan: plan, locale: locale
+            )
             body += "\n\n" + footer.joined(separator: "\n")
         }
         return Draft(to: supportEmail, subject: subject, body: body)
