@@ -186,6 +186,9 @@ final class SettingsAndLoadUITests: XCTestCase {
     private func openPicker(_ app: XCUIApplication, _ identifier: String, label: String) {
         let control = UITestDriver.any(app, identifier)
         if control.waitForExistence(timeout: 2) {
+            // The backup status row at the top pushes lower rows toward the tab bar. A row that sits
+            // under the tab bar is "not hittable"; scroll it up so the tap opens the picker, not a tab.
+            scrollAboveTabBar(control, in: app)
             UITestDriver.press(app, control)
             return
         }
@@ -204,6 +207,19 @@ final class SettingsAndLoadUITests: XCTestCase {
             } else {
                 option.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
             }
+        }
+    }
+
+    /// Swipes the form up until the element is hittable and its bottom is above the tab bar.
+    private func scrollAboveTabBar(_ element: XCUIElement, in app: XCUIApplication) {
+        let tabBar = app.tabBars.firstMatch
+        for _ in 0..<4 {
+            guard element.exists else { return }
+            let limit = tabBar.exists ? tabBar.frame.minY : app.frame.maxY
+            if element.isHittable, element.frame.maxY < limit - 4 { return }
+            let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.7))
+            let end = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45))
+            start.press(forDuration: 0.05, thenDragTo: end)
         }
     }
 
