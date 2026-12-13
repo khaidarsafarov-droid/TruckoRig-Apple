@@ -52,6 +52,7 @@ final class SettingsAndLoadUITests: XCTestCase {
         UITestDriver.tap(app, "qa.units.kilometers")
         UITestDriver.tap(app, "qa.units.miles")
         openPicker(app, "qa.settings.language", label: "Language")
+        closePickerMenu(app)
         backToSettings(app)
 
         openPage(app, "qa.settings.page.weeks")
@@ -225,6 +226,15 @@ final class SettingsAndLoadUITests: XCTestCase {
         let link = UITestDriver.any(app, identifier)
         XCTAssertTrue(UITestDriver.reveal(link, in: app), app.debugDescription)
         link.tap()
+    }
+
+    /// A menu-style Picker stays open after it is opened; pick the current choice ("System") to close it
+    /// without changing the language, so the back button is reachable again.
+    private func closePickerMenu(_ app: XCUIApplication) {
+        let current = app.buttons["System"].firstMatch
+        if current.waitForExistence(timeout: 2), current.isHittable {
+            current.tap()
+        }
     }
 
     /// Back to the Settings hub from a page, a pushed picker, or an open menu (the first tap may only close it).
