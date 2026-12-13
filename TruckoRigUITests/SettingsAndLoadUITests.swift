@@ -217,9 +217,9 @@ final class SettingsAndLoadUITests: XCTestCase {
             guard element.exists else { return }
             let limit = tabBar.exists ? tabBar.frame.minY : app.frame.maxY
             if element.isHittable, element.frame.maxY < limit - 4 { return }
-            let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.7))
-            let end = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45))
-            start.press(forDuration: 0.05, thenDragTo: end)
+            // A press-then-drag did not move this form on CI (the row stayed at the same y after
+            // four drags), so use the same swipe the other tests use to scroll.
+            app.swipeUp()
         }
     }
 
