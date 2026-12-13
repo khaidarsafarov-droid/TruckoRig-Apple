@@ -281,6 +281,7 @@ struct MainTabView: View {
             ForEach(MainTab.allCases) { tab in
                 NavigationStack {
                     destination(for: tab)
+                        .profileRouteDestinations()
                 }
                 .tabItem {
                     Label(tab.title, systemImage: tab.systemImage)
@@ -376,6 +377,7 @@ struct SidebarView: View {
             NavigationStack {
                 destination(for: selection ?? .journal)
                     .modifier(SidebarReadable(item: selection ?? .journal))
+                    .profileRouteDestinations()
             }
             .environment(\.suppressesJournalSplit, true)
         }
@@ -412,6 +414,18 @@ private struct SidebarReadable: ViewModifier {
             content
         case .goal, .paycheck, .expenses, .tax, .profile, .settings, .privacy, .about:
             content.padReadable()
+        }
+    }
+}
+
+extension View {
+    /// Profile pushes Settings by value. Registered on the stack's root so a reload of the journal
+    /// (e.g. after changing the week start) cannot drop the destination and pop Settings back to Profile.
+    func profileRouteDestinations() -> some View {
+        navigationDestination(for: ProfileRoute.self) { route in
+            switch route {
+            case .settings: SettingsView()
+            }
         }
     }
 }
