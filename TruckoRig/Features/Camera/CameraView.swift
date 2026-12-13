@@ -11,6 +11,8 @@ import UIKit
 struct CameraView: View {
 
     var load: Load? = nil
+    /// Opens the photo library straight away (Gallery empty state "Import").
+    var opensLibrary = false
 
     @Environment(AppState.self) private var appState
     @Environment(\.dismiss) private var dismiss
@@ -82,6 +84,7 @@ struct CameraView: View {
                 cameraDenied = await CameraPermission.resolveDenied()
             }
             prepare()
+            if opensLibrary { showLibrary = true }
         }
         .sheet(isPresented: $showLibrary) {
             if UITestLaunch.isEnabled {

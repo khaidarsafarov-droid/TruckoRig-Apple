@@ -12,6 +12,13 @@ struct GalleryItem: Identifiable, Hashable {
     let kind: MediaStore.Kind
     let timestamp: Date
     let subtitle: String?
+    /// Scan document category (BOL, POD, …). Photos leave it empty.
+    var category: String? = nil
+
+    /// What the Gallery search looks at (same fields on Photos and Scans).
+    var searchFields: [String?] {
+        [tripID, route, fileName, subtitle, category]
+    }
 
     static func photos(_ photos: [Photo]) -> [GalleryItem] {
         photos.map { photo in
@@ -42,7 +49,8 @@ struct GalleryItem: Identifiable, Hashable {
                 filePath: scan.filePath,
                 kind: .scan,
                 timestamp: scan.timestamp,
-                subtitle: scan.ocrText
+                subtitle: scan.ocrText,
+                category: scan.category
             )
         }
     }

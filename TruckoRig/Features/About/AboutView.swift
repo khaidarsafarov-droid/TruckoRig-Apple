@@ -37,6 +37,12 @@ struct AboutView: View {
             guide("about.settings.title", "about.settings.body")
 
             Section {
+                NavigationLink {
+                    ImprovementFeedbackView()
+                } label: {
+                    Label("improve.title", systemImage: "envelope")
+                }
+                .accessibilityIdentifier("qa.about.feedback")
                 LegalDocumentLinks()
                 NavigationLink {
                     LicenseNoticesView()

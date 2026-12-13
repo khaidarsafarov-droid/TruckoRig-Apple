@@ -10,7 +10,8 @@ struct GalleryView: View {
     @State private var section: GallerySection = .photos
     @State private var filter: GalleryTimeFilter = .all
     @State private var loadFilterID: UUID?
-    @State private var scanQuery = ""
+    @State private var query = ""
+    @State private var capture: GalleryCapture?
 
     private var store: MediaStore { MediaStore(scope: appState.persistence.scope) }
 
@@ -28,6 +29,17 @@ struct GalleryView: View {
         }
         .forestBackground()
         .navigationTitle(load == nil ? Text("screen.gallery") : Text(load?.tripId ?? ""))
+        .sheet(item: $capture) { capture in
+            NavigationStack {
+                switch capture {
+                case .camera: CameraView()
+                case .scanner: ScannerView()
+                case .importPhotos: CameraView(opensLibrary: true)
+                case .importScans: ScannerView(opensLibrary: true)
+                }
+            }
+            .environment(appState)
+        }
     }
 
     private var library: some View {
@@ -41,29 +53,20 @@ struct GalleryView: View {
                 .pickerStyle(.segmented)
 
                 filters
-                if section == .scans {
-                    HStack {
-                        TextField("attach.search", text: $scanQuery)
-                            .font(.appBody)
-                        if !scanQuery.isEmpty {
-                            Button {
-                                scanQuery = ""
-                            } label: {
-                                Image(systemName: "xmark.circle.fill")
-                            }
-                            .buttonStyle(.plain)
-                            .foregroundStyle(Color.forestTextSecondary)
-                            .accessibilityLabel("action.clear")
-                        }
-                    }
-                }
-                if groups.isEmpty {
+                searchField
+                switch GalleryRules.emptyKind(totalCount: collected.count, visibleCount: groups.count) {
+                case .nothingYet:
+                    GalleryEmptyActions(section: section) { capture = $0 }
+                case .noMatches:
                     EmptyStateView(
-                        systemImage: "photo.on.rectangle",
-                        title: "gallery.empty.title",
-                        message: "gallery.empty.message"
+                        systemImage: "magnifyingglass",
+                        title: "gallery.noMatches.title",
+                        message: "gallery.noMatches.message",
+                        actionTitle: "gallery.clearFilters",
+                        action: clearFilters,
+                        actionIdentifier: "qa.gallery.clearFilters"
                     )
-                } else {
+                case .hasItems:
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 280), spacing: 16)], spacing: 16) {
                         ForEach(groups) { group in
                             NavigationLink {
@@ -78,6 +81,44 @@ struct GalleryView: View {
             }
             .padding(Spacing.standard)
         }
+        .scrollDismissesKeyboard(.interactively)
+    }
+
+    /// Same search on Photos and Scans: Trip ID, route, file name, place, and on scans the recognized text.
+    private var searchField: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "magnifyingglass")
+                .foregroundStyle(Color.forestTextSecondary)
+                .accessibilityHidden(true)
+            TextField("gallery.search", text: $query)
+                .font(.appBody)
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+                .submitLabel(.search)
+                .accessibilityIdentifier("qa.gallery.search")
+            if !query.isEmpty {
+                Button {
+                    query = ""
+                } label: {
+                    Image(systemName: "xmark.circle.fill")
+                }
+                .buttonStyle(.plain)
+                .foregroundStyle(Color.forestTextSecondary)
+                .accessibilityLabel("action.clear")
+            }
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 10)
+        .background(
+            Color.forestSurfaceMuted,
+            in: RoundedRectangle(cornerRadius: Spacing.controlRadius, style: .continuous)
+        )
+    }
+
+    private func clearFilters() {
+        query = ""
+        filter = .all
+        loadFilterID = nil
     }
 
     private var filters: some View {
@@ -128,12 +169,7 @@ struct GalleryView: View {
         let calendar = appState.settings.truckingWeek.calendar
         let now = Date()
         return collected.filter { item in
-            if section == .scans, !scanQuery.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                let hay = [item.fileName, item.subtitle ?? "", item.tripID, item.route].joined(separator: " ")
-                if !hay.localizedCaseInsensitiveContains(scanQuery.trimmingCharacters(in: .whitespacesAndNewlines)) {
-                    return false
-                }
-            }
+            guard GalleryRules.matches(query: query, fields: item.searchFields) else { return false }
             switch filter {
             case .all, .byLoad:
                 return true
@@ -187,6 +223,7 @@ struct GalleryView: View {
                 .font(.appCaptionMedium)
                 .padding(.horizontal, 12)
                 .padding(.vertical, 8)
+                .frame(minHeight: 44)
                 .foregroundStyle(selected ? Color.forestOnPrimary : Color.forestText)
                 .background(
                     selected ? AnyShapeStyle(Color.forestPrimary) : AnyShapeStyle(Color.forestSurfaceMuted),
@@ -194,6 +231,93 @@ struct GalleryView: View {
                 )
         }
         .buttonStyle(.plain)
+        .accessibilityAddTraits(selected ? .isSelected : AccessibilityTraits())
+    }
+}
+
+/// What the Gallery empty state opens.
+enum GalleryCapture: String, Identifiable {
+    case camera, scanner, importPhotos, importScans
+
+    var id: String { rawValue }
+}
+
+/// Nothing captured yet: big buttons to take a photo, scan a document, or import from the library (Android parity).
+struct GalleryEmptyActions: View {
+    let section: GallerySection
+    var onAction: (GalleryCapture) -> Void
+
+    var body: some View {
+        VStack(spacing: Spacing.standard) {
+            Image(systemName: section == .scans ? "doc.viewfinder" : "photo.on.rectangle")
+                .font(.system(size: 44))
+                .foregroundStyle(Color.forestAccent)
+                .accessibilityHidden(true)
+            Text(section == .scans ? "gallery.empty.scans.title" : "gallery.empty.photos.title")
+                .font(.appHeadline)
+                .foregroundStyle(Color.forestText)
+            Text("gallery.empty.message")
+                .font(.appCallout)
+                .foregroundStyle(Color.forestTextSecondary)
+                .multilineTextAlignment(.center)
+            VStack(spacing: 10) {
+                if section == .scans {
+                    scanButton(primary: true)
+                    photoButton(primary: false)
+                } else {
+                    photoButton(primary: true)
+                    scanButton(primary: false)
+                }
+                actionButton(
+                    "gallery.action.import",
+                    systemImage: "photo.on.rectangle.angled",
+                    primary: false,
+                    id: "qa.gallery.import"
+                ) {
+                    onAction(section == .scans ? .importScans : .importPhotos)
+                }
+            }
+            .padding(.horizontal, 24)
+        }
+        .padding(Spacing.section)
+        .frame(maxWidth: .infinity)
+    }
+
+    private func photoButton(primary: Bool) -> some View {
+        actionButton("gallery.action.photo", systemImage: "camera", primary: primary, id: "qa.gallery.camera") {
+            onAction(.camera)
+        }
+    }
+
+    private func scanButton(primary: Bool) -> some View {
+        actionButton("gallery.action.scan", systemImage: "doc.viewfinder", primary: primary, id: "qa.gallery.scan") {
+            onAction(.scanner)
+        }
+    }
+
+    @ViewBuilder
+    private func actionButton(
+        _ title: LocalizedStringKey,
+        systemImage: String,
+        primary: Bool,
+        id: String,
+        action: @escaping () -> Void
+    ) -> some View {
+        if primary {
+            Button(action: action) {
+                Label(title, systemImage: systemImage)
+                    .frame(maxWidth: .infinity, minHeight: 52)
+            }
+            .buttonStyle(.softPrimary)
+            .accessibilityIdentifier(id)
+        } else {
+            Button(action: action) {
+                Label(title, systemImage: systemImage)
+                    .frame(maxWidth: .infinity, minHeight: 52)
+            }
+            .buttonStyle(.softSecondary)
+            .accessibilityIdentifier(id)
+        }
     }
 }
 
