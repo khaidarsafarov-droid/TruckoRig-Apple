@@ -84,12 +84,7 @@ struct ProfileView: View {
         .scrollContentBackground(.hidden)
         .forestBackground()
         .navigationTitle("tab.profile")
-        // Value-based push: Settings stays open when the journal reloads under it (e.g. after a week-start change).
-        .navigationDestination(for: ProfileRoute.self) { route in
-            switch route {
-            case .settings: SettingsView()
-            }
-        }
+        // The destination is registered on the stack root (`profileRouteDestinations`), not here.
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button("action.edit") { isEditing = true }
