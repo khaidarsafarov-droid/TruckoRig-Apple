@@ -186,9 +186,6 @@ final class SettingsAndLoadUITests: XCTestCase {
     private func openPicker(_ app: XCUIApplication, _ identifier: String, label: String) {
         let control = UITestDriver.any(app, identifier)
         if control.waitForExistence(timeout: 2) {
-            // The backup status row at the top pushes lower rows toward the tab bar. A row that sits
-            // under the tab bar is "not hittable"; scroll it up so the tap opens the picker, not a tab.
-            scrollAboveTabBar(control, in: app)
             pressPickerRow(control, in: app)
             return
         }
@@ -210,39 +207,40 @@ final class SettingsAndLoadUITests: XCTestCase {
         }
     }
 
-    /// Taps the picker's own row. XCUITest can merge the caption under a Form picker into the
-    /// picker's accessibility frame, which makes it taller than 80 pt; `UITestDriver.press` then taps
-    /// minY + 72, and for "Week starts on" that point (y = 850.5) is on the tab bar. The row label
-    /// sits about 22 pt below the top of the frame, above the tab bar.
+    /// Opens a Settings picker with a real tap on its row. The P0 backup status row pushes
+    /// "Week starts on" down until its centre (y = 850.5) is behind the tab bar (buttons from
+    /// y = 833), so a coordinate tap there selects the Goal tab and the test ends on Profile.
+    /// swipeUp and short drags did not move this Form on CI. So when the row's tap point is not
+    /// above the tab bar, the row is brought up with a long, slow drag that starts on the left
+    /// margin of the Form, and it is only tapped once the point is clear of the tab bar.
     private func pressPickerRow(_ control: XCUIElement, in app: XCUIApplication) {
-        let frame = control.frame
-        guard frame.height > 80, frame.width > 1 else {
-            UITestDriver.press(app, control)
-            return
+        for _ in 0..<6 {
+            guard control.exists else { break }
+            if pickerTapIsClear(control, in: app) { break }
+            dragFormUp(app)
         }
-        let tabBar = app.tabBars.firstMatch
-        let limit = tabBar.exists ? tabBar.frame.minY : app.frame.maxY
-        let y = min(frame.minY + 22, limit - 8)
-        guard y > frame.minY else {
-            UITestDriver.press(app, control)
-            return
-        }
-        app.coordinate(withNormalizedOffset: .zero)
-            .withOffset(CGVector(dx: frame.midX, dy: y))
-            .tap()
+        XCTAssertTrue(
+            pickerTapIsClear(control, in: app),
+            "Picker row stays behind the tab bar\n\(app.debugDescription)"
+        )
+        UITestDriver.press(app, control)
     }
 
-    /// Swipes the form up until the element is hittable and its bottom is above the tab bar.
-    private func scrollAboveTabBar(_ element: XCUIElement, in app: XCUIApplication) {
+    /// True when the point UITestDriver.press taps on the control is above the tab bar.
+    private func pickerTapIsClear(_ control: XCUIElement, in app: XCUIApplication) -> Bool {
+        let frame = control.frame
+        guard frame.width > 1, frame.height > 1 else { return false }
+        let y = frame.height > 80 ? frame.minY + 72 : frame.midY
         let tabBar = app.tabBars.firstMatch
-        for _ in 0..<4 {
-            guard element.exists else { return }
-            let limit = tabBar.exists ? tabBar.frame.minY : app.frame.maxY
-            if element.isHittable, element.frame.maxY < limit - 4 { return }
-            // A press-then-drag did not move this form on CI (the row stayed at the same y after
-            // four drags), so use the same swipe the other tests use to scroll.
-            app.swipeUp()
-        }
+        let limit = tabBar.exists ? tabBar.frame.minY : app.frame.maxY
+        return y < limit - 4 && frame.minY > app.navigationBars.firstMatch.frame.maxY
+    }
+
+    /// Slow drag upward on the left edge of the screen, with a hold so the Form does not fling.
+    private func dragFormUp(_ app: XCUIApplication) {
+        let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.12, dy: 0.75))
+        let end = app.coordinate(withNormalizedOffset: CGVector(dx: 0.12, dy: 0.35))
+        start.press(forDuration: 0.3, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.3)
     }
 
     private func backToSettings(_ app: XCUIApplication) {
