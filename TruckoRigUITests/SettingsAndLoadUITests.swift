@@ -201,7 +201,7 @@ final class SettingsAndLoadUITests: XCTestCase {
         let control = UITestDriver.any(app, identifier)
         if control.waitForExistence(timeout: 2) {
             scrollAboveTabBar(control, in: app)
-            UITestDriver.press(app, control)
+            pressPickerRow(control, in: app)
             return
         }
         let row = app.staticTexts[label].firstMatch
@@ -227,6 +227,28 @@ final class SettingsAndLoadUITests: XCTestCase {
         let link = UITestDriver.any(app, identifier)
         XCTAssertTrue(UITestDriver.reveal(link, in: app), app.debugDescription)
         link.tap()
+    }
+
+    /// Taps the picker's own row. XCUITest can merge the caption under a Form picker into the
+    /// picker's accessibility frame, which makes it taller than 80 pt; `UITestDriver.press` then taps
+    /// minY + 72, and for "Week starts on" that point (y = 850.5) is on the tab bar. The row label
+    /// sits about 22 pt below the top of the frame, above the tab bar.
+    private func pressPickerRow(_ control: XCUIElement, in app: XCUIApplication) {
+        let frame = control.frame
+        guard frame.height > 80, frame.width > 1 else {
+            UITestDriver.press(app, control)
+            return
+        }
+        let tabBar = app.tabBars.firstMatch
+        let limit = tabBar.exists ? tabBar.frame.minY : app.frame.maxY
+        let y = min(frame.minY + 22, limit - 8)
+        guard y > frame.minY else {
+            UITestDriver.press(app, control)
+            return
+        }
+        app.coordinate(withNormalizedOffset: .zero)
+            .withOffset(CGVector(dx: frame.midX, dy: y))
+            .tap()
     }
 
     /// Swipes the form up until the element is hittable and its bottom is above the tab bar.
