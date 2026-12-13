@@ -42,6 +42,9 @@ final class SettingsAndLoadUITests: XCTestCase {
         toggle(app, "qa.settings.motion")
         toggle(app, "qa.settings.sound")
         toggle(app, "qa.settings.vibration")
+        // Scrolling down to the week pickers can leave "Widget settings" above the navigation bar;
+        // reveal() counts an off-screen row as found, so bring it back into the visible band first.
+        scrollRowIntoVisibleBand(UITestDriver.any(app, "qa.settings.widget"), in: app)
         UITestDriver.tap(app, "qa.settings.widget")
         let gross = app.switches.firstMatch
         if gross.waitForExistence(timeout: 4) { gross.tap() }
@@ -258,6 +261,34 @@ final class SettingsAndLoadUITests: XCTestCase {
     }
 
     /// Slow drag upward on the left edge of the screen, with a hold so the Form does not fling.
+    /// Drags the Settings form until the row (or its press point) sits between the navigation bar
+    /// and the tab bar, so a coordinate tap lands on the row and not on a bar.
+    private func scrollRowIntoVisibleBand(_ row: XCUIElement, in app: XCUIApplication) {
+        _ = UITestDriver.reveal(row, in: app)
+        for _ in 0..<6 {
+            guard row.exists else { return }
+            let frame = row.frame
+            let navBar = app.navigationBars.firstMatch
+            let top = navBar.exists ? navBar.frame.maxY : app.frame.minY
+            let tabBar = app.tabBars.firstMatch
+            let bottom = tabBar.exists ? tabBar.frame.minY : app.frame.maxY
+            let y = frame.height > 80 ? frame.minY + 72 : frame.midY
+            if frame.minY >= top && y < bottom - 4 { return }
+            if frame.minY < top {
+                dragFormDown(app)
+            } else {
+                dragFormUp(app)
+            }
+        }
+    }
+
+    /// Slow drag downward on the left side of the screen, the reverse of dragFormUp.
+    private func dragFormDown(_ app: XCUIApplication) {
+        let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.12, dy: 0.35))
+        let end = app.coordinate(withNormalizedOffset: CGVector(dx: 0.12, dy: 0.75))
+        start.press(forDuration: 0.3, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.3)
+    }
+
     private func dragFormUp(_ app: XCUIApplication) {
         let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.12, dy: 0.75))
         let end = app.coordinate(withNormalizedOffset: CGVector(dx: 0.12, dy: 0.35))
@@ -312,6 +343,8 @@ final class ZDeleteAllDataUITests: XCTestCase {
 
         app.tabBars.buttons["Profile"].tap()
         UITestDriver.tap(app, "qa.open.settings")
+        // The P0 backup status row pushes "Delete all data" down behind the tab bar; bring it up first.
+        scrollRowIntoVisibleBand(UITestDriver.any(app, "truckorig.settings.deleteAll"), in: app)
         UITestDriver.tap(app, "truckorig.settings.deleteAll")
         UITestDriver.tap(app, "qa.deleteAll.confirm")
         let reset = app.navigationBars["What’s your name?"]
