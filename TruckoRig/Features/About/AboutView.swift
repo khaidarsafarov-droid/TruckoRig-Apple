@@ -10,6 +10,7 @@ struct AboutView: View {
     @State private var query = ""
     @State private var expanded: Set<AboutGuide.Group> = []
     @State private var copied = false
+    @State private var showingWhatsNew = false
 
     private var version: String {
         let short = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "—"
@@ -41,6 +42,9 @@ struct AboutView: View {
         .scrollContentBackground(.hidden)
         .forestBackground()
         .navigationTitle("screen.about")
+        .sheet(isPresented: $showingWhatsNew) {
+            AboutWhatsNewSheet()
+        }
     }
 
     private var noGuideMatches: Bool {
@@ -92,6 +96,12 @@ struct AboutView: View {
 
     private var quickActions: some View {
         Section("about.quickActions") {
+            Button {
+                showingWhatsNew = true
+            } label: {
+                SettingsRowLabel(title: "about.whatsNew.title", systemImage: "sparkles")
+            }
+            .accessibilityIdentifier("qa.about.whatsNew")
             NavigationLink {
                 ImprovementFeedbackView()
             } label: {
@@ -268,6 +278,47 @@ enum AboutGuide {
 
     static func articles(in group: Group, matching query: String) -> [Article] {
         all.filter { $0.group == group && GalleryRules.matches(query: query, fields: [$0.title, $0.body]) }
+    }
+}
+
+/// Short list of what changed in this update.
+struct AboutWhatsNewSheet: View {
+    @Environment(\.dismiss) private var dismiss
+
+    private let items: [(String, LocalizedStringKey)] = [
+        ("gearshape", "about.whatsNew.settings"),
+        ("photo.on.rectangle", "about.whatsNew.gallery"),
+        ("envelope", "about.whatsNew.feedback"),
+        ("book", "about.whatsNew.guide"),
+    ]
+
+    var body: some View {
+        NavigationStack {
+            List {
+                ForEach(items, id: \.0) { symbol, text in
+                    Label {
+                        Text(text)
+                            .font(.appBody)
+                            .fixedSize(horizontal: false, vertical: true)
+                    } icon: {
+                        Image(systemName: symbol)
+                            .foregroundStyle(Color.brandGoldInk)
+                            .accessibilityHidden(true)
+                    }
+                    .listRowBackground(Color.forestCard)
+                }
+            }
+            .scrollContentBackground(.hidden)
+            .forestBackground()
+            .navigationTitle("about.whatsNew.title")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("action.done") { dismiss() }
+                }
+            }
+        }
+        .presentationDetents([.medium, .large])
     }
 }
 

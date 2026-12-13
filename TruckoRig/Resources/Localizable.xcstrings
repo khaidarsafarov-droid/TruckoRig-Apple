@@ -38802,6 +38802,51 @@
         "ru": { "stringUnit": { "state": "translated", "value": "Документы" } },
         "fr": { "stringUnit": { "state": "translated", "value": "Mentions légales" } }
       }
+    },
+    "about.whatsNew.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "What’s new" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Novedades" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Что нового" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Nouveautés" } }
+      }
+    },
+    "about.whatsNew.settings": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Settings is grouped into short pages: backup & export, loads, app & security, support. Delete all data sits at the bottom." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Ajustes se agrupa en páginas cortas: respaldo y exportación, cargas, app y seguridad, soporte. Borrar todos los datos queda al final." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Настройки разбиты на короткие страницы: бэкап и экспорт, грузы, приложение и безопасность, поддержка. Удаление всех данных — в самом низу." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Les réglages sont regroupés en pages courtes : sauvegarde et export, chargements, app et sécurité, assistance. Tout supprimer est tout en bas." } }
+      }
+    },
+    "about.whatsNew.gallery": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Gallery: move files to another load, set a scan’s type, sort newest or oldest, see storage and clean up old files." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Galería: mueve archivos a otra carga, elige el tipo de escaneo, ordena por fecha, mira el espacio y borra archivos viejos." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Галерея: перенос файлов в другой груз, тип скана, сортировка по дате, занятое место и очистка старых файлов." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Galerie : déplacez des fichiers vers un autre chargement, choisissez le type d’un scan, triez par date, voyez l’espace et nettoyez les vieux fichiers." } }
+      }
+    },
+    "about.whatsNew.feedback": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Send feedback: clear topics, honest “sent” status, and a quick way to rate the app." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Comentarios: temas claros, estado “enviado” real y una forma rápida de calificar la app." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Отзыв: понятные темы, честный статус «отправлено» и быстрая оценка приложения." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Avis : sujets clairs, statut « envoyé » fiable et une façon rapide de noter l’app." } }
+      }
+    },
+    "about.whatsNew.guide": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Quick guide: search, four groups, and links straight to each screen." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Guía rápida: búsqueda, cuatro grupos y enlaces directos a cada pantalla." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Справка: поиск, четыре раздела и переходы прямо на нужный экран." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Guide rapide : recherche, quatre groupes et liens directs vers chaque écran." } }
+      }
     }
   },
   "version": "1.0"

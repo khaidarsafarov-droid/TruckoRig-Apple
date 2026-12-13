@@ -185,7 +185,8 @@ struct SettingsRowLabel: View {
                     .minimumScaleFactor(0.8)
             }
         }
-        .frame(minHeight: 44)
+        // 52 pt: easier to hit with gloves in the cab.
+        .frame(minHeight: 52)
         .accessibilityElement(children: .combine)
     }
 }
