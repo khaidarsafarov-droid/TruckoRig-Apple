@@ -19241,35 +19241,6 @@
         }
       }
     },
-    "about.version": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Version"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Versión"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Версия"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Version"
-          }
-        }
-      }
-    },
     "about.widget.title": {
       "extractionState": "manual",
       "localizations": {
@@ -38704,6 +38675,132 @@
         "es": { "stringUnit": { "state": "translated", "value": "Asignar a una carga" } },
         "ru": { "stringUnit": { "state": "translated", "value": "Привязать к грузу" } },
         "fr": { "stringUnit": { "state": "translated", "value": "Associer à un chargement" } }
+      }
+    },
+    "about.version.tap %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Version %@ · tap to copy" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Versión %@ · toca para copiar" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Версия %@ · нажмите, чтобы скопировать" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Version %@ · touchez pour copier" } }
+      }
+    },
+    "about.version.copyHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Copies the version and iOS version for support." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Copia la versión de la app y de iOS para soporte." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Копирует версию приложения и iOS для поддержки." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Copie la version de l’app et d’iOS pour l’assistance." } }
+      }
+    },
+    "about.version.copied": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Version info copied." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Versión copiada." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Версия скопирована." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Version copiée." } }
+      }
+    },
+    "about.quickActions": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Quick actions" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Acciones rápidas" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Быстрые действия" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Actions rapides" } }
+      }
+    },
+    "about.guide.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Quick guide" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Guía rápida" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Краткая справка" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Guide rapide" } }
+      }
+    },
+    "about.guide.search": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Search the guide (e.g. dispute, tax)" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Buscar en la guía (p. ej. disputa, impuestos)" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Поиск по справке (например, спор, налоги)" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Rechercher (ex. litige, impôts)" } }
+      }
+    },
+    "about.guide.noMatches": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Nothing in the guide matches this search." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Nada en la guía coincide con la búsqueda." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "В справке ничего не найдено." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Rien dans le guide ne correspond à cette recherche." } }
+      }
+    },
+    "about.guide.open %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Open %@ →" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Abrir %@ →" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Открыть: %@ →" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Ouvrir %@ →" } }
+      }
+    },
+    "about.guide.group %@ %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%@ (%lld)" } },
+        "es": { "stringUnit": { "state": "translated", "value": "%@ (%lld)" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "%@ (%lld)" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "%@ (%lld)" } }
+      }
+    },
+    "about.group.loads": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Loads & dispatch" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Cargas y despacho" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Грузы и диспетчер" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Chargements et répartition" } }
+      }
+    },
+    "about.group.money": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Money, diesel & taxes" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Dinero, diésel e impuestos" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Деньги, дизель и налоги" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Argent, diesel et impôts" } }
+      }
+    },
+    "about.group.documents": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Documents, maintenance & map" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Documentos, mantenimiento y mapa" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Документы, ТО и карта" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Documents, entretien et carte" } }
+      }
+    },
+    "about.group.setup": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Setup, widget & backups" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Ajustes, widget y respaldos" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Настройки, виджет и бэкапы" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Réglages, widget et sauvegardes" } }
+      }
+    },
+    "about.legal": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Legal" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Legal" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Документы" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Mentions légales" } }
       }
     }
   },
