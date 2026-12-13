@@ -2,15 +2,25 @@ import SwiftUI
 
 /// Business screens that belong with the journal. On iPhone they open from the journal menu.
 /// On iPad the sidebar already lists them, so the menu stays hidden.
+/// Grouped like the Android drawer: money, then capture (Camera, Scanner, Gallery side by side), then upkeep.
 enum JournalTool: String, CaseIterable, Identifiable, Hashable {
     case analytics
     case paycheck
     case diesel
     case expenses
     case tax
-    case maintenance
-    case gallery
     case map
+    case camera
+    case scanner
+    case gallery
+    case maintenance
+
+    /// Menu groups, separated by dividers.
+    static let groups: [[JournalTool]] = [
+        [.analytics, .paycheck, .diesel, .expenses, .tax, .map],
+        [.camera, .scanner, .gallery],
+        [.maintenance],
+    ]
 
     var id: String { rawValue }
 
@@ -24,6 +34,8 @@ enum JournalTool: String, CaseIterable, Identifiable, Hashable {
         case .maintenance: return "screen.maintenance"
         case .gallery: return "screen.gallery"
         case .map: return "screen.map"
+        case .camera: return "camera.title"
+        case .scanner: return "scanner.title"
         }
     }
 
@@ -38,6 +50,8 @@ enum JournalTool: String, CaseIterable, Identifiable, Hashable {
         case .maintenance: return "qa.tool.maintenance"
         case .gallery: return "qa.tool.gallery"
         case .map: return "qa.tool.map"
+        case .camera: return "qa.tool.camera"
+        case .scanner: return "qa.tool.scanner"
         }
     }
 
@@ -51,6 +65,8 @@ enum JournalTool: String, CaseIterable, Identifiable, Hashable {
         case .maintenance: return "wrench.and.screwdriver"
         case .gallery: return "photo.on.rectangle"
         case .map: return "map"
+        case .camera: return "camera"
+        case .scanner: return "doc.viewfinder"
         }
     }
 }
@@ -60,13 +76,17 @@ struct JournalToolsMenu: View {
 
     var body: some View {
         Menu {
-            ForEach(JournalTool.allCases) { tool in
-                Button {
-                    onTool(tool)
-                } label: {
-                    Label(tool.title, systemImage: tool.systemImage)
+            ForEach(Array(JournalTool.groups.enumerated()), id: \.offset) { _, group in
+                Section {
+                    ForEach(group) { tool in
+                        Button {
+                            onTool(tool)
+                        } label: {
+                            Label(tool.title, systemImage: tool.systemImage)
+                        }
+                        .accessibilityIdentifier(tool.uiTestID)
+                    }
                 }
-                .accessibilityIdentifier(tool.uiTestID)
             }
         } label: {
             Image(systemName: "line.3.horizontal")
@@ -99,6 +119,8 @@ struct JournalToolScreen: View {
         case .maintenance: MaintenanceListView()
         case .gallery: GalleryView()
         case .map: MapScreen()
+        case .camera: AttachLoadPickView(mode: .camera)
+        case .scanner: AttachLoadPickView(mode: .scanner)
         }
     }
 }

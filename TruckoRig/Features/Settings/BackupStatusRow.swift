@@ -17,8 +17,8 @@ enum FileBackupStamp {
 /// Top-of-Settings status: is iCloud auto-backup on, when did it last copy, and when was a file last saved.
 struct BackupStatusRow: View {
     @Environment(AppState.self) private var appState
-    /// Re-read after an export so the file line updates without leaving the screen.
-    var fileRevision = 0
+    /// Observed so the file line updates as soon as an export finishes.
+    @AppStorage(FileBackupStamp.defaultsKey) private var lastFileExport: Double = 0
 
     var body: some View {
         let summary = currentSummary
@@ -39,7 +39,6 @@ struct BackupStatusRow: View {
                     .font(.appCaption)
                     .foregroundStyle(Color.forestTextSecondary)
                     .fixedSize(horizontal: false, vertical: true)
-                    .id(fileRevision)
             }
         }
         .accessibilityElement(children: .combine)
@@ -85,9 +84,10 @@ struct BackupStatusRow: View {
     }
 
     private var fileLine: String {
-        guard let date = FileBackupStamp.lastExport else {
+        guard lastFileExport > 0 else {
             return String(localized: "settings.backupStatus.fileNever")
         }
+        let date = Date(timeIntervalSince1970: lastFileExport)
         let text = DateFormatCache.string(from: date, dateStyle: .medium, timeStyle: .short, locale: AppLocale.locale)
         return String(localized: "settings.backupStatus.file \(text)")
     }
