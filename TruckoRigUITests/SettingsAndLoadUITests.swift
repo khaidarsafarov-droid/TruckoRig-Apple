@@ -260,41 +260,6 @@ final class SettingsAndLoadUITests: XCTestCase {
         return y < limit - 4 && frame.minY > app.navigationBars.firstMatch.frame.maxY
     }
 
-    /// Slow drag upward on the left edge of the screen, with a hold so the Form does not fling.
-    /// Drags the Settings form until the row (or its press point) sits between the navigation bar
-    /// and the tab bar, so a coordinate tap lands on the row and not on a bar.
-    private func scrollRowIntoVisibleBand(_ row: XCUIElement, in app: XCUIApplication) {
-        _ = UITestDriver.reveal(row, in: app)
-        for _ in 0..<6 {
-            guard row.exists else { return }
-            let frame = row.frame
-            let navBar = app.navigationBars.firstMatch
-            let top = navBar.exists ? navBar.frame.maxY : app.frame.minY
-            let tabBar = app.tabBars.firstMatch
-            let bottom = tabBar.exists ? tabBar.frame.minY : app.frame.maxY
-            let y = frame.height > 80 ? frame.minY + 72 : frame.midY
-            if frame.minY >= top && y < bottom - 4 { return }
-            if frame.minY < top {
-                dragFormDown(app)
-            } else {
-                dragFormUp(app)
-            }
-        }
-    }
-
-    /// Slow drag downward on the left side of the screen, the reverse of dragFormUp.
-    private func dragFormDown(_ app: XCUIApplication) {
-        let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.12, dy: 0.35))
-        let end = app.coordinate(withNormalizedOffset: CGVector(dx: 0.12, dy: 0.75))
-        start.press(forDuration: 0.3, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.3)
-    }
-
-    private func dragFormUp(_ app: XCUIApplication) {
-        let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.12, dy: 0.75))
-        let end = app.coordinate(withNormalizedOffset: CGVector(dx: 0.12, dy: 0.35))
-        start.press(forDuration: 0.3, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.3)
-    }
-
     /// A menu-style Picker stays open after it is opened; pick the current choice ("System") to close it
     /// without changing the language, so the back button is reachable again.
     private func closePickerMenu(_ app: XCUIApplication) {
@@ -350,4 +315,39 @@ final class ZDeleteAllDataUITests: XCTestCase {
         let reset = app.navigationBars["What’s your name?"]
         XCTAssertTrue(reset.waitForExistence(timeout: 8), app.debugDescription)
     }
+}
+
+/// Slow drag upward on the left edge of the screen, with a hold so the Form does not fling.
+/// Drags the Settings form until the row (or its press point) sits between the navigation bar
+/// and the tab bar, so a coordinate tap lands on the row and not on a bar.
+fileprivate func scrollRowIntoVisibleBand(_ row: XCUIElement, in app: XCUIApplication) {
+    _ = UITestDriver.reveal(row, in: app)
+    for _ in 0..<6 {
+        guard row.exists else { return }
+        let frame = row.frame
+        let navBar = app.navigationBars.firstMatch
+        let top = navBar.exists ? navBar.frame.maxY : app.frame.minY
+        let tabBar = app.tabBars.firstMatch
+        let bottom = tabBar.exists ? tabBar.frame.minY : app.frame.maxY
+        let y = frame.height > 80 ? frame.minY + 72 : frame.midY
+        if frame.minY >= top && y < bottom - 4 { return }
+        if frame.minY < top {
+            dragFormDown(app)
+        } else {
+            dragFormUp(app)
+        }
+    }
+}
+
+/// Slow drag downward on the left side of the screen, the reverse of dragFormUp.
+fileprivate func dragFormDown(_ app: XCUIApplication) {
+    let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.12, dy: 0.35))
+    let end = app.coordinate(withNormalizedOffset: CGVector(dx: 0.12, dy: 0.75))
+    start.press(forDuration: 0.3, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.3)
+}
+
+fileprivate func dragFormUp(_ app: XCUIApplication) {
+    let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.12, dy: 0.75))
+    let end = app.coordinate(withNormalizedOffset: CGVector(dx: 0.12, dy: 0.35))
+    start.press(forDuration: 0.3, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.3)
 }
