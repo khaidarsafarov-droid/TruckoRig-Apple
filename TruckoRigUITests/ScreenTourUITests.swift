@@ -37,11 +37,12 @@ final class ScreenTourUITests: XCTestCase {
         tap(app, "qa.filter.all")
         tap(app, "qa.filter.today")
         tap(app, "qa.filter.week")
-        tap(app, "qa.filter.date")
-        tap(app, "qa.filter.range")
-        tap(app, "qa.journal.filterMenu")
-        let allLoads = app.buttons["All loads"].firstMatch
-        if allLoads.waitForExistence(timeout: 2) { allLoads.tap() }
+        tap(app, "qa.filter.lastWeek")
+        tap(app, "qa.filter.month")
+        tap(app, "qa.filter.all")
+        tap(app, "qa.filter.disputes")
+        tap(app, "qa.filter.unfinished")
+        tap(app, "qa.filter.week")
         app.swipeDown()
 
         tap(app, "qa.journal.search")
@@ -79,10 +80,6 @@ final class ScreenTourUITests: XCTestCase {
             }
         }
 
-        tap(app, "journalMonthPicker")
-        if closeCalendar.waitForExistence(timeout: 4), closeCalendar.isHittable {
-            closeCalendar.tap()
-        }
 
         tap(app, "journal.share")
         let cancel = button(app, "Cancel", "Отмена", "Cancelar", "Annuler")

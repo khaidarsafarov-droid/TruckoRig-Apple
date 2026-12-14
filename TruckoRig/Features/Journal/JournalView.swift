@@ -20,7 +20,6 @@ struct JournalView: View {
     /// Period report "Include maintenance" toggle. ON by default.
     @AppStorage("periodReport.includeMaintenance") private var reportIncludesMaintenance = true
     @State private var isShowingCalendar = false
-    @State private var isShowingMonthPicker = false
     @State private var shareActivity: PeriodReportActivity?
     /// Shown while the period report is built, so a slow PDF doesn't look like a dead tap (Android C8).
     @State private var isPreparingReport = false
@@ -276,24 +275,16 @@ struct JournalView: View {
                 onSelectWeek: { day in
                     viewModel.selectedDay = day
                     viewModel.filter = .calendarWeek
-                }
-            )
-        }
-        .sheet(isPresented: $isShowingMonthPicker) {
-            let week = appState.settings.truckingWeek
-            MonthWeekPickerSheet(
-                week: week,
-                availableYears: journalYears,
-                initialMonth: viewModel.selectedMonth ?? Date(),
-                selectedWeek: viewModel.filter == .calendarWeek ? week.week(for: viewModel.selectedDay) : nil,
-                onSelectMonth: { month in
-                    viewModel.selectedMonth = month
-                    viewModel.filter = .thisMonth
                 },
-                onSelectWeek: { ref in
-                    viewModel.selectedDay = week.startDate(of: ref) ?? viewModel.selectedDay
-                    viewModel.filter = .calendarWeek
-                }
+                onSelectRange: { from, to in
+                    viewModel.rangeStart = from
+                    viewModel.rangeEnd = to
+                    viewModel.filter = .dateRange
+                },
+                initialMode: viewModel.filter == .dateRange ? "range"
+                    : (viewModel.filter == .calendarWeek ? "week" : "day"),
+                rangeStart: viewModel.rangeStart,
+                rangeEnd: viewModel.rangeEnd
             )
         }
         .sheet(isPresented: $isAddingLoad) {
@@ -493,83 +484,82 @@ struct JournalView: View {
         return (FinanceDate.of(date: low, zone: zone), FinanceDate.of(date: high, zone: zone))
     }
 
+    /// One filter row (contract section 2): This week, Today, Last week, This month, All loads,
+    /// Open disputes, Not delivered, then the calendar button. A chosen day, week or range shows as
+    /// an extra gold chip whose x returns to This week.
     private var journalFilter: some View {
-        @Bindable var model = viewModel
-        return VStack(alignment: .leading, spacing: 8) {
-            HStack(alignment: .center, spacing: 8) {
-                Picker("journal.filter", selection: $model.filter) {
-                    ForEach(JournalViewModel.Filter.allCases) { item in
-                        Text(item.title).tag(item)
-                    }
-                }
-                .pickerStyle(.menu)
-                .font(.appCaptionMedium)
-                .accessibilityIdentifier("qa.journal.filterMenu")
-                Spacer(minLength: 8)
-                Button {
-                    isShowingCalendar = true
-                } label: {
-                    Image(systemName: "calendar")
-                        .font(.system(size: 18, weight: .medium))
-                        .foregroundStyle(Color.forestText)
-                        .minimumHitTarget()
-                }
-                .buttonStyle(.borderless)
-                .accessibilityLabel("journal.calendar.open")
-                .accessibilityIdentifier("journalCalendar")
-
-            }
+        HStack(alignment: .center, spacing: 8) {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
-                    dateChip("journal.filter.all", .all, id: "qa.filter.all")
-                    dateChip("journal.filter.today", .today, id: "qa.filter.today")
+                    if let custom = customFilterTitle {
+                        customChip(custom)
+                    }
                     dateChip("journal.filter.thisWeek", .thisWeek, id: "qa.filter.week")
-                    dateChip("journal.filter.onDate", .onDate, id: "qa.filter.date")
-                    dateChip("journal.filter.range", .dateRange, id: "qa.filter.range")
-                    monthChip
+                    dateChip("journal.filter.today", .today, id: "qa.filter.today")
+                    dateChip("journal.filter.lastWeek", .lastWeek, id: "qa.filter.lastWeek")
+                    dateChip("journal.filter.thisMonth", .thisMonth, id: "qa.filter.month")
+                    dateChip("journal.filter.all", .all, id: "qa.filter.all")
+                    dateChip("journal.filter.disputes", .disputes, id: "qa.filter.disputes")
+                    dateChip("journal.filter.unfinished", .unfinished, id: "qa.filter.unfinished")
                 }
             }
-            if model.filter == .onDate || model.filter == .calendarWeek {
-                DatePicker("journal.filter.pickDate", selection: $model.selectedDay, displayedComponents: .date)
+            Button {
+                isShowingCalendar = true
+            } label: {
+                Image(systemName: "calendar")
+                    .font(.system(size: 18, weight: .medium))
+                    .foregroundStyle(Color.forestText)
+                    .minimumHitTarget()
             }
-            if model.filter == .dateRange {
-                DatePicker("journal.filter.from", selection: $model.rangeStart, displayedComponents: .date)
-                DatePicker("journal.filter.to", selection: $model.rangeEnd, in: model.rangeStart..., displayedComponents: .date)
-            }
+            .buttonStyle(.borderless)
+            .accessibilityLabel("journal.calendar.open")
+            .accessibilityIdentifier("journalCalendar")
         }
     }
 
-    /// Opens the month / week-of-month picker; shows the chosen month while it is active.
-    private var monthChip: some View {
-        let active = viewModel.filter == .thisMonth && viewModel.selectedMonth != nil
-        let title: String = {
-            guard active, let month = viewModel.selectedMonth else {
-                return String(localized: "journal.monthPicker.chip")
-            }
-            let calendar = appState.settings.truckingWeek.calendar
-            return DateUtils.string(month, format: "LLLL yyyy", locale: AppLocale.locale, calendar: calendar)
-                .capitalized(with: AppLocale.locale)
-        }()
-        return Button {
-            isShowingMonthPicker = true
-        } label: {
+    private var customFilterTitle: String? {
+        let calendar = appState.settings.truckingWeek.calendar
+        let locale = AppLocale.locale
+        switch viewModel.filter {
+        case .onDate:
+            return DateUtils.string(viewModel.selectedDay, format: "MMM d", locale: locale, calendar: calendar)
+        case .calendarWeek:
+            let week = appState.settings.truckingWeek
+            let ref = week.week(for: viewModel.selectedDay)
+            guard let start = week.startDate(of: ref), let end = week.endDate(of: ref) else { return nil }
+            return JournalMonthCase.caption(start: start, end: end, calendar: calendar, locale: locale)
+        case .dateRange:
+            let from = DateUtils.string(viewModel.rangeStart, format: "MMM d", locale: locale, calendar: calendar)
+            let to = DateUtils.string(viewModel.rangeEnd, format: "MMM d", locale: locale, calendar: calendar)
+            return "\(from) – \(to)"
+        case .yesterday:
+            return String(localized: "journal.filter.yesterday")
+        default:
+            return nil
+        }
+    }
+
+    private func customChip(_ title: String) -> some View {
+        HStack(spacing: 6) {
             Text(verbatim: title)
-                .font(.appCaptionMedium)
-                .padding(.horizontal, 12)
-                .padding(.vertical, 8)
-                .foregroundStyle(active ? Color.forestOnPrimary : Color.forestText)
-                .background(
-                    active ? AnyShapeStyle(Color.forestPrimary) : AnyShapeStyle(Color.forestSurfaceMuted),
-                    in: Capsule()
-                )
+            Button {
+                viewModel.filter = .thisWeek
+            } label: {
+                Image(systemName: "xmark")
+                    .font(.system(size: 11, weight: .bold))
+                    .minimumHitTarget()
+            }
+            .accessibilityLabel("journal.filter.clearCustom")
+            .accessibilityIdentifier("qa.filter.custom.clear")
         }
-        .buttonStyle(.borderless)
-        .accessibilityIdentifier("journalMonthPicker")
+        .font(.appCaptionMedium)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
+        .foregroundStyle(Color.forestOnPrimary)
+        .background(Color.forestPrimary, in: Capsule())
+        .accessibilityIdentifier("qa.filter.custom")
     }
 
-    private var journalYears: [Int] {
-        Array(Set(loads.map(\.year))).sorted()
-    }
 
     private func dateChip(
         _ key: LocalizedStringKey,
@@ -647,7 +637,7 @@ struct JournalView: View {
     /// Android C9 parity: an empty filtered list offers one tap back to every load.
     private func resetSearchAndFilter() {
         viewModel.searchText = ""
-        viewModel.filter = .all
+        viewModel.filter = .thisWeek
         isSearching = false
     }
 

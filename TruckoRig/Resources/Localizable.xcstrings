@@ -3930,267 +3930,6 @@
         }
       }
     },
-    "journal.monthPicker.title": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Choose month"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Elegir mes"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Выберите месяц"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Choisir le mois"
-          }
-        }
-      }
-    },
-    "journal.monthPicker.chip": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Month…"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mes…"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Месяц…"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mois…"
-          }
-        }
-      }
-    },
-    "journal.monthPicker.months": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Month"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mes"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Месяц"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mois"
-          }
-        }
-      }
-    },
-    "journal.monthPicker.weeks": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Week in month"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Semana del mes"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Неделя в месяце"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Semaine du mois"
-          }
-        }
-      }
-    },
-    "journal.monthPicker.whole": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Whole month"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mes completo"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Весь месяц"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mois entier"
-          }
-        }
-      }
-    },
-    "journal.monthPicker.weekN %lld %@": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Week %lld · %@"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Semana %lld · %@"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Неделя %lld · %@"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Semaine %lld · %@"
-          }
-        }
-      }
-    },
-    "journal.monthPicker.currentWeek %@": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "This week · %@"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Esta semana · %@"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Эта неделя · %@"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cette semaine · %@"
-          }
-        }
-      }
-    },
-    "journal.monthPicker.prevYear": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Previous year"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Año anterior"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Предыдущий год"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Année précédente"
-          }
-        }
-      }
-    },
-    "journal.monthPicker.nextYear": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Next year"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Año siguiente"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Следующий год"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Année suivante"
-          }
-        }
-      }
-    },
     "settings.deleteAll.title": {
       "extractionState": "manual",
       "localizations": {
@@ -7880,35 +7619,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aucun voyage pour l'instant"
-          }
-        }
-      }
-    },
-    "journal.filter": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Filter"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Filtro"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Фильтр"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Filtre"
           }
         }
       }
@@ -25215,35 +24925,6 @@
         }
       }
     },
-    "journal.filter.pickDate": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Date"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Дата"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fecha"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Date"
-          }
-        }
-      }
-    },
     "journal.select.title": {
       "extractionState": "manual",
       "localizations": {
@@ -38646,6 +38327,60 @@
         "es": { "stringUnit": { "state": "translated", "value": "Pega un viaje de Amazon Relay o añade una carga a mano para ver la tarifa por milla y el neto semanal." } },
         "ru": { "stringUnit": { "state": "translated", "value": "Вставьте рейс из Amazon Relay или добавьте груз вручную, чтобы видеть ставку за милю и чистый доход за неделю." } },
         "fr": { "stringUnit": { "state": "translated", "value": "Collez un trajet Amazon Relay ou ajoutez un chargement à la main pour suivre le tarif par mile et le net hebdomadaire." } }
+      }
+    },
+    "journal.calendar.mode.day": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Day" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Día" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "День" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Jour" } }
+      }
+    },
+    "journal.calendar.mode.week": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Week" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Semana" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Неделя" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Semaine" } }
+      }
+    },
+    "journal.calendar.mode.range": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Date range" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Rango de fechas" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Период" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Période" } }
+      }
+    },
+    "journal.calendar.pickDay": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Tap a day to open it" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Toca un día para abrirlo" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Нажмите на день, чтобы открыть его" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Touchez un jour pour l’ouvrir" } }
+      }
+    },
+    "journal.calendar.apply": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Apply" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Aplicar" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Применить" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Appliquer" } }
+      }
+    },
+    "journal.filter.clearCustom": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Back to This week" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Volver a Esta semana" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Вернуться к «Эта неделя»" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Revenir à Cette semaine" } }
       }
     }
   },

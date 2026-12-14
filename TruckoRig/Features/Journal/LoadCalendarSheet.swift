@@ -10,8 +10,15 @@ struct LoadCalendarSheet: View {
     let selectedDay: Date?
     var onSelectDay: (Date) -> Void
     var onSelectWeek: (Date) -> Void
+    var onSelectRange: ((Date, Date) -> Void)?
+    var rangeStart: Date = Date()
+    var rangeEnd: Date = Date()
 
     @Environment(\.dismiss) private var dismiss
+    private enum Mode: Hashable { case day, week, range }
+    @State private var mode: Mode = .day
+    @State private var from: Date
+    @State private var to: Date
     @State private var year: Int
     @State private var month: Int
 
@@ -20,13 +27,23 @@ struct LoadCalendarSheet: View {
         week: TruckingWeek,
         selectedDay: Date?,
         onSelectDay: @escaping (Date) -> Void,
-        onSelectWeek: @escaping (Date) -> Void
+        onSelectWeek: @escaping (Date) -> Void,
+        onSelectRange: ((Date, Date) -> Void)? = nil,
+        initialMode: String = "day",
+        rangeStart: Date = Date(),
+        rangeEnd: Date = Date()
     ) {
         self.loads = loads
         self.week = week
         self.selectedDay = selectedDay
         self.onSelectDay = onSelectDay
         self.onSelectWeek = onSelectWeek
+        self.onSelectRange = onSelectRange
+        self.rangeStart = rangeStart
+        self.rangeEnd = rangeEnd
+        _from = State(initialValue: rangeStart)
+        _to = State(initialValue: rangeEnd)
+        _mode = State(initialValue: initialMode == "range" ? .range : (initialMode == "week" ? .week : .day))
         let anchor = week.calendar.dateComponents([.year, .month], from: selectedDay ?? Date())
         _year = State(initialValue: anchor.year ?? 2026)
         _month = State(initialValue: anchor.month ?? 1)
@@ -50,6 +67,18 @@ struct LoadCalendarSheet: View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: Spacing.standard) {
+                    if onSelectRange != nil {
+                        Picker("journal.calendar.title", selection: $mode) {
+                            Text("journal.calendar.mode.day").tag(Mode.day)
+                            Text("journal.calendar.mode.week").tag(Mode.week)
+                            Text("journal.calendar.mode.range").tag(Mode.range)
+                        }
+                        .pickerStyle(.segmented)
+                        .accessibilityIdentifier("qa.calendar.mode")
+                    }
+                    if mode == .range {
+                        rangePicker
+                    } else {
                     monthHeader
                     weekdayHeader
                     if let grid {
@@ -63,7 +92,15 @@ struct LoadCalendarSheet: View {
                         }
                         spillNote(grid)
                     }
+                    }
                     HStack(spacing: Spacing.standard) {
+                      if mode == .range {
+                        SoftButton(title: "journal.calendar.apply") {
+                            onSelectRange?(min(from, to), max(from, to))
+                            dismiss()
+                        }
+                        .accessibilityIdentifier("qa.calendar.applyRange")
+                      } else if mode == .week && onSelectRange != nil {
                         Button("journal.calendar.selectWeek") {
                             onSelectWeek(selectedDay ?? firstOfMonth ?? Date())
                             dismiss()
@@ -72,6 +109,21 @@ struct LoadCalendarSheet: View {
                         .foregroundStyle(Color.forestText)
                         .frame(maxWidth: .infinity)
                         .accessibilityIdentifier("qa.calendar.week")
+                      } else if onSelectRange == nil {
+                        Button("journal.calendar.selectWeek") {
+                            onSelectWeek(selectedDay ?? firstOfMonth ?? Date())
+                            dismiss()
+                        }
+                        .font(.appBodyMedium)
+                        .foregroundStyle(Color.forestText)
+                        .frame(maxWidth: .infinity)
+                        .accessibilityIdentifier("qa.calendar.week")
+                      } else {
+                        Text("journal.calendar.pickDay")
+                            .font(.appCaption)
+                            .foregroundStyle(Color.forestTextSecondary)
+                            .frame(maxWidth: .infinity)
+                      }
                         SoftButton(title: "journal.calendar.close") { dismiss() }
                             .accessibilityIdentifier("qa.calendar.close")
                     }
@@ -85,6 +137,14 @@ struct LoadCalendarSheet: View {
             .navigationBarTitleDisplayMode(.inline)
         }
         .presentationDetents([.medium, .large])
+    }
+
+    private var rangePicker: some View {
+        VStack(spacing: Spacing.tight) {
+            DatePicker("journal.filter.from", selection: $from, displayedComponents: .date)
+            DatePicker("journal.filter.to", selection: $to, in: from..., displayedComponents: .date)
+        }
+        .font(.appBody)
     }
 
     private var monthHeader: some View {
@@ -139,7 +199,11 @@ struct LoadCalendarSheet: View {
         let selected = cell.date == selectedStart
         let marked = hasLoad && cell.inMonth
         return Button {
-            onSelectDay(cell.date)
+            if mode == .week && onSelectRange != nil {
+                onSelectWeek(cell.date)
+            } else {
+                onSelectDay(cell.date)
+            }
             dismiss()
         } label: {
             VStack(spacing: 2) {

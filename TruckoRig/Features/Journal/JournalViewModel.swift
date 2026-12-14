@@ -95,7 +95,7 @@ final class JournalViewModel {
     /// rebuild every load's dates on the main thread.
     private(set) var appliedQuery = ""
     private var searchTask: Task<Void, Never>?
-    var filter: Filter = .all {
+    var filter: Filter = .thisWeek {
         didSet {
             if oldValue == .thisMonth, filter != .thisMonth { selectedMonth = nil }
         }

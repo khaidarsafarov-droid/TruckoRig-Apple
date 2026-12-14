@@ -335,7 +335,6 @@
 		1072A860C7F70F223C7F30AB /* JournalViewModel.swift */ = {isa = PBXBuildFile; fileRef = C2C9765B44113E0C2716FFA5 /* JournalViewModel.swift */; };
 		D16543C909C5AC74EE7D70CE /* LoadCalendarSheet.swift */ = {isa = PBXBuildFile; fileRef = 8CA19FEEA7630CE24C2AF246 /* LoadCalendarSheet.swift */; };
 		0102AD36EA83617733301F90 /* LoadRowView.swift */ = {isa = PBXBuildFile; fileRef = D717AEF67461754094A98129 /* LoadRowView.swift */; };
-		9BA137AC0065F2C6A0C23F1A /* MonthWeekPickerSheet.swift */ = {isa = PBXBuildFile; fileRef = 674BEF73B97CFD475BBE93CC /* MonthWeekPickerSheet.swift */; };
 		201936C227AE65F8D8957CA1 /* PeriodReportPDF.swift */ = {isa = PBXBuildFile; fileRef = 3E7DF9FC38D5EFF5AF3140B0 /* PeriodReportPDF.swift */; };
 		8CD6F39751EE35030387AD32 /* PeriodReportShare.swift */ = {isa = PBXBuildFile; fileRef = 31E590FB17A8D7D22618E780 /* PeriodReportShare.swift */; };
 		1ACFCEDAC512DBBC75C7B49D /* LoadCancelViews.swift */ = {isa = PBXBuildFile; fileRef = F40332AEF91CE94847BDCD5F /* LoadCancelViews.swift */; };
@@ -1077,7 +1076,6 @@
 		C2C9765B44113E0C2716FFA5 /* JournalViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "JournalViewModel.swift"; sourceTree = "<group>"; };
 		8CA19FEEA7630CE24C2AF246 /* LoadCalendarSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "LoadCalendarSheet.swift"; sourceTree = "<group>"; };
 		D717AEF67461754094A98129 /* LoadRowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "LoadRowView.swift"; sourceTree = "<group>"; };
-		674BEF73B97CFD475BBE93CC /* MonthWeekPickerSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MonthWeekPickerSheet.swift"; sourceTree = "<group>"; };
 		3E7DF9FC38D5EFF5AF3140B0 /* PeriodReportPDF.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PeriodReportPDF.swift"; sourceTree = "<group>"; };
 		31E590FB17A8D7D22618E780 /* PeriodReportShare.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PeriodReportShare.swift"; sourceTree = "<group>"; };
 		F40332AEF91CE94847BDCD5F /* LoadCancelViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "LoadCancelViews.swift"; sourceTree = "<group>"; };
@@ -2107,7 +2105,6 @@
 				C2C9765B44113E0C2716FFA5 /* JournalViewModel.swift */,
 				8CA19FEEA7630CE24C2AF246 /* LoadCalendarSheet.swift */,
 				D717AEF67461754094A98129 /* LoadRowView.swift */,
-				674BEF73B97CFD475BBE93CC /* MonthWeekPickerSheet.swift */,
 				3E7DF9FC38D5EFF5AF3140B0 /* PeriodReportPDF.swift */,
 				31E590FB17A8D7D22618E780 /* PeriodReportShare.swift */,
 			);
@@ -2993,7 +2990,6 @@
 				1072A860C7F70F223C7F30AB /* JournalViewModel.swift */,
 				D16543C909C5AC74EE7D70CE /* LoadCalendarSheet.swift */,
 				0102AD36EA83617733301F90 /* LoadRowView.swift */,
-				9BA137AC0065F2C6A0C23F1A /* MonthWeekPickerSheet.swift */,
 				201936C227AE65F8D8957CA1 /* PeriodReportPDF.swift */,
 				8CD6F39751EE35030387AD32 /* PeriodReportShare.swift */,
 				1ACFCEDAC512DBBC75C7B49D /* LoadCancelViews.swift */,
