@@ -38425,6 +38425,15 @@
         "ru": { "stringUnit": { "state": "translated", "value": "Отменить" } },
         "fr": { "stringUnit": { "state": "translated", "value": "Annuler" } }
       }
+    },
+    "home.checklist.next": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Next:" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Siguiente:" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Далее:" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Suivant :" } }
+      }
     }
   },
   "version": "1.0"

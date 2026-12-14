@@ -137,6 +137,21 @@ struct JournalView: View {
                     .listRowBackground(Color.clear)
             }
 
+            if !loads.isEmpty && !checklistDismissed {
+                let banner = ActivationChecklistBanner(
+                    profileComplete: !(appState.catalog.profile?.name ?? "").trimmingCharacters(in: .whitespaces).isEmpty,
+                    hasGoal: appState.settings.weeklyGoal > 0,
+                    hasDiesel: !appState.catalog.diesel.isEmpty,
+                    onClose: { checklistDismissed = true }
+                )
+                if !banner.isComplete {
+                    banner
+                        .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 16))
+                        .listRowSeparator(.hidden)
+                        .listRowBackground(Color.clear)
+                }
+            }
+
             if loads.isEmpty && !checklistDismissed {
                 ActivationChecklistCard(
                     profileComplete: !(appState.catalog.profile?.name ?? "").trimmingCharacters(in: .whitespaces).isEmpty,

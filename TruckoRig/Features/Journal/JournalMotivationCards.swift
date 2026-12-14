@@ -67,6 +67,67 @@ struct ActivationChecklistCard: View {
     }
 }
 
+/// One-line checklist after the first load: "Quick setup · 2 of 4 · Next: Log a fuel stop".
+/// Hidden at 4 of 4 or after the close button.
+struct ActivationChecklistBanner: View {
+    var profileComplete: Bool
+    var hasGoal: Bool
+    var hasDiesel: Bool
+    var onClose: () -> Void
+
+    private var steps: [(LocalizedStringKey, Bool)] {
+        [
+            ("home.checklist.load", true),
+            ("journal.checklist.goal", hasGoal),
+            ("journal.checklist.diesel", hasDiesel),
+            ("journal.checklist.profile", profileComplete),
+        ]
+    }
+
+    var doneCount: Int { steps.filter(\.1).count }
+    var isComplete: Bool { doneCount == steps.count }
+
+    private var nextTitle: LocalizedStringKey? {
+        steps.first(where: { !$0.1 })?.0
+    }
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "checklist")
+                .foregroundStyle(Color.forestPrimary)
+                .accessibilityHidden(true)
+            HStack(spacing: 4) {
+                Text("home.checklist.title")
+                Text(verbatim: "·")
+                Text(verbatim: String(localized: "home.checklist.progress \(doneCount) \(steps.count)"))
+                if let nextTitle {
+                    Text(verbatim: "·")
+                    Text("home.checklist.next")
+                    Text(nextTitle)
+                }
+            }
+            .font(.appCaptionMedium)
+            .foregroundStyle(Color.forestText)
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            Spacer(minLength: 4)
+            Button(action: onClose) {
+                Image(systemName: "xmark")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(Color.forestTextSecondary)
+                    .minimumHitTarget()
+            }
+            .accessibilityLabel("action.close")
+            .accessibilityIdentifier("qa.checklist.close")
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 6)
+        .background(Color.forestCard, in: Capsule())
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("qa.checklist.banner")
+    }
+}
+
 /// Free-version prompt after seven days. Android `Day7SurveyBanner`.
 struct Day7SurveyBanner: View {
     var onSubscribe: () -> Void
