@@ -180,6 +180,14 @@ struct JournalWelcomeCard: View {
             .buttonStyle(.plain)
             .padding(.top, 4)
             .accessibilityIdentifier("journal.addLoad")
+            Button(action: onAdd) {
+                Label("home.welcome.paste", systemImage: "doc.on.clipboard")
+                    .font(.appBodyMedium)
+                    .foregroundStyle(Color.forestPrimary)
+                    .frame(minHeight: 44)
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("qa.journal.welcomePaste")
         }
         .frame(maxWidth: .infinity)
         .padding(Spacing.standard)

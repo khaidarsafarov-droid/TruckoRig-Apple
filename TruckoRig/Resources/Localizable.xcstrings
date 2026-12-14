@@ -38446,6 +38446,15 @@
         "ru": { "stringUnit": { "state": "translated", "value": "Показать эту неделю" } },
         "fr": { "stringUnit": { "state": "translated", "value": "Afficher cette semaine" } }
       }
+    },
+    "home.welcome.paste": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Paste from Amazon Relay" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Pegar desde Amazon Relay" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Вставить из Amazon Relay" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Coller depuis Amazon Relay" } }
+      }
     }
   },
   "version": "1.0"
