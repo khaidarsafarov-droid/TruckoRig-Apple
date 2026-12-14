@@ -38407,6 +38407,24 @@
         "ru": { "stringUnit": { "state": "translated", "value": "%lld дн." } },
         "fr": { "stringUnit": { "state": "translated", "value": "%lld j" } }
       }
+    },
+    "home.deleted.snackbar %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Load %@ deleted" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Carga %@ eliminada" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Груз %@ удалён" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Chargement %@ supprimé" } }
+      }
+    },
+    "action.undo": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Undo" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Deshacer" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Отменить" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Annuler" } }
+      }
     }
   },
   "version": "1.0"

@@ -5,7 +5,11 @@ struct JournalView: View {
 
     @Environment(AppState.self) private var appState
 
-    private var loads: [Load] { appState.catalog.loads }
+    private var loads: [Load] {
+        let all = appState.catalog.loads
+        guard let undoLoad else { return all }
+        return all.filter { $0.id != undoLoad.id }
+    }
 
     @State private var viewModel = JournalViewModel()
     @State private var isAddingLoad = false
@@ -29,6 +33,9 @@ struct JournalView: View {
     @State private var openedLoad: Load?
     @State private var isShowingPrivacy = false
     @AppStorage("checklistDismissed") private var checklistDismissed = false
+    /// Swipe delete with Undo: the load is hidden at once and really deleted when the Undo banner closes.
+    @State private var undoLoad: Load?
+    @State private var undoTask: Task<Void, Never>?
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.suppressesJournalSplit) private var suppressesJournalSplit
 
@@ -181,7 +188,7 @@ struct JournalView: View {
                         .swipeActions(edge: .trailing) {
                             Button(role: .destructive) {
                                 FeedbackManager.play(.swipeAction)
-                                viewModel.loadPendingDeletion = load
+                                requestDelete(load)
                             } label: {
                                 Label("action.delete", systemImage: "trash")
                             }
@@ -222,7 +229,27 @@ struct JournalView: View {
             syncNotice = await appState.telegram.pullToRefresh()
         }
         .overlay(alignment: .bottom) {
-            if let syncNotice {
+            if let undoLoad {
+                HStack(spacing: 16) {
+                    Text(verbatim: String(localized: "home.deleted.snackbar \(undoLoad.tripId)"))
+                        .font(.appCaptionMedium)
+                        .foregroundStyle(Color.heroText)
+                        .lineLimit(1)
+                    Button("action.undo") {
+                        undoTask?.cancel()
+                        undoTask = nil
+                        self.undoLoad = nil
+                    }
+                    .font(.appCaptionMedium)
+                    .foregroundStyle(Color.brandGold)
+                    .accessibilityIdentifier("qa.journal.undoDelete")
+                }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 10)
+                .background(Color.forestPrimary, in: Capsule())
+                .padding(.bottom, 84)
+                .accessibilityIdentifier("qa.journal.deletedBanner")
+            } else if let syncNotice {
                 Text(syncNotice)
                     .font(.appCaptionMedium)
                     .foregroundStyle(Color.heroText)
@@ -241,6 +268,9 @@ struct JournalView: View {
         .toolbar(showsInlineSplit && selectedLoad != nil ? .automatic : .hidden, for: .navigationBar)
         .onAppear {
             revealSharedLoad(using: proxy)
+        }
+        .onDisappear {
+            commitUndoDelete()
         }
         .onChange(of: appState.highlightedLoadIDs) { _, _ in
             revealSharedLoad(using: proxy)
@@ -723,9 +753,38 @@ struct JournalView: View {
         }
     }
 
+    /// Plain loads disappear with an Undo banner; loads with photos, scans or an active dispute ask first.
+    private func requestDelete(_ load: Load) {
+        let hasAttachments = !(load.photos ?? []).isEmpty || !(load.scans ?? []).isEmpty
+        if hasAttachments || load.isActiveDispute {
+            viewModel.loadPendingDeletion = load
+        } else {
+            commitUndoDelete()
+            undoLoad = load
+            undoTask = Task { @MainActor in
+                try? await Task.sleep(nanoseconds: 5_000_000_000)
+                guard !Task.isCancelled else { return }
+                commitUndoDelete()
+            }
+        }
+    }
+
+    /// Deletes the load waiting in the Undo banner, if any.
+    private func commitUndoDelete() {
+        undoTask?.cancel()
+        undoTask = nil
+        guard let load = undoLoad else { return }
+        undoLoad = nil
+        performDelete(load)
+    }
+
     private func deletePending() {
         guard let load = viewModel.loadPendingDeletion else { return }
         viewModel.loadPendingDeletion = nil
+        performDelete(load)
+    }
+
+    private func performDelete(_ load: Load) {
         let database = appState.persistence.database
         let store = MediaStore(scope: appState.persistence.scope)
         Task {
