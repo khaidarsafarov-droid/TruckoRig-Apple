@@ -123,7 +123,8 @@ final class JournalViewModel {
                 label: formatter.label(for: ref),
                 shortLabel: formatter.shortLabel(for: ref),
                 monthMarker: formatter.monthMarker(for: ref, after: previous),
-                loads: (grouped[ref] ?? []).sorted { $0.date > $1.date }
+                loads: (grouped[ref] ?? []).sorted { $0.date > $1.date },
+                shortLabel: formatter.shortLabel(for: ref)
             )
         }
     }
