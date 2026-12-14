@@ -56,6 +56,9 @@ struct JournalView: View {
 
     /// Compact two-line cards once the journal is long (contract section 3, 200+ loads).
     private var usesCompactCards: Bool { appState.catalog.loads.count >= 200 }
+    private var profileHasName: Bool {
+        !(appState.catalog.profile?.name ?? "").trimmingCharacters(in: .whitespaces).isEmpty
+    }
 
     private var currentWeek: WeekRef {
         appState.settings.truckingWeek.currentWeek()
@@ -144,7 +147,7 @@ struct JournalView: View {
 
             if !loads.isEmpty && !checklistDismissed {
                 let banner = ActivationChecklistBanner(
-                    profileComplete: !(appState.catalog.profile?.name ?? "").trimmingCharacters(in: .whitespaces).isEmpty,
+                    profileComplete: profileHasName,
                     hasGoal: appState.settings.weeklyGoal > 0,
                     hasDiesel: !appState.catalog.diesel.isEmpty,
                     onClose: { checklistDismissed = true }
@@ -159,7 +162,7 @@ struct JournalView: View {
 
             if loads.isEmpty && !checklistDismissed {
                 ActivationChecklistCard(
-                    profileComplete: !(appState.catalog.profile?.name ?? "").trimmingCharacters(in: .whitespaces).isEmpty,
+                    profileComplete: profileHasName,
                     hasGoal: appState.settings.weeklyGoal > 0,
                     hasDiesel: !appState.catalog.diesel.isEmpty,
                     onClose: { checklistDismissed = true }
