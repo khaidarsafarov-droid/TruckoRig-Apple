@@ -57,6 +57,9 @@ final class SettingsAndLoadUITests: XCTestCase {
         toggle(app, "qa.settings.notifyMissing")
         toggle(app, "qa.settings.notifyMaintenance")
         toggle(app, "qa.settings.quiet")
+        // Scrolling down to the week pickers can leave "Widget settings" above the navigation bar;
+        // reveal() counts an off-screen row as found, so bring it back into the visible band first.
+        scrollRowIntoVisibleBand(UITestDriver.any(app, "qa.settings.widget"), in: app)
         UITestDriver.tap(app, "qa.settings.widget")
         let gross = app.switches.firstMatch
         if gross.waitForExistence(timeout: 4) { gross.tap() }
@@ -186,7 +189,7 @@ final class SettingsAndLoadUITests: XCTestCase {
     private func openPicker(_ app: XCUIApplication, _ identifier: String, label: String) {
         let control = UITestDriver.any(app, identifier)
         if control.waitForExistence(timeout: 2) {
-            UITestDriver.press(app, control)
+            pressPickerRow(control, in: app)
             return
         }
         let row = app.staticTexts[label].firstMatch
@@ -205,6 +208,35 @@ final class SettingsAndLoadUITests: XCTestCase {
                 option.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
             }
         }
+    }
+
+    /// Opens a Settings picker with a real tap on its row. The P0 backup status row pushes
+    /// "Week starts on" down until its centre (y = 850.5) is behind the tab bar (buttons from
+    /// y = 833), so a coordinate tap there selects the Goal tab and the test ends on Profile.
+    /// swipeUp and short drags did not move this Form on CI. So when the row's tap point is not
+    /// above the tab bar, the row is brought up with a long, slow drag that starts on the left
+    /// margin of the Form, and it is only tapped once the point is clear of the tab bar.
+    private func pressPickerRow(_ control: XCUIElement, in app: XCUIApplication) {
+        for _ in 0..<6 {
+            guard control.exists else { break }
+            if pickerTapIsClear(control, in: app) { break }
+            dragFormUp(app)
+        }
+        XCTAssertTrue(
+            pickerTapIsClear(control, in: app),
+            "Picker row stays behind the tab bar\n\(app.debugDescription)"
+        )
+        UITestDriver.press(app, control)
+    }
+
+    /// True when the point UITestDriver.press taps on the control is above the tab bar.
+    private func pickerTapIsClear(_ control: XCUIElement, in app: XCUIApplication) -> Bool {
+        let frame = control.frame
+        guard frame.width > 1, frame.height > 1 else { return false }
+        let y = frame.height > 80 ? frame.minY + 72 : frame.midY
+        let tabBar = app.tabBars.firstMatch
+        let limit = tabBar.exists ? tabBar.frame.minY : app.frame.maxY
+        return y < limit - 4 && frame.minY > app.navigationBars.firstMatch.frame.maxY
     }
 
     private func backToSettings(_ app: XCUIApplication) {
@@ -237,9 +269,46 @@ final class ZDeleteAllDataUITests: XCTestCase {
 
         app.tabBars.buttons["Profile"].tap()
         UITestDriver.tap(app, "qa.open.settings")
+        // The P0 backup status row pushes "Delete all data" down behind the tab bar; bring it up first.
+        scrollRowIntoVisibleBand(UITestDriver.any(app, "truckorig.settings.deleteAll"), in: app)
         UITestDriver.tap(app, "truckorig.settings.deleteAll")
         UITestDriver.tap(app, "qa.deleteAll.confirm")
         let reset = app.navigationBars["What’s your name?"]
         XCTAssertTrue(reset.waitForExistence(timeout: 8), app.debugDescription)
     }
+}
+
+/// Slow drag upward on the left edge of the screen, with a hold so the Form does not fling.
+/// Drags the Settings form until the row (or its press point) sits between the navigation bar
+/// and the tab bar, so a coordinate tap lands on the row and not on a bar.
+fileprivate func scrollRowIntoVisibleBand(_ row: XCUIElement, in app: XCUIApplication) {
+    _ = UITestDriver.reveal(row, in: app)
+    for _ in 0..<6 {
+        guard row.exists else { return }
+        let frame = row.frame
+        let navBar = app.navigationBars.firstMatch
+        let top = navBar.exists ? navBar.frame.maxY : app.frame.minY
+        let tabBar = app.tabBars.firstMatch
+        let bottom = tabBar.exists ? tabBar.frame.minY : app.frame.maxY
+        let y = frame.height > 80 ? frame.minY + 72 : frame.midY
+        if frame.minY >= top && y < bottom - 4 { return }
+        if frame.minY < top {
+            dragFormDown(app)
+        } else {
+            dragFormUp(app)
+        }
+    }
+}
+
+/// Slow drag downward on the left side of the screen, the reverse of dragFormUp.
+fileprivate func dragFormDown(_ app: XCUIApplication) {
+    let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.12, dy: 0.35))
+    let end = app.coordinate(withNormalizedOffset: CGVector(dx: 0.12, dy: 0.75))
+    start.press(forDuration: 0.3, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.3)
+}
+
+fileprivate func dragFormUp(_ app: XCUIApplication) {
+    let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.12, dy: 0.75))
+    let end = app.coordinate(withNormalizedOffset: CGVector(dx: 0.12, dy: 0.35))
+    start.press(forDuration: 0.3, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.3)
 }

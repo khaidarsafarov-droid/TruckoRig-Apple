@@ -309,7 +309,8 @@ final class Stage6ParityTests: XCTestCase {
             topicLabel: "Improve",
             appVersion: "1.5.7 (1)",
             systemName: "Android",
-            systemRelease: "14"
+            systemRelease: "14",
+            topicHeading: "Topic:"
         ))
         let draft = ImprovementFeedbackMail.compose(
             topic: .broken,
@@ -317,11 +318,13 @@ final class Stage6ParityTests: XCTestCase {
             topicLabel: "Broken",
             appVersion: "1.5.7 (1)",
             systemName: "Android",
-            systemRelease: "14"
+            systemRelease: "14",
+            topicHeading: "Topic:"
         )
         XCTAssertEqual(draft?.to, "truckorig@gmail.com")
         XCTAssertEqual(draft?.subject, "[TruckoRig] Broken")
-        XCTAssertTrue(draft?.body.contains("Тема: Broken") == true)
+        XCTAssertTrue(draft?.body.contains("Topic: Broken") == true)
+        XCTAssertFalse(draft?.body.contains("Тема") == true)
         XCTAssertTrue(draft?.body.contains("Camera fails") == true)
         XCTAssertTrue(draft?.body.contains("TruckoRig 1.5.7 (1)") == true)
         XCTAssertTrue(draft?.body.contains("Android 14") == true)

@@ -1,7 +1,7 @@
 import SwiftUI
 import UIKit
 
-/// One load's photos or scans. A tap opens the full-screen viewer; Select shares several files.
+/// One load's photos or scans. A tap opens the full-screen viewer; Select shares or deletes several files.
 struct GalleryLoadGrid: View {
     let title: String
     let items: [GalleryItem]
@@ -13,6 +13,7 @@ struct GalleryLoadGrid: View {
     @State private var selected: Set<UUID> = []
     @State private var shareURLs: [URL] = []
     @State private var errorMessage: String?
+    @State private var confirmingBulkDelete = false
 
     private let columns = [GridItem(.adaptive(minimum: 104), spacing: 8)]
 
@@ -34,17 +35,18 @@ struct GalleryLoadGrid: View {
                                 viewerIndex = index
                             }
                         } label: {
-                            ZStack(alignment: .topTrailing) {
-                                GalleryThumbnail(item: item, store: store)
-                                if selecting {
-                                    Image(systemName: selected.contains(item.id) ? "checkmark.circle.fill" : "circle")
-                                        .symbolRenderingMode(.palette)
-                                        .foregroundStyle(Color.forestOnPrimary, Color.forestPrimary)
-                                        .padding(6)
-                                }
-                            }
+                            GallerySelectableThumbnail(
+                                item: item,
+                                store: store,
+                                selecting: selecting,
+                                isSelected: selected.contains(item.id)
+                            )
                         }
                         .buttonStyle(.plain)
+                        .accessibilityLabel(Text(item.tripID.isEmpty ? item.fileName : item.tripID))
+                        .accessibilityAddTraits(
+                            selecting && selected.contains(item.id) ? .isSelected : AccessibilityTraits()
+                        )
                     }
                 }
                 .padding(Spacing.standard)
@@ -59,12 +61,40 @@ struct GalleryLoadGrid: View {
                     selecting.toggle()
                     if !selecting { selected = [] }
                 }
+                .disabled(items.isEmpty)
+                .accessibilityIdentifier("qa.gallery.select")
             }
-            if selecting, !selected.isEmpty {
+            if selecting {
+                ToolbarItem(placement: .principal) {
+                    Text(String(localized: "gallery.selectedCount \(selected.count)"))
+                        .font(.appBodyMedium)
+                        .monospacedDigit()
+                }
                 ToolbarItem(placement: .topBarLeading) {
-                    Button("camera.share") { share(items.filter { selected.contains($0.id) }) }
+                    Button(allSelected ? "gallery.deselectAll" : "gallery.selectAll") {
+                        selected = GalleryRules.toggleAll(selected: selected, all: items.map(\.id))
+                    }
+                    .accessibilityIdentifier("qa.gallery.selectAll")
                 }
             }
+        }
+        .safeAreaInset(edge: .bottom) {
+            if selecting {
+                selectionBar
+            }
+        }
+        .onChange(of: items.map(\.id)) { _, ids in
+            selected = GalleryRules.prune(selected: selected, visible: ids)
+            if ids.isEmpty { selecting = false }
+        }
+        .alert(
+            Text(String(localized: "gallery.bulkDelete.title \(selected.count)")),
+            isPresented: $confirmingBulkDelete
+        ) {
+            Button("action.delete", role: .destructive) { deleteSelected() }
+            Button("action.cancel", role: .cancel) {}
+        } message: {
+            Text("gallery.bulkDelete.message")
         }
         .fullScreenCover(isPresented: viewerPresented) {
                 GalleryPageViewer(
@@ -85,6 +115,50 @@ struct GalleryLoadGrid: View {
             actions: { Button("action.ok") {} },
             message: { Text(errorMessage ?? "") }
         )
+    }
+
+    private var allSelected: Bool {
+        !items.isEmpty && Set(items.map(\.id)).isSubset(of: selected)
+    }
+
+    /// Thumb-reachable actions for the selected files: Share and Delete (with confirmation).
+    private var selectionBar: some View {
+        HStack(spacing: 12) {
+            Button {
+                share(items.filter { selected.contains($0.id) })
+            } label: {
+                Label("camera.share", systemImage: "square.and.arrow.up")
+                    .frame(maxWidth: .infinity, minHeight: 48)
+            }
+            .buttonStyle(.softSecondary)
+            .disabled(selected.isEmpty)
+            .accessibilityIdentifier("qa.gallery.shareSelected")
+            Button(role: .destructive) {
+                confirmingBulkDelete = true
+            } label: {
+                Label("action.delete", systemImage: "trash")
+                    .frame(maxWidth: .infinity, minHeight: 48)
+            }
+            .buttonStyle(.softDestructive)
+            .disabled(selected.isEmpty)
+            .accessibilityIdentifier("qa.gallery.deleteSelected")
+        }
+        .padding(.horizontal, Spacing.standard)
+        .padding(.vertical, 10)
+        .background(.bar)
+    }
+
+    private func deleteSelected() {
+        let chosen = items.filter { selected.contains($0.id) }
+        var failures: [String] = []
+        for item in chosen {
+            if let message = deleteReportingError(item) { failures.append(message) }
+        }
+        selected = []
+        selecting = false
+        if let first = failures.first {
+            errorMessage = first
+        }
     }
 
     private var viewerPresented: Binding<Bool> {
@@ -130,6 +204,13 @@ struct GalleryLoadGrid: View {
     }
 
     private func delete(_ item: GalleryItem) {
+        if let message = deleteReportingError(item) {
+            errorMessage = message
+        }
+    }
+
+    /// Deletes the file and its row. Returns the error text instead of showing it, so a bulk delete reports once.
+    private func deleteReportingError(_ item: GalleryItem) -> String? {
         let repository = appState.mediaRepository(store: store)
         do {
             switch item.kind {
@@ -145,9 +226,46 @@ struct GalleryLoadGrid: View {
                 }
             }
             selected.remove(item.id)
+            return nil
         } catch {
-            errorMessage = error.localizedDescription
+            return error.localizedDescription
         }
+    }
+}
+
+/// Thumbnail with a high-contrast selection mark: gold ring, slight inset, solid gold check that reads on light and dark photos.
+struct GallerySelectableThumbnail: View {
+    let item: GalleryItem
+    let store: MediaStore
+    let selecting: Bool
+    let isSelected: Bool
+
+    var body: some View {
+        ZStack(alignment: .topTrailing) {
+            GalleryThumbnail(item: item, store: store)
+                .scaleEffect(selecting && isSelected ? 0.94 : 1)
+                .overlay(
+                    RoundedRectangle(cornerRadius: 8, style: .continuous)
+                        .strokeBorder(Color.brandGold, lineWidth: selecting && isSelected ? 3 : 0)
+                )
+            if selecting {
+                ZStack {
+                    Circle()
+                        .fill(isSelected ? Color.brandGold : Color.black.opacity(0.45))
+                    Circle()
+                        .strokeBorder(Color.white, lineWidth: 2)
+                    if isSelected {
+                        Image(systemName: "checkmark")
+                            .font(.system(size: 13, weight: .bold))
+                            .foregroundStyle(Color.black.opacity(0.85))
+                    }
+                }
+                .frame(width: 26, height: 26)
+                .padding(6)
+                .accessibilityHidden(true)
+            }
+        }
+        .animation(.easeOut(duration: 0.12), value: isSelected)
     }
 }
 

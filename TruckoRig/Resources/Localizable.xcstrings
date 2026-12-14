@@ -6776,30 +6776,10 @@
     "gallery.empty.message": {
       "extractionState": "manual",
       "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Photos and scans you capture appear here."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Las fotos y los escaneos que captures aparecen aquí."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Сделанные фото и сканы появятся здесь."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Les photos et les numérisations prises ici s'affichent à cet endroit."
-          }
-        }
+        "en": { "stringUnit": { "state": "translated", "value": "Take a photo or scan a BOL, POD, or rate confirmation — it shows up here, filed by load." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Toma una foto o escanea un BOL, POD o confirmación de tarifa: aparecerá aquí, ordenado por carga." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Сделайте фото или скан BOL, POD или рейт-конфирмейшена — он появится здесь, разложенный по грузам." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Prenez une photo ou numérisez un BOL, un POD ou une confirmation de tarif — il apparaît ici, classé par chargement." } }
       }
     },
     "gallery.empty.title": {
@@ -18880,59 +18860,19 @@
     "about.docs.title": {
       "extractionState": "manual",
       "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "10. Documents, camera, and scanner"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "10. Documentos, cámara y escáner"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "10. Документы, камера и сканер"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "10. Documents, caméra et numériseur"
-          }
-        }
+        "en": { "stringUnit": { "state": "translated", "value": "10. Gallery, camera, and scanner" } },
+        "es": { "stringUnit": { "state": "translated", "value": "10. Galería, cámara y escáner" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "10. Галерея, камера и сканер" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "10. Galerie, appareil photo et scanner" } }
       }
     },
     "about.docs.body": {
       "extractionState": "manual",
       "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Documents is the scan gallery. From a load you can take a photo or scan a document and attach it."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Documentos es la galería de escaneos. Desde un viaje puedes hacer una foto o escanear un documento y adjuntarlo."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Документы — галерея сканов. С карточки рейса можно снять фото или отсканировать документ и прикрепить его."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Documents est la galerie des numérisations. Depuis un voyage, vous pouvez prendre une photo ou numériser un document et le joindre."
-          }
-        }
+        "en": { "stringUnit": { "state": "translated", "value": "Gallery holds photos and scans for each load — open, share, or delete. From a load card or the widget you can take a photo or scan a document and attach it to a load from this week." } },
+        "es": { "stringUnit": { "state": "translated", "value": "La Galería guarda las fotos y los escaneos de cada carga: abrir, compartir o eliminar. Desde la tarjeta de una carga o el widget puedes tomar una foto o escanear un documento y adjuntarlo a una carga de esta semana." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "В Галерее хранятся фото и сканы по каждому грузу — открыть, поделиться или удалить. С карточки груза или из виджета можно сделать фото или скан документа и прикрепить его к грузу этой недели." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "La Galerie garde les photos et les numérisations de chaque chargement — ouvrir, partager ou supprimer. Depuis la fiche d'un chargement ou le widget, vous pouvez prendre une photo ou numériser un document et le joindre à un chargement de cette semaine." } }
       }
     },
     "about.goal.title": {
@@ -19054,30 +18994,10 @@
     "about.intro": {
       "extractionState": "manual",
       "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "How to use TruckoRig: loads, disputes, weekly goal, diesel, paychecks, taxes, map, reports, widget, and backups. Everything stays on this phone."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cómo usar TruckoRig: viajes, reclamos, meta semanal, diésel, nóminas, impuestos, mapa, informes, widget y copias. Todo se queda en este teléfono."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Как пользоваться TruckoRig: рейсы, диспуты, недельная цель, дизель, зарплата, налоги, карта, отчёты, виджет и копии. Всё остаётся на этом телефоне."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Comment utiliser TruckoRig : voyages, litiges, objectif hebdomadaire, diesel, paies, impôts, carte, rapports, widget et sauvegardes. Tout reste sur ce téléphone."
-          }
-        }
+        "en": { "stringUnit": { "state": "translated", "value": "How to use TruckoRig: loads, disputes, weekly goal, diesel, paychecks, taxes, map, reports, Telegram, widget, and backups. Your data is stored on this device. Copies go to iCloud or a backup file only when you turn them on." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Cómo usar TruckoRig: cargas, disputas, meta semanal, diésel, pagos, impuestos, mapa, informes, Telegram, widget y copias de seguridad. Tus datos se guardan en este dispositivo. Solo se copian a iCloud o a un archivo de respaldo si lo activas." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Как пользоваться TruckoRig: грузы, споры, цель недели, дизель, выплаты, налоги, карта, отчёты, Telegram, виджет и бэкапы. Данные хранятся на этом устройстве. Копия уходит в iCloud или в файл бэкапа, только если вы это включите." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Comment utiliser TruckoRig : chargements, litiges, objectif de la semaine, diesel, paies, impôts, carte, rapports, Telegram, widget et sauvegardes. Vos données restent sur cet appareil. Une copie va dans iCloud ou dans un fichier de sauvegarde seulement si vous l'activez." } }
       }
     },
     "about.loads.title": {
@@ -19170,30 +19090,10 @@
     "about.maintenance.body": {
       "extractionState": "manual",
       "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Menu → Maintenance: reminders by miles or date, and completed services. Photograph a receipt and the app splits each job and the total."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Menú → Mantenimiento: recordatorios por millas o fecha, y servicios completados. Fotografía un recibo y la app separa cada trabajo y el total."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Меню → Обслуживание: напоминания по милям или дате и выполненные работы. Сфотографируйте чек — приложение разнесёт работы и итог."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Menu → Entretien : rappels par miles ou par date, et entretiens terminés. Photographiez un reçu et l'app sépare chaque travail et le total."
-          }
-        }
+        "en": { "stringUnit": { "state": "translated", "value": "Menu → Maintenance: reminders by miles or date (oil change and the like) and completed services — add several priced line items by hand and attach a receipt photo if you like." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Menú → Mantenimiento: recordatorios por millas o fecha (cambio de aceite y similares) y servicios realizados: agrega a mano varias partidas con precio y, si quieres, adjunta una foto del recibo." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Меню → Обслуживание: напоминания по милям или дате (замена масла и т. п.) и выполненные работы — добавьте несколько позиций с ценой вручную и при желании прикрепите фото чека." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Menu → Entretien : rappels par milles ou par date (vidange, etc.) et services effectués — ajoutez à la main plusieurs lignes avec prix et joignez une photo du reçu si vous voulez." } }
       }
     },
     "about.paycheck.title": {
@@ -22035,59 +21935,10 @@
     "improve.opened": {
       "extractionState": "manual",
       "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Open your mail app and tap send"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Abre tu app de correo y toca enviar"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Откройте почту и нажмите отправить"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ouvrez votre app de courriel et touchez Envoyer"
-          }
-        }
-      }
-    },
-    "improve.copied %@": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No mail app found. The text is copied — paste it into an email to %@"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No se encontró app de correo. El texto está copiado: pégalo en un correo a %@"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Почтовое приложение не найдено. Текст скопирован — вставьте его в письмо на %@"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aucune app de courriel trouvée. Le texte est copié — collez-le dans un courriel à %@"
-          }
-        }
+        "en": { "stringUnit": { "state": "translated", "value": "Your email app is open with the message. Tap Send there to finish — we can't confirm it from here." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Tu app de correo está abierta con el mensaje. Toca Enviar allí para terminar; desde aquí no podemos confirmarlo." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Письмо открыто в почтовом приложении. Нажмите там «Отправить» — отсюда мы не видим, ушло ли оно." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Votre app de courriel est ouverte avec le message. Touchez Envoyer pour terminer ; nous ne pouvons pas le confirmer d'ici." } }
       }
     },
     "improve.thankYou": {
@@ -23920,30 +23771,10 @@
     "improve.mail.topic": {
       "extractionState": "manual",
       "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Subject:"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Asunto:"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Тема:"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sujet :"
-          }
-        }
+        "en": { "stringUnit": { "state": "translated", "value": "Topic:" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Tema:" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Тема:" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Sujet :" } }
       }
     },
     "notify.maintenance.title": {
@@ -38526,6 +38357,330 @@
             "value": "Добавить расход"
           }
         }
+      }
+    },
+    "improve.sent": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Message sent" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Mensaje enviado" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Сообщение отправлено" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Message envoyé" } }
+      }
+    },
+    "improve.status.saved": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The message is saved in Mail drafts. It is not sent yet." } },
+        "es": { "stringUnit": { "state": "translated", "value": "El mensaje está guardado en los borradores de Mail. Aún no se envió." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Сообщение сохранено в черновиках Почты. Оно ещё не отправлено." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Le message est enregistré dans les brouillons de Mail. Il n'est pas encore envoyé." } }
+      }
+    },
+    "improve.status.failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Mail could not send the message. Try again, or copy it below." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Mail no pudo enviar el mensaje. Inténtalo de nuevo o cópialo abajo." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Почта не смогла отправить сообщение. Попробуйте ещё раз или скопируйте его ниже." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Mail n'a pas pu envoyer le message. Réessayez ou copiez-le ci-dessous." } }
+      }
+    },
+    "improve.noMail.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "No email account on this device" } },
+        "es": { "stringUnit": { "state": "translated", "value": "No hay cuenta de correo en este dispositivo" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "На этом устройстве нет почтового аккаунта" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Aucun compte de courriel sur cet appareil" } }
+      }
+    },
+    "improve.noMail.body %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Copy the message or share it with another app, then send it to %@." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Copia el mensaje o compártelo con otra app y envíalo a %@." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Скопируйте сообщение или поделитесь им через другое приложение и отправьте на %@." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Copiez le message ou partagez-le avec une autre app, puis envoyez-le à %@." } }
+      }
+    },
+    "improve.copyMessage": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Copy message" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Copiar mensaje" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Скопировать сообщение" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Copier le message" } }
+      }
+    },
+    "improve.copyAddress": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Copy email address" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Copiar dirección" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Скопировать адрес" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Copier l'adresse" } }
+      }
+    },
+    "improve.shareMessage": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Share message" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Compartir mensaje" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Поделиться сообщением" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Partager le message" } }
+      }
+    },
+    "improve.copied.message %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Message copied. Paste it into an email to %@." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Mensaje copiado. Pégalo en un correo a %@." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Сообщение скопировано. Вставьте его в письмо на %@." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Message copié. Collez-le dans un courriel à %@." } }
+      }
+    },
+    "improve.copied.address": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Email address copied" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Dirección copiada" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Адрес скопирован" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Adresse copiée" } }
+      }
+    },
+    "improve.diagnostics": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Add app version, iOS version and device model" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Añadir versión de la app, de iOS y modelo del dispositivo" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Добавить версию приложения, iOS и модель устройства" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Ajouter la version de l'app, d'iOS et le modèle de l'appareil" } }
+      }
+    },
+    "improve.counter %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%lld characters" } },
+        "es": { "stringUnit": { "state": "translated", "value": "%lld caracteres" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Символов: %lld" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "%lld caractères" } }
+      }
+    },
+    "settings.premium.priceError": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Couldn't load the App Store price. Check your connection and try again." } },
+        "es": { "stringUnit": { "state": "translated", "value": "No se pudo cargar el precio del App Store. Revisa la conexión e inténtalo de nuevo." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Не удалось загрузить цену из App Store. Проверьте интернет и попробуйте ещё раз." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Impossible de charger le prix de l'App Store. Vérifiez la connexion et réessayez." } }
+      }
+    },
+    "settings.premium.retry": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Retry" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Reintentar" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Повторить" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Réessayer" } }
+      }
+    },
+    "settings.backupStatus.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Backup status" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Estado de la copia" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Статус бэкапа" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "État de la sauvegarde" } }
+      }
+    },
+    "settings.backupStatus.icloudOn %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "iCloud auto-backup is on. Last backup: %@" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Copia automática en iCloud activada. Última: %@" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Автобэкап в iCloud включён. Последний: %@" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Sauvegarde iCloud auto activée. Dernière : %@" } }
+      }
+    },
+    "settings.backupStatus.icloudStale %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "iCloud auto-backup is on, but the last backup is old: %@. Open iCloud backup and tap Sync now." } },
+        "es": { "stringUnit": { "state": "translated", "value": "La copia automática en iCloud está activada, pero la última es antigua: %@. Abre la copia de iCloud y toca Sincronizar ahora." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Автобэкап в iCloud включён, но последний бэкап старый: %@. Откройте бэкап iCloud и нажмите «Синхронизировать»." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "La sauvegarde iCloud auto est activée, mais la dernière est ancienne : %@. Ouvrez la sauvegarde iCloud et touchez Synchroniser." } }
+      }
+    },
+    "settings.backupStatus.icloudNever": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "iCloud auto-backup is on. No backup has been made yet." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Copia automática en iCloud activada. Aún no hay ninguna copia." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Автобэкап в iCloud включён. Бэкапа ещё не было." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Sauvegarde iCloud auto activée. Aucune sauvegarde pour l'instant." } }
+      }
+    },
+    "settings.backupStatus.icloudOff": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "iCloud auto-backup is off. Turn it on or save a backup file." } },
+        "es": { "stringUnit": { "state": "translated", "value": "La copia automática en iCloud está desactivada. Actívala o guarda un archivo de respaldo." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Автобэкап в iCloud выключен. Включите его или сохраните файл бэкапа." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "La sauvegarde iCloud auto est désactivée. Activez-la ou enregistrez un fichier de sauvegarde." } }
+      }
+    },
+    "settings.backupStatus.icloudUnavailable": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "iCloud backup is not available. Save a backup file to keep a copy." } },
+        "es": { "stringUnit": { "state": "translated", "value": "La copia en iCloud no está disponible. Guarda un archivo de respaldo para tener una copia." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Бэкап в iCloud недоступен. Сохраните файл бэкапа, чтобы была копия." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "La sauvegarde iCloud n'est pas disponible. Enregistrez un fichier de sauvegarde pour garder une copie." } }
+      }
+    },
+    "settings.backupStatus.file %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Last backup file: %@" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Último archivo de respaldo: %@" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Последний файл бэкапа: %@" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Dernier fichier de sauvegarde : %@" } }
+      }
+    },
+    "settings.backupStatus.fileNever": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "No backup file saved from this device yet." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Aún no se guardó ningún archivo de respaldo desde este dispositivo." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "С этого устройства файл бэкапа ещё не сохраняли." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Aucun fichier de sauvegarde enregistré depuis cet appareil." } }
+      }
+    },
+    "gallery.search": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Trip ID, route, or text" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Trip ID, ruta o texto" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Trip ID, маршрут или текст" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Trip ID, trajet ou texte" } }
+      }
+    },
+    "gallery.noMatches.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "No matches" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Sin resultados" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Ничего не найдено" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Aucun résultat" } }
+      }
+    },
+    "gallery.noMatches.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Nothing fits this search or filter." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Nada coincide con esta búsqueda o filtro." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Под этот поиск или фильтр ничего не подходит." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Rien ne correspond à cette recherche ou à ce filtre." } }
+      }
+    },
+    "gallery.clearFilters": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Clear filters" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Borrar filtros" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Сбросить фильтры" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Effacer les filtres" } }
+      }
+    },
+    "gallery.empty.photos.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "No photos yet" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Aún no hay fotos" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Фото пока нет" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Pas encore de photos" } }
+      }
+    },
+    "gallery.empty.scans.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "No scans yet" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Aún no hay escaneos" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Сканов пока нет" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Pas encore de numérisations" } }
+      }
+    },
+    "gallery.action.photo": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Take photo" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Tomar foto" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Сделать фото" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Prendre une photo" } }
+      }
+    },
+    "gallery.action.scan": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Scan document" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Escanear documento" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Сканировать документ" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Numériser un document" } }
+      }
+    },
+    "gallery.action.import": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Import from Photos" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Importar desde Fotos" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Импорт из Фото" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Importer depuis Photos" } }
+      }
+    },
+    "gallery.selectedCount %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%lld selected" } },
+        "es": { "stringUnit": { "state": "translated", "value": "%lld seleccionados" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Выбрано: %lld" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "%lld sélectionné(s)" } }
+      }
+    },
+    "gallery.selectAll": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Select all" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Seleccionar todo" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Выбрать все" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Tout sélectionner" } }
+      }
+    },
+    "gallery.deselectAll": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Deselect all" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Quitar selección" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Снять выбор" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Tout désélectionner" } }
+      }
+    },
+    "gallery.bulkDelete.title %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Delete %lld files?" } },
+        "es": { "stringUnit": { "state": "translated", "value": "¿Eliminar %lld archivos?" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Удалить файлы (%lld)?" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Supprimer %lld fichiers ?" } }
+      }
+    },
+    "gallery.bulkDelete.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "They are removed from their loads and from this device. This can't be undone." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Se eliminarán de sus cargas y de este dispositivo. No se puede deshacer." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Они будут удалены из грузов и с этого устройства. Отменить нельзя." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Ils seront retirés de leurs chargements et de cet appareil. Action irréversible." } }
       }
     }
   },

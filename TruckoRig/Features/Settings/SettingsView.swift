@@ -16,6 +16,8 @@ struct SettingsView: View {
     @State private var errorMessage: String?
     @State private var showTelegramToken = false
     @State private var showTelegramPaywall = false
+    /// Bumped after a backup file is saved so the status row re-reads the time.
+    @State private var fileBackupRevision = 0
 
     private var settings: AppSettings { appState.settings }
 
@@ -71,6 +73,10 @@ struct SettingsView: View {
         @Bindable var settings = settings
 
         Form {
+            Section {
+                BackupStatusRow(fileRevision: fileBackupRevision)
+            }
+
             Section("settings.appearance") {
                 VStack(alignment: .leading, spacing: 8) {
                     Text("settings.theme.title")
@@ -363,6 +369,8 @@ struct SettingsView: View {
         ) { result in
             switch result {
             case .success(let url):
+                FileBackupStamp.markExported()
+                fileBackupRevision += 1
                 statusMessage = String(
                     localized: "settings.backup.saved \(exportLoadCount) \(url.lastPathComponent)"
                 )

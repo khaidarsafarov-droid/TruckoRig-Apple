@@ -9,6 +9,8 @@ import VisionKit
 struct ScannerView: View {
 
     var load: Load? = nil
+    /// Starts with the photo-library page picker instead of the camera (Gallery empty state "Import").
+    var opensLibrary = false
 
     @Environment(AppState.self) private var appState
     @Environment(\.dismiss) private var dismiss
@@ -148,7 +150,9 @@ struct ScannerView: View {
         .task {
             guard !didLaunch else { return }
             didLaunch = true
-            if VNDocumentCameraViewController.isSupported, !UITestLaunch.isEnabled {
+            if opensLibrary {
+                showLibrary = true
+            } else if VNDocumentCameraViewController.isSupported, !UITestLaunch.isEnabled {
                 isPresentingScanner = true
             }
         }

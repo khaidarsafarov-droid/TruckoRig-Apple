@@ -38,6 +38,9 @@ struct TrialEndReminderBanner: View {
 struct SettingsPremiumSection: View {
     @Environment(AppState.self) private var appState
     @State private var showPaywall = false
+    /// The first App Store answer took longer than `PremiumPriceLine.loadingTimeout`.
+    @State private var priceTimedOut = false
+    @State private var retryingPrice = false
 
     var body: some View {
         let premium = appState.premium
@@ -72,6 +75,7 @@ struct SettingsPremiumSection: View {
                     .font(.appBody)
                     .foregroundStyle(Color.heroText)
                     .fixedSize(horizontal: false, vertical: true)
+                priceLine(premium)
                 if let offer = storeTrialOffer(premium) {
                     Text(offer)
                         .font(.appCaption)
@@ -109,6 +113,72 @@ struct SettingsPremiumSection: View {
         .sheet(isPresented: $showPaywall) {
             PremiumPaywallSheet(onClose: { showPaywall = false })
                 .environment(appState)
+        }
+        .task {
+            guard !premium.didRefresh, premium.displayPrice == nil else { return }
+            try? await Task.sleep(nanoseconds: UInt64(PremiumPriceLine.loadingTimeout * 1_000_000_000))
+            priceTimedOut = true
+        }
+    }
+
+    /// Price state on the card: a short wait, the StoreKit price, or an error with Retry. Never an endless spinner.
+    @ViewBuilder
+    private func priceLine(_ premium: PremiumController) -> some View {
+        let line = PremiumPriceLine.state(
+            price: premium.displayPrice,
+            didRefresh: premium.didRefresh,
+            timedOut: priceTimedOut,
+            retrying: retryingPrice
+        )
+        switch line {
+        case .loading:
+            HStack(spacing: 8) {
+                ProgressView()
+                    .tint(Color.heroText)
+                Text("premium.price.loading")
+                    .font(.appCaption)
+                    .foregroundStyle(Color.heroTextMuted)
+            }
+            .accessibilityElement(children: .combine)
+            .accessibilityIdentifier("qa.settings.premium.priceLoading")
+        case .ready:
+            EmptyView()
+        case .unavailable:
+            VStack(alignment: .leading, spacing: 8) {
+                Label {
+                    Text("settings.premium.priceError")
+                        .font(.appCaption)
+                        .foregroundStyle(Color.heroText)
+                        .fixedSize(horizontal: false, vertical: true)
+                } icon: {
+                    Image(systemName: "wifi.exclamationmark")
+                        .foregroundStyle(Color.heroText)
+                        .accessibilityHidden(true)
+                }
+                Button {
+                    retryPrice(premium)
+                } label: {
+                    Label("settings.premium.retry", systemImage: "arrow.clockwise")
+                        .font(.appBodyMedium)
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                }
+                .foregroundStyle(Color.heroText)
+                .overlay(
+                    RoundedRectangle(cornerRadius: Spacing.controlRadius, style: .continuous)
+                        .strokeBorder(Color.heroText.opacity(0.6), lineWidth: 1)
+                )
+                .accessibilityIdentifier("qa.settings.premium.retry")
+            }
+        }
+    }
+
+    private func retryPrice(_ premium: PremiumController) {
+        guard !retryingPrice else { return }
+        retryingPrice = true
+        Task {
+            await premium.refresh()
+            retryingPrice = false
+            priceTimedOut = premium.displayPrice == nil
         }
     }
 

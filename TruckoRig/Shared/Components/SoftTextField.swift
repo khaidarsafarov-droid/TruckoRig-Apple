@@ -15,6 +15,8 @@ struct SoftTextField: View {
     /// When set, focusing this field publishes `focusTag` so a parent `ScrollViewReader` can scroll to it.
     var focusTag: String?
     var activeFocus: Binding<String?>?
+    /// Grows downward for long text (feedback message). `nil` keeps the one-line field.
+    var lineLimit: ClosedRange<Int>? = nil
 
     @FocusState private var isFocused: Bool
 
@@ -36,6 +38,10 @@ struct SoftTextField: View {
             Group {
                 if isSecure {
                     SecureField(placeholder, text: $text)
+                        .modifier(FieldIdentifier(id: fieldID))
+                } else if let lineLimit {
+                    TextField(placeholder, text: $text, axis: .vertical)
+                        .lineLimit(lineLimit)
                         .modifier(FieldIdentifier(id: fieldID))
                 } else {
                     TextField(placeholder, text: $text)
