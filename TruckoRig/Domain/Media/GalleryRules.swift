@@ -41,4 +41,72 @@ public enum GalleryRules {
     public static func prune<ID: Hashable>(selected: Set<ID>, visible: [ID]) -> Set<ID> {
         selected.intersection(visible)
     }
+
+    // MARK: Sort inside a load
+
+    public enum Sort: String, CaseIterable, Sendable {
+        case newest
+        case oldest
+    }
+
+    /// Newest first or oldest first. Ties keep their input order.
+    public static func sorted<T>(_ items: [T], by sort: Sort, date: (T) -> Date) -> [T] {
+        let indexed = items.enumerated().map { ($0.offset, $0.element) }
+        return indexed.sorted { lhs, rhs in
+            let left = date(lhs.1)
+            let right = date(rhs.1)
+            if left == right { return lhs.0 < rhs.0 }
+            return sort == .newest ? left > right : left < right
+        }
+        .map(\.1)
+    }
+
+    // MARK: By load
+
+    /// How many files each load has; files without a load are left out.
+    public static func countsByLoad(_ loadIDs: [UUID?]) -> [UUID: Int] {
+        var counts: [UUID: Int] = [:]
+        for id in loadIDs.compactMap({ $0 }) {
+            counts[id, default: 0] += 1
+        }
+        return counts
+    }
+
+    // MARK: Storage
+
+    /// Bytes and file counts on this device, split into photos and scans.
+    public struct StorageUsage: Equatable, Sendable {
+        public var photoBytes: Int64
+        public var photoCount: Int
+        public var scanBytes: Int64
+        public var scanCount: Int
+
+        public init(photoBytes: Int64 = 0, photoCount: Int = 0, scanBytes: Int64 = 0, scanCount: Int = 0) {
+            self.photoBytes = photoBytes
+            self.photoCount = photoCount
+            self.scanBytes = scanBytes
+            self.scanCount = scanCount
+        }
+
+        public var totalBytes: Int64 { photoBytes + scanBytes }
+        public var totalCount: Int { photoCount + scanCount }
+    }
+
+    /// Clean up offers files older than this many months.
+    public static let cleanupMonths = 12
+
+    public static func cleanupCutoff(now: Date, months: Int = cleanupMonths, calendar: Calendar = .current) -> Date {
+        calendar.date(byAdding: .month, value: -months, to: now) ?? now
+    }
+
+    /// Files taken before the cutoff.
+    public static func olderThan<T>(_ items: [T], cutoff: Date, date: (T) -> Date) -> [T] {
+        items.filter { date($0) < cutoff }
+    }
+
+    /// Clean up asks for a fresh backup first when there is none in the last `maxAgeDays` days.
+    public static func cleanupNeedsBackup(lastBackup: Date?, now: Date, maxAgeDays: Int = 7) -> Bool {
+        guard let lastBackup else { return true }
+        return now.timeIntervalSince(lastBackup) > TimeInterval(maxAgeDays) * 86_400
+    }
 }

@@ -19241,35 +19241,6 @@
         }
       }
     },
-    "about.version": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Version"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Versión"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Версия"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Version"
-          }
-        }
-      }
-    },
     "about.widget.title": {
       "extractionState": "manual",
       "localizations": {
@@ -21451,30 +21422,10 @@
     "improve.intro": {
       "extractionState": "manual",
       "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Write what to add, what to improve, what works, or what is broken. The message goes to the developer by email."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Escribe qué agregar, qué mejorar, qué funciona o qué está roto. El mensaje llega al desarrollador por correo."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Напишите, что добавить, что улучшить, что работает или что сломалось. Сообщение уйдёт разработчику на почту."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Écrivez quoi ajouter, quoi améliorer, ce qui fonctionne ou ce qui est brisé. Le message est envoyé au développeur par courriel."
-          }
-        }
+        "en": { "stringUnit": { "state": "translated", "value": "Tell us what is broken, what to improve, what to add, or what you love. The message goes to the developer by email." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Cuéntanos qué falla, qué mejorar, qué agregar o qué te encanta. El mensaje llega al desarrollador por correo." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Напишите, что сломалось, что улучшить, что добавить или что нравится. Сообщение уйдёт разработчику на почту." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Dites-nous ce qui est brisé, quoi améliorer, quoi ajouter ou ce que vous aimez. Le message est envoyé au développeur par courriel." } }
       }
     },
     "improve.to %@": {
@@ -21538,117 +21489,37 @@
     "improve.topic.add": {
       "extractionState": "manual",
       "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Add"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Agregar"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Добавить"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ajouter"
-          }
-        }
+        "en": { "stringUnit": { "state": "translated", "value": "New feature" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Función nueva" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Новая функция" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Nouvelle fonction" } }
       }
     },
     "improve.topic.improve": {
       "extractionState": "manual",
       "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Improve"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mejorar"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Улучшить"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Améliorer"
-          }
-        }
+        "en": { "stringUnit": { "state": "translated", "value": "Improvement" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Mejora" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Улучшение" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Amélioration" } }
       }
     },
     "improve.topic.works": {
       "extractionState": "manual",
       "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Works"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Funciona"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Работает"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fonctionne"
-          }
-        }
+        "en": { "stringUnit": { "state": "translated", "value": "Love it" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Me encanta" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Нравится" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "J’adore" } }
       }
     },
     "improve.topic.broken": {
       "extractionState": "manual",
       "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Broken"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Roto"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Не работает"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Brisé"
-          }
-        }
+        "en": { "stringUnit": { "state": "translated", "value": "Bug / broken" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Error / falla" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Ошибка" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Bogue / panne" } }
       }
     },
     "improve.message": {
@@ -38615,6 +38486,366 @@
         "es": { "stringUnit": { "state": "translated", "value": "Zona de peligro" } },
         "ru": { "stringUnit": { "state": "translated", "value": "Опасная зона" } },
         "fr": { "stringUnit": { "state": "translated", "value": "Zone de danger" } }
+      }
+    },
+    "improve.rate.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Glad TruckoRig helps on the road! A quick App Store rating helps other drivers find us." } },
+        "es": { "stringUnit": { "state": "translated", "value": "¡Nos alegra que TruckoRig te ayude en la ruta! Una calificación rápida en App Store ayuda a otros conductores a encontrarnos." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Рады, что TruckoRig помогает в пути! Оценка в App Store поможет другим водителям найти приложение." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Ravis que TruckoRig vous aide sur la route ! Une note rapide sur l’App Store aide d’autres chauffeurs à nous trouver." } }
+      }
+    },
+    "improve.rate.button": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Rate TruckoRig" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Calificar TruckoRig" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Оценить TruckoRig" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Noter TruckoRig" } }
+      }
+    },
+    "gallery.loads.search": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Trip ID or route" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Trip ID o ruta" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Trip ID или маршрут" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Trip ID ou trajet" } }
+      }
+    },
+    "gallery.move.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Move to load" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Mover a carga" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Перенести в груз" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Déplacer vers un chargement" } }
+      }
+    },
+    "gallery.move": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Move" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Mover" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Перенести" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Déplacer" } }
+      }
+    },
+    "gallery.docType": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Document type" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Tipo de documento" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Тип документа" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Type de document" } }
+      }
+    },
+    "gallery.more": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "More" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Más" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Ещё" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Plus" } }
+      }
+    },
+    "gallery.sort": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Sort" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Ordenar" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Сортировка" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Trier" } }
+      }
+    },
+    "gallery.sort.newest": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Newest first" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Más recientes primero" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Сначала новые" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Plus récents d’abord" } }
+      }
+    },
+    "gallery.sort.oldest": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Oldest first" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Más antiguos primero" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Сначала старые" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Plus anciens d’abord" } }
+      }
+    },
+    "gallery.storage.line %@ %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Storage: %@ (%lld files)" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Espacio: %@ (%lld archivos)" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Занято: %@ (файлов: %lld)" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Stockage : %@ (%lld fichiers)" } }
+      }
+    },
+    "gallery.storage.cleanUp": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Clean up" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Liberar espacio" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Очистить" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Nettoyer" } }
+      }
+    },
+    "gallery.storage.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Storage on this device" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Espacio en este dispositivo" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Место на устройстве" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Stockage sur cet appareil" } }
+      }
+    },
+    "gallery.storage.total": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Total" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Total" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Всего" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Total" } }
+      }
+    },
+    "gallery.storage.value %@ %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%@ · %lld files" } },
+        "es": { "stringUnit": { "state": "translated", "value": "%@ · %lld archivos" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "%@ · файлов: %lld" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "%@ · %lld fichiers" } }
+      }
+    },
+    "gallery.cleanup.backupFirst": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "No backup in the last 7 days. Make one in Settings → Backup & sync before deleting." } },
+        "es": { "stringUnit": { "state": "translated", "value": "No hay respaldo en los últimos 7 días. Haz uno en Ajustes → Respaldo y sincronización antes de borrar." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "За последние 7 дней бэкапа нет. Сделайте его в Настройки → Резервная копия, прежде чем удалять." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Aucune sauvegarde depuis 7 jours. Faites-en une dans Réglages → Sauvegarde et synchro avant de supprimer." } }
+      }
+    },
+    "gallery.cleanup.old %lld %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Delete files older than 12 months (%lld, %@)" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Borrar archivos de más de 12 meses (%lld, %@)" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Удалить файлы старше 12 месяцев (%lld, %@)" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Supprimer les fichiers de plus de 12 mois (%lld, %@)" } }
+      }
+    },
+    "gallery.cleanup.hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Files are removed from their loads and from this device. The loads themselves stay." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Los archivos se quitan de sus cargas y de este dispositivo. Las cargas se conservan." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Файлы удаляются из грузов и с устройства. Сами грузы остаются." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Les fichiers sont retirés de leurs chargements et de cet appareil. Les chargements restent." } }
+      }
+    },
+    "gallery.cleanup.done %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Deleted files: %lld." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Archivos borrados: %lld." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Удалено файлов: %lld." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Fichiers supprimés : %lld." } }
+      }
+    },
+    "gallery.cleanup.confirmNoBackup": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "You have no recent backup. These files are removed from this device and can't be restored." } },
+        "es": { "stringUnit": { "state": "translated", "value": "No tienes un respaldo reciente. Estos archivos se borran de este dispositivo y no se pueden recuperar." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Свежего бэкапа нет. Файлы удалятся с устройства, восстановить их будет нельзя." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Vous n’avez pas de sauvegarde récente. Ces fichiers seront supprimés de cet appareil sans retour possible." } }
+      }
+    },
+    "gallery.unlinked.assign": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Assign to a load" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Asignar a una carga" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Привязать к грузу" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Associer à un chargement" } }
+      }
+    },
+    "about.version.tap %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Version %@ · tap to copy" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Versión %@ · toca para copiar" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Версия %@ · нажмите, чтобы скопировать" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Version %@ · touchez pour copier" } }
+      }
+    },
+    "about.version.copyHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Copies the version and iOS version for support." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Copia la versión de la app y de iOS para soporte." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Копирует версию приложения и iOS для поддержки." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Copie la version de l’app et d’iOS pour l’assistance." } }
+      }
+    },
+    "about.version.copied": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Version info copied." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Versión copiada." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Версия скопирована." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Version copiée." } }
+      }
+    },
+    "about.quickActions": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Quick actions" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Acciones rápidas" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Быстрые действия" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Actions rapides" } }
+      }
+    },
+    "about.guide.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Quick guide" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Guía rápida" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Краткая справка" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Guide rapide" } }
+      }
+    },
+    "about.guide.search": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Search the guide (e.g. dispute, tax)" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Buscar en la guía (p. ej. disputa, impuestos)" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Поиск по справке (например, спор, налоги)" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Rechercher (ex. litige, impôts)" } }
+      }
+    },
+    "about.guide.noMatches": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Nothing in the guide matches this search." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Nada en la guía coincide con la búsqueda." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "В справке ничего не найдено." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Rien dans le guide ne correspond à cette recherche." } }
+      }
+    },
+    "about.guide.open %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Open %@ →" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Abrir %@ →" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Открыть: %@ →" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Ouvrir %@ →" } }
+      }
+    },
+    "about.guide.group %@ %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%@ (%lld)" } },
+        "es": { "stringUnit": { "state": "translated", "value": "%@ (%lld)" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "%@ (%lld)" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "%@ (%lld)" } }
+      }
+    },
+    "about.group.loads": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Loads & dispatch" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Cargas y despacho" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Грузы и диспетчер" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Chargements et répartition" } }
+      }
+    },
+    "about.group.money": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Money, diesel & taxes" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Dinero, diésel e impuestos" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Деньги, дизель и налоги" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Argent, diesel et impôts" } }
+      }
+    },
+    "about.group.documents": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Documents, maintenance & map" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Documentos, mantenimiento y mapa" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Документы, ТО и карта" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Documents, entretien et carte" } }
+      }
+    },
+    "about.group.setup": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Setup, widget & backups" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Ajustes, widget y respaldos" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Настройки, виджет и бэкапы" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Réglages, widget et sauvegardes" } }
+      }
+    },
+    "about.legal": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Legal" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Legal" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Документы" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Mentions légales" } }
+      }
+    },
+    "about.whatsNew.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "What’s new" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Novedades" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Что нового" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Nouveautés" } }
+      }
+    },
+    "about.whatsNew.settings": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Settings is grouped into short pages: backup & export, loads, app & security, support. Delete all data sits at the bottom." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Ajustes se agrupa en páginas cortas: respaldo y exportación, cargas, app y seguridad, soporte. Borrar todos los datos queda al final." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Настройки разбиты на короткие страницы: бэкап и экспорт, грузы, приложение и безопасность, поддержка. Удаление всех данных — в самом низу." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Les réglages sont regroupés en pages courtes : sauvegarde et export, chargements, app et sécurité, assistance. Tout supprimer est tout en bas." } }
+      }
+    },
+    "about.whatsNew.gallery": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Gallery: move files to another load, set a scan’s type, sort newest or oldest, see storage and clean up old files." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Galería: mueve archivos a otra carga, elige el tipo de escaneo, ordena por fecha, mira el espacio y borra archivos viejos." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Галерея: перенос файлов в другой груз, тип скана, сортировка по дате, занятое место и очистка старых файлов." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Galerie : déplacez des fichiers vers un autre chargement, choisissez le type d’un scan, triez par date, voyez l’espace et nettoyez les vieux fichiers." } }
+      }
+    },
+    "about.whatsNew.feedback": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Send feedback: clear topics, honest “sent” status, and a quick way to rate the app." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Comentarios: temas claros, estado “enviado” real y una forma rápida de calificar la app." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Отзыв: понятные темы, честный статус «отправлено» и быстрая оценка приложения." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Avis : sujets clairs, statut « envoyé » fiable et une façon rapide de noter l’app." } }
+      }
+    },
+    "about.whatsNew.guide": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Quick guide: search, four groups, and links straight to each screen." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Guía rápida: búsqueda, cuatro grupos y enlaces directos a cada pantalla." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Справка: поиск, четыре раздела и переходы прямо на нужный экран." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Guide rapide : recherche, quatre groupes et liens directs vers chaque écran." } }
       }
     }
   },

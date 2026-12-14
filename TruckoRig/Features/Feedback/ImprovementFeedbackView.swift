@@ -1,3 +1,4 @@
+import StoreKit
 import SwiftUI
 import UIKit
 
@@ -7,6 +8,8 @@ struct ImprovementFeedbackView: View {
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
+    @Environment(\.requestReview) private var requestReview
+    @Environment(AppState.self) private var appState
 
     @State private var topic: ImprovementFeedbackMail.Topic = .improve
     /// Kept if the driver leaves the screen before sending.
@@ -41,6 +44,9 @@ struct ImprovementFeedbackView: View {
                     .listRowBackground(Color.forestCard)
                 }
                 formSection
+                if topic.offersStoreRating {
+                    rateSection
+                }
                 if let fallbackDraft {
                     fallbackSection(fallbackDraft)
                 }
@@ -89,13 +95,7 @@ struct ImprovementFeedbackView: View {
 
     private var formSection: some View {
         Section("improve.topic") {
-            Picker("improve.topic", selection: $topic) {
-                Text("improve.topic.add").tag(ImprovementFeedbackMail.Topic.add)
-                Text("improve.topic.improve").tag(ImprovementFeedbackMail.Topic.improve)
-                Text("improve.topic.works").tag(ImprovementFeedbackMail.Topic.works)
-                Text("improve.topic.broken").tag(ImprovementFeedbackMail.Topic.broken)
-            }
-            .pickerStyle(.segmented)
+            topicChips
             SoftTextField(
                 title: "improve.message",
                 text: $message,
@@ -127,6 +127,57 @@ struct ImprovementFeedbackView: View {
                     .font(.appCaption)
                     .foregroundStyle(Color.forestError)
             }
+        }
+        .listRowBackground(Color.forestCard)
+    }
+
+    /// Four topics in a 2×2 grid (Bug / broken, Improvement, New feature, Love it). Labels wrap at large text sizes.
+    private var topicChips: some View {
+        LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)], spacing: 8) {
+            ForEach(ImprovementFeedbackMail.Topic.displayOrder, id: \.self) { item in
+                let selected = topic == item
+                Button {
+                    topic = item
+                } label: {
+                    Text(topicLabel(item))
+                        .font(.appCaptionMedium)
+                        .multilineTextAlignment(.center)
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .padding(.horizontal, 8)
+                        .foregroundStyle(selected ? Color.brandGoldInk : Color.forestText)
+                        .background(
+                            selected
+                                ? AnyShapeStyle(Color.brandGold.opacity(0.18))
+                                : AnyShapeStyle(Color.forestSurfaceMuted),
+                            in: RoundedRectangle(cornerRadius: Spacing.controlRadius, style: .continuous)
+                        )
+                        .overlay(
+                            RoundedRectangle(cornerRadius: Spacing.controlRadius, style: .continuous)
+                                .strokeBorder(selected ? Color.brandGoldInk : Color.clear, lineWidth: 1.5)
+                        )
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(selected ? .isSelected : AccessibilityTraits())
+                .accessibilityIdentifier("qa.feedback.topic.\(item.rawValue)")
+            }
+        }
+        .padding(.vertical, 4)
+    }
+
+    /// "Love it": a quiet card that asks for a store rating. The note can still be sent below.
+    private var rateSection: some View {
+        Section {
+            Text("improve.rate.message")
+                .font(.appCaption)
+                .foregroundStyle(Color.forestText)
+                .fixedSize(horizontal: false, vertical: true)
+            Button {
+                requestReview()
+            } label: {
+                Label("improve.rate.button", systemImage: "star.fill")
+                    .foregroundStyle(Color.brandGoldInk)
+            }
+            .accessibilityIdentifier("qa.feedback.rate")
         }
         .listRowBackground(Color.forestCard)
     }
@@ -186,8 +237,15 @@ struct ImprovementFeedbackView: View {
             appVersion: Self.appVersion,
             systemName: "iOS",
             systemRelease: UIDevice.current.systemVersion,
-            deviceModel: DeviceModelName.identifier
+            deviceModel: DeviceModelName.identifier,
+            plan: planLabel,
+            locale: AppLocale.locale.identifier
         )
+    }
+
+    /// English on purpose: support reads the footer whatever the app language is.
+    private var planLabel: String {
+        appState.premium.isActive ? "Premium" : "Free"
     }
 
     private func makeDraft() -> ImprovementFeedbackMail.Draft? {
@@ -200,7 +258,9 @@ struct ImprovementFeedbackView: View {
             systemRelease: UIDevice.current.systemVersion,
             topicHeading: String(localized: "improve.mail.topic"),
             deviceModel: DeviceModelName.identifier,
-            includeDiagnostics: includeDiagnostics
+            includeDiagnostics: includeDiagnostics,
+            plan: planLabel,
+            locale: AppLocale.locale.identifier
         )
     }
 

@@ -12,6 +12,9 @@ struct GalleryView: View {
     @State private var loadFilterID: UUID?
     @State private var query = ""
     @State private var capture: GalleryCapture?
+    @State private var pickingLoad = false
+    @State private var cleaningUp = false
+    @State private var usage = GalleryRules.StorageUsage()
 
     private var store: MediaStore { MediaStore(scope: appState.persistence.scope) }
 
@@ -40,6 +43,34 @@ struct GalleryView: View {
             }
             .environment(appState)
         }
+        .sheet(isPresented: $pickingLoad) {
+            GalleryLoadPickerSheet(
+                mode: .filter,
+                loads: appState.catalog.loads,
+                counts: GalleryRules.countsByLoad(collected.map(\.loadID)),
+                selectedID: loadFilterID
+            ) { load in
+                loadFilterID = load?.id
+            }
+        }
+        .sheet(isPresented: $cleaningUp) {
+            GalleryCleanupSheet(photos: photoItems, scans: scanItems, store: store)
+                .environment(appState)
+        }
+        .task(id: storageKey) {
+            usage = GalleryMediaActions.usage(photos: photoItems, scans: scanItems, store: store)
+        }
+    }
+
+    private var photoItems: [GalleryItem] { GalleryItem.photos(mergedPhotos) }
+    private var scanItems: [GalleryItem] { GalleryItem.scans(mergedScans) }
+
+    /// Recount storage when files are added, removed, or moved.
+    private var storageKey: Int {
+        var hasher = Hasher()
+        for photo in appState.catalog.photos { hasher.combine(photo.id) }
+        for scan in appState.catalog.scans { hasher.combine(scan.id) }
+        return hasher.finalize()
     }
 
     private var library: some View {
@@ -54,6 +85,9 @@ struct GalleryView: View {
 
                 filters
                 searchField
+                if usage.totalCount > 0 {
+                    GalleryStorageBar(usage: usage) { cleaningUp = true }
+                }
                 switch GalleryRules.emptyKind(totalCount: collected.count, visibleCount: groups.count) {
                 case .nothingYet:
                     GalleryEmptyActions(section: section) { capture = $0 }
@@ -67,7 +101,7 @@ struct GalleryView: View {
                         actionIdentifier: "qa.gallery.clearFilters"
                     )
                 case .hasItems:
-                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 280), spacing: 16)], spacing: 16) {
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 340), spacing: 16)], spacing: 16) {
                         ForEach(groups) { group in
                             NavigationLink {
                                 GalleryLoadGrid(title: group.title, items: group.items, store: store)
@@ -126,27 +160,25 @@ struct GalleryView: View {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
                     ForEach(GalleryTimeFilter.allCases) { item in
-                        chip(String(localized: item.localizationKey), selected: filter == item) {
+                        chip(chipTitle(item), selected: filter == item) {
                             filter = item
-                        }
-                    }
-                }
-            }
-            if filter == .byLoad {
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 8) {
-                        chip(String(localized: "gallery.filter.allLoads"), selected: loadFilterID == nil) {
-                            loadFilterID = nil
-                        }
-                        ForEach(appState.catalog.loads) { load in
-                            chip(load.tripId, selected: loadFilterID == load.id) {
-                                loadFilterID = load.id
-                            }
+                            // By load opens a searchable list of loads with their file counts.
+                            if item == .byLoad { pickingLoad = true }
                         }
                     }
                 }
             }
         }
+    }
+
+    /// "By load ▾", or the chosen Trip ID once a load is picked.
+    private func chipTitle(_ item: GalleryTimeFilter) -> String {
+        guard item == .byLoad else { return String(localized: item.localizationKey) }
+        if filter == .byLoad, let id = loadFilterID,
+           let load = appState.catalog.loads.first(where: { $0.id == id }) {
+            return "\(load.tripId.isEmpty ? load.route : load.tripId) ▾"
+        }
+        return String(localized: item.localizationKey) + " ▾"
     }
 
     private var groups: [GalleryLoadGroup] {

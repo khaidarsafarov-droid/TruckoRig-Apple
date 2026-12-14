@@ -104,6 +104,11 @@ struct GalleryLoadCard: View {
                     .foregroundStyle(Color.forestText)
                     .lineLimit(1)
             }
+            if group.id == GalleryLoadGroup.unlinkedID {
+                Label("gallery.unlinked.assign", systemImage: "arrow.right.circle")
+                    .font(.appCaptionMedium)
+                    .foregroundStyle(Color.brandGoldInk)
+            }
             HStack {
                 if let date = group.date {
                     Text(DateUtils.weekdayShortDay(date))

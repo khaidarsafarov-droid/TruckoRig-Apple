@@ -326,6 +326,7 @@
 		33213097CAB56163F34975BB /* MailComposeView.swift */ = {isa = PBXBuildFile; fileRef = 1D4D32D3E930AD3DA7D61872 /* MailComposeView.swift */; };
 		D4799BF23DDE453ADF86DBC7 /* GalleryBrowser.swift */ = {isa = PBXBuildFile; fileRef = A795D03FFED2964A5B1CFDCA /* GalleryBrowser.swift */; };
 		9351C4D6E08C7FBC384FB102 /* GalleryMediaViewer.swift */ = {isa = PBXBuildFile; fileRef = 681773D10E2F78F3A1F1A62D /* GalleryMediaViewer.swift */; };
+		2F87E1AFB9A9C5F11D713EE5 /* GalleryTools.swift */ = {isa = PBXBuildFile; fileRef = 39E5A6CB69D35166746CCAFA /* GalleryTools.swift */; };
 		5908A52DC9B6BA2639CB60A7 /* GalleryView.swift */ = {isa = PBXBuildFile; fileRef = 616261D554818A6FF5F0FA41 /* GalleryView.swift */; };
 		3AA006D26660199C7075BF0A /* JournalChrome.swift */ = {isa = PBXBuildFile; fileRef = 9E28253701629A526101F1B3 /* JournalChrome.swift */; };
 		860EC674B1B6A218C19C8873 /* JournalMotivationCards.swift */ = {isa = PBXBuildFile; fileRef = 8630D4488DA25F2677B972E7 /* JournalMotivationCards.swift */; };
@@ -1067,6 +1068,7 @@
 		1D4D32D3E930AD3DA7D61872 /* MailComposeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MailComposeView.swift"; sourceTree = "<group>"; };
 		A795D03FFED2964A5B1CFDCA /* GalleryBrowser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GalleryBrowser.swift"; sourceTree = "<group>"; };
 		681773D10E2F78F3A1F1A62D /* GalleryMediaViewer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GalleryMediaViewer.swift"; sourceTree = "<group>"; };
+		39E5A6CB69D35166746CCAFA /* GalleryTools.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GalleryTools.swift"; sourceTree = "<group>"; };
 		616261D554818A6FF5F0FA41 /* GalleryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GalleryView.swift"; sourceTree = "<group>"; };
 		9E28253701629A526101F1B3 /* JournalChrome.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "JournalChrome.swift"; sourceTree = "<group>"; };
 		8630D4488DA25F2677B972E7 /* JournalMotivationCards.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "JournalMotivationCards.swift"; sourceTree = "<group>"; };
@@ -2089,6 +2091,7 @@
 			children = (
 				A795D03FFED2964A5B1CFDCA /* GalleryBrowser.swift */,
 				681773D10E2F78F3A1F1A62D /* GalleryMediaViewer.swift */,
+				39E5A6CB69D35166746CCAFA /* GalleryTools.swift */,
 				616261D554818A6FF5F0FA41 /* GalleryView.swift */,
 			);
 			path = "Gallery";
@@ -2981,6 +2984,7 @@
 				33213097CAB56163F34975BB /* MailComposeView.swift */,
 				D4799BF23DDE453ADF86DBC7 /* GalleryBrowser.swift */,
 				9351C4D6E08C7FBC384FB102 /* GalleryMediaViewer.swift */,
+				2F87E1AFB9A9C5F11D713EE5 /* GalleryTools.swift */,
 				5908A52DC9B6BA2639CB60A7 /* GalleryView.swift */,
 				3AA006D26660199C7075BF0A /* JournalChrome.swift */,
 				860EC674B1B6A218C19C8873 /* JournalMotivationCards.swift */,
