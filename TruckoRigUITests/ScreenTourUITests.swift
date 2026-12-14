@@ -94,8 +94,11 @@ final class ScreenTourUITests: XCTestCase {
         } else if cancels.firstMatch.exists {
             cancels.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         }
-        if any(app, "qa.journal.search").exists, !any(app, "qa.journal.search").isHittable {
-            app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.08)).tap()
+        // Keep dismissing until the journal controls behind the popover can be tapped again.
+        let toolsMenu = any(app, "journalToolsMenu")
+        for spot in [CGVector(dx: 0.5, dy: 0.92), CGVector(dx: 0.08, dy: 0.5), CGVector(dx: 0.5, dy: 0.6)]
+        where toolsMenu.exists && !toolsMenu.isHittable {
+            app.coordinate(withNormalizedOffset: spot).tap()
         }
 
         let tools = [
