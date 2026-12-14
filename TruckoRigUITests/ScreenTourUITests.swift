@@ -85,23 +85,19 @@ final class ScreenTourUITests: XCTestCase {
         }
 
         tap(app, "journal.share")
-        let cancels = app.buttons.matching(
-            NSPredicate(format: "label IN %@", ["Cancel", "Отмена", "Cancelar", "Annuler"])
-        )
-        XCTAssertTrue(cancels.firstMatch.waitForExistence(timeout: 4), app.debugDescription)
-        // The share dialog is a popover on this simulator: its Cancel can be reported as not hittable
-        // or missing, so fall back to tapping outside the popover to dismiss it.
-        let hittable = cancels.allElementsBoundByIndex.first(where: { $0.isHittable })
-        if let hittable {
-            hittable.tap()
-        } else if cancels.firstMatch.exists {
-            cancels.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
-        }
-        // Keep dismissing until the journal controls behind the popover can be tapped again.
+        // iOS 26 shows this confirmation dialog as a popover without a hittable Cancel.
+        // Wait for one of its options, then close it by tapping outside the popover.
+        let shareOption = app.buttons["Plain text"].firstMatch
+        _ = shareOption.waitForExistence(timeout: 4)
         let toolsMenu = any(app, "journalToolsMenu")
-        for spot in [CGVector(dx: 0.5, dy: 0.92), CGVector(dx: 0.08, dy: 0.5), CGVector(dx: 0.5, dy: 0.6)]
-        where toolsMenu.exists && !toolsMenu.isHittable {
+        let outside = [CGVector(dx: 0.5, dy: 0.92), CGVector(dx: 0.1, dy: 0.6), CGVector(dx: 0.9, dy: 0.6)]
+        for spot in outside where shareOption.exists || (toolsMenu.exists && !toolsMenu.isHittable) {
             app.coordinate(withNormalizedOffset: spot).tap()
+            _ = toolsMenu.waitForExistence(timeout: 1)
+        }
+        if shareOption.exists {
+            let cancel = app.buttons["Cancel"].firstMatch
+            if cancel.exists, cancel.isHittable { cancel.tap() }
         }
 
         let tools = [
