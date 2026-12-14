@@ -140,11 +140,7 @@ struct WeekHeaderView: View {
     /// "3 loads · 1,005 mi" (contract section 6); the gross sits on the right.
     private var weekSummary: String {
         let system = appState.settings.measurementSystem
-        return String(
-            localized: """
-                journal.week.summary \(section.loads.count) \
-                \(Formatters.miles(section.totals.totalMiles, system: system))
-                """
-        )
+        let miles = Formatters.miles(section.totals.totalMiles, system: system)
+        return String(localized: "journal.week.summary \(section.loads.count) \(miles)")
     }
 }
