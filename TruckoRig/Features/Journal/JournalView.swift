@@ -37,6 +37,8 @@ struct JournalView: View {
     @State private var undoLoad: Load?
     @State private var undoTask: Task<Void, Never>?
     @State private var connectivity = JournalConnectivity()
+    /// True while a pull-to-refresh sync runs.
+    @State private var isSyncing = false
     @State private var isSettingGoal = false
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.suppressesJournalSplit) private var suppressesJournalSplit
@@ -136,7 +138,21 @@ struct JournalView: View {
         }
     }
 
+    @ViewBuilder
     private var journalList: some View {
+        if appState.catalog.hasLoadedOnce {
+            loadedJournalList
+        } else {
+            ScrollView {
+                JournalLoadingSkeleton()
+                    .padding(16)
+            }
+            .forestBackground()
+            .toolbar(.hidden, for: .navigationBar)
+        }
+    }
+
+    private var loadedJournalList: some View {
         let grouped = sections
         @Bindable var model = viewModel
 
@@ -191,6 +207,13 @@ struct JournalView: View {
                 .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
                 .listRowSeparator(.hidden)
                 .listRowBackground(Color.clear)
+            }
+
+            if isSyncing {
+                JournalStatusBanner(kind: .syncing)
+                    .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 16))
+                    .listRowSeparator(.hidden)
+                    .listRowBackground(Color.clear)
             }
 
             if connectivity.isOffline {
@@ -265,7 +288,10 @@ struct JournalView: View {
         .padReadable()
         .forestBackground()
         .refreshable {
-            syncNotice = await appState.telegram.pullToRefresh()
+            isSyncing = true
+            let notice = await appState.telegram.pullToRefresh()
+            isSyncing = false
+            syncNotice = notice
         }
         .overlay(alignment: .bottom) {
             if let undoLoad {
@@ -289,13 +315,9 @@ struct JournalView: View {
                 .padding(.bottom, 84)
                 .accessibilityIdentifier("qa.journal.deletedBanner")
             } else if let syncNotice {
-                Text(syncNotice)
-                    .font(.appCaptionMedium)
-                    .foregroundStyle(Color.heroText)
+                JournalStatusBanner(kind: .imported, message: syncNotice)
                     .padding(.horizontal, 16)
-                    .padding(.vertical, 10)
-                    .background(Color.forestPrimary, in: Capsule())
-                    .padding(.bottom, 12)
+                    .padding(.bottom, 84)
                     .task(id: syncNotice) {
                         try? await Task.sleep(nanoseconds: 2_000_000_000)
                         self.syncNotice = nil

@@ -24,6 +24,8 @@ final class RecordCatalog {
     private(set) var taxPayments: [TaxPayment] = []
 
     @ObservationIgnored private var generation = 0
+    /// False until the first successful read has been published. The journal shows a skeleton until then.
+    private(set) var hasLoadedOnce = false
     /// Set when a reload cannot read the database. The previous arrays stay on screen.
     @ObservationIgnored var onReadFailure: ((String) -> Void)?
 
@@ -94,6 +96,7 @@ final class RecordCatalog {
     }
 
     private func apply(_ graph: AppDatabase.StoredGraph, tables: JournalTables) {
+        hasLoadedOnce = true
         if tables.contains(.loads) { loads = graph.loads }
         if tables.contains(.paychecks) { paychecks = graph.paychecks }
         if tables.contains(.diesel) { diesel = graph.diesel }
