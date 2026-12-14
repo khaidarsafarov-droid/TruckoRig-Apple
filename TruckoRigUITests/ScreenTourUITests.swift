@@ -50,11 +50,12 @@ final class ScreenTourUITests: XCTestCase {
         tap(app, "qa.filter.all")
         tap(app, "qa.filter.today")
         tap(app, "qa.filter.week")
-        tap(app, "qa.filter.date")
-        tap(app, "qa.filter.range")
-        tap(app, "qa.journal.filterMenu")
-        let allLoads = app.buttons["All loads"].firstMatch
-        if allLoads.waitForExistence(timeout: 2) { allLoads.tap() }
+        tap(app, "qa.filter.lastWeek")
+        tap(app, "qa.filter.month")
+        tap(app, "qa.filter.all")
+        tap(app, "qa.filter.disputes")
+        tap(app, "qa.filter.unfinished")
+        tap(app, "qa.filter.week")
         app.swipeDown()
 
         tap(app, "qa.journal.search")
@@ -92,10 +93,6 @@ final class ScreenTourUITests: XCTestCase {
             }
         }
 
-        tap(app, "journalMonthPicker")
-        if closeCalendar.waitForExistence(timeout: 4), closeCalendar.isHittable {
-            closeCalendar.tap()
-        }
 
         tap(app, "journal.share")
         // iOS 26 shows this confirmation dialog as a popover without a hittable Cancel.
@@ -141,7 +138,7 @@ final class ScreenTourUITests: XCTestCase {
             dismiss.tap()
         }
 
-        tab(app, "qa.tab.goal", ["Goal", "Цель", "Objetivo", "Objectif"]).tap()
+        tab(app, "qa.tab.goal", ["Stats", "Статистика", "Estadísticas", "Statistiques"]).tap()
         XCTAssertTrue(app.staticTexts.firstMatch.waitForExistence(timeout: 8), app.debugDescription)
 
         tab(app, "qa.tab.profile", ["Profile", "Профиль", "Perfil", "Profil"]).tap()

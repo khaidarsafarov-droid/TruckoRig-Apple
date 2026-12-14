@@ -9,6 +9,8 @@ struct JournalSection: Identifiable {
     /// `"August 2025"`, set only on the first week of each month so the list reads
     /// year → month → week without nested sections.
     let monthMarker: String?
+    /// Week range without the year ("Dec 4 – Dec 10"); nil falls back to label.
+    var shortLabel: String?
     let loads: [Load]
 
     var id: WeekRef { week }
@@ -95,7 +97,7 @@ final class JournalViewModel {
     /// rebuild every load's dates on the main thread.
     private(set) var appliedQuery = ""
     private var searchTask: Task<Void, Never>?
-    var filter: Filter = .all {
+    var filter: Filter = .thisWeek {
         didSet {
             if oldValue == .thisMonth, filter != .thisMonth { selectedMonth = nil }
         }
@@ -120,6 +122,7 @@ final class JournalViewModel {
                 week: ref,
                 label: formatter.label(for: ref),
                 monthMarker: formatter.monthMarker(for: ref, after: previous),
+                shortLabel: formatter.shortLabel(for: ref),
                 loads: (grouped[ref] ?? []).sorted { $0.date > $1.date }
             )
         }

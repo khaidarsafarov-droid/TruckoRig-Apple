@@ -213,26 +213,6 @@ struct JournalLoadCard: View {
         VStack(spacing: 0) {
             header
             VStack(alignment: .leading, spacing: 10) {
-                if load.isCancelled {
-                    LoadCancelledBadge(tonu: load.totalRate)
-                }
-                if load.isActiveDispute {
-                    Text("load.dispute")
-                        .font(.appCaptionMedium)
-                        .foregroundStyle(Color.forestError)
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 4)
-                        .background(Color.dangerContainer, in: Capsule())
-                        .accessibilityIdentifier("qa.load.dispute.active")
-                } else if load.isDispute && load.disputeCompleted {
-                    Text("load.dispute.completed")
-                        .font(.appCaptionMedium)
-                        .foregroundStyle(Color.forestTextSecondary)
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 4)
-                        .background(Color.forestSurfaceMuted, in: Capsule())
-                        .accessibilityIdentifier("qa.load.dispute.resolved")
-                }
                 HStack(alignment: .top) {
                     Text(USMoneyFormat.currency(load.totalRate))
                         .font(.appNumberLarge)
@@ -280,7 +260,11 @@ struct JournalLoadCard: View {
         .shadow(color: .black.opacity(0.06), radius: 8, y: 2)
         // Red bar on the left edge marks an active dispute.
         .overlay(alignment: .leading) {
-            if load.isActiveDispute {
+            if load.isCancelled {
+                Rectangle()
+                    .fill(Color.forestWarning)
+                    .frame(width: 3)
+            } else if load.isActiveDispute {
                 Rectangle()
                     .fill(Color.forestError)
                     .frame(width: 3)
@@ -297,7 +281,8 @@ struct JournalLoadCard: View {
                 .font(.appCaptionMedium)
                 .foregroundStyle(Color.heroText)
                 .lineLimit(1)
-            Spacer(minLength: 8)
+            Spacer(minLength: 4)
+            statusChip
             if rpmLevel != .unknown {
                 Text(rpmBadge)
                     .font(.appCaptionMedium)
@@ -313,6 +298,32 @@ struct JournalLoadCard: View {
         .padding(.vertical, 10)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(HeroGradient())
+    }
+
+    /// Status chip in the header band: amber "Cancelled · TONU", red "In dispute", slate "Dispute resolved".
+    @ViewBuilder
+    private var statusChip: some View {
+        if load.isCancelled {
+            LoadCancelledBadge(tonu: load.totalRate)
+        } else if load.isActiveDispute {
+            Label("load.dispute", systemImage: "exclamationmark.triangle.fill")
+                .font(.appCaptionMedium)
+                .foregroundStyle(Color.forestError)
+                .lineLimit(1)
+                .padding(.horizontal, 8)
+                .padding(.vertical, 4)
+                .background(Color.dangerContainer, in: Capsule())
+                .accessibilityIdentifier("qa.load.dispute.active")
+        } else if load.isDispute && load.disputeCompleted {
+            Label("load.dispute.completed", systemImage: "checkmark")
+                .font(.appCaptionMedium)
+                .foregroundStyle(Color.forestTextSecondary)
+                .lineLimit(1)
+                .padding(.horizontal, 8)
+                .padding(.vertical, 4)
+                .background(Color.forestSurfaceMuted, in: Capsule())
+                .accessibilityIdentifier("qa.load.dispute.resolved")
+        }
     }
 
     private var headerText: String {
@@ -401,9 +412,19 @@ struct JournalLoadCard: View {
             if stops > 0 {
                 fact("flag", stopsPhrase(stops, locale: locale), Color.forestWarning)
             }
+            if let days = durationText {
+                fact("clock", days, Color.forestSecondary)
+            }
             Spacer(minLength: 4)
             sourceTag
         }
+    }
+
+    /// "2d" when the load lasted at least a day (contract: "600 mi · 2 stops · 2d").
+    private var durationText: String? {
+        let days = Int(load.durationDays.rounded())
+        guard days >= 1, !load.isCancelled else { return nil }
+        return String(localized: "load.card.daysShort \(days)")
     }
 
     private var sourceTag: some View {
@@ -496,5 +517,44 @@ enum JournalMonthCase {
             guard let first = part.first, first.isLetter else { return String(part) }
             return String(part).localizedCapitalized
         }.joined(separator: " ")
+    }
+}
+
+/// One compact row of four quick actions under the summary (contract section 1, item 4):
+/// Diesel, Paycheck, Expense, Scanner, same order as the Android home quick actions.
+struct JournalQuickActionStrip: View {
+    var onTool: (JournalTool) -> Void
+
+    private let items: [(JournalTool, String, LocalizedStringKey)] = [
+        (.diesel, "fuelpump", "home.quick.diesel"),
+        (.paycheck, "banknote", "home.quick.paycheck"),
+        (.expenses, "receipt", "home.quick.expense"),
+        (.scanner, "doc.viewfinder", "home.quick.scanner"),
+    ]
+
+    var body: some View {
+        HStack(spacing: 8) {
+            ForEach(items, id: \.0) { tool, symbol, title in
+                Button {
+                    onTool(tool)
+                } label: {
+                    HStack(spacing: 4) {
+                        Image(systemName: symbol)
+                            .font(.system(size: 14, weight: .semibold))
+                            .foregroundStyle(Color.brandGoldInk)
+                        Text(title)
+                            .font(.appCaptionMedium)
+                            .foregroundStyle(Color.forestText)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
+                    }
+                    .frame(maxWidth: .infinity, minHeight: 42)
+                    .background(Color.forestCard, in: Capsule())
+                    .overlay(Capsule().strokeBorder(Color.forestSeparator, lineWidth: 1))
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("qa.quick.\(tool.rawValue)")
+            }
+        }
     }
 }

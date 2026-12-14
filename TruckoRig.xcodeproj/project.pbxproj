@@ -328,6 +328,7 @@
 		9351C4D6E08C7FBC384FB102 /* GalleryMediaViewer.swift */ = {isa = PBXBuildFile; fileRef = 681773D10E2F78F3A1F1A62D /* GalleryMediaViewer.swift */; };
 		2F87E1AFB9A9C5F11D713EE5 /* GalleryTools.swift */ = {isa = PBXBuildFile; fileRef = 39E5A6CB69D35166746CCAFA /* GalleryTools.swift */; };
 		5908A52DC9B6BA2639CB60A7 /* GalleryView.swift */ = {isa = PBXBuildFile; fileRef = 616261D554818A6FF5F0FA41 /* GalleryView.swift */; };
+		4E51F712CF1B3643C7B9C4DC /* JournalBanners.swift */ = {isa = PBXBuildFile; fileRef = 5476BE4099ACBD0EECB9BA97 /* JournalBanners.swift */; };
 		3AA006D26660199C7075BF0A /* JournalChrome.swift */ = {isa = PBXBuildFile; fileRef = 9E28253701629A526101F1B3 /* JournalChrome.swift */; };
 		860EC674B1B6A218C19C8873 /* JournalMotivationCards.swift */ = {isa = PBXBuildFile; fileRef = 8630D4488DA25F2677B972E7 /* JournalMotivationCards.swift */; };
 		7ABF502E1A6D75DC50E0BA55 /* JournalTools.swift */ = {isa = PBXBuildFile; fileRef = FB7F15931B6E046152076371 /* JournalTools.swift */; };
@@ -335,7 +336,6 @@
 		1072A860C7F70F223C7F30AB /* JournalViewModel.swift */ = {isa = PBXBuildFile; fileRef = C2C9765B44113E0C2716FFA5 /* JournalViewModel.swift */; };
 		D16543C909C5AC74EE7D70CE /* LoadCalendarSheet.swift */ = {isa = PBXBuildFile; fileRef = 8CA19FEEA7630CE24C2AF246 /* LoadCalendarSheet.swift */; };
 		0102AD36EA83617733301F90 /* LoadRowView.swift */ = {isa = PBXBuildFile; fileRef = D717AEF67461754094A98129 /* LoadRowView.swift */; };
-		9BA137AC0065F2C6A0C23F1A /* MonthWeekPickerSheet.swift */ = {isa = PBXBuildFile; fileRef = 674BEF73B97CFD475BBE93CC /* MonthWeekPickerSheet.swift */; };
 		201936C227AE65F8D8957CA1 /* PeriodReportPDF.swift */ = {isa = PBXBuildFile; fileRef = 3E7DF9FC38D5EFF5AF3140B0 /* PeriodReportPDF.swift */; };
 		8CD6F39751EE35030387AD32 /* PeriodReportShare.swift */ = {isa = PBXBuildFile; fileRef = 31E590FB17A8D7D22618E780 /* PeriodReportShare.swift */; };
 		1ACFCEDAC512DBBC75C7B49D /* LoadCancelViews.swift */ = {isa = PBXBuildFile; fileRef = F40332AEF91CE94847BDCD5F /* LoadCancelViews.swift */; };
@@ -1070,6 +1070,7 @@
 		681773D10E2F78F3A1F1A62D /* GalleryMediaViewer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GalleryMediaViewer.swift"; sourceTree = "<group>"; };
 		39E5A6CB69D35166746CCAFA /* GalleryTools.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GalleryTools.swift"; sourceTree = "<group>"; };
 		616261D554818A6FF5F0FA41 /* GalleryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GalleryView.swift"; sourceTree = "<group>"; };
+		5476BE4099ACBD0EECB9BA97 /* JournalBanners.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "JournalBanners.swift"; sourceTree = "<group>"; };
 		9E28253701629A526101F1B3 /* JournalChrome.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "JournalChrome.swift"; sourceTree = "<group>"; };
 		8630D4488DA25F2677B972E7 /* JournalMotivationCards.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "JournalMotivationCards.swift"; sourceTree = "<group>"; };
 		FB7F15931B6E046152076371 /* JournalTools.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "JournalTools.swift"; sourceTree = "<group>"; };
@@ -1077,7 +1078,6 @@
 		C2C9765B44113E0C2716FFA5 /* JournalViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "JournalViewModel.swift"; sourceTree = "<group>"; };
 		8CA19FEEA7630CE24C2AF246 /* LoadCalendarSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "LoadCalendarSheet.swift"; sourceTree = "<group>"; };
 		D717AEF67461754094A98129 /* LoadRowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "LoadRowView.swift"; sourceTree = "<group>"; };
-		674BEF73B97CFD475BBE93CC /* MonthWeekPickerSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MonthWeekPickerSheet.swift"; sourceTree = "<group>"; };
 		3E7DF9FC38D5EFF5AF3140B0 /* PeriodReportPDF.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PeriodReportPDF.swift"; sourceTree = "<group>"; };
 		31E590FB17A8D7D22618E780 /* PeriodReportShare.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PeriodReportShare.swift"; sourceTree = "<group>"; };
 		F40332AEF91CE94847BDCD5F /* LoadCancelViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "LoadCancelViews.swift"; sourceTree = "<group>"; };
@@ -2100,6 +2100,7 @@
 		18F5A7C422BD9BEDCC5A07BE /* Journal */ = {
 			isa = PBXGroup;
 			children = (
+				5476BE4099ACBD0EECB9BA97 /* JournalBanners.swift */,
 				9E28253701629A526101F1B3 /* JournalChrome.swift */,
 				8630D4488DA25F2677B972E7 /* JournalMotivationCards.swift */,
 				FB7F15931B6E046152076371 /* JournalTools.swift */,
@@ -2107,7 +2108,6 @@
 				C2C9765B44113E0C2716FFA5 /* JournalViewModel.swift */,
 				8CA19FEEA7630CE24C2AF246 /* LoadCalendarSheet.swift */,
 				D717AEF67461754094A98129 /* LoadRowView.swift */,
-				674BEF73B97CFD475BBE93CC /* MonthWeekPickerSheet.swift */,
 				3E7DF9FC38D5EFF5AF3140B0 /* PeriodReportPDF.swift */,
 				31E590FB17A8D7D22618E780 /* PeriodReportShare.swift */,
 			);
@@ -2986,6 +2986,7 @@
 				9351C4D6E08C7FBC384FB102 /* GalleryMediaViewer.swift */,
 				2F87E1AFB9A9C5F11D713EE5 /* GalleryTools.swift */,
 				5908A52DC9B6BA2639CB60A7 /* GalleryView.swift */,
+				4E51F712CF1B3643C7B9C4DC /* JournalBanners.swift */,
 				3AA006D26660199C7075BF0A /* JournalChrome.swift */,
 				860EC674B1B6A218C19C8873 /* JournalMotivationCards.swift */,
 				7ABF502E1A6D75DC50E0BA55 /* JournalTools.swift */,
@@ -2993,7 +2994,6 @@
 				1072A860C7F70F223C7F30AB /* JournalViewModel.swift */,
 				D16543C909C5AC74EE7D70CE /* LoadCalendarSheet.swift */,
 				0102AD36EA83617733301F90 /* LoadRowView.swift */,
-				9BA137AC0065F2C6A0C23F1A /* MonthWeekPickerSheet.swift */,
 				201936C227AE65F8D8957CA1 /* PeriodReportPDF.swift */,
 				8CD6F39751EE35030387AD32 /* PeriodReportShare.swift */,
 				1ACFCEDAC512DBBC75C7B49D /* LoadCancelViews.swift */,
