@@ -13971,30 +13971,10 @@
     "tab.goal": {
       "extractionState": "manual",
       "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Goal"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Meta"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Цель"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Objectif"
-          }
-        }
+        "en": { "stringUnit": { "state": "translated", "value": "Stats" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Estadísticas" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Статистика" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Statistiques" } }
       }
     },
     "tab.journal": {
@@ -38417,6 +38397,15 @@
         "es": { "stringUnit": { "state": "translated", "value": "Escáner" } },
         "ru": { "stringUnit": { "state": "translated", "value": "Сканер" } },
         "fr": { "stringUnit": { "state": "translated", "value": "Numériser" } }
+      }
+    },
+    "load.card.daysShort %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%lldd" } },
+        "es": { "stringUnit": { "state": "translated", "value": "%lld d" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "%lld дн." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "%lld j" } }
       }
     }
   },
