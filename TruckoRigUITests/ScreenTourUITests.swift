@@ -81,22 +81,22 @@ final class ScreenTourUITests: XCTestCase {
         }
 
 
-        // Search can stay open (its own "Cancel" is then still in the tree, not hittable).
-        // Close it with the search button before opening the share dialog.
-        if UITestDriver.field(app, "qa.journal.query").exists {
-            let searchButton = any(app, "qa.journal.search")
-            if searchButton.exists {
-                UITestDriver.press(app, searchButton)
-            }
-        }
         tap(app, "journal.share")
         let cancels = app.buttons.matching(
             NSPredicate(format: "label IN %@", ["Cancel", "Отмена", "Cancelar", "Annuler"])
         )
         XCTAssertTrue(cancels.firstMatch.waitForExistence(timeout: 4), app.debugDescription)
+        // The share dialog is a popover on this simulator: its Cancel can be reported as not hittable
+        // or missing, so fall back to tapping outside the popover to dismiss it.
         let hittable = cancels.allElementsBoundByIndex.first(where: { $0.isHittable })
-        XCTAssertNotNil(hittable, app.debugDescription)
-        hittable?.tap()
+        if let hittable {
+            hittable.tap()
+        } else if cancels.firstMatch.exists {
+            cancels.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        }
+        if any(app, "qa.journal.search").exists, !any(app, "qa.journal.search").isHittable {
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.08)).tap()
+        }
 
         let tools = [
             ("qa.tool.analytics", ["My numbers", "Мои цифры"]),
