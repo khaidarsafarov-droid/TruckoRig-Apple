@@ -125,7 +125,6 @@ struct LoadCalendarSheet: View {
                             .frame(maxWidth: .infinity)
                       }
                         SoftButton(title: "journal.calendar.close") { dismiss() }
-                            .accessibilityIdentifier("qa.calendar.close")
                     }
                     .padding(.top, 8)
                 }
@@ -135,6 +134,13 @@ struct LoadCalendarSheet: View {
             .forestBackground()
             .navigationTitle("journal.calendar.title")
             .navigationBarTitleDisplayMode(.inline)
+            // Always reachable, even when the bottom Close button is below the fold of the sheet.
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("journal.calendar.close") { dismiss() }
+                        .accessibilityIdentifier("qa.calendar.close")
+                }
+            }
         }
         .presentationDetents([.medium, .large])
     }
