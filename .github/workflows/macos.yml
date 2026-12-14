@@ -156,6 +156,12 @@ jobs:
           if [[ -d "$RUNNER_TEMP/ui.xcresult" ]]; then
             xcrun xcresulttool get test-results summary --path "$RUNNER_TEMP/ui.xcresult" > "$out/ui-summary.json" 2>&1 || true
           fi
+          # Screenshots and debug attachments recorded by failed UI tests.
+          if [[ -d "$RUNNER_TEMP/ui.xcresult" ]]; then
+            mkdir -p "$out/attachments"
+            xcrun xcresulttool export attachments --path "$RUNNER_TEMP/ui.xcresult" \
+              --output-path "$out/attachments" > "$out/attachments-export.log" 2>&1 || true
+          fi
           ls -la "$out"
 
       - name: Upload UI test crash reports
