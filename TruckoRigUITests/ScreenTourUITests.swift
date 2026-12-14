@@ -12,6 +12,19 @@ final class ScreenTourUITests: XCTestCase {
     }
 
     func testPrimaryScreensAndControls() {
+        // On failure, keep a screenshot and the view hierarchy so CI artifacts show what was on screen.
+        addTeardownBlock { [weak self] in
+            guard let self, (self.testRun?.failureCount ?? 0) > 0 else { return }
+            let app = XCUIApplication()
+            let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+            shot.name = "screen-tour-failure"
+            shot.lifetime = .keepAlways
+            self.add(shot)
+            let tree = XCTAttachment(string: app.debugDescription)
+            tree.name = "screen-tour-hierarchy"
+            tree.lifetime = .keepAlways
+            self.add(tree)
+        }
         let app = XCUIApplication()
         app.launchArguments = [UITestLaunch.argument, "YES"]
         app.launchEnvironment = [UITestLaunch.environmentKey: "1"]
