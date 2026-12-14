@@ -325,8 +325,8 @@ struct SidebarView: View {
     @State private var selection: SidebarItem? = .journal
 
     enum SidebarItem: String, CaseIterable, Identifiable, Hashable {
-        case journal, goal, analytics, paycheck, diesel, expenses, tax, maintenance,
-             map, gallery, profile, settings, privacy, about
+        case journal, goal, analytics, paycheck, diesel, expenses, tax, map,
+             camera, scanner, gallery, maintenance, profile, settings, feedback, about
 
         var id: Self { self }
 
@@ -341,10 +341,12 @@ struct SidebarView: View {
             case .tax: return "screen.tax"
             case .maintenance: return "screen.maintenance"
             case .map: return "screen.map"
+            case .camera: return "camera.title"
+            case .scanner: return "scanner.title"
             case .gallery: return "screen.gallery"
             case .profile: return "tab.profile"
             case .settings: return "screen.settings"
-            case .privacy: return "screen.privacy"
+            case .feedback: return "improve.title"
             case .about: return "screen.about"
             }
         }
@@ -360,10 +362,12 @@ struct SidebarView: View {
             case .tax: return "percent"
             case .maintenance: return "wrench.and.screwdriver"
             case .map: return "map"
+            case .camera: return "camera"
+            case .scanner: return "doc.viewfinder"
             case .gallery: return "photo.on.rectangle"
             case .profile: return "person.crop.circle"
             case .settings: return "gearshape"
-            case .privacy: return "lock"
+            case .feedback: return "envelope"
             case .about: return "info.circle"
             }
         }
@@ -407,10 +411,12 @@ struct SidebarView: View {
         case .tax: TaxTrackerView()
         case .maintenance: MaintenanceListView()
         case .map: MapScreen()
+        case .camera: AttachLoadPickView(mode: .camera)
+        case .scanner: AttachLoadPickView(mode: .scanner)
         case .gallery: GalleryView()
         case .profile: ProfileView()
         case .settings: SettingsView()
-        case .privacy: PrivacyView()
+        case .feedback: ImprovementFeedbackView()
         case .about: AboutView()
         }
     }
@@ -424,7 +430,8 @@ private struct SidebarReadable: ViewModifier {
         switch item {
         case .journal, .analytics, .diesel, .maintenance, .map, .gallery:
             content
-        case .goal, .paycheck, .expenses, .tax, .profile, .settings, .privacy, .about:
+        case .goal, .paycheck, .expenses, .tax, .profile, .settings, .about,
+             .camera, .scanner, .feedback:
             content.padReadable()
         }
     }

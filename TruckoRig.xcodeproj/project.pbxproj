@@ -367,6 +367,7 @@
 		37A5D8D06D7B2D78B9F64D7C /* DeleteAllDataSection.swift */ = {isa = PBXBuildFile; fileRef = 99419EB18278B5D07BF65760 /* DeleteAllDataSection.swift */; };
 		94FDF637C222F4123077FF52 /* ICloudBackupSection.swift */ = {isa = PBXBuildFile; fileRef = 1A7F6F930C5BEFF9A96CBDFD /* ICloudBackupSection.swift */; };
 		E30840EA4AB3D621DE11905C /* SettingsJournalExport.swift */ = {isa = PBXBuildFile; fileRef = 08815E58665199B63055D801 /* SettingsJournalExport.swift */; };
+		150FABD3E294431C3483B594 /* SettingsPages.swift */ = {isa = PBXBuildFile; fileRef = 2F11EF60A2C1526F9704328D /* SettingsPages.swift */; };
 		C1AFBE27692193C5FEF14A69 /* SettingsView.swift */ = {isa = PBXBuildFile; fileRef = B569DDAA030C4217F07077AF /* SettingsView.swift */; };
 		4CDF01DE94B9F44F70777678 /* TelegramSettingsSection.swift */ = {isa = PBXBuildFile; fileRef = 82764F490E37BC1688993580 /* TelegramSettingsSection.swift */; };
 		4C5672BE7803732580F97294 /* InboundRouteScreen.swift */ = {isa = PBXBuildFile; fileRef = E36E6FDFF514990D02629977 /* InboundRouteScreen.swift */; };
@@ -1107,6 +1108,7 @@
 		99419EB18278B5D07BF65760 /* DeleteAllDataSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DeleteAllDataSection.swift"; sourceTree = "<group>"; };
 		1A7F6F930C5BEFF9A96CBDFD /* ICloudBackupSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ICloudBackupSection.swift"; sourceTree = "<group>"; };
 		08815E58665199B63055D801 /* SettingsJournalExport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SettingsJournalExport.swift"; sourceTree = "<group>"; };
+		2F11EF60A2C1526F9704328D /* SettingsPages.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SettingsPages.swift"; sourceTree = "<group>"; };
 		B569DDAA030C4217F07077AF /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SettingsView.swift"; sourceTree = "<group>"; };
 		82764F490E37BC1688993580 /* TelegramSettingsSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TelegramSettingsSection.swift"; sourceTree = "<group>"; };
 		E36E6FDFF514990D02629977 /* InboundRouteScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "InboundRouteScreen.swift"; sourceTree = "<group>"; };
@@ -2205,6 +2207,7 @@
 				99419EB18278B5D07BF65760 /* DeleteAllDataSection.swift */,
 				1A7F6F930C5BEFF9A96CBDFD /* ICloudBackupSection.swift */,
 				08815E58665199B63055D801 /* SettingsJournalExport.swift */,
+				2F11EF60A2C1526F9704328D /* SettingsPages.swift */,
 				B569DDAA030C4217F07077AF /* SettingsView.swift */,
 				82764F490E37BC1688993580 /* TelegramSettingsSection.swift */,
 			);
@@ -3019,6 +3022,7 @@
 				37A5D8D06D7B2D78B9F64D7C /* DeleteAllDataSection.swift */,
 				94FDF637C222F4123077FF52 /* ICloudBackupSection.swift */,
 				E30840EA4AB3D621DE11905C /* SettingsJournalExport.swift */,
+				150FABD3E294431C3483B594 /* SettingsPages.swift */,
 				C1AFBE27692193C5FEF14A69 /* SettingsView.swift */,
 				4CDF01DE94B9F44F70777678 /* TelegramSettingsSection.swift */,
 				4C5672BE7803732580F97294 /* InboundRouteScreen.swift */,
