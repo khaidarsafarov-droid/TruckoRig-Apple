@@ -109,34 +109,40 @@ struct JournalView: View {
         }
     }
 
+    /// Top of the journal: compact bar and the summary card (split out so the List type-checks quickly).
+    @ViewBuilder
+    private func homeTopSection(grouped: [JournalSection]) -> some View {
+        Section {
+            JournalHomeHeader(
+                showsTools: horizontalSizeClass != .regular,
+                onSearch: {
+                    isSearching.toggle()
+                    if !isSearching { viewModel.searchText = "" }
+                },
+                onTool: { tool = $0 },
+                onPrivacy: { isShowingPrivacy = true },
+                onShare: { isChoosingShareFormat = true }
+            )
+            .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 4, trailing: 12))
+            .listRowSeparator(.hidden)
+            .listRowBackground(Color.clear)
+
+            if !loads.isEmpty && !grouped.isEmpty {
+                weekHero(visible: grouped.flatMap(\.loads))
+                    .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
+                    .listRowSeparator(.hidden)
+                    .listRowBackground(Color.clear)
+            }
+        }
+    }
+
     private var journalList: some View {
         let grouped = sections
         @Bindable var model = viewModel
 
         return ScrollViewReader { proxy in
         List {
-            Section {
-                JournalHomeHeader(
-                    showsTools: horizontalSizeClass != .regular,
-                    onSearch: {
-                        isSearching.toggle()
-                        if !isSearching { viewModel.searchText = "" }
-                    },
-                    onTool: { tool = $0 },
-                    onPrivacy: { isShowingPrivacy = true },
-                    onShare: { isChoosingShareFormat = true }
-                )
-                .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 4, trailing: 12))
-                .listRowSeparator(.hidden)
-                .listRowBackground(Color.clear)
-
-                if !loads.isEmpty && !grouped.isEmpty {
-                    weekHero(visible: grouped.flatMap(\.loads))
-                        .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
-                        .listRowSeparator(.hidden)
-                        .listRowBackground(Color.clear)
-                }
-            }
+            homeTopSection(grouped: grouped)
 
             if !loads.isEmpty {
                 JournalQuickActionStrip(onTool: { tool = $0 })
