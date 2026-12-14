@@ -7780,30 +7780,10 @@
     "journal.search.prompt": {
       "extractionState": "manual",
       "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Trip ID, city, or date"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Trip ID, ciudad o fecha"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Trip ID, город или дата"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Trip ID, ville ou date"
-          }
-        }
+        "en": { "stringUnit": { "state": "translated", "value": "Trip #, city, or date" } },
+        "es": { "stringUnit": { "state": "translated", "value": "N.º de viaje, ciudad o fecha" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "№ рейса, город или дата" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "N° de trajet, ville ou date" } }
       }
     },
     "journal.week.summary %lld %@": {
@@ -38451,6 +38431,15 @@
         "es": { "stringUnit": { "state": "translated", "value": "Sincronizando…" } },
         "ru": { "stringUnit": { "state": "translated", "value": "Синхронизация…" } },
         "fr": { "stringUnit": { "state": "translated", "value": "Synchronisation…" } }
+      }
+    },
+    "home.goal.set": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Set goal" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Fijar meta" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Задать цель" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Définir l’objectif" } }
       }
     }
   },

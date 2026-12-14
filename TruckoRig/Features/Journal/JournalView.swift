@@ -37,6 +37,7 @@ struct JournalView: View {
     @State private var undoLoad: Load?
     @State private var undoTask: Task<Void, Never>?
     @State private var connectivity = JournalConnectivity()
+    @State private var isSettingGoal = false
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.suppressesJournalSplit) private var suppressesJournalSplit
 
@@ -350,6 +351,16 @@ struct JournalView: View {
                 rangeEnd: viewModel.rangeEnd
             )
         }
+        .sheet(isPresented: $isSettingGoal) {
+            NavigationStack {
+                WeeklyGoalView()
+                    .toolbar {
+                        ToolbarItem(placement: .confirmationAction) {
+                            Button("action.done") { isSettingGoal = false }
+                        }
+                    }
+            }
+        }
         .sheet(isPresented: $isAddingLoad) {
             AddLoadView()
                 .presentationDetents([.large])
@@ -468,6 +479,7 @@ struct JournalView: View {
             measurementSystem: system,
             loadCount: progress.loadsCount,
             periodTitle: showsCurrentWeek ? nil : heroPeriodTitle,
+            onSetGoal: showsCurrentWeek ? { isSettingGoal = true } : nil,
             estNet: estNet
         )
     }

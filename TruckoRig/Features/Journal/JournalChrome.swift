@@ -86,6 +86,8 @@ struct HomeWeekHeroCard: View {
     let loadCount: Int
     /// Caption for a period other than the current week ("Last week", "All loads"); nil shows the week chip.
     var periodTitle: String?
+    /// Shows the gold "Set goal" capsule when the current week has no goal yet.
+    var onSetGoal: (() -> Void)?
     /// Week Est. Operating Net; nil hides the line (no cost records this week).
     var estNet: Double?
 
@@ -102,6 +104,18 @@ struct HomeWeekHeroCard: View {
                         .foregroundStyle(Color.heroText)
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
+                    if goal <= 0, let onSetGoal {
+                        Button(action: onSetGoal) {
+                            Label("home.goal.set", systemImage: "target")
+                                .font(.appCaptionMedium)
+                                .foregroundStyle(Color.goldOnGold)
+                                .padding(.horizontal, 12)
+                                .padding(.vertical, 6)
+                                .background(Color.brandGold, in: Capsule())
+                        }
+                        .buttonStyle(.borderless)
+                        .accessibilityIdentifier("qa.hero.setGoal")
+                    }
                     if goal > 0 {
                         Text(String(localized: "home.week.ofGoal \(USMoneyFormat.currency(goal))"))
                             .font(.appCallout)
