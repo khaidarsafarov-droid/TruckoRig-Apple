@@ -29,6 +29,7 @@ struct JournalView: View {
     /// Phone: the load opened from a card button (a Button keeps the list from adding a second chevron).
     @State private var openedLoad: Load?
     @State private var isShowingPrivacy = false
+    @AppStorage("checklistDismissed") private var checklistDismissed = false
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.suppressesJournalSplit) private var suppressesJournalSplit
 
@@ -108,7 +109,8 @@ struct JournalView: View {
                         if !isSearching { viewModel.searchText = "" }
                     },
                     onTool: { tool = $0 },
-                    onPrivacy: { isShowingPrivacy = true }
+                    onPrivacy: { isShowingPrivacy = true },
+                    onShare: { isChoosingShareFormat = true }
                 )
                 .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 4, trailing: 12))
                 .listRowSeparator(.hidden)
@@ -122,11 +124,12 @@ struct JournalView: View {
                 }
             }
 
-            if loads.isEmpty {
+            if loads.isEmpty && !checklistDismissed {
                 ActivationChecklistCard(
                     profileComplete: !(appState.catalog.profile?.name ?? "").trimmingCharacters(in: .whitespaces).isEmpty,
                     hasGoal: appState.settings.weeklyGoal > 0,
-                    hasDiesel: !appState.catalog.diesel.isEmpty
+                    hasDiesel: !appState.catalog.diesel.isEmpty,
+                    onClose: { checklistDismissed = true }
                 )
                 .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
                 .listRowSeparator(.hidden)
@@ -385,7 +388,7 @@ struct JournalView: View {
         )
         let caption: String = {
             guard let start = week.startDate(of: ref), let end = week.endDate(of: ref) else { return progress.weekLabel }
-            return SplitWeekRange.homeCaption(start: start, end: end, calendar: week.calendar, locale: locale)
+            return JournalMonthCase.caption(start: start, end: end, calendar: week.calendar, locale: locale)
         }()
         let system = appState.settings.measurementSystem
         let rpm = progress.totalMiles > 0
@@ -426,29 +429,53 @@ struct JournalView: View {
         }
     }
 
+    /// Contract section 2: "Last week · Dec 6 - Dec 12", "All time"; the load count is never repeated.
     private var heroPeriodTitle: String {
-        let calendar = appState.settings.truckingWeek.calendar
+        let week = appState.settings.truckingWeek
+        let calendar = week.calendar
         let locale = AppLocale.locale
+        func caption(_ start: Date?, _ end: Date?) -> String? {
+            guard let start, let end else { return nil }
+            return JournalMonthCase.caption(start: start, end: end, calendar: calendar, locale: locale)
+        }
+        func withRange(_ title: String, _ range: String?) -> String {
+            guard let range, !range.isEmpty else { return title }
+            return "\(title) · \(range)"
+        }
         switch viewModel.filter {
+        case .all:
+            return String(localized: "home.period.allTime")
+        case .today:
+            return String(localized: "journal.filter.today")
+        case .yesterday:
+            return String(localized: "journal.filter.yesterday")
+        case .lastWeek:
+            let ref = week.previousWeek()
+            return withRange(
+                String(localized: "journal.filter.lastWeek"),
+                caption(week.startDate(of: ref), week.endDate(of: ref))
+            )
         case .thisMonth:
-            guard let month = viewModel.selectedMonth else { return String(localized: "journal.filter.thisMonth") }
-            return DateUtils.string(month, format: "LLLL yyyy", locale: locale, calendar: calendar)
+            let month = viewModel.selectedMonth ?? Date()
+            let name = DateUtils.string(month, format: "LLLL yyyy", locale: locale, calendar: calendar)
                 .capitalized(with: locale)
+            return name
         case .calendarWeek:
-            let selected = appState.settings.truckingWeek.week(for: viewModel.selectedDay)
-            guard let start = appState.settings.truckingWeek.startDate(of: selected),
-                  let end = appState.settings.truckingWeek.endDate(of: selected) else {
-                return String(localized: "journal.filter.calendarWeek")
-            }
-            return SplitWeekRange.homeCaption(start: start, end: end, calendar: calendar, locale: locale)
+            let selected = week.week(for: viewModel.selectedDay)
+            return caption(week.startDate(of: selected), week.endDate(of: selected))
+                ?? String(localized: "journal.filter.calendarWeek")
         case .onDate:
             return DateUtils.string(viewModel.selectedDay, format: "MMM d, yyyy", locale: locale, calendar: calendar)
         case .dateRange:
             let from = DateUtils.string(viewModel.rangeStart, format: "MMM d", locale: locale, calendar: calendar)
             let to = DateUtils.string(viewModel.rangeEnd, format: "MMM d", locale: locale, calendar: calendar)
             return "\(from) – \(to)"
-        default:
-            return String(localized: viewModel.filter.titleKey)
+        case .disputes:
+            return String(localized: "journal.filter.disputes")
+        case .unfinished:
+            return String(localized: "journal.filter.unfinished")
+        case .thisWeek:
+            return String(localized: "journal.filter.thisWeek")
         }
     }
 
@@ -490,17 +517,7 @@ struct JournalView: View {
                 .buttonStyle(.borderless)
                 .accessibilityLabel("journal.calendar.open")
                 .accessibilityIdentifier("journalCalendar")
-                Button {
-                    isChoosingShareFormat = true
-                } label: {
-                    Image(systemName: "square.and.arrow.up")
-                        .font(.system(size: 18, weight: .medium))
-                        .foregroundStyle(Color.forestText)
-                        .minimumHitTarget()
-                }
-                .buttonStyle(.borderless)
-                .accessibilityLabel("journal.share")
-                .accessibilityIdentifier("journal.share")
+
             }
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {

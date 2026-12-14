@@ -1,49 +1,70 @@
 import SwiftUI
 
-/// Next steps until the first load is saved. Android `HomeUxMotivators`.
-/// The file name is not `HomeMotivation.swift`: Xcode names the object file after the
-/// basename, and the domain file already uses that name.
+/// "Quick setup" checklist shown until the first load is saved (home-screen contract section 5).
+/// Four steps, starting at "0 of 4": add the first load, set a weekly goal, log a fuel stop, add your name.
 struct ActivationChecklistCard: View {
     var profileComplete: Bool
     var hasGoal: Bool
     var hasDiesel: Bool
+    var onClose: () -> Void = {}
 
-    private var checklist: ActivationChecklist {
-        ActivationChecklist.build(
-            profileComplete: profileComplete,
-            hasLoad: false,
-            hasWeeklyGoal: hasGoal,
-            hasDiesel: hasDiesel
-        )
+    private struct Row: Identifiable {
+        var id: String
+        var title: LocalizedStringKey
+        var done: Bool
     }
+
+    private var rows: [Row] {
+        [
+            Row(id: "load", title: "home.checklist.load", done: false),
+            Row(id: "goal", title: "journal.checklist.goal", done: hasGoal),
+            Row(id: "diesel", title: "journal.checklist.diesel", done: hasDiesel),
+            Row(id: "name", title: "journal.checklist.profile", done: profileComplete),
+        ]
+    }
+
+    private var doneCount: Int { rows.filter(\.done).count }
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.tight) {
-            Text("journal.checklist.title")
-                .font(.appHeadline)
-            ProgressView(value: checklist.progress)
+            HStack(spacing: 8) {
+                Text("home.checklist.title")
+                    .font(.appHeadline)
+                    .foregroundStyle(Color.forestText)
+                Text(verbatim: String(localized: "home.checklist.progress \(doneCount) \(rows.count)"))
+                    .font(.appCaptionMedium)
+                    .foregroundStyle(Color.forestPrimary)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 3)
+                    .background(Color.forestSurfaceMuted, in: Capsule())
+                    .accessibilityIdentifier("qa.checklist.progress")
+                Spacer(minLength: 8)
+                Button(action: onClose) {
+                    Image(systemName: "xmark")
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundStyle(Color.forestTextSecondary)
+                        .minimumHitTarget()
+                }
+                .accessibilityLabel("action.close")
+                .accessibilityIdentifier("qa.checklist.close")
+            }
+            ProgressView(value: Double(doneCount), total: Double(rows.count))
                 .tint(Color.forestPrimary)
-            ForEach(Array(checklist.steps.enumerated()), id: \.offset) { _, item in
-                Label(title(item.step), systemImage: item.done ? "checkmark.circle.fill" : "circle")
+                .accessibilityHidden(true)
+            ForEach(rows) { row in
+                Label(row.title, systemImage: row.done ? "checkmark.circle.fill" : "circle")
                     .font(.appBody)
-                    .foregroundStyle(item.done ? Color.forestSuccess : Color.forestText)
+                    .foregroundStyle(row.done ? Color.forestSuccess : Color.forestText)
                     .frame(maxWidth: .infinity, alignment: .leading)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(Text(row.title))
+                    .accessibilityValue(row.done ? Text("home.checklist.done") : Text("home.checklist.notDone"))
             }
         }
         .padding(Spacing.standard)
         .background(Color.forestCard, in: RoundedRectangle(cornerRadius: Spacing.cardRadius, style: .continuous))
+        .accessibilityIdentifier("qa.checklist")
     }
-
-    private func title(_ step: ActivationChecklist.Step) -> LocalizedStringKey {
-        switch step {
-        case .account: return "journal.checklist.account"
-        case .profile: return "journal.checklist.profile"
-        case .firstLoad: return "journal.checklist.load"
-        case .weeklyGoal: return "journal.checklist.goal"
-        case .firstDiesel: return "journal.checklist.diesel"
-        }
-    }
-
 }
 
 /// Free-version prompt after seven days. Android `Day7SurveyBanner`.
@@ -83,7 +104,7 @@ struct JournalWelcomeCard: View {
                 .font(.appHeadline)
                 .foregroundStyle(Color.forestText)
                 .multilineTextAlignment(.center)
-            Text("journal.empty.message")
+            Text("home.welcome.message")
                 .font(.appBody)
                 .foregroundStyle(Color.forestTextSecondary)
                 .multilineTextAlignment(.center)

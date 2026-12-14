@@ -5,6 +5,7 @@ import SwiftUI
 struct JournalHomeHeader: View {
     var showsTools = false
     var onSearch: () -> Void
+    var onShare: () -> Void = {}
     var onTool: (JournalTool) -> Void = { _ in }
     var onPrivacy: () -> Void = {}
 
@@ -21,7 +22,7 @@ struct JournalHomeHeader: View {
             Button(action: onPrivacy) {
                 Image(systemName: "lock.fill")
                     .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(Color.forestSecondary)
+                    .foregroundStyle(Color.brandGoldInk)
                     .frame(width: 30, height: 30)
                     .background(Color.forestSurfaceMuted, in: Circle())
                     .minimumHitTarget()
@@ -38,6 +39,14 @@ struct JournalHomeHeader: View {
             }
             .accessibilityLabel("home.cd.search")
             .accessibilityIdentifier("qa.journal.search")
+            Button(action: onShare) {
+                Image(systemName: "square.and.arrow.up")
+                    .font(.system(size: 18, weight: .medium))
+                    .foregroundStyle(Color.forestText)
+                    .minimumHitTarget()
+            }
+            .accessibilityLabel("journal.share")
+            .accessibilityIdentifier("journal.share")
         }
         .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
     }
@@ -258,10 +267,10 @@ struct JournalLoadCard: View {
             .padding(.vertical, 12)
             .background(Color.forestCard)
         }
-        .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
         .overlay {
             if appState.highlightedLoadIDs.contains(load.id) {
-                RoundedRectangle(cornerRadius: 22, style: .continuous)
+                RoundedRectangle(cornerRadius: 20, style: .continuous)
                     .strokeBorder(Color.brandGoldInk, lineWidth: 2)
             }
         }
@@ -274,7 +283,7 @@ struct JournalLoadCard: View {
                     .frame(width: 3)
             }
         }
-        .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
         // VoiceOver: one summary for the card; camera and scanner stay separate actions.
         .accessibilityElement(children: .contain)
     }
@@ -474,4 +483,15 @@ private func stopsPhrase(_ count: Int, locale: Locale) -> String {
         return String(localized: "load.card.stops.few \(count)", locale: locale)
     }
     return String(localized: "load.card.stops.many \(count)", locale: locale)
+}
+
+/// Home captions with a capitalized month ("Dec 11 – Dec 17"). The shared widget caption keeps its own casing.
+enum JournalMonthCase {
+    static func caption(start: Date, end: Date, calendar: Calendar, locale: Locale) -> String {
+        let raw = SplitWeekRange.homeCaption(start: start, end: end, calendar: calendar, locale: locale)
+        return raw.split(separator: " ", omittingEmptySubsequences: false).map { part -> String in
+            guard let first = part.first, first.isLetter else { return String(part) }
+            return String(part).localizedCapitalized
+        }.joined(separator: " ")
+    }
 }
