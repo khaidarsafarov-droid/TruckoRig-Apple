@@ -84,10 +84,22 @@ final class ScreenTourUITests: XCTestCase {
             closeCalendar.tap()
         }
 
+        // Search can stay open (its own "Cancel" is then still in the tree, not hittable).
+        // Close it with the search button before opening the share dialog.
+        if UITestDriver.field(app, "qa.journal.query").exists {
+            let searchButton = any(app, "qa.journal.search")
+            if searchButton.exists {
+                UITestDriver.press(app, searchButton)
+            }
+        }
         tap(app, "journal.share")
-        let cancel = button(app, "Cancel", "Отмена", "Cancelar", "Annuler")
-        XCTAssertTrue(cancel.waitForExistence(timeout: 4), app.debugDescription)
-        cancel.tap()
+        let cancels = app.buttons.matching(
+            NSPredicate(format: "label IN %@", ["Cancel", "Отмена", "Cancelar", "Annuler"])
+        )
+        XCTAssertTrue(cancels.firstMatch.waitForExistence(timeout: 4), app.debugDescription)
+        let hittable = cancels.allElementsBoundByIndex.first(where: { $0.isHittable })
+        XCTAssertNotNil(hittable, app.debugDescription)
+        hittable?.tap()
 
         let tools = [
             ("qa.tool.analytics", ["My numbers", "Мои цифры"]),
