@@ -187,3 +187,55 @@ struct JournalWelcomeCard: View {
         .accessibilityElement(children: .contain)
     }
 }
+
+/// Empty result inside a journal that has loads (contract section 5):
+/// search: "No matching loads" + "Clear search"; filter: "No loads in Last week" + "Show This week" + "Add load".
+struct JournalNoResultsCard: View {
+    let isSearch: Bool
+    let periodName: String
+    var onClearSearch: () -> Void
+    var onShowThisWeek: () -> Void
+    var onAdd: () -> Void
+
+    var body: some View {
+        VStack(spacing: Spacing.tight) {
+            Image(systemName: isSearch ? "magnifyingglass" : "calendar")
+                .font(.system(size: 32, weight: .light))
+                .foregroundStyle(Color.forestPrimary)
+                .accessibilityHidden(true)
+            if isSearch {
+                Text("home.noSearch.title")
+                    .font(.appHeadline)
+                    .foregroundStyle(Color.forestText)
+                Text("home.noSearch.message")
+                    .font(.appBody)
+                    .foregroundStyle(Color.forestTextSecondary)
+                    .multilineTextAlignment(.center)
+                Button("home.search.clear", action: onClearSearch)
+                    .buttonStyle(.softPrimary)
+                    .accessibilityIdentifier("journal.noResults.reset")
+            } else {
+                Text(verbatim: String(localized: "home.noFilter.title \(periodName)"))
+                    .font(.appHeadline)
+                    .foregroundStyle(Color.forestText)
+                    .multilineTextAlignment(.center)
+                Text("home.noFilter.message")
+                    .font(.appBody)
+                    .foregroundStyle(Color.forestTextSecondary)
+                    .multilineTextAlignment(.center)
+                HStack(spacing: 12) {
+                    Button("home.noFilter.showThisWeek", action: onShowThisWeek)
+                        .buttonStyle(.softPrimary)
+                        .accessibilityIdentifier("journal.noResults.reset")
+                    Button("journal.addLoad", action: onAdd)
+                        .font(.appBodyMedium)
+                        .foregroundStyle(Color.forestPrimary)
+                        .accessibilityIdentifier("qa.journal.noResultsAdd")
+                }
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .padding(Spacing.standard)
+        .background(Color.forestCard, in: RoundedRectangle(cornerRadius: Spacing.cardRadius, style: .continuous))
+    }
+}

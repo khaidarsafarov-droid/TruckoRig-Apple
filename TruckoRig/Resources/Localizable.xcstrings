@@ -7710,35 +7710,6 @@
         }
       }
     },
-    "journal.noResults.message": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Try a different trip ID, city or filter."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Prueba con otro ID de viaje, ciudad o filtro."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Попробуйте другой Trip ID, город или фильтр."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Essayez un autre Trip ID, une autre ville ou un autre filtre."
-          }
-        }
-      }
-    },
     "journal.noResults.reset": {
       "extractionState": "manual",
       "localizations": {
@@ -7746,35 +7717,6 @@
         "es": { "stringUnit": { "state": "translated", "value": "Restablecer búsqueda y filtro" } },
         "ru": { "stringUnit": { "state": "translated", "value": "Сбросить поиск и фильтр" } },
         "fr": { "stringUnit": { "state": "translated", "value": "Réinitialiser la recherche et le filtre" } }
-      }
-    },
-    "journal.noResults.title": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nothing matches"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nada coincide"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ничего не найдено"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aucun résultat"
-          }
-        }
       }
     },
     "journal.search.prompt": {
@@ -38449,6 +38391,60 @@
         "es": { "stringUnit": { "state": "translated", "value": "Cargando diario" } },
         "ru": { "stringUnit": { "state": "translated", "value": "Загрузка журнала" } },
         "fr": { "stringUnit": { "state": "translated", "value": "Chargement du journal" } }
+      }
+    },
+    "home.noSearch.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "No matching loads" } },
+        "es": { "stringUnit": { "state": "translated", "value": "No hay cargas coincidentes" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Нет подходящих грузов" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Aucun chargement correspondant" } }
+      }
+    },
+    "home.noSearch.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Try a different trip #, city, or date." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Prueba con otro n.º de viaje, ciudad o fecha." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Попробуйте другой № рейса, город или дату." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Essayez un autre n° de trajet, une autre ville ou date." } }
+      }
+    },
+    "home.search.clear": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Clear search" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Borrar búsqueda" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Очистить поиск" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Effacer la recherche" } }
+      }
+    },
+    "home.noFilter.title %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "No loads in %@" } },
+        "es": { "stringUnit": { "state": "translated", "value": "No hay cargas en %@" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Нет грузов: %@" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Aucun chargement : %@" } }
+      }
+    },
+    "home.noFilter.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Pick another period or add a load for these dates." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Elige otro periodo o añade una carga para estas fechas." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Выберите другой период или добавьте груз за эти даты." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Choisissez une autre période ou ajoutez un chargement pour ces dates." } }
+      }
+    },
+    "home.noFilter.showThisWeek": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Show This week" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Mostrar esta semana" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Показать эту неделю" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Afficher cette semaine" } }
       }
     }
   },

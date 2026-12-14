@@ -732,16 +732,25 @@ struct JournalView: View {
     }
 
     private var noResultsState: some View {
-        EmptyStateView(
-            systemImage: "magnifyingglass",
-            title: "journal.noResults.title",
-            message: "journal.noResults.message",
-            actionTitle: "journal.noResults.reset",
-            action: resetSearchAndFilter,
-            actionIdentifier: "journal.noResults.reset"
+        let searching = !viewModel.searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        return JournalNoResultsCard(
+            isSearch: searching,
+            periodName: emptyPeriodName,
+            onClearSearch: {
+                viewModel.searchText = ""
+                isSearching = false
+            },
+            onShowThisWeek: resetSearchAndFilter,
+            onAdd: { isAddingLoad = true }
         )
         .listRowBackground(Color.clear)
         .listRowSeparator(.hidden)
+    }
+
+    /// Period name for "No loads in ..." (the filter's own name).
+    private var emptyPeriodName: String {
+        if selectionIsCurrentWeek { return String(localized: "journal.filter.thisWeek") }
+        return heroPeriodTitle
     }
 
     /// Android C9 parity: an empty filtered list offers one tap back to every load.
