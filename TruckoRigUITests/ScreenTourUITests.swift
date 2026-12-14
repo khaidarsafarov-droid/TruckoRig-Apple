@@ -114,7 +114,7 @@ final class ScreenTourUITests: XCTestCase {
             dismiss.tap()
         }
 
-        tab(app, "qa.tab.goal", ["Goal", "Цель", "Objetivo", "Objectif"]).tap()
+        tab(app, "qa.tab.goal", ["Stats", "Статистика", "Estadísticas", "Statistiques"]).tap()
         XCTAssertTrue(app.staticTexts.firstMatch.waitForExistence(timeout: 8), app.debugDescription)
 
         tab(app, "qa.tab.profile", ["Profile", "Профиль", "Perfil", "Profil"]).tap()

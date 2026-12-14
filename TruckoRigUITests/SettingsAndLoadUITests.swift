@@ -8,7 +8,7 @@ final class SettingsAndLoadUITests: XCTestCase {
 
     func testGoalProfileAndSettingsControls() {
         let app = UITestDriver.launch(self)
-        let goal = app.tabBars.buttons["Goal"]
+        let goal = app.tabBars.buttons["Stats"]
         XCTAssertTrue(goal.waitForExistence(timeout: 15), app.debugDescription)
         goal.tap()
         UITestDriver.tap(app, "qa.goal.edit")
