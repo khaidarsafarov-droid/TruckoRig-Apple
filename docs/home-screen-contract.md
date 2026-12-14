@@ -80,7 +80,22 @@ The FAB is hidden while the empty state already shows a big "Add" button. It col
 topBar 56, quickAction 42, fab 56, hero radius 24, card radius 20, pill 999.
 Theme stays Midnight & Gold. Pricing stays $4.99/month, $49.99/year, 14-day trial.
 
-## iOS notes (TruckoRig-Apple)
-This file is copied from MyFinance docs/home-screen-contract.md (branch feature/home-p0) and must stay identical in both repos.
-- iOS identifiers: add button / welcome add journal.addLoad, search qa.journal.search, share journal.share, privacy lock qa.journal.privacy, calendar journalCalendar, chips qa.filter.week|today|lastWeek|month|all|disputes|unfinished, custom chip qa.filter.custom, quick actions qa.quick.diesel|paycheck|expenses|scanner, Undo qa.journal.undoDelete, Set goal qa.hero.setGoal.
-- iOS deviations to reconcile: quick-action strip uses the Android order Diesel, Paycheck, Expense, Scanner (not the order in section 1); FAB does not yet collapse to a circle on scroll and has no long-press menu; loading skeleton shows only if the first journal read has not finished before the screen appears; the Set goal capsule opens the Stats (weekly goal) screen; disputes / not delivered still show the full summary card instead of the one-line banner.
+## 9. Android implementation notes (for iOS parity)
+- Filter chips: This week (default), Today, Last week, This month, All loads, Open disputes, Not delivered, plus a calendar button. A custom day/week shows a gold chip with × that returns to This week.
+- "Open disputes" lists active disputes only (dispute not completed).
+- "All loads" summary is titled "All time"; a selected archive year is titled with the year. A period with 0 loads shows no summary card.
+- Delete: swipe left deletes with an "Undo" snackbar for 5 s. If the load has photos/scans or an active dispute, a confirm dialog appears first ("Delete this load?"). A failed delete shows a snackbar with "Retry".
+- Pull-to-refresh shows a short "Journal updated" capsule.
+- Week grouping headers: "Dec 4 - Dec 10 · 3 loads · 1,005 mi · $3,255" in This month, All loads and a calendar week. Week start follows the loads week-start setting (default Sunday).
+- "Set goal" gold capsule in the This week hero when no goal is set opens a bottom sheet "Weekly goal" with "Save".
+- Compact cards: toggle "Compact cards" appears above the list when the journal has more than 20 loads; compact card is a two-line ~84 dp card (date · #trip, gross / route, miles or status), no camera/scan buttons on the card. Choice is remembered.
+- Haptics: confirm feedback when the weekly goal reaches 100% and after a load is saved.
+
+## 10. iOS implementation notes (TruckoRig-Apple)
+Sections 1-9 above are copied unchanged from MyFinance docs/home-screen-contract.md (feature/home-p2).
+- Quick actions: Diesel, Expense, Scan, Paycheck (same order as Android).
+- Compact cards: toggle "Compact cards" above the list when the journal has more than 20 loads; remembered.
+- Delete: swipe hides a plain load with an Undo banner for 5 s, then deletes; photos/scans or active dispute ask first; a failed delete shows "Could not delete load" with Retry.
+- Banners: offline banner, loading skeleton until the first journal read is published, "syncing" banner during pull-to-refresh, import/refresh result as the shared banner.
+- Set goal capsule opens the weekly goal screen (Stats).
+- Deviations to reconcile: FAB does not collapse to a circle on scroll and has no long-press menu; Open disputes / Not delivered still show the full summary card instead of the one-line banner.

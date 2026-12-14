@@ -38312,15 +38312,6 @@
         "fr": { "stringUnit": { "state": "translated", "value": "Dépense" } }
       }
     },
-    "home.quick.scanner": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Scanner" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Escáner" } },
-        "ru": { "stringUnit": { "state": "translated", "value": "Сканер" } },
-        "fr": { "stringUnit": { "state": "translated", "value": "Numériser" } }
-      }
-    },
     "load.card.daysShort %lld": {
       "extractionState": "manual",
       "localizations": {
@@ -38454,6 +38445,33 @@
         "es": { "stringUnit": { "state": "translated", "value": "Pegar desde Amazon Relay" } },
         "ru": { "stringUnit": { "state": "translated", "value": "Вставить из Amazon Relay" } },
         "fr": { "stringUnit": { "state": "translated", "value": "Coller depuis Amazon Relay" } }
+      }
+    },
+    "home.quick.scan": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Scan" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Escanear" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Скан" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Scanner" } }
+      }
+    },
+    "home.compact.toggle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Compact cards" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Tarjetas compactas" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Компактные карточки" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Cartes compactes" } }
+      }
+    },
+    "home.delete.failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Could not delete load" } },
+        "es": { "stringUnit": { "state": "translated", "value": "No se pudo eliminar la carga" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Не удалось удалить груз" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Impossible de supprimer le chargement" } }
       }
     }
   },

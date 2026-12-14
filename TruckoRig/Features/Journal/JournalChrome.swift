@@ -558,15 +558,15 @@ enum JournalMonthCase {
 }
 
 /// One compact row of four quick actions under the summary (contract section 1, item 4):
-/// Diesel, Paycheck, Expense, Scanner, same order as the Android home quick actions.
+/// Diesel, Expense, Scan, Paycheck, same order as the Android home quick actions.
 struct JournalQuickActionStrip: View {
     var onTool: (JournalTool) -> Void
 
     private let items: [(JournalTool, String, LocalizedStringKey)] = [
         (.diesel, "fuelpump", "home.quick.diesel"),
-        (.paycheck, "banknote", "home.quick.paycheck"),
         (.expenses, "receipt", "home.quick.expense"),
-        (.scanner, "doc.viewfinder", "home.quick.scanner"),
+        (.scanner, "doc.viewfinder", "home.quick.scan"),
+        (.paycheck, "banknote", "home.quick.paycheck"),
     ]
 
     var body: some View {

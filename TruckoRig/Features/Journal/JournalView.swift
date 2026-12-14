@@ -39,6 +39,10 @@ struct JournalView: View {
     @State private var connectivity = JournalConnectivity()
     /// True while a pull-to-refresh sync runs.
     @State private var isSyncing = false
+    /// Load whose delete failed; the banner offers Retry (contract section 4).
+    @State private var deleteFailedLoad: Load?
+    /// Compact cards choice, remembered (Android "Compact cards" toggle).
+    @AppStorage("compactCards") private var compactCardsPreferred = false
     @State private var isSettingGoal = false
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.suppressesJournalSplit) private var suppressesJournalSplit
@@ -57,7 +61,10 @@ struct JournalView: View {
     }
 
     /// Compact two-line cards once the journal is long (contract section 3, 200+ loads).
-    private var usesCompactCards: Bool { appState.catalog.loads.count >= 200 }
+    private var usesCompactCards: Bool { showsCompactToggle && compactCardsPreferred }
+
+    /// The compact toggle appears once the journal has more than 20 loads.
+    private var showsCompactToggle: Bool { appState.catalog.loads.count > 20 }
     private var profileHasName: Bool {
         !(appState.catalog.profile?.name ?? "").trimmingCharacters(in: .whitespaces).isEmpty
     }
@@ -235,6 +242,13 @@ struct JournalView: View {
                 .listRowSeparator(.hidden)
                 .listRowBackground(Color.clear)
 
+            if showsCompactToggle && !grouped.isEmpty {
+                compactToggle
+                    .listRowInsets(EdgeInsets(top: 2, leading: 16, bottom: 2, trailing: 16))
+                    .listRowSeparator(.hidden)
+                    .listRowBackground(Color.clear)
+            }
+
             ForEach(grouped) { section in
                 Section {
                     ForEach(section.loads) { load in
@@ -294,7 +308,25 @@ struct JournalView: View {
             syncNotice = notice
         }
         .overlay(alignment: .bottom) {
-            if let undoLoad {
+            if let failed = deleteFailedLoad {
+                HStack(spacing: 16) {
+                    Text("home.delete.failed")
+                        .font(.appCaptionMedium)
+                        .foregroundStyle(Color.heroText)
+                    Button("settings.premium.retry") {
+                        deleteFailedLoad = nil
+                        performDelete(failed)
+                    }
+                    .font(.appCaptionMedium)
+                    .foregroundStyle(Color.brandGold)
+                    .accessibilityIdentifier("qa.journal.retryDelete")
+                }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 10)
+                .background(Color.forestPrimary, in: Capsule())
+                .padding(.bottom, 84)
+                .accessibilityIdentifier("qa.journal.deleteFailedBanner")
+            } else if let undoLoad {
                 HStack(spacing: 16) {
                     Text(verbatim: String(localized: "home.deleted.snackbar \(undoLoad.tripId)"))
                         .font(.appCaptionMedium)
@@ -725,6 +757,16 @@ struct JournalView: View {
         .background(Color.forestSurfaceMuted, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
     }
 
+    private var compactToggle: some View {
+        Toggle(isOn: $compactCardsPreferred) {
+            Label("home.compact.toggle", systemImage: "rectangle.compress.vertical")
+                .font(.appCaptionMedium)
+                .foregroundStyle(Color.forestText)
+        }
+        .tint(Color.forestPrimary)
+        .accessibilityIdentifier("qa.journal.compactToggle")
+    }
+
     private var emptyState: some View {
         JournalWelcomeCard(onAdd: { isAddingLoad = true })
         .listRowBackground(Color.clear)
@@ -884,7 +926,7 @@ struct JournalView: View {
                 PickupAlarmCenter.cancel(loadID: load.id)
                 appState.reloadJournal([.loads, .photos, .scans])
             } catch {
-                viewModel.errorMessage = error.localizedDescription
+                deleteFailedLoad = load
             }
         }
     }
