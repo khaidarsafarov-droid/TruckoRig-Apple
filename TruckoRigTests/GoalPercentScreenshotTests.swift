@@ -149,8 +149,6 @@ final class GoalPercentScreenshotTests: XCTestCase {
             rpmText: rpm,
             milesText: USMoneyFormat.number(miles),
             loadCount: progress.loadsCount,
-            dayLabels: dayLabels(week: week, ref: ref, locale: locale),
-            elapsedDays: week.daysElapsed()
         )
         .environment(\.locale, locale)
     }

@@ -54,6 +54,23 @@ final class JournalViewModel {
             }
         }
 
+        /// Catalog key of title, for building a plain caption.
+        var titleKey: String.LocalizationValue {
+            switch self {
+            case .all: return "journal.filter.all"
+            case .today: return "journal.filter.today"
+            case .disputes: return "journal.filter.disputes"
+            case .unfinished: return "journal.filter.unfinished"
+            case .yesterday: return "journal.filter.yesterday"
+            case .thisWeek: return "journal.filter.thisWeek"
+            case .lastWeek: return "journal.filter.lastWeek"
+            case .thisMonth: return "journal.filter.thisMonth"
+            case .calendarWeek: return "journal.filter.calendarWeek"
+            case .onDate: return "journal.filter.onDate"
+            case .dateRange: return "journal.filter.range"
+            }
+        }
+
         var slice: JournalSlice {
             switch self {
             case .all: return .all

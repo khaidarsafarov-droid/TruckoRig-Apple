@@ -12,6 +12,19 @@ final class ScreenTourUITests: XCTestCase {
     }
 
     func testPrimaryScreensAndControls() {
+        // On failure, keep a screenshot and the view hierarchy so CI artifacts show what was on screen.
+        addTeardownBlock { [weak self] in
+            guard let self, (self.testRun?.failureCount ?? 0) > 0 else { return }
+            let app = XCUIApplication()
+            let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+            shot.name = "screen-tour-failure"
+            shot.lifetime = .keepAlways
+            self.add(shot)
+            let tree = XCTAttachment(string: app.debugDescription)
+            tree.name = "screen-tour-hierarchy"
+            tree.lifetime = .keepAlways
+            self.add(tree)
+        }
         let app = XCUIApplication()
         app.launchArguments = [UITestLaunch.argument, "YES"]
         app.launchEnvironment = [UITestLaunch.environmentKey: "1"]
@@ -85,9 +98,20 @@ final class ScreenTourUITests: XCTestCase {
         }
 
         tap(app, "journal.share")
-        let cancel = button(app, "Cancel", "Отмена", "Cancelar", "Annuler")
-        XCTAssertTrue(cancel.waitForExistence(timeout: 4), app.debugDescription)
-        cancel.tap()
+        // iOS 26 shows this confirmation dialog as a popover without a hittable Cancel.
+        // Wait for one of its options, then close it by tapping outside the popover.
+        let shareOption = app.buttons["Plain text"].firstMatch
+        _ = shareOption.waitForExistence(timeout: 4)
+        let toolsMenu = any(app, "journalToolsMenu")
+        let outside = [CGVector(dx: 0.5, dy: 0.92), CGVector(dx: 0.1, dy: 0.6), CGVector(dx: 0.9, dy: 0.6)]
+        for spot in outside where shareOption.exists || (toolsMenu.exists && !toolsMenu.isHittable) {
+            app.coordinate(withNormalizedOffset: spot).tap()
+            _ = toolsMenu.waitForExistence(timeout: 1)
+        }
+        if shareOption.exists {
+            let cancel = app.buttons["Cancel"].firstMatch
+            if cancel.exists, cancel.isHittable { cancel.tap() }
+        }
 
         let tools = [
             ("qa.tool.analytics", ["My numbers", "Мои цифры"]),

@@ -94,6 +94,7 @@ struct JournalToolsMenu: View {
                 .foregroundStyle(Color.forestText)
                 .minimumHitTarget()
         }
+        .buttonStyle(.borderless)
         .accessibilityLabel("profile.records")
         .accessibilityIdentifier("journalToolsMenu")
     }

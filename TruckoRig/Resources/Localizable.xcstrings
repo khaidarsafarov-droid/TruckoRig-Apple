@@ -7565,35 +7565,6 @@
         }
       }
     },
-    "home.goal.caption": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "of goal"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "de la meta"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "цели"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "de l'objectif"
-          }
-        }
-      }
-    },
     "home.goal.percent %lld": {
       "extractionState": "manual",
       "localizations": {
@@ -7619,180 +7590,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld%% de l'objectif"
-          }
-        }
-      }
-    },
-    "home.greeting.afternoon %@": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Good afternoon, %@"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Buenas tardes, %@"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Добрый день, %@"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bon après-midi, %@"
-          }
-        }
-      }
-    },
-    "home.greeting.afternoon.plain": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Good afternoon"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Buenas tardes"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Добрый день"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bon après-midi"
-          }
-        }
-      }
-    },
-    "home.greeting.evening %@": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Good evening, %@"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Buenas noches, %@"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Добрый вечер, %@"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bonsoir, %@"
-          }
-        }
-      }
-    },
-    "home.greeting.evening.plain": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Good evening"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Buenas noches"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Добрый вечер"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bonsoir"
-          }
-        }
-      }
-    },
-    "home.greeting.morning %@": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Good morning, %@"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Buenos días, %@"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Доброе утро, %@"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bonjour, %@"
-          }
-        }
-      }
-    },
-    "home.greeting.morning.plain": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Good morning"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Buenos días"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Доброе утро"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bonjour"
           }
         }
       }
@@ -25505,64 +25302,6 @@
         }
       }
     },
-    "journal.checklist.title": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Get started"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "С чего начать"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Para empezar"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pour commencer"
-          }
-        }
-      }
-    },
-    "journal.checklist.account": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Account on this phone"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Аккаунт на этом телефоне"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cuenta en este teléfono"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Compte sur ce téléphone"
-          }
-        }
-      }
-    },
     "journal.checklist.profile": {
       "extractionState": "manual",
       "localizations": {
@@ -25588,35 +25327,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ajoutez votre nom"
-          }
-        }
-      }
-    },
-    "journal.checklist.load": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Save the first load"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Сохраните первый рейс"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Guarda el primer viaje"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Enregistrez le premier voyage"
           }
         }
       }
@@ -38846,6 +38556,96 @@
         "es": { "stringUnit": { "state": "translated", "value": "Guía rápida: búsqueda, cuatro grupos y enlaces directos a cada pantalla." } },
         "ru": { "stringUnit": { "state": "translated", "value": "Справка: поиск, четыре раздела и переходы прямо на нужный экран." } },
         "fr": { "stringUnit": { "state": "translated", "value": "Guide rapide : recherche, quatre groupes et liens directs vers chaque écran." } }
+      }
+    },
+    "home.welcome.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Start your load journal" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Empieza tu diario de cargas" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Начните журнал грузов" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Commencez votre journal de chargements" } }
+      }
+    },
+    "home.welcome.add": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Add your first load" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Añade tu primera carga" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Добавить первый груз" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Ajoutez votre premier chargement" } }
+      }
+    },
+    "action.close": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Close" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Cerrar" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Закрыть" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Fermer" } }
+      }
+    },
+    "home.period.allTime": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "All time" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Todo el tiempo" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "За всё время" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Depuis le début" } }
+      }
+    },
+    "home.checklist.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Quick setup" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Configuración rápida" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Быстрая настройка" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Configuration rapide" } }
+      }
+    },
+    "home.checklist.load": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Add your first load" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Añade tu primera carga" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Добавьте первый груз" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Ajoutez votre premier chargement" } }
+      }
+    },
+    "home.checklist.progress %lld %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%lld of %lld" } },
+        "es": { "stringUnit": { "state": "translated", "value": "%lld de %lld" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "%lld из %lld" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "%lld sur %lld" } }
+      }
+    },
+    "home.checklist.done": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Completed" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Completado" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Выполнено" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Terminé" } }
+      }
+    },
+    "home.checklist.notDone": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Not completed" } },
+        "es": { "stringUnit": { "state": "translated", "value": "No completado" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Не выполнено" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Non terminé" } }
+      }
+    },
+    "home.welcome.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Paste an Amazon Relay trip or add a load by hand to track rate per mile and weekly net." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Pega un viaje de Amazon Relay o añade una carga a mano para ver la tarifa por milla y el neto semanal." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Вставьте рейс из Amazon Relay или добавьте груз вручную, чтобы видеть ставку за милю и чистый доход за неделю." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Collez un trajet Amazon Relay ou ajoutez un chargement à la main pour suivre le tarif par mile et le net hebdomadaire." } }
       }
     }
   },
