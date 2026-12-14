@@ -28,6 +28,7 @@ struct JournalHomeHeader: View {
                     .minimumHitTarget()
             }
             .accessibilityLabel("home.privacy")
+            .buttonStyle(.borderless)
             .accessibilityHint("screen.privacy")
             .accessibilityIdentifier("qa.journal.privacy")
             Spacer(minLength: 8)
@@ -37,6 +38,7 @@ struct JournalHomeHeader: View {
                     .foregroundStyle(Color.forestText)
                     .minimumHitTarget()
             }
+            .buttonStyle(.borderless)
             .accessibilityLabel("home.cd.search")
             .accessibilityIdentifier("qa.journal.search")
             Button(action: onShare) {
@@ -45,6 +47,7 @@ struct JournalHomeHeader: View {
                     .foregroundStyle(Color.forestText)
                     .minimumHitTarget()
             }
+            .buttonStyle(.borderless)
             .accessibilityLabel("journal.share")
             .accessibilityIdentifier("journal.share")
         }
