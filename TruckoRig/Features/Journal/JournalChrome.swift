@@ -1,79 +1,66 @@
 import SwiftUI
 
-/// Scrolling home header: brand, greeting, and the on-device badge.
+/// Compact fixed home top bar (about 56 pt): tools menu, brand and the on-device lock on the left,
+/// search on the right. Replaces the three-line scrolling header so load cards start higher.
 struct JournalHomeHeader: View {
-    let name: String
     var showsTools = false
-    var onAdd: () -> Void
     var onSearch: () -> Void
     var onTool: (JournalTool) -> Void = { _ in }
+    var onPrivacy: () -> Void = {}
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 4) {
-                headerButton("plus", label: "journal.addLoad", identifier: "journal.addLoad", action: onAdd)
-                Spacer()
-                if showsTools {
-                    JournalToolsMenu(onTool: onTool)
-                }
-                headerButton(
-                    "magnifyingglass",
-                    label: "home.cd.search",
-                    identifier: "qa.journal.search",
-                    action: onSearch
-                )
+        HStack(spacing: 6) {
+            if showsTools {
+                JournalToolsMenu(onTool: onTool)
             }
-
             Text("home.brand")
-                .font(.appLargeTitle)
+                .font(.appTitle)
                 .foregroundStyle(Color.forestText)
+                .lineLimit(1)
                 .allowsHitTesting(false)
-
-            Text(greeting)
-                .font(.appBody)
-                .foregroundStyle(Color.forestTextSecondary)
-
-            Label("home.privacy", systemImage: "lock.fill")
-                .font(.appCaptionMedium)
-                .foregroundStyle(Color.forestSecondary)
-                .padding(.horizontal, 10)
-                .padding(.vertical, 6)
-                .background(Color.forestSurfaceMuted, in: Capsule())
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    private var greeting: String {
-        let hour = Calendar.current.component(.hour, from: Date())
-        let trimmed = name.trimmed
-        if trimmed.isEmpty {
-            switch hour {
-            case ..<12: return String(localized: "home.greeting.morning.plain")
-            case ..<17: return String(localized: "home.greeting.afternoon.plain")
-            default: return String(localized: "home.greeting.evening.plain")
+            Button(action: onPrivacy) {
+                Image(systemName: "lock.fill")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(Color.forestSecondary)
+                    .frame(width: 30, height: 30)
+                    .background(Color.forestSurfaceMuted, in: Circle())
+                    .minimumHitTarget()
             }
+            .accessibilityLabel("home.privacy")
+            .accessibilityHint("screen.privacy")
+            .accessibilityIdentifier("qa.journal.privacy")
+            Spacer(minLength: 8)
+            Button(action: onSearch) {
+                Image(systemName: "magnifyingglass")
+                    .font(.system(size: 18, weight: .medium))
+                    .foregroundStyle(Color.forestText)
+                    .minimumHitTarget()
+            }
+            .accessibilityLabel("home.cd.search")
+            .accessibilityIdentifier("qa.journal.search")
         }
-        switch hour {
-            case ..<12: return String(localized: "home.greeting.morning \(trimmed)")
-            case ..<17: return String(localized: "home.greeting.afternoon \(trimmed)")
-            default: return String(localized: "home.greeting.evening \(trimmed)")
-        }
+        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
     }
+}
 
-    private func headerButton(
-        _ symbol: String,
-        label: LocalizedStringKey,
-        identifier: String? = nil,
-        action: @escaping () -> Void
-    ) -> some View {
+/// Gold "Add load" button floating at the bottom right, in the thumb zone (Android FAB parity).
+/// Keeps the journal.addLoad identifier the UI tests use.
+struct JournalAddLoadButton: View {
+    var action: () -> Void
+
+    var body: some View {
         Button(action: action) {
-            Image(systemName: symbol)
-                .font(.system(size: 18, weight: .medium))
-                .foregroundStyle(Color.forestText)
-                .minimumHitTarget()
+            Label("journal.addLoad", systemImage: "plus")
+                .font(.appBodyMedium)
+                .foregroundStyle(Color.forestOnPrimary)
+                .padding(.horizontal, 20)
+                .frame(minHeight: 56)
+                .background(Color.forestPrimary, in: Capsule())
+                .shadow(color: .black.opacity(0.25), radius: 10, y: 4)
         }
-        .accessibilityLabel(label)
-        .modifier(ActionIdentifier(identifier: identifier))
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("journal.addLoad")
+        .accessibilityLabel("journal.addLoad")
     }
 }
 
@@ -88,14 +75,14 @@ struct HomeWeekHeroCard: View {
     let milesText: String
     var measurementSystem: MeasurementSystem = .miles
     let loadCount: Int
-    let dayLabels: [String]
-    let elapsedDays: Int
+    /// Caption for a period other than the current week ("Last week", "All loads"); nil shows the week chip.
+    var periodTitle: String?
     /// Week Est. Operating Net; nil hides the line (no cost records this week).
     var estNet: Double?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(String(localized: "home.week.chip \(weekNumber) \(rangeCaption)"))
+            Text(verbatim: periodTitle ?? String(localized: "home.week.chip \(weekNumber) \(rangeCaption)"))
                 .font(.appCallout)
                 .foregroundStyle(Color.heroTextMuted)
 
@@ -128,22 +115,6 @@ struct HomeWeekHeroCard: View {
             }
             .padding(.top, 8)
 
-            HStack {
-                ForEach(Array(dayLabels.enumerated()), id: \.offset) { index, label in
-                    let filled = index < elapsedDays
-                    VStack(spacing: 6) {
-                        Text(label)
-                            .font(.appCaption)
-                            .foregroundStyle(Color.heroText.opacity(filled ? 1 : 0.55))
-                        Circle()
-                            .fill(Color.heroText.opacity(filled ? 1 : 0.28))
-                            .frame(width: 7, height: 7)
-                    }
-                    .frame(maxWidth: .infinity)
-                }
-            }
-            .padding(.top, 14)
-
             HStack(alignment: .top) {
                 heroStat(UnitCopy.homeRate(measurementSystem), rpmText)
                 Spacer()
@@ -151,12 +122,13 @@ struct HomeWeekHeroCard: View {
                 Spacer()
                 heroStat("home.stat.loads", "\(loadCount)")
             }
-            .padding(.top, 16)
+            .padding(.top, 12)
         }
-        .padding(20)
+        .padding(.horizontal, 20)
+        .padding(.vertical, 14)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(HeroGradient())
-        .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
         // VoiceOver reads the week, earned, goal and percent as one card (Android C11).
         .accessibilityElement(children: .combine)
     }
@@ -176,14 +148,9 @@ struct HomeWeekHeroCard: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.5)
                     .frame(maxWidth: 64)
-                Text("home.goal.caption")
-                    .font(.appCaption)
-                    .foregroundStyle(Color.heroText.opacity(0.85))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
             }
         }
-        .frame(width: 92, height: 92)
+        .frame(width: 76, height: 76)
     }
 
     /// Locale percent (French «0 %»). 99.6% stays 99% until the goal is reached; 130% still shows.
@@ -244,6 +211,15 @@ struct JournalLoadCard: View {
                         .padding(.horizontal, 8)
                         .padding(.vertical, 4)
                         .background(Color.dangerContainer, in: Capsule())
+                        .accessibilityIdentifier("qa.load.dispute.active")
+                } else if load.isDispute && load.disputeCompleted {
+                    Text("load.dispute.completed")
+                        .font(.appCaptionMedium)
+                        .foregroundStyle(Color.forestTextSecondary)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 4)
+                        .background(Color.forestSurfaceMuted, in: Capsule())
+                        .accessibilityIdentifier("qa.load.dispute.resolved")
                 }
                 HStack(alignment: .top) {
                     Text(USMoneyFormat.currency(load.totalRate))
@@ -290,6 +266,17 @@ struct JournalLoadCard: View {
             }
         }
         .shadow(color: .black.opacity(0.06), radius: 8, y: 2)
+        // Red bar on the left edge marks an active dispute.
+        .overlay(alignment: .leading) {
+            if load.isActiveDispute {
+                Rectangle()
+                    .fill(Color.forestError)
+                    .frame(width: 3)
+            }
+        }
+        .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+        // VoiceOver: one summary for the card; camera and scanner stay separate actions.
+        .accessibilityElement(children: .contain)
     }
 
     private var header: some View {

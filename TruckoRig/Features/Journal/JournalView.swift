@@ -26,6 +26,9 @@ struct JournalView: View {
     @State private var isPreparingReport = false
     /// iPad split view. The phone list uses `NavigationLink` instead.
     @State private var selectedLoadID: UUID?
+    /// Phone: the load opened from a card button (a Button keeps the list from adding a second chevron).
+    @State private var openedLoad: Load?
+    @State private var isShowingPrivacy = false
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.suppressesJournalSplit) private var suppressesJournalSplit
 
@@ -99,21 +102,20 @@ struct JournalView: View {
         List {
             Section {
                 JournalHomeHeader(
-                    name: appState.catalog.profile?.name ?? "",
                     showsTools: horizontalSizeClass != .regular,
-                    onAdd: { isAddingLoad = true },
                     onSearch: {
                         isSearching.toggle()
                         if !isSearching { viewModel.searchText = "" }
                     },
-                    onTool: { tool = $0 }
+                    onTool: { tool = $0 },
+                    onPrivacy: { isShowingPrivacy = true }
                 )
                 .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 4, trailing: 12))
                 .listRowSeparator(.hidden)
                 .listRowBackground(Color.clear)
 
-                if !loads.isEmpty {
-                    weekHero
+                if !loads.isEmpty && !grouped.isEmpty {
+                    weekHero(visible: grouped.flatMap(\.loads))
                         .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
                         .listRowSeparator(.hidden)
                         .listRowBackground(Color.clear)
@@ -202,6 +204,8 @@ struct JournalView: View {
                     .accessibilityIdentifier("journal.share.preparing")
             }
         }
+        // Room under the last card so the floating add button and the tab bar never cover it.
+        .contentMargins(.bottom, loads.isEmpty ? 24 : 96, for: .scrollContent)
         // iPad sidebar shows the journal as one column; stop cards stretching across 13 inches.
         .padReadable()
         .forestBackground()
@@ -232,8 +236,27 @@ struct JournalView: View {
         .onChange(of: appState.highlightedLoadIDs) { _, _ in
             revealSharedLoad(using: proxy)
         }
-        .navigationDestination(for: Load.self) { load in
+        .navigationDestination(item: $openedLoad) { load in
             LoadDetailView(load: load)
+        }
+        .sheet(isPresented: $isShowingPrivacy) {
+            NavigationStack {
+                PrivacyView()
+                    .toolbar {
+                        ToolbarItem(placement: .confirmationAction) {
+                            Button("action.done") { isShowingPrivacy = false }
+                        }
+                    }
+            }
+        }
+        // Floating add button, bottom right, above the tab bar; hidden while the journal is empty
+        // (the welcome card carries the add action there).
+        .overlay(alignment: .bottomTrailing) {
+            if !loads.isEmpty && !(showsInlineSplit && selectedLoad != nil) {
+                JournalAddLoadButton { isAddingLoad = true }
+                    .padding(.trailing, 20)
+                    .padding(.bottom, 16)
+            }
         }
         .navigationDestination(item: $tool) { tool in
             JournalToolScreen(tool: tool)
@@ -347,13 +370,16 @@ struct JournalView: View {
         }
     }
 
-    private var weekHero: some View {
+    /// Summary of the loads the current filter and search show (P0 item 5).
+    /// The goal ring and the "Week N" chip appear only when that selection is the current week.
+    private func weekHero(visible: [Load]) -> some View {
         let week = appState.settings.truckingWeek
         let ref = currentWeek
-        let weekLoads = loads.filter { $0.weekNumber == ref.weekNumber && $0.year == ref.year }
+        let showsCurrentWeek = selectionIsCurrentWeek
+        let weekLoads = visible
         let locale = AppLocale.locale
         let progress = WeeklyGoalCalculator(week: week, locale: locale).calculate(
-            target: appState.settings.weeklyGoal,
+            target: showsCurrentWeek ? appState.settings.weeklyGoal : 0,
             loads: weekLoads.map(\.summary),
             for: ref
         )
@@ -365,13 +391,12 @@ struct JournalView: View {
         let rpm = progress.totalMiles > 0
             ? USMoneyFormat.rpmPerMile(progress.currentGross / progress.totalMiles, system: system)
             : "—"
-        // "Est. net" for the same week, only when the week holds a fuel/expense/maintenance record.
+        // "Est. net" for the shown period, only when it holds a fuel/expense/maintenance record.
         let estNet: Double? = {
-            guard let start = week.startDate(of: ref) else { return nil }
-            let first = FinanceDate.of(date: start, zone: week.calendar.timeZone)
+            guard let bounds = heroBounds(visible: visible, showsCurrentWeek: showsCurrentWeek) else { return nil }
             let totals = FinanceMetrics.totals(
                 appState.catalog.financeRecords(week: week),
-                FinanceWindow(start: first, end: first.adding(days: 6))
+                FinanceWindow(start: bounds.0, end: bounds.1)
             )
             return totals.hasCostRecords ? Double(totals.estOperatingNetCents) / 100 : nil
         }()
@@ -385,18 +410,60 @@ struct JournalView: View {
             milesText: USMoneyFormat.number(MeasurementUnits.displayDistance(progress.totalMiles, system: system)),
             measurementSystem: system,
             loadCount: progress.loadsCount,
-            dayLabels: narrowDays(week: week, ref: ref),
-            elapsedDays: week.daysElapsed(),
+            periodTitle: showsCurrentWeek ? nil : heroPeriodTitle,
             estNet: estNet
         )
     }
 
-    private func narrowDays(week: TruckingWeek, ref: WeekRef) -> [String] {
-        guard let start = week.startDate(of: ref) else { return [] }
-        return (0..<7).compactMap { offset in
-            guard let day = week.calendar.date(byAdding: .day, value: offset, to: start) else { return nil }
-            return DateUtils.string(day, format: "EEEEE", locale: AppLocale.locale, calendar: week.calendar)
+    private var selectionIsCurrentWeek: Bool {
+        switch viewModel.filter {
+        case .thisWeek:
+            return true
+        case .calendarWeek:
+            return appState.settings.truckingWeek.week(for: viewModel.selectedDay) == currentWeek
+        default:
+            return false
         }
+    }
+
+    private var heroPeriodTitle: String {
+        let calendar = appState.settings.truckingWeek.calendar
+        let locale = AppLocale.locale
+        switch viewModel.filter {
+        case .thisMonth:
+            guard let month = viewModel.selectedMonth else { return String(localized: "journal.filter.thisMonth") }
+            return DateUtils.string(month, format: "LLLL yyyy", locale: locale, calendar: calendar)
+                .capitalized(with: locale)
+        case .calendarWeek:
+            let selected = appState.settings.truckingWeek.week(for: viewModel.selectedDay)
+            guard let start = appState.settings.truckingWeek.startDate(of: selected),
+                  let end = appState.settings.truckingWeek.endDate(of: selected) else {
+                return String(localized: "journal.filter.calendarWeek")
+            }
+            return SplitWeekRange.homeCaption(start: start, end: end, calendar: calendar, locale: locale)
+        case .onDate:
+            return DateUtils.string(viewModel.selectedDay, format: "MMM d, yyyy", locale: locale, calendar: calendar)
+        case .dateRange:
+            let from = DateUtils.string(viewModel.rangeStart, format: "MMM d", locale: locale, calendar: calendar)
+            let to = DateUtils.string(viewModel.rangeEnd, format: "MMM d", locale: locale, calendar: calendar)
+            return "\(from) – \(to)"
+        default:
+            return String(localized: viewModel.filter.titleKey)
+        }
+    }
+
+    /// Days the summary covers: the current week, or from the first to the last shown load.
+    private func heroBounds(visible: [Load], showsCurrentWeek: Bool) -> (FinanceDate, FinanceDate)? {
+        let week = appState.settings.truckingWeek
+        if showsCurrentWeek {
+            guard let start = week.startDate(of: currentWeek) else { return nil }
+            let first = FinanceDate.of(date: start, zone: week.calendar.timeZone)
+            return (first, first.adding(days: 6))
+        }
+        let dates = visible.map(\.date)
+        guard let low = dates.min(), let high = dates.max() else { return nil }
+        let zone = week.calendar.timeZone
+        return (FinanceDate.of(date: low, zone: zone), FinanceDate.of(date: high, zone: zone))
     }
 
     private var journalFilter: some View {
@@ -542,13 +609,7 @@ struct JournalView: View {
     }
 
     private var emptyState: some View {
-        EmptyStateView(
-            systemImage: "tray",
-            title: "journal.empty.title",
-            message: "journal.empty.message",
-            actionTitle: "journal.addLoad",
-            action: { isAddingLoad = true }
-        )
+        JournalWelcomeCard(onAdd: { isAddingLoad = true })
         .listRowBackground(Color.clear)
         .listRowSeparator(.hidden)
     }
@@ -595,7 +656,9 @@ struct JournalView: View {
             if showsSplit || showsInlineSplit {
                 Button { selectedLoadID = load.id } label: { card }
             } else {
-                NavigationLink(value: load) { card }
+                // Button, not NavigationLink: List draws its own disclosure chevron next to a link,
+                // which doubled the chevron already drawn inside the card.
+                Button { openedLoad = load } label: { card }
             }
         }
         .buttonStyle(.plain)

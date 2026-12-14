@@ -68,3 +68,40 @@ struct Day7SurveyBanner: View {
         .background(Color.forestCard, in: RoundedRectangle(cornerRadius: Spacing.cardRadius, style: .continuous))
     }
 }
+
+/// Welcome card shown when the journal has no loads yet: one clear way to add the first load.
+struct JournalWelcomeCard: View {
+    var onAdd: () -> Void
+
+    var body: some View {
+        VStack(spacing: Spacing.tight) {
+            Image(systemName: "truck.box")
+                .font(.system(size: 36, weight: .light))
+                .foregroundStyle(Color.forestPrimary)
+                .accessibilityHidden(true)
+            Text("home.welcome.title")
+                .font(.appHeadline)
+                .foregroundStyle(Color.forestText)
+                .multilineTextAlignment(.center)
+            Text("journal.empty.message")
+                .font(.appBody)
+                .foregroundStyle(Color.forestTextSecondary)
+                .multilineTextAlignment(.center)
+            Button(action: onAdd) {
+                Label("home.welcome.add", systemImage: "plus")
+                    .font(.appBodyMedium)
+                    .foregroundStyle(Color.forestOnPrimary)
+                    .padding(.horizontal, 20)
+                    .frame(minHeight: 48)
+                    .background(Color.forestPrimary, in: Capsule())
+            }
+            .buttonStyle(.plain)
+            .padding(.top, 4)
+            .accessibilityIdentifier("journal.addLoad")
+        }
+        .frame(maxWidth: .infinity)
+        .padding(Spacing.standard)
+        .background(Color.forestCard, in: RoundedRectangle(cornerRadius: Spacing.cardRadius, style: .continuous))
+        .accessibilityElement(children: .contain)
+    }
+}
