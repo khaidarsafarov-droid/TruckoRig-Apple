@@ -38434,6 +38434,24 @@
         "ru": { "stringUnit": { "state": "translated", "value": "Далее:" } },
         "fr": { "stringUnit": { "state": "translated", "value": "Suivant :" } }
       }
+    },
+    "home.banner.offline": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Offline. Your journal stays on this phone and syncs when you're back online." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Sin conexión. Tu diario se guarda en este teléfono y se sincroniza cuando vuelva la conexión." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Нет сети. Журнал хранится на этом телефоне и синхронизируется, когда связь вернётся." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Hors ligne. Votre journal reste sur ce téléphone et se synchronise au retour de la connexion." } }
+      }
+    },
+    "home.banner.syncing": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Syncing…" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Sincronizando…" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Синхронизация…" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Synchronisation…" } }
+      }
     }
   },
   "version": "1.0"

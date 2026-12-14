@@ -36,6 +36,7 @@ struct JournalView: View {
     /// Swipe delete with Undo: the load is hidden at once and really deleted when the Undo banner closes.
     @State private var undoLoad: Load?
     @State private var undoTask: Task<Void, Never>?
+    @State private var connectivity = JournalConnectivity()
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.suppressesJournalSplit) private var suppressesJournalSplit
 
@@ -179,6 +180,13 @@ struct JournalView: View {
                 .listRowBackground(Color.clear)
             }
 
+            if connectivity.isOffline {
+                JournalStatusBanner(kind: .offline)
+                    .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 16))
+                    .listRowSeparator(.hidden)
+                    .listRowBackground(Color.clear)
+            }
+
             if isSearching {
                 journalSearch
                     .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 16))
@@ -282,6 +290,7 @@ struct JournalView: View {
         .navigationTitle(showsInlineSplit ? (selectedLoad?.tripId ?? "") : "")
         .toolbar(showsInlineSplit && selectedLoad != nil ? .automatic : .hidden, for: .navigationBar)
         .onAppear {
+            connectivity.start()
             revealSharedLoad(using: proxy)
         }
         .onDisappear {
