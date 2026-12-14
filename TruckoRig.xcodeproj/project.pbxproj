@@ -652,6 +652,7 @@
 		2E4801860170A42AFFC101B0 /* EncryptedStorageTests.swift */ = {isa = PBXBuildFile; fileRef = 952652FDC1BDB5C490DB198A /* EncryptedStorageTests.swift */; };
 		08DFE1388C9C50EC1E250541 /* ExpensesReportsStoreTests.swift */ = {isa = PBXBuildFile; fileRef = D9543F42CAB9964B8FE65112 /* ExpensesReportsStoreTests.swift */; };
 		47F6D44E7427AC01610001EE /* GoalPercentScreenshotTests.swift */ = {isa = PBXBuildFile; fileRef = E126AD03D5292D7F308814B2 /* GoalPercentScreenshotTests.swift */; };
+		AAAA1111BBBB2222CCCC3331 /* HomeReviewScreenshotTests.swift */ = {isa = PBXBuildFile; fileRef = AAAA1111BBBB2222CCCC3332 /* HomeReviewScreenshotTests.swift */; };
 		1BB577DD4A824CB360EC7467 /* ICloudBackupTests.swift */ = {isa = PBXBuildFile; fileRef = 6511DF39B7B8E45287539E86 /* ICloudBackupTests.swift */; };
 		4642AF0070CC137D07B08CE0 /* ICloudMediaBackupTests.swift */ = {isa = PBXBuildFile; fileRef = 9595EDD8D59EE79E652EAB60 /* ICloudMediaBackupTests.swift */; };
 		1A968F5BDDA3146F80E6548D /* KeyboardAvoidanceTests.swift */ = {isa = PBXBuildFile; fileRef = 95A565CE116AF696569A67FA /* KeyboardAvoidanceTests.swift */; };
@@ -1181,6 +1182,7 @@
 		755527CE9885FC3DCA21BB87 /* text-layer.pdf */ = {isa = PBXFileReference; lastKnownFileType = image.pdf; path = "text-layer.pdf"; sourceTree = "<group>"; };
 		AAF1792221783A8B468B10F2 /* thirty-one-pages.pdf */ = {isa = PBXFileReference; lastKnownFileType = image.pdf; path = "thirty-one-pages.pdf"; sourceTree = "<group>"; };
 		E126AD03D5292D7F308814B2 /* GoalPercentScreenshotTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GoalPercentScreenshotTests.swift"; sourceTree = "<group>"; };
+		AAAA1111BBBB2222CCCC3332 /* HomeReviewScreenshotTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "HomeReviewScreenshotTests.swift"; sourceTree = "<group>"; };
 		6511DF39B7B8E45287539E86 /* ICloudBackupTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ICloudBackupTests.swift"; sourceTree = "<group>"; };
 		9595EDD8D59EE79E652EAB60 /* ICloudMediaBackupTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ICloudMediaBackupTests.swift"; sourceTree = "<group>"; };
 		95A565CE116AF696569A67FA /* KeyboardAvoidanceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "KeyboardAvoidanceTests.swift"; sourceTree = "<group>"; };
@@ -2365,6 +2367,7 @@
 				952652FDC1BDB5C490DB198A /* EncryptedStorageTests.swift */,
 				D9543F42CAB9964B8FE65112 /* ExpensesReportsStoreTests.swift */,
 				E126AD03D5292D7F308814B2 /* GoalPercentScreenshotTests.swift */,
+				AAAA1111BBBB2222CCCC3332 /* HomeReviewScreenshotTests.swift */,
 				6511DF39B7B8E45287539E86 /* ICloudBackupTests.swift */,
 				9595EDD8D59EE79E652EAB60 /* ICloudMediaBackupTests.swift */,
 				95A565CE116AF696569A67FA /* KeyboardAvoidanceTests.swift */,
@@ -3304,6 +3307,7 @@
 				2E4801860170A42AFFC101B0 /* EncryptedStorageTests.swift */,
 				08DFE1388C9C50EC1E250541 /* ExpensesReportsStoreTests.swift */,
 				47F6D44E7427AC01610001EE /* GoalPercentScreenshotTests.swift */,
+				AAAA1111BBBB2222CCCC3331 /* HomeReviewScreenshotTests.swift */,
 				1BB577DD4A824CB360EC7467 /* ICloudBackupTests.swift */,
 				4642AF0070CC137D07B08CE0 /* ICloudMediaBackupTests.swift */,
 				1A968F5BDDA3146F80E6548D /* KeyboardAvoidanceTests.swift */,

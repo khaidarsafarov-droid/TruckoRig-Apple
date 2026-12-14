@@ -104,8 +104,7 @@ jobs:
             --udid "${{ steps.simulator.outputs.udid }}" \
             --derived "$RUNNER_TEMP/iphone" \
             --result "$RUNNER_TEMP/iphone.xcresult" \
-            --only-testing TruckoRigTests/HomeReviewScreenshotTests \
-            --require-keychain
+            --only-testing TruckoRigTests/HomeReviewScreenshotTests
 
       - name: Copy screenshots
         if: always()
