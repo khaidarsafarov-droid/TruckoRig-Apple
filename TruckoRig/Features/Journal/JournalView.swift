@@ -116,9 +116,9 @@ struct JournalView: View {
                     isSearching.toggle()
                     if !isSearching { viewModel.searchText = "" }
                 },
+                onShare: { isChoosingShareFormat = true },
                 onTool: { tool = $0 },
-                onPrivacy: { isShowingPrivacy = true },
-                onShare: { isChoosingShareFormat = true }
+                onPrivacy: { isShowingPrivacy = true }
             )
             .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 4, trailing: 12))
             .listRowSeparator(.hidden)
