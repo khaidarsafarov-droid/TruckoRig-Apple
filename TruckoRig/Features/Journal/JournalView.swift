@@ -44,6 +44,10 @@ struct JournalView: View {
     /// Compact cards choice, remembered (Android "Compact cards" toggle).
     @AppStorage("compactCards") private var compactCardsPreferred = false
     @State private var isSettingGoal = false
+    @State private var fabCollapsed = false
+    @State private var goalDraft = ""
+    @State private var goalError: String?
+    @State private var goalFixedCostsDraft = ""
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.suppressesJournalSplit) private var suppressesJournalSplit
 
@@ -64,6 +68,21 @@ struct JournalView: View {
     private var usesCompactCards: Bool { showsCompactToggle && compactCardsPreferred }
 
     /// The compact toggle appears once the journal has more than 20 loads.
+    private func openGoalEditor() {
+        goalDraft = ""
+        goalError = nil
+        isSettingGoal = true
+    }
+
+    private var previousWeekGross: Double {
+        let week = appState.settings.truckingWeek
+        let previous = week.previousWeek()
+        let weekLoads = appState.catalog.loads.filter {
+            $0.weekNumber == previous.weekNumber && $0.year == previous.year
+        }
+        return LoadTotals.of(weekLoads.map(\.summary)).totalRate
+    }
+
     private var showsCompactToggle: Bool { appState.catalog.loads.count > 20 }
     private var profileHasName: Bool {
         !(appState.catalog.profile?.name ?? "").trimmingCharacters(in: .whitespaces).isEmpty
@@ -166,6 +185,14 @@ struct JournalView: View {
         return ScrollViewReader { proxy in
         List {
             homeTopSection(grouped: grouped)
+                .background(
+                    GeometryReader { proxy in
+                        Color.clear.preference(
+                            key: JournalScrollOffsetKey.self,
+                            value: proxy.frame(in: .named("journalScroll")).minY
+                        )
+                    }
+                )
 
             if !loads.isEmpty {
                 JournalQuickActionStrip(onTool: { tool = $0 })
@@ -282,6 +309,12 @@ struct JournalView: View {
                 noResultsState
             }
         }
+        .coordinateSpace(name: "journalScroll")
+        .onPreferenceChange(JournalScrollOffsetKey.self) { offset in
+            // Android collapses after 48 dp of scroll.
+            let collapsed = offset < -48
+            if collapsed != fabCollapsed { fabCollapsed = collapsed }
+        }
         .listStyle(.plain)
         .scrollDismissesKeyboard(.interactively)
         .sensoryFeedback(.selection, trigger: viewModel.filter)
@@ -386,7 +419,7 @@ struct JournalView: View {
         // (the welcome card carries the add action there).
         .overlay(alignment: .bottomTrailing) {
             if !loads.isEmpty && !(showsInlineSplit && selectedLoad != nil) {
-                JournalAddLoadButton { isAddingLoad = true }
+                JournalAddLoadButton(action: { isAddingLoad = true }, collapsed: fabCollapsed)
                     .padding(.trailing, 20)
                     .padding(.bottom, 16)
             }
@@ -419,13 +452,15 @@ struct JournalView: View {
             )
         }
         .sheet(isPresented: $isSettingGoal) {
-            NavigationStack {
-                WeeklyGoalView()
-                    .toolbar {
-                        ToolbarItem(placement: .confirmationAction) {
-                            Button("action.done") { isSettingGoal = false }
-                        }
-                    }
+            // Same goal-entry sheet as the Stats screen (Android opens a "Weekly goal" bottom sheet).
+            GoalEditorView(
+                draft: $goalDraft,
+                errorKey: $goalError,
+                suggestions: SuggestedWeeklyGoals.amounts(closedWeekGross: previousWeekGross),
+                fixedCostsDraft: $goalFixedCostsDraft,
+                fixedCostsLocked: true
+            ) { newGoal, _ in
+                appState.setWeeklyGoal(newGoal)
             }
         }
         .sheet(isPresented: $isAddingLoad) {
@@ -546,7 +581,7 @@ struct JournalView: View {
             measurementSystem: system,
             loadCount: progress.loadsCount,
             periodTitle: showsCurrentWeek ? nil : heroPeriodTitle,
-            onSetGoal: showsCurrentWeek ? { isSettingGoal = true } : nil,
+            onSetGoal: showsCurrentWeek ? { openGoalEditor() } : nil,
             estNet: estNet
         )
     }

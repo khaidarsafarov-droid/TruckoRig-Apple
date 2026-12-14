@@ -56,20 +56,39 @@ struct JournalHomeHeader: View {
 /// Keeps the journal.addLoad identifier the UI tests use.
 struct JournalAddLoadButton: View {
     var action: () -> Void
+    /// Collapsed to a 56x56 "+" circle once the list is scrolled down (Android FAB parity).
+    var collapsed = false
 
     var body: some View {
         Button(action: action) {
-            Label("journal.addLoad", systemImage: "plus")
-                .font(.appBodyMedium)
-                .foregroundStyle(Color.forestOnPrimary)
-                .padding(.horizontal, 20)
-                .frame(minHeight: 56)
+            HStack(spacing: 8) {
+                Image(systemName: "plus")
+                    .font(.system(size: collapsed ? 22 : 17, weight: .semibold))
+                if !collapsed {
+                    Text("journal.addLoad")
+                        .font(.appBodyMedium)
+                        .lineLimit(1)
+                        .transition(.opacity)
+                }
+            }
+            .foregroundStyle(Color.forestOnPrimary)
+            .padding(.horizontal, collapsed ? 0 : 20)
+            .frame(minWidth: 56, minHeight: 56)
                 .background(Color.forestPrimary, in: Capsule())
                 .shadow(color: .black.opacity(0.25), radius: 10, y: 4)
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("journal.addLoad")
         .accessibilityLabel("journal.addLoad")
+        .animation(.easeInOut(duration: 0.2), value: collapsed)
+    }
+}
+
+/// Scroll offset of the journal list, used to collapse the add button.
+struct JournalScrollOffsetKey: PreferenceKey {
+    static let defaultValue: CGFloat = 0
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
+        value = nextValue()
     }
 }
 
