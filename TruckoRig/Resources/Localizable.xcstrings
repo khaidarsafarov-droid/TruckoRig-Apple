@@ -38382,6 +38382,42 @@
         "ru": { "stringUnit": { "state": "translated", "value": "Вернуться к «Эта неделя»" } },
         "fr": { "stringUnit": { "state": "translated", "value": "Revenir à Cette semaine" } }
       }
+    },
+    "home.quick.diesel": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Diesel" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Diésel" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Дизель" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Diesel" } }
+      }
+    },
+    "home.quick.paycheck": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Paycheck" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Nómina" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Зарплата" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Paie" } }
+      }
+    },
+    "home.quick.expense": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Expense" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Gasto" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Расход" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Dépense" } }
+      }
+    },
+    "home.quick.scanner": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Scanner" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Escáner" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Сканер" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Numériser" } }
+      }
     }
   },
   "version": "1.0"

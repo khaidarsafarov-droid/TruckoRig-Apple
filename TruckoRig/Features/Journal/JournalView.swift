@@ -123,6 +123,13 @@ struct JournalView: View {
                 }
             }
 
+            if !loads.isEmpty {
+                JournalQuickActionStrip(onTool: { tool = $0 })
+                    .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 16))
+                    .listRowSeparator(.hidden)
+                    .listRowBackground(Color.clear)
+            }
+
             if loads.isEmpty && !checklistDismissed {
                 ActivationChecklistCard(
                     profileComplete: !(appState.catalog.profile?.name ?? "").trimmingCharacters(in: .whitespaces).isEmpty,

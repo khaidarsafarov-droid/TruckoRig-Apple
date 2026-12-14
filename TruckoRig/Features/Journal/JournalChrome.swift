@@ -495,3 +495,42 @@ enum JournalMonthCase {
         }.joined(separator: " ")
     }
 }
+
+/// One compact row of four quick actions under the summary (contract section 1, item 4):
+/// Diesel, Paycheck, Expense, Scanner, same order as the Android home quick actions.
+struct JournalQuickActionStrip: View {
+    var onTool: (JournalTool) -> Void
+
+    private let items: [(JournalTool, String, LocalizedStringKey)] = [
+        (.diesel, "fuelpump", "home.quick.diesel"),
+        (.paycheck, "banknote", "home.quick.paycheck"),
+        (.expenses, "receipt", "home.quick.expense"),
+        (.scanner, "doc.viewfinder", "home.quick.scanner"),
+    ]
+
+    var body: some View {
+        HStack(spacing: 8) {
+            ForEach(items, id: \.0) { tool, symbol, title in
+                Button {
+                    onTool(tool)
+                } label: {
+                    HStack(spacing: 4) {
+                        Image(systemName: symbol)
+                            .font(.system(size: 14, weight: .semibold))
+                            .foregroundStyle(Color.brandGoldInk)
+                        Text(title)
+                            .font(.appCaptionMedium)
+                            .foregroundStyle(Color.forestText)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
+                    }
+                    .frame(maxWidth: .infinity, minHeight: 42)
+                    .background(Color.forestCard, in: Capsule())
+                    .overlay(Capsule().strokeBorder(Color.forestSeparator, lineWidth: 1))
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("qa.quick.\(tool.rawValue)")
+            }
+        }
+    }
+}
