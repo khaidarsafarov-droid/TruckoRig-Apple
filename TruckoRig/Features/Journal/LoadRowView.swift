@@ -119,10 +119,10 @@ struct WeekHeaderView: View {
 
             HStack(alignment: .firstTextBaseline) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(section.label)
+                    Text(verbatim: section.shortLabel ?? section.label)
                         .font(.appCaptionMedium)
                         .foregroundStyle(Color.forestText)
-                    Text("journal.week.summary \(section.loads.count) \(Formatters.miles(section.totals.totalMiles, system: system))")
+                    Text(verbatim: weekSummary)
                         .font(.appCaption)
                         .foregroundStyle(Color.forestTextSecondary)
                 }
@@ -134,5 +134,14 @@ struct WeekHeaderView: View {
         }
         .textCase(nil)
         .padding(.vertical, 2)
+        .accessibilityElement(children: .combine)
+    }
+
+    /// "3 loads · 1,005 mi" (contract section 6); the gross sits on the right.
+    private var weekSummary: String {
+        let system = appState.settings.measurementSystem
+        return String(
+            localized: "journal.week.summary \(section.loads.count) \(Formatters.miles(section.totals.totalMiles, system: system))"
+        )
     }
 }

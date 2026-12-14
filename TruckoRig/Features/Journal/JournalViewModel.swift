@@ -9,6 +9,8 @@ struct JournalSection: Identifiable {
     /// `"August 2025"`, set only on the first week of each month so the list reads
     /// year → month → week without nested sections.
     let monthMarker: String?
+    /// Week range without the year ("Dec 4 – Dec 10"); nil falls back to label.
+    var shortLabel: String?
     let loads: [Load]
 
     var id: WeekRef { week }
@@ -119,6 +121,7 @@ final class JournalViewModel {
             return JournalSection(
                 week: ref,
                 label: formatter.label(for: ref),
+                shortLabel: formatter.shortLabel(for: ref),
                 monthMarker: formatter.monthMarker(for: ref, after: previous),
                 loads: (grouped[ref] ?? []).sorted { $0.date > $1.date }
             )

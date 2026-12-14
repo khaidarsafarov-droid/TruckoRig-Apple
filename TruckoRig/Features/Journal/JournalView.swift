@@ -218,7 +218,9 @@ struct JournalView: View {
                         }
                     }
                 } header: {
-                    if section.week != currentWeek {
+                    // Multi-week views (This month, All loads, ranges) show every week header;
+                    // the current-week view already has the summary card.
+                    if section.week != currentWeek || !selectionIsCurrentWeek {
                         WeekHeaderView(section: section)
                     }
                 }
