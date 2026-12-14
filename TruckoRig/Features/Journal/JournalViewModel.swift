@@ -120,7 +120,7 @@ final class JournalViewModel {
             let previous = index > 0 ? orderedWeeks[index - 1] : nil
             return JournalSection(
                 week: ref,
-                label: formatter.label(for: ref),
+                monthMarker: formatter.monthMarker(for: ref, after: previous),
                 shortLabel: formatter.shortLabel(for: ref),
                 monthMarker: formatter.monthMarker(for: ref, after: previous),
                 loads: (grouped[ref] ?? []).sorted { $0.date > $1.date },
