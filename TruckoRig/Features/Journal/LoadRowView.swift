@@ -141,7 +141,10 @@ struct WeekHeaderView: View {
     private var weekSummary: String {
         let system = appState.settings.measurementSystem
         return String(
-            localized: "journal.week.summary \(section.loads.count) \(Formatters.miles(section.totals.totalMiles, system: system))"
+            localized: """
+                journal.week.summary \(section.loads.count) \
+                \(Formatters.miles(section.totals.totalMiles, system: system))
+                """
         )
     }
 }

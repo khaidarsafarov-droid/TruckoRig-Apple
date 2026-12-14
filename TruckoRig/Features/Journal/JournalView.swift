@@ -53,6 +53,10 @@ struct JournalView: View {
         viewModel.sections(from: loads, week: appState.settings.truckingWeek, locale: AppLocale.locale)
     }
 
+    private var profileHasName: Bool {
+        !(appState.catalog.profile?.name ?? "").trimmingCharacters(in: .whitespaces).isEmpty
+    }
+
     private var currentWeek: WeekRef {
         appState.settings.truckingWeek.currentWeek()
     }
@@ -140,7 +144,7 @@ struct JournalView: View {
 
             if !loads.isEmpty && !checklistDismissed {
                 let banner = ActivationChecklistBanner(
-                    profileComplete: !(appState.catalog.profile?.name ?? "").trimmingCharacters(in: .whitespaces).isEmpty,
+                    profileComplete: profileHasName,
                     hasGoal: appState.settings.weeklyGoal > 0,
                     hasDiesel: !appState.catalog.diesel.isEmpty,
                     onClose: { checklistDismissed = true }
@@ -155,7 +159,7 @@ struct JournalView: View {
 
             if loads.isEmpty && !checklistDismissed {
                 ActivationChecklistCard(
-                    profileComplete: !(appState.catalog.profile?.name ?? "").trimmingCharacters(in: .whitespaces).isEmpty,
+                    profileComplete: profileHasName,
                     hasGoal: appState.settings.weeklyGoal > 0,
                     hasDiesel: !appState.catalog.diesel.isEmpty,
                     onClose: { checklistDismissed = true }
