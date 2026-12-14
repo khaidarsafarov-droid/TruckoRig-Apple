@@ -54,6 +54,9 @@ struct JournalView: View {
         viewModel.sections(from: loads, week: appState.settings.truckingWeek, locale: AppLocale.locale)
     }
 
+    /// Compact two-line cards once the journal is long (contract section 3, 200+ loads).
+    private var usesCompactCards: Bool { appState.catalog.loads.count >= 200 }
+
     private var currentWeek: WeekRef {
         appState.settings.truckingWeek.currentWeek()
     }
@@ -235,6 +238,7 @@ struct JournalView: View {
         }
         .listStyle(.plain)
         .scrollDismissesKeyboard(.interactively)
+        .sensoryFeedback(.selection, trigger: viewModel.filter)
         .scrollContentBackground(.hidden)
         .overlay {
             if isPreparingReport {
@@ -732,7 +736,8 @@ struct JournalView: View {
             load: load,
             thresholds: appState.settings.rpmThresholds,
             onCamera: { cameraLoad = load },
-            onScan: { scannerLoad = load }
+            onScan: { scannerLoad = load },
+            compact: usesCompactCards
         )
         return Group {
             if showsSplit || showsInlineSplit {

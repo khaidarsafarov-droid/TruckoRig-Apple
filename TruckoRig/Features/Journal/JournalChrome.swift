@@ -205,6 +205,8 @@ struct JournalLoadCard: View {
     var thresholds: RPMThresholds = .default
     var onCamera: () -> Void
     var onScan: () -> Void
+    /// Two-line card for long journals: header band and one line with amount, route and chevron.
+    var compact = false
 
     @Environment(AppState.self) private var appState
     @Environment(\.locale) private var locale
@@ -223,6 +225,9 @@ struct JournalLoadCard: View {
     var body: some View {
         VStack(spacing: 0) {
             header
+            if compact {
+                compactBody
+            } else {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(alignment: .top) {
                     Text(USMoneyFormat.currency(load.totalRate))
@@ -260,6 +265,7 @@ struct JournalLoadCard: View {
             .padding(.horizontal, 14)
             .padding(.vertical, 12)
             .background(Color.forestCard)
+            }
         }
         .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
         .overlay {
@@ -284,6 +290,26 @@ struct JournalLoadCard: View {
         .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
         // VoiceOver: one summary for the card; camera and scanner stay separate actions.
         .accessibilityElement(children: .contain)
+    }
+
+    private var compactBody: some View {
+        HStack(spacing: 10) {
+            Text(USMoneyFormat.currency(load.totalRate))
+                .font(.appHeadline)
+                .foregroundStyle(Color.forestText)
+                .lineLimit(1)
+            Text(verbatim: "\(load.pointA?.nonEmpty ?? "—") → \(load.pointB?.nonEmpty ?? "—")")
+                .font(.appCaption)
+                .foregroundStyle(Color.forestTextSecondary)
+                .lineLimit(1)
+            Spacer(minLength: 4)
+            Image(systemName: "chevron.right")
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(Color.forestTextSecondary)
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 10)
+        .background(Color.forestCard)
     }
 
     private var header: some View {
