@@ -50,7 +50,7 @@ final class HomeReviewScreenshotTests: XCTestCase {
             let fourthBack = cal.date(byAdding: .day, value: -3, to: today)!
             let weekday = cal.component(.weekday, from: fourthBack)
             settings.weekStart = WeekStartDay.allCases[weekday - 1]
-            let repository = LoadRepository(database: database)
+            let repository = LoadRepository(database: database, week: settings.truckingWeek)
             func day(_ back: Int) -> Date {
                 let d = cal.date(byAdding: .day, value: -back, to: today)!
                 return cal.date(bySettingHour: 12, minute: 0, second: 0, of: d)!
