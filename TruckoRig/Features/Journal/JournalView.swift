@@ -37,6 +37,17 @@ struct JournalView: View {
     @State private var undoLoad: Load?
     @State private var undoTask: Task<Void, Never>?
     @State private var connectivity = JournalConnectivity()
+    /// True while a pull-to-refresh sync runs.
+    @State private var isSyncing = false
+    /// Load whose delete failed; the banner offers Retry (contract section 4).
+    @State private var deleteFailedLoad: Load?
+    /// Compact cards choice, remembered (Android "Compact cards" toggle).
+    @AppStorage("compactCards") private var compactCardsPreferred = false
+    @State private var isSettingGoal = false
+    @State private var fabCollapsed = false
+    @State private var goalDraft = ""
+    @State private var goalError: String?
+    @State private var goalFixedCostsDraft = ""
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.suppressesJournalSplit) private var suppressesJournalSplit
 
@@ -53,6 +64,26 @@ struct JournalView: View {
         viewModel.sections(from: loads, week: appState.settings.truckingWeek, locale: AppLocale.locale)
     }
 
+    /// Compact two-line cards once the journal is long (contract section 3, 200+ loads).
+    private var usesCompactCards: Bool { showsCompactToggle && compactCardsPreferred }
+
+    /// The compact toggle appears once the journal has more than 20 loads.
+    private func openGoalEditor() {
+        goalDraft = ""
+        goalError = nil
+        isSettingGoal = true
+    }
+
+    private var previousWeekGross: Double {
+        let week = appState.settings.truckingWeek
+        let previous = week.previousWeek()
+        let weekLoads = appState.catalog.loads.filter {
+            $0.weekNumber == previous.weekNumber && $0.year == previous.year
+        }
+        return LoadTotals.of(weekLoads.map(\.summary)).totalRate
+    }
+
+    private var showsCompactToggle: Bool { appState.catalog.loads.count > 20 }
     private var profileHasName: Bool {
         !(appState.catalog.profile?.name ?? "").trimmingCharacters(in: .whitespaces).isEmpty
     }
@@ -133,13 +164,35 @@ struct JournalView: View {
         }
     }
 
+    @ViewBuilder
     private var journalList: some View {
+        if appState.catalog.hasLoadedOnce {
+            loadedJournalList
+        } else {
+            ScrollView {
+                JournalLoadingSkeleton()
+                    .padding(16)
+            }
+            .forestBackground()
+            .toolbar(.hidden, for: .navigationBar)
+        }
+    }
+
+    private var loadedJournalList: some View {
         let grouped = sections
         @Bindable var model = viewModel
 
         return ScrollViewReader { proxy in
         List {
             homeTopSection(grouped: grouped)
+                .background(
+                    GeometryReader { proxy in
+                        Color.clear.preference(
+                            key: JournalScrollOffsetKey.self,
+                            value: proxy.frame(in: .named("journalScroll")).minY
+                        )
+                    }
+                )
 
             if !loads.isEmpty {
                 JournalQuickActionStrip(onTool: { tool = $0 })
@@ -190,6 +243,13 @@ struct JournalView: View {
                 .listRowBackground(Color.clear)
             }
 
+            if isSyncing {
+                JournalStatusBanner(kind: .syncing)
+                    .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 16))
+                    .listRowSeparator(.hidden)
+                    .listRowBackground(Color.clear)
+            }
+
             if connectivity.isOffline {
                 JournalStatusBanner(kind: .offline)
                     .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 16))
@@ -208,6 +268,13 @@ struct JournalView: View {
                 .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 16))
                 .listRowSeparator(.hidden)
                 .listRowBackground(Color.clear)
+
+            if showsCompactToggle && !grouped.isEmpty {
+                compactToggle
+                    .listRowInsets(EdgeInsets(top: 2, leading: 16, bottom: 2, trailing: 16))
+                    .listRowSeparator(.hidden)
+                    .listRowBackground(Color.clear)
+            }
 
             ForEach(grouped) { section in
                 Section {
@@ -242,8 +309,15 @@ struct JournalView: View {
                 noResultsState
             }
         }
+        .coordinateSpace(name: "journalScroll")
+        .onPreferenceChange(JournalScrollOffsetKey.self) { offset in
+            // Android collapses after 48 dp of scroll.
+            let collapsed = offset < -48
+            if collapsed != fabCollapsed { fabCollapsed = collapsed }
+        }
         .listStyle(.plain)
         .scrollDismissesKeyboard(.interactively)
+        .sensoryFeedback(.selection, trigger: viewModel.filter)
         .scrollContentBackground(.hidden)
         .overlay {
             if isPreparingReport {
@@ -261,10 +335,31 @@ struct JournalView: View {
         .padReadable()
         .forestBackground()
         .refreshable {
-            syncNotice = await appState.telegram.pullToRefresh()
+            isSyncing = true
+            let notice = await appState.telegram.pullToRefresh()
+            isSyncing = false
+            syncNotice = notice
         }
         .overlay(alignment: .bottom) {
-            if let undoLoad {
+            if let failed = deleteFailedLoad {
+                HStack(spacing: 16) {
+                    Text("home.delete.failed")
+                        .font(.appCaptionMedium)
+                        .foregroundStyle(Color.heroText)
+                    Button("settings.premium.retry") {
+                        deleteFailedLoad = nil
+                        performDelete(failed)
+                    }
+                    .font(.appCaptionMedium)
+                    .foregroundStyle(Color.brandGold)
+                    .accessibilityIdentifier("qa.journal.retryDelete")
+                }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 10)
+                .background(Color.forestPrimary, in: Capsule())
+                .padding(.bottom, 84)
+                .accessibilityIdentifier("qa.journal.deleteFailedBanner")
+            } else if let undoLoad {
                 HStack(spacing: 16) {
                     Text(verbatim: String(localized: "home.deleted.snackbar \(undoLoad.tripId)"))
                         .font(.appCaptionMedium)
@@ -285,13 +380,9 @@ struct JournalView: View {
                 .padding(.bottom, 84)
                 .accessibilityIdentifier("qa.journal.deletedBanner")
             } else if let syncNotice {
-                Text(syncNotice)
-                    .font(.appCaptionMedium)
-                    .foregroundStyle(Color.heroText)
+                JournalStatusBanner(kind: .imported, message: syncNotice)
                     .padding(.horizontal, 16)
-                    .padding(.vertical, 10)
-                    .background(Color.forestPrimary, in: Capsule())
-                    .padding(.bottom, 12)
+                    .padding(.bottom, 84)
                     .task(id: syncNotice) {
                         try? await Task.sleep(nanoseconds: 2_000_000_000)
                         self.syncNotice = nil
@@ -328,7 +419,7 @@ struct JournalView: View {
         // (the welcome card carries the add action there).
         .overlay(alignment: .bottomTrailing) {
             if !loads.isEmpty && !(showsInlineSplit && selectedLoad != nil) {
-                JournalAddLoadButton { isAddingLoad = true }
+                JournalAddLoadButton(action: { isAddingLoad = true }, collapsed: fabCollapsed)
                     .padding(.trailing, 20)
                     .padding(.bottom, 16)
             }
@@ -359,6 +450,18 @@ struct JournalView: View {
                 rangeStart: viewModel.rangeStart,
                 rangeEnd: viewModel.rangeEnd
             )
+        }
+        .sheet(isPresented: $isSettingGoal) {
+            // Same goal-entry sheet as the Stats screen (Android opens a "Weekly goal" bottom sheet).
+            GoalEditorView(
+                draft: $goalDraft,
+                errorKey: $goalError,
+                suggestions: SuggestedWeeklyGoals.amounts(closedWeekGross: previousWeekGross),
+                fixedCostsDraft: $goalFixedCostsDraft,
+                fixedCostsLocked: true
+            ) { newGoal, _ in
+                appState.setWeeklyGoal(newGoal)
+            }
         }
         .sheet(isPresented: $isAddingLoad) {
             AddLoadView()
@@ -478,6 +581,7 @@ struct JournalView: View {
             measurementSystem: system,
             loadCount: progress.loadsCount,
             periodTitle: showsCurrentWeek ? nil : heroPeriodTitle,
+            onSetGoal: showsCurrentWeek ? { openGoalEditor() } : nil,
             estNet: estNet
         )
     }
@@ -688,6 +792,16 @@ struct JournalView: View {
         .background(Color.forestSurfaceMuted, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
     }
 
+    private var compactToggle: some View {
+        Toggle(isOn: $compactCardsPreferred) {
+            Label("home.compact.toggle", systemImage: "rectangle.compress.vertical")
+                .font(.appCaptionMedium)
+                .foregroundStyle(Color.forestText)
+        }
+        .tint(Color.forestPrimary)
+        .accessibilityIdentifier("qa.journal.compactToggle")
+    }
+
     private var emptyState: some View {
         JournalWelcomeCard(onAdd: { isAddingLoad = true })
         .listRowBackground(Color.clear)
@@ -695,16 +809,25 @@ struct JournalView: View {
     }
 
     private var noResultsState: some View {
-        EmptyStateView(
-            systemImage: "magnifyingglass",
-            title: "journal.noResults.title",
-            message: "journal.noResults.message",
-            actionTitle: "journal.noResults.reset",
-            action: resetSearchAndFilter,
-            actionIdentifier: "journal.noResults.reset"
+        let searching = !viewModel.searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        return JournalNoResultsCard(
+            isSearch: searching,
+            periodName: emptyPeriodName,
+            onClearSearch: {
+                viewModel.searchText = ""
+                isSearching = false
+            },
+            onShowThisWeek: resetSearchAndFilter,
+            onAdd: { isAddingLoad = true }
         )
         .listRowBackground(Color.clear)
         .listRowSeparator(.hidden)
+    }
+
+    /// Period name for "No loads in ..." (the filter's own name).
+    private var emptyPeriodName: String {
+        if selectionIsCurrentWeek { return String(localized: "journal.filter.thisWeek") }
+        return heroPeriodTitle
     }
 
     /// Android C9 parity: an empty filtered list offers one tap back to every load.
@@ -730,7 +853,8 @@ struct JournalView: View {
             load: load,
             thresholds: appState.settings.rpmThresholds,
             onCamera: { cameraLoad = load },
-            onScan: { scannerLoad = load }
+            onScan: { scannerLoad = load },
+            compact: usesCompactCards
         )
         return Group {
             if showsSplit || showsInlineSplit {
@@ -837,7 +961,7 @@ struct JournalView: View {
                 PickupAlarmCenter.cancel(loadID: load.id)
                 appState.reloadJournal([.loads, .photos, .scans])
             } catch {
-                viewModel.errorMessage = error.localizedDescription
+                deleteFailedLoad = load
             }
         }
     }

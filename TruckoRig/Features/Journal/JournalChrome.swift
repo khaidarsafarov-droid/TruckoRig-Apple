@@ -59,20 +59,39 @@ struct JournalHomeHeader: View {
 /// Keeps the journal.addLoad identifier the UI tests use.
 struct JournalAddLoadButton: View {
     var action: () -> Void
+    /// Collapsed to a 56x56 "+" circle once the list is scrolled down (Android FAB parity).
+    var collapsed = false
 
     var body: some View {
         Button(action: action) {
-            Label("journal.addLoad", systemImage: "plus")
-                .font(.appBodyMedium)
-                .foregroundStyle(Color.forestOnPrimary)
-                .padding(.horizontal, 20)
-                .frame(minHeight: 56)
+            HStack(spacing: 8) {
+                Image(systemName: "plus")
+                    .font(.system(size: collapsed ? 22 : 17, weight: .semibold))
+                if !collapsed {
+                    Text("journal.addLoad")
+                        .font(.appBodyMedium)
+                        .lineLimit(1)
+                        .transition(.opacity)
+                }
+            }
+            .foregroundStyle(Color.forestOnPrimary)
+            .padding(.horizontal, collapsed ? 0 : 20)
+            .frame(minWidth: 56, minHeight: 56)
                 .background(Color.forestPrimary, in: Capsule())
                 .shadow(color: .black.opacity(0.25), radius: 10, y: 4)
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("journal.addLoad")
         .accessibilityLabel("journal.addLoad")
+        .animation(.easeInOut(duration: 0.2), value: collapsed)
+    }
+}
+
+/// Scroll offset of the journal list, used to collapse the add button.
+struct JournalScrollOffsetKey: PreferenceKey {
+    static let defaultValue: CGFloat = 0
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
+        value = nextValue()
     }
 }
 
@@ -89,6 +108,8 @@ struct HomeWeekHeroCard: View {
     let loadCount: Int
     /// Caption for a period other than the current week ("Last week", "All loads"); nil shows the week chip.
     var periodTitle: String?
+    /// Shows the gold "Set goal" capsule when the current week has no goal yet.
+    var onSetGoal: (() -> Void)?
     /// Week Est. Operating Net; nil hides the line (no cost records this week).
     var estNet: Double?
 
@@ -105,6 +126,18 @@ struct HomeWeekHeroCard: View {
                         .foregroundStyle(Color.heroText)
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
+                    if goal <= 0, let onSetGoal {
+                        Button(action: onSetGoal) {
+                            Label("home.goal.set", systemImage: "target")
+                                .font(.appCaptionMedium)
+                                .foregroundStyle(Color.goldOnGold)
+                                .padding(.horizontal, 12)
+                                .padding(.vertical, 6)
+                                .background(Color.brandGold, in: Capsule())
+                        }
+                        .buttonStyle(.borderless)
+                        .accessibilityIdentifier("qa.hero.setGoal")
+                    }
                     if goal > 0 {
                         Text(String(localized: "home.week.ofGoal \(USMoneyFormat.currency(goal))"))
                             .font(.appCallout)
@@ -194,6 +227,8 @@ struct JournalLoadCard: View {
     var thresholds: RPMThresholds = .default
     var onCamera: () -> Void
     var onScan: () -> Void
+    /// Two-line card for long journals: header band and one line with amount, route and chevron.
+    var compact = false
 
     @Environment(AppState.self) private var appState
     @Environment(\.locale) private var locale
@@ -212,6 +247,9 @@ struct JournalLoadCard: View {
     var body: some View {
         VStack(spacing: 0) {
             header
+            if compact {
+                compactBody
+            } else {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(alignment: .top) {
                     Text(USMoneyFormat.currency(load.totalRate))
@@ -249,6 +287,7 @@ struct JournalLoadCard: View {
             .padding(.horizontal, 14)
             .padding(.vertical, 12)
             .background(Color.forestCard)
+            }
         }
         .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
         .overlay {
@@ -273,6 +312,26 @@ struct JournalLoadCard: View {
         .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
         // VoiceOver: one summary for the card; camera and scanner stay separate actions.
         .accessibilityElement(children: .contain)
+    }
+
+    private var compactBody: some View {
+        HStack(spacing: 10) {
+            Text(USMoneyFormat.currency(load.totalRate))
+                .font(.appHeadline)
+                .foregroundStyle(Color.forestText)
+                .lineLimit(1)
+            Text(verbatim: "\(load.pointA?.nonEmpty ?? "—") → \(load.pointB?.nonEmpty ?? "—")")
+                .font(.appCaption)
+                .foregroundStyle(Color.forestTextSecondary)
+                .lineLimit(1)
+            Spacer(minLength: 4)
+            Image(systemName: "chevron.right")
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(Color.forestTextSecondary)
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 10)
+        .background(Color.forestCard)
     }
 
     private var header: some View {
@@ -521,15 +580,15 @@ enum JournalMonthCase {
 }
 
 /// One compact row of four quick actions under the summary (contract section 1, item 4):
-/// Diesel, Paycheck, Expense, Scanner, same order as the Android home quick actions.
+/// Diesel, Expense, Scan, Paycheck, same order as the Android home quick actions.
 struct JournalQuickActionStrip: View {
     var onTool: (JournalTool) -> Void
 
     private let items: [(JournalTool, String, LocalizedStringKey)] = [
         (.diesel, "fuelpump", "home.quick.diesel"),
-        (.paycheck, "banknote", "home.quick.paycheck"),
         (.expenses, "receipt", "home.quick.expense"),
-        (.scanner, "doc.viewfinder", "home.quick.scanner"),
+        (.scanner, "doc.viewfinder", "home.quick.scan"),
+        (.paycheck, "banknote", "home.quick.paycheck"),
     ]
 
     var body: some View {

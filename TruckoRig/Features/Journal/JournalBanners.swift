@@ -22,9 +22,11 @@ final class JournalConnectivity {
 
 /// Slim banner shared by the journal states: offline, syncing, import result.
 struct JournalStatusBanner: View {
-    enum Kind { case offline, syncing }
+    enum Kind: Equatable { case offline, syncing, imported }
 
     let kind: Kind
+    /// Import result text from pull-to-refresh (used by .imported).
+    var message: String = ""
 
     var body: some View {
         HStack(spacing: 8) {
@@ -35,6 +37,9 @@ struct JournalStatusBanner: View {
             case .syncing:
                 ProgressView().controlSize(.small)
                 Text("home.banner.syncing")
+            case .imported:
+                Image(systemName: "tray.and.arrow.down")
+                Text(verbatim: message)
             }
         }
         .font(.appCaptionMedium)
@@ -44,6 +49,42 @@ struct JournalStatusBanner: View {
         .padding(.vertical, 8)
         .background(Color.forestSurfaceMuted, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
         .accessibilityElement(children: .combine)
-        .accessibilityIdentifier(kind == .offline ? "qa.journal.offline" : "qa.journal.syncing")
+
+        .accessibilityIdentifier(identifier)
+    }
+
+    private var identifier: String {
+        switch kind {
+        case .offline: return "qa.journal.offline"
+        case .syncing: return "qa.journal.syncing"
+        case .imported: return "qa.journal.importNotice"
+        }
+    }
+}
+
+/// Placeholder cards shown while the first journal read is still running (contract section 6).
+struct JournalLoadingSkeleton: View {
+    @State private var pulse = false
+
+    var body: some View {
+        VStack(spacing: 12) {
+            bone(height: 132)
+            bone(height: 42)
+            bone(height: 150)
+            bone(height: 150)
+        }
+        .opacity(pulse ? 0.55 : 1)
+        .onAppear {
+            withAnimation(.easeInOut(duration: 0.9).repeatForever(autoreverses: true)) { pulse = true }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("home.banner.loading")
+        .accessibilityIdentifier("qa.journal.skeleton")
+    }
+
+    private func bone(height: CGFloat) -> some View {
+        RoundedRectangle(cornerRadius: 20, style: .continuous)
+            .fill(Color.forestSurfaceMuted)
+            .frame(height: height)
     }
 }
