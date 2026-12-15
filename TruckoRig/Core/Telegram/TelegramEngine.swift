@@ -365,6 +365,8 @@ final class TelegramEngine {
         UserBrokerTemplates.current = prefs.brokerTemplates
         pendingDraft = nil
         pendingReviewMarkup = nil
+        pendingIngestDate = date
+        pendingIngestFile = fileName
         let reference = date.map { Date(timeIntervalSince1970: TimeInterval($0)) } ?? Date()
         switch TelegramIngest.decide(text, fileName: fileName, reference: reference) {
         case .saveLoads(let loads):
@@ -379,7 +381,7 @@ final class TelegramEngine {
                 pendingReviewMarkup = TelegramLoadReview.keyboard(language)
                 return TelegramLoadReview.message(review, language)
             }
-            return saveLoads(loads, raw: text)
+            return saveLoads(loads, raw: text, chatId: chatId)
         case .missingFields(let fields):
             let labels = fields.map { TelegramIngest.fieldLabel($0, language) }.joined(separator: ", ")
             return TelegramCopy.text("sync_load_missing_fields", language, labels)
@@ -420,6 +422,8 @@ final class TelegramEngine {
     private var pendingDraft: TelegramReceiptDraft?
     /// Inline «Да / Править» buttons for the reply `ingestReply` just built.
     private var pendingReviewMarkup: String?
+    private var pendingIngestDate: Int64?
+    private var pendingIngestFile: String?
     /// Set when a journal write fails while handling the current update. See `reply`.
     private var writeFailed = false
 
@@ -443,7 +447,7 @@ final class TelegramEngine {
             var loads = [review.draft.load]
             let again = TelegramIngest.decide(review.raw, fileName: review.fileName, reference: reference)
             if case .saveLoads(let parsed) = again { loads = parsed }
-            let body = saveLoads(loads, raw: review.raw)
+            let body = saveLoads(loads, raw: review.raw, chatId: chatId)
             // On a failed write the review stays, so the retried tap can still save it.
             if !writeFailed { prefs.setLoadReview(chatId, nil) }
             return await reply(token, chatId, body, removeKeyboard: true)
@@ -457,12 +461,48 @@ final class TelegramEngine {
         return await reply(token, chatId, hint, removeKeyboard: true)
     }
 
+    private func replaceConfirm(_ token: String, _ chatId: String, _ data: String) async -> Bool {
+        guard let pending = prefs.replace(chatId) else { return false }
+        prefs.setReplace(chatId, nil)
+        if TelegramReplaceConfirm.isExpired(pending) {
+            return await reply(token, chatId, TelegramCopy.text("sync_replace_expired", language))
+        }
+        if data == TelegramReplaceConfirm.keep {
+            return await reply(token, chatId, TelegramCopy.text("sync_replace_kept", language, pending.tripId))
+        }
+        let reference = pending.date.map { Date(timeIntervalSince1970: TimeInterval($0)) } ?? Date()
+        guard case .saveLoads(let loads) = TelegramIngest.decide(
+            pending.raw, fileName: pending.fileName, reference: reference
+        ), let load = loads.first(where: { TripID.normalize($0.tripId) == TripID.normalize(pending.tripId) }) else {
+            return await reply(token, chatId, TelegramCopy.text("sync_parse_unrecognized", language))
+        }
+        let repository = LoadRepository(database: database, week: week) { [weak self] tables in
+            self?.onJournalChanged?(tables)
+        }
+        do {
+            guard let existing = try repository.load(tripId: TripID.normalize(pending.tripId)) else {
+                return await reply(token, chatId, TelegramCopy.text("sync_parse_unrecognized", language))
+            }
+            try repository.update(existing, with: LoadDraft(parsed: load))
+            prefs.lastLoadId = existing.id.uuidString
+            prefs.lastLoadTrip = existing.tripId
+        } catch {
+            noteWriteFailure(error)
+            return false
+        }
+        let head = TelegramCopy.text("load_replaced", language, pending.tripId)
+        let body = TelegramIngest.savedLoadReply(
+            load, added: true, language: language, system: settings.measurementSystem
+        )
+        return await reply(token, chatId, head + "\n" + body)
+    }
+
     private func noteWriteFailure(_ error: Error) {
         writeFailed = true
         AppLog.persistence.error("Telegram journal write failed: \(error.localizedDescription, privacy: .public)")
     }
 
-    private func saveLoads(_ loads: [ParsedLoad], raw: String) -> String {
+    private func saveLoads(_ loads: [ParsedLoad], raw: String, chatId: String? = nil) -> String {
         let repository = LoadRepository(database: database, week: week) { [weak self] tables in
             self?.onJournalChanged?(tables)
         }
@@ -476,6 +516,26 @@ final class TelegramEngine {
                 prefs.lastLoadTrip = saved.tripId
                 lines.append(TelegramIngest.savedLoadReply(load, added: true, language: language, system: settings.measurementSystem))
             } catch LoadRepositoryError.duplicateTripId {
+                // Same Trip ID with different fields: ask Replace / Keep old instead of silently skipping.
+                if let chatId, loads.count == 1,
+                   let existing = (try? repository.load(tripId: TripID.normalize(load.tripId))) ?? nil,
+                   TelegramReplaceConfirm.differs(
+                       existing: .init(
+                           totalRate: existing.totalRate, totalMiles: existing.totalMiles,
+                           pointA: existing.pointA, pointB: existing.pointB
+                       ),
+                       incoming: load
+                   ) {
+                    prefs.setReplace(
+                        chatId,
+                        TelegramReplaceDraft(
+                            tripId: existing.tripId, raw: raw, date: pendingIngestDate, fileName: pendingIngestFile
+                        )
+                    )
+                    pendingReviewMarkup = TelegramReplaceConfirm.keyboard(language)
+                    lines.append(TelegramCopy.text("sync_replace_confirm", language, existing.tripId))
+                    continue
+                }
                 lines.append(TelegramIngest.duplicateReply(load.tripId, language))
             } catch {
                 // Not a duplicate: the journal did not take the row. Retry the update instead of
@@ -686,6 +746,7 @@ final class TelegramEngine {
 
     private func receipt(_ token: String, _ chatId: String, _ data: String) async -> Bool {
         if TelegramLoadReview.isCallback(data) { return await loadReview(token, chatId, data) }
+        if TelegramReplaceConfirm.isCallback(data) { return await replaceConfirm(token, chatId, data) }
         if data == TelegramReceiptData.cancel {
             prefs.setReceipt(chatId, nil)
             return await reply(token, chatId, TelegramCopy.text("sync_receipt_cancelled", language), removeKeyboard: true)

@@ -253,6 +253,9 @@ final class TelegramPrefs {
         encode(key("load-review.\(chatId)"), draft)
     }
 
+    func replace(_ chatId: String) -> TelegramReplaceDraft? { decode(key("replace.\(chatId)")) }
+    func setReplace(_ chatId: String, _ draft: TelegramReplaceDraft?) { encode(key("replace.\(chatId)"), draft) }
+
     func teach(_ chatId: String) -> TelegramTeachDraft? { decode(key("teach.\(chatId)")) }
     func setTeach(_ chatId: String, _ draft: TelegramTeachDraft?) { encode(key("teach.\(chatId)"), draft) }
 

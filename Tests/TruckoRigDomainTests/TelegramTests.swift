@@ -491,3 +491,59 @@ final class TelegramSpanishCopyTests: XCTestCase {
         }
     }
 }
+
+final class TelegramReplaceConfirmTests: XCTestCase {
+    private func load(
+        rate: Double, miles: Double, from: String = "Dallas, TX", to: String = "Atlanta, GA"
+    ) -> ParsedLoad {
+        var load = ParsedLoad(tripId: "T-100", totalRate: rate, totalMiles: miles, date: nil, stops: [], rawMessage: "")
+        load.stops = [
+            StopDraft(type: .pickup, fullAddress: from),
+            StopDraft(type: .delivery, fullAddress: to),
+        ]
+        return load
+    }
+
+    func testSameTripWithDifferentFieldsAsksReplace() {
+        let existing = TelegramReplaceConfirm.LoadSnapshot(
+            totalRate: 1500, totalMiles: 800, pointA: "Dallas, TX", pointB: "Atlanta, GA"
+        )
+        XCTAssertFalse(TelegramReplaceConfirm.differs(existing: existing, incoming: load(rate: 1500, miles: 800)))
+        XCTAssertFalse(
+            TelegramReplaceConfirm.differs(
+                existing: existing, incoming: load(rate: 1500, miles: 800, from: "dallas, tx")
+            )
+        )
+        XCTAssertTrue(TelegramReplaceConfirm.differs(existing: existing, incoming: load(rate: 1650, miles: 800)))
+        XCTAssertTrue(TelegramReplaceConfirm.differs(existing: existing, incoming: load(rate: 1500, miles: 820)))
+        XCTAssertTrue(
+            TelegramReplaceConfirm.differs(existing: existing, incoming: load(rate: 1500, miles: 800, to: "Miami, FL"))
+        )
+    }
+
+    func testReplaceButtonsRouteThroughReceiptCallbacks() {
+        XCTAssertTrue(TelegramReplaceConfirm.isCallback(TelegramReplaceConfirm.replace))
+        XCTAssertTrue(TelegramReplaceConfirm.isCallback(TelegramReplaceConfirm.keep))
+        XCTAssertFalse(TelegramReplaceConfirm.isCallback(TelegramLoadReview.yes))
+        XCTAssertTrue(TelegramReceiptData.isCallback(TelegramReplaceConfirm.replace))
+        let keyboard = TelegramReplaceConfirm.keyboard(.en)
+        XCTAssertTrue(keyboard.contains("Keep old"))
+        XCTAssertTrue(keyboard.contains("rc:rp:yes"))
+    }
+
+    func testReplaceQuestionExpiresAfterThirtyMinutes() {
+        let saved = Date(timeIntervalSince1970: 1_000_000)
+        let draft = TelegramReplaceDraft(tripId: "T-100", raw: "x", date: nil, fileName: nil, savedAt: saved)
+        XCTAssertFalse(TelegramReplaceConfirm.isExpired(draft, now: saved.addingTimeInterval(60)))
+        XCTAssertTrue(TelegramReplaceConfirm.isExpired(draft, now: saved.addingTimeInterval(31 * 60)))
+    }
+
+    func testReplaceStringsExistInEveryLanguage() {
+        for language in [TelegramLanguage.en, .ru, .fr, .es] {
+            for key in ["sync_replace_confirm", "sync_replace_kept", "sync_replace_expired", "load_replaced"] {
+                XCTAssertNotEqual(TelegramCopy.text(key, language, "T-100"), key, "\(language) \(key)")
+            }
+        }
+        XCTAssertEqual(TelegramCopy.text("sync_replace_btn_keep", .ru), "Оставить старый")
+    }
+}
