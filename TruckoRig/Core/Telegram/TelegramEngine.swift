@@ -923,6 +923,10 @@ final class TelegramEngine {
             let body = await importReply(text, fileName: fetch.fileName)
             return await reply(token, fetch.chatId, body, removeKeyboard: true)
         }
+        // A fleet diesel spreadsheet is saved as fills, like the Files import.
+        if let dieselReply = dieselSpreadsheetReply(data, fileName: fetch.fileName, mime: fetch.mime) {
+            return await reply(token, fetch.chatId, dieselReply, removeKeyboard: true)
+        }
         // PDF / DOCX / XLSX go through the same reader the Files import uses
         // (Android parity).
         if let documentText = await Self.documentText(data, fileName: fetch.fileName, mime: fetch.mime) {
@@ -961,6 +965,49 @@ final class TelegramEngine {
             prefs.setStash(prefs.stash().filter { $0.updateId != done })
         }
         return await reply(token, chatId, TelegramCopy.text("sync_unpaired_replayed", language, String(rows.count)), removeKeyboard: true)
+    }
+
+    /// Saves the fills of a diesel spreadsheet. Nil when the file is not a diesel spreadsheet.
+    private func dieselSpreadsheetReply(_ data: Data, fileName: String?, mime: String?) -> String? {
+        let name = (fileName ?? "").lowercased()
+        let type = (mime ?? "").lowercased()
+        guard name.hasSuffix(".xlsx") || type.contains("spreadsheetml") else { return nil }
+        guard let rows = try? DieselWorkbook.rows(from: data),
+              let parsed = try? DieselSpreadsheetParser.parse(
+                  rows: rows,
+                  fileName: fileName ?? "diesel.xlsx",
+                  week: settings.dieselWeek,
+                  metricFallback: settings.measurementSystem == .kilometers
+              ), !parsed.fills.isEmpty else { return nil }
+        let week = settings.dieselWeek
+        let fallback = week.startDate(of: WeekRef(weekNumber: parsed.weekNumber, year: parsed.year)) ?? Date()
+        let existing = (try? database.fetchGraph().diesel) ?? []
+        let known = Set(existing.compactMap { $0.rawText })
+        let fresh = parsed.fills.filter { !known.contains($0.rawLine) }.map { fill in
+            Diesel(
+                gallons: fill.gallons ?? 0,
+                totalCost: fill.totalAmount,
+                pricePerGallon: fill.pricePerGallon ?? 0,
+                location: fill.location,
+                date: DieselSpreadsheetParser.transactionDate(fill.transactionDate, week: week, fallback: fallback),
+                discountPricePerGallon: fill.discountPricePerGallon,
+                rawText: fill.rawLine,
+                sourceFileName: parsed.fileName
+            )
+        }
+        if fresh.isEmpty {
+            return TelegramCopy.text("sync_diesel_sheet_no_new", language)
+        }
+        let finance = FinanceRepository(database: database, week: week) { [weak self] tables in
+            self?.onJournalChanged?(tables)
+        }
+        do {
+            try finance.importDiesel(removing: [], fills: fresh)
+        } catch {
+            noteWriteFailure(error)
+            return ""
+        }
+        return TelegramCopy.text("sync_diesel_sheet_saved", language, String(fresh.count))
     }
 
     /// Text of a PDF, Word or Excel document sent to the bot. `nil` when the file is not one of those.
