@@ -14,9 +14,30 @@ public enum TelegramCopy {
     }
 
     public static let en: [String: String] = [
-        "sync_welcome": "🚛 Welcome to TruckoRig!\n\nSend a rate confirmation from anywhere: WhatsApp, email, Amazon Relay, or a PDF. Copy the text or forward the file into this chat.\nAlso works: a settlement (Grand Total) or a fuel receipt (Total / gallons).\n\nThe bot listens while TruckoRig is open or in the background. If the phone fully stops the app, it catches up the next time the app runs.\n\n/help · /status · /import · /cancel",
-        "sync_help": "📋 How to use the TruckoRig bot\n\nSend a rate confirmation copied from any app — WhatsApp, email, Amazon Relay, or a PDF. This chat is just where you send it.\n\n1. A clear load saves immediately. The reply shows the trip, rate, miles, and cities.\n2. A settlement or fuel receipt asks you to confirm the amount. Tap the button or type the number.\n3. If the rate or a city is missing, the bot shows what it found and waits for the missing piece.\n\n/status — records in the app\n/stats — this week\n/import — bulk import\n/restore — reload messages the bot already saved\n/dedup — remove duplicates\n/cancel — stop import, restore, or a pending question\n/undo — remove the last load this chat saved\n/rate 2500 — correct that load rate\n/teach — remember a broker\'s load number and rate labels\n\nThe bot listens while the app is open or in the background. It does not keep running after the phone fully stops the app. The next open catches up.",
-        "sync_status": "📊 TruckoRig status:\n• Loads: %1$d\n• Paychecks: %2$d\n• Diesel: %3$d\n\nBot is active in background. Forward new data — I will add it to the app.",
+
+
+        "sync_paycheck_invite":
+            "💰 Send a settlement (photo, PDF, or text with Grand Total) right here to log a paycheck.",
+        "sync_load_invite": "📦 Forward a rate confirmation (text, screenshot, or PDF) right here to log a load.",
+        "sync_welcome":
+            "🚛 Welcome to TruckoRig!\n\nSend a rate confirmation (text, screenshot, PDF or DOCX) "
+            + "to log a load. Settlements and fuel receipts work too.\n\nReplies come in a few seconds "
+            + "while TruckoRig is open. When the app is closed, they may wait until you open TruckoRig "
+            + "again (Telegram keeps messages for 24 hours).\n\n/help · /status · /stats",
+"sync_help":
+            "📋 TruckoRig bot\n\n1. A clear load saves right away.\n2. A settlement or fuel receipt "
+            + "asks you to confirm the amount.\n3. If the rate or a city is missing, the bot asks "
+            + "for it.\n\n/status — records in the app\n/stats — this week\n/load — log a load\n/paycheck "
+            + "— log a settlement\n/undo — remove the last load this chat saved\n/rate 2500 — correct "
+            + "that load's rate\n/export — send the journal export\n/import — bulk import\n/restore "
+            + "— reload saved messages\n/dedup — remove duplicates\n/teach — remember a broker's "
+            + "labels\n/cancel — stop import, restore, or a question\n\nReplies come in a few seconds "
+            + "while TruckoRig is open. When the app is closed, they may wait until you open TruckoRig "
+            + "again.",
+"sync_status":
+            "📊 TruckoRig status:\n• Loads: %1$d\n• Paychecks: %2$d\n• Diesel: %3$d\n\nBot is connected. "
+            + "Replies come in seconds while TruckoRig is open; when the app is closed, they may "
+            + "wait until you open it again.",
         "sync_help_load": "📦 Load:\nCopy a rate confirmation from any app — WhatsApp, email, Amazon Relay — or send a photo, PDF, or DOCX.\nA clear load saves immediately. If the rate or a city is missing, the bot asks for that piece.",
         "sync_help_pay": "💰 Paycheck / diesel / DEF:\nSend a photo or file. The bot shows the amount and other totals from the document. If it picked the wrong one, tap another or type your own, e.g. 4040.30.",
         "sync_processing": "Got your message. Reading it now.",
@@ -154,20 +175,30 @@ public enum TelegramCopy {
     ]
 
     public static let ru: [String: String] = [
-        "sync_welcome": "🚛 Добро пожаловать в TruckoRig!\n\nПришлите rate confirmation откуда угодно: WhatsApp, почта, Amazon Relay или PDF. Скопируйте текст или перешлите файл в этот чат.\nТакже: платёжка (Grand Total) или чек за топливо (Total / gallons).\n\nБот слушает, пока TruckoRig открыт или работает в фоне. Если телефон полностью остановит приложение, бот догонит сообщения при следующем запуске.\n\n/help · /status · /import · /cancel",
-        "sync_help": "📋 Как пользоваться ботом TruckoRig\n\nПришлите rate confirmation из любого приложения — " +
-            "WhatsApp, почта, Amazon Relay или PDF. Telegram здесь только чат с ботом.\n\n1. Понятный груз " +
-            "сохраняется сразу. В ответе будут рейс, ставка, мили и города.\n2. Платёжка или чек за топливо " +
-            "просят подтвердить сумму. Нажмите кнопку или напишите число.\n3. Если нет ставки или города, бот " +
-            "покажет, что уже нашёл, и подождёт недостающее.\n\n/status — сколько записей в приложении\n/stats — " +
-            "эта неделя\n/import — массовый импорт\n/restore — заново загрузить сообщения, которые бот уже " +
-            "сохранил\n/dedup — удалить дубликаты\n/cancel — остановить импорт, восстановление или вопрос\n/undo " +
-            "— удалить последний груз, который сохранил этот чат\n/rate 2500 — исправить ставку этого " +
-            "груза\n/teach — запомнить подписи номера груза и ставки у брокера\n\nБот слушает, пока приложение " +
-            "открыто или в фоне. Если телефон полностью остановит приложение, бот перестанет работать. При " +
-            "следующем запуске догоняет пропущенное.",
-        "sync_status": "📊 Статус TruckoRig:\n• Грузов: %1$d\n• Зарплат: %2$d\n• Дизель: %3$d\n\nБот активен в " +
-            "фоне. Перешлите новые данные — бот добавит их в приложение.",
+
+
+        "sync_paycheck_invite": "💰 Пришлите сюда платёжку (фото, PDF или текст с Grand Total), чтобы записать зарплату.",
+        "sync_load_invite": "📦 Перешлите сюда rate confirmation (текст, скриншот или PDF), чтобы записать груз.",
+        "sync_welcome":
+            "🚛 Добро пожаловать в TruckoRig!\n\nПришлите rate confirmation (текст, скриншот, PDF "
+            + "или DOCX), чтобы записать груз. Платёжки и чеки за топливо тоже подходят.\n\nОтветы "
+            + "приходят за несколько секунд, пока TruckoRig открыт. Когда приложение закрыто, ответ "
+            + "может ждать, пока вы снова не откроете TruckoRig (Telegram хранит сообщения 24 часа).\n\n/help "
+            + "· /status · /stats",
+"sync_help":
+            "📋 Бот TruckoRig\n\n1. Понятный груз сохраняется сразу.\n2. Платёжка или чек за топливо "
+            + "просят подтвердить сумму.\n3. Если нет ставки или города, бот спросит их.\n\n/status "
+            + "— сколько записей в приложении\n/stats — эта неделя\n/load — записать груз\n/paycheck "
+            + "— записать платёжку\n/undo — удалить последний груз, который сохранил этот чат\n/rate "
+            + "2500 — исправить ставку этого груза\n/export — прислать экспорт журнала\n/import — "
+            + "массовый импорт\n/restore — заново загрузить сохранённые сообщения\n/dedup — удалить "
+            + "дубликаты\n/teach — запомнить подписи брокера\n/cancel — остановить импорт, восстановление "
+            + "или вопрос\n\nОтветы приходят за несколько секунд, пока TruckoRig открыт. Когда приложение "
+            + "закрыто, ответ может ждать, пока вы снова не откроете TruckoRig.",
+"sync_status":
+            "📊 Статус TruckoRig:\n• Грузов: %1$d\n• Зарплат: %2$d\n• Дизель: %3$d\n\nБот подключён. "
+            + "Ответы приходят за секунды, пока TruckoRig открыт; когда приложение закрыто, ответ "
+            + "может ждать, пока вы снова его не откроете.",
         "sync_help_load": "📦 Груз:\nСкопируйте rate confirmation из любого приложения — WhatsApp, почта, Amazon Relay — или пришлите фото, PDF или DOCX.\nПонятный груз сохраняется сразу. Если нет ставки или города, бот спросит только это.",
         "sync_help_pay": "💰 Зарплата / дизель / DEF:\nПришлите фото или файл стейтмента. Бот покажет сумму и другие цифры с документа. Если взял не ту — нажмите другую или напишите свою, например 4040.30.",
         "sync_processing": "Сообщение получил. Сейчас читаю.",
@@ -313,9 +344,34 @@ public enum TelegramCopy {
     ]
 
     public static let fr: [String: String] = [
-        "sync_welcome": "🚛 Bienvenue dans TruckoRig!\n\nEnvoyez une rate confirmation de n'importe où : WhatsApp, courriel, Amazon Relay ou un PDF. Copiez le texte ou transférez le fichier dans cette conversation.\nFonctionne aussi : un relevé (Grand Total) ou un reçu de carburant (Total / gallons).\n\nLe bot écoute pendant que TruckoRig est ouvert ou en arrière-plan. Si le téléphone arrête complètement l'app, il rattrape les messages à la prochaine ouverture.\n\n/help · /status · /import · /cancel",
-        "sync_help": "📋 Mode d'emploi du bot TruckoRig\n\nEnvoyez une rate confirmation copiée depuis n'importe quelle app — WhatsApp, courriel, Amazon Relay ou un PDF. Cette conversation sert seulement à l'envoi.\n\n1. Un voyage clair est enregistré tout de suite. La réponse montre le voyage, le taux, les milles et les villes.\n2. Un relevé ou un reçu de carburant demande de confirmer le montant. Touchez le bouton ou écrivez le nombre.\n3. S'il manque le taux ou une ville, le bot montre ce qu'il a trouvé et attend le reste.\n\n/status — dossiers dans l'app\n/stats — cette semaine\n/import — importation groupée\n/restore — recharger les messages déjà enregistrés par le bot\n/dedup — retirer les doublons\n/cancel — arrêter l'importation, la restauration ou une question en cours\n/undo — retirer le dernier voyage enregistré par cette conversation\n/rate 2500 — corriger le taux de ce voyage\n/teach — retenir les libellés du numéro de voyage et du taux d'un courtier\n\nLe bot écoute pendant que l'app est ouverte ou en arrière-plan. Il ne continue pas après un arrêt complet du téléphone. La prochaine ouverture rattrape le retard.",
-        "sync_status": "📊 État de TruckoRig:\n• Voyages : %1$d\n• Paies : %2$d\n• Diesel : %3$d\n\nLe bot est actif en arrière-plan. Transférez de nouvelles données — je les ajouterai à l'app.",
+
+
+        "sync_paycheck_invite":
+            "💰 Envoyez ici un relevé (photo, PDF ou texte avec Grand Total) pour enregistrer "
+            + "une paie.",
+        "sync_load_invite": "📦 Transférez ici une rate confirmation (texte, capture ou PDF) "
+            + "pour enregistrer un voyage.",
+        "sync_welcome":
+            "🚛 Bienvenue dans TruckoRig !\n\nEnvoyez une rate confirmation (texte, capture, PDF "
+            + "ou DOCX) pour enregistrer un voyage. Les relevés et reçus de carburant fonctionnent "
+            + "aussi.\n\nLes réponses arrivent en quelques secondes quand TruckoRig est ouvert. Quand "
+            + "l'app est fermée, elles peuvent attendre que vous rouvriez TruckoRig (Telegram garde "
+            + "les messages 24 h).\n\n/help · /status · /stats",
+"sync_help":
+            "📋 Bot TruckoRig\n\n1. Un voyage clair est enregistré tout de suite.\n2. Un relevé ou "
+            + "un reçu de carburant demande de confirmer le montant.\n3. S'il manque le taux ou "
+            + "une ville, le bot le demande.\n\n/status — dossiers dans l'app\n/stats — cette semaine\n/load "
+            + "— enregistrer un voyage\n/paycheck — enregistrer un relevé\n/undo — retirer le dernier "
+            + "voyage enregistré par cette conversation\n/rate 2500 — corriger le taux de ce voyage\n/export "
+            + "— envoyer l'export du journal\n/import — importation groupée\n/restore — recharger "
+            + "les messages enregistrés\n/dedup — retirer les doublons\n/teach — retenir les libellés "
+            + "d'un courtier\n/cancel — arrêter l'importation, la restauration ou une question\n\nLes "
+            + "réponses arrivent en quelques secondes quand TruckoRig est ouvert. Quand l'app est "
+            + "fermée, elles peuvent attendre que vous rouvriez TruckoRig.",
+"sync_status":
+            "📊 État de TruckoRig :\n• Voyages : %1$d\n• Paies : %2$d\n• Diesel : %3$d\n\nLe bot est "
+            + "connecté. Les réponses arrivent en quelques secondes quand TruckoRig est ouvert "
+            + "; quand l'app est fermée, elles peuvent attendre que vous la rouvriez.",
         "sync_help_load": "📦 Voyage:\nCopiez une rate confirmation depuis n'importe quelle app — WhatsApp, courriel, Amazon Relay — ou envoyez une photo, un PDF ou un DOCX.\nUn voyage clair est enregistré tout de suite. S'il manque le taux ou une ville, le bot ne demande que ça.",
         "sync_help_pay": "💰 Paie / diesel / DEF:\nEnvoyez une photo ou un fichier. Le bot montre le montant et les autres totaux du document. S'il a choisi le mauvais, touchez un autre ou écrivez le vôtre, p. ex. 4040.30.",
         "sync_processing": "Message reçu. Je le lis.",

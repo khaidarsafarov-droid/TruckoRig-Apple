@@ -207,6 +207,15 @@ public enum TelegramRouter {
             steps.append(.send(chatId: update.chatId, text: TelegramCopy.text("sync_import_prompt", language)))
             return steps
         }
+        // /load and /paycheck invite the driver to send the document (Gemini review P2).
+        if TelegramMenu.isSlash(update.text.trimmingCharacters(in: .whitespacesAndNewlines), "/load") {
+            steps.append(.send(chatId: update.chatId, text: TelegramCopy.text("sync_load_invite", language)))
+            return steps
+        }
+        if TelegramMenu.isSlash(update.text.trimmingCharacters(in: .whitespacesAndNewlines), "/paycheck") {
+            steps.append(.send(chatId: update.chatId, text: TelegramCopy.text("sync_paycheck_invite", language)))
+            return steps
+        }
         if TelegramMenu.isSlash(raw, "/help_load") {
             steps.append(.send(chatId: update.chatId, text: TelegramCopy.text("sync_help_load", language)))
             return steps

@@ -389,7 +389,7 @@ final class TelegramTests: XCTestCase {
     func testRussianWelcomeMatchesAndroid() {
         let welcome = TelegramCopy.text("sync_welcome", .ru)
         XCTAssertTrue(welcome.contains("Добро пожаловать"))
-        XCTAssertTrue(welcome.contains("/help · /status · /import · /cancel"))
+        XCTAssertTrue(welcome.contains("/help · /status · /stats"))
         let english = TelegramCopy.text("sync_welcome", .en)
         XCTAssertTrue(english.contains("Welcome to TruckoRig"))
         XCTAssertEqual(TelegramCopy.en.count, TelegramCopy.ru.count)
@@ -403,7 +403,7 @@ final class TelegramTests: XCTestCase {
 
         let welcome = TelegramCopy.text("sync_welcome", .fr)
         XCTAssertTrue(welcome.contains("Bienvenue dans TruckoRig"))
-        XCTAssertTrue(welcome.contains("/help · /status · /import · /cancel"))
+        XCTAssertTrue(welcome.contains("/help · /status · /stats"))
         XCTAssertFalse(welcome.contains("tu "))
 
         XCTAssertEqual(TelegramLanguage.resolve(appLanguage: "french", deviceIdentifier: "en_US"), .fr)
