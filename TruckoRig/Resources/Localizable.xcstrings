@@ -21491,64 +21491,6 @@
         }
       }
     },
-    "settings.telegram.active": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bot is listening for messages"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "El bot está escuchando mensajes"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Бот отслеживает сообщения"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Le bot écoute les messages"
-          }
-        }
-      }
-    },
-    "settings.telegram.inactive": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bot is not running"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "El bot no está en marcha"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Бот не запущен"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Le bot n'est pas en marche"
-          }
-        }
-      }
-    },
     "settings.telegram.ok %@": {
       "extractionState": "manual",
       "localizations": {
@@ -38490,6 +38432,87 @@
         "es": { "stringUnit": { "state": "translated", "value": "Pegar token nuevo" } },
         "ru": { "stringUnit": { "state": "translated", "value": "Вставить новый токен" } },
         "fr": { "stringUnit": { "state": "translated", "value": "Coller un nouveau jeton" } }
+      }
+    },
+    "settings.telegram.statePremium": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Premium required" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Requiere Premium" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Нужен Premium" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Premium requis" } }
+      }
+    },
+    "settings.telegram.stateNotConnected": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Bot not connected" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Bot no conectado" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Бот не подключён" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Bot non connecté" } }
+      }
+    },
+    "settings.telegram.stateOffline": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "No internet — will catch up when you are online" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Sin internet: se pondrá al día al volver la señal" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Нет интернета — подхватит, когда появится сеть" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Pas d’internet : rattrapage dès le retour du réseau" } }
+      }
+    },
+    "settings.telegram.stateChat": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Chat not linked — tap Start in the bot" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Chat sin vincular: pulsa Iniciar en el bot" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Чат не привязан — нажмите «Старт» в боте" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Discussion non associée : appuyez sur Démarrer dans le bot" } }
+      }
+    },
+    "settings.telegram.stateOnline": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Connected" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Conectado" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "На связи" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Connecté" } }
+      }
+    },
+    "settings.telegram.lastCheck %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Last check: %@" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Última revisión: %@" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Последняя проверка: %@" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Dernière vérification : %@" } }
+      }
+    },
+    "settings.telegram.lastCheckNever": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Last check: none yet" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Última revisión: aún no" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Последняя проверка: ещё не было" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Dernière vérification : pas encore" } }
+      }
+    },
+    "settings.telegram.whyLonger": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Why can it take longer?" } },
+        "es": { "stringUnit": { "state": "translated", "value": "¿Por qué puede tardar?" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Почему бывает задержка?" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Pourquoi ce délai ?" } }
+      }
+    },
+    "settings.telegram.whyLongerDetails": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The bot runs on your phone (Premium required), with no server. While TruckoRig is open, replies take a few seconds. When the app is closed or in the background, iOS pauses it, so replies may wait until you open TruckoRig. Without internet, Telegram holds messages up to 24 h. Waiting a long time? Just open TruckoRig." } },
+        "es": { "stringUnit": { "state": "translated", "value": "El bot corre en tu teléfono (requiere Premium), sin servidor. Con TruckoRig abierto responde en unos segundos. Con la app cerrada o en segundo plano, iOS la pausa, así que la respuesta puede esperar hasta que abras TruckoRig. Sin internet, Telegram guarda mensajes hasta 24 h. ¿Tarda mucho? Solo abre TruckoRig." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Бот работает на телефоне (нужен Premium), без сервера. Пока TruckoRig открыт, ответ приходит за пару секунд. Когда приложение закрыто или свёрнуто, iOS его приостанавливает, поэтому ответ может ждать, пока вы не откроете TruckoRig. Без интернета Telegram хранит сообщения до 24 ч. Если ответа долго нет — просто откройте TruckoRig." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Le bot tourne sur votre téléphone (Premium requis), sans serveur. Quand TruckoRig est ouvert, il répond en quelques secondes. Quand l’app est fermée ou en arrière-plan, iOS la met en pause : la réponse peut attendre que vous ouvriez TruckoRig. Sans internet, Telegram garde les messages 24 h. Trop long ? Ouvrez TruckoRig." } }
       }
     }
   },

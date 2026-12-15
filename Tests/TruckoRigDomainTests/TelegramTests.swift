@@ -547,3 +547,33 @@ final class TelegramReplaceConfirmTests: XCTestCase {
         XCTAssertEqual(TelegramCopy.text("sync_replace_btn_keep", .ru), "Оставить старый")
     }
 }
+
+final class TelegramBotStatusTests: XCTestCase {
+    func testSettingsStatesFollowAndroidOrder() {
+        XCTAssertEqual(
+            TelegramBotStatus.resolve(premium: false, hasToken: true, keyRejected: true, online: false, paired: false),
+            .premiumRequired
+        )
+        XCTAssertEqual(
+            TelegramBotStatus.resolve(premium: true, hasToken: false, keyRejected: false, online: true, paired: false),
+            .notConnected
+        )
+        XCTAssertEqual(
+            TelegramBotStatus.resolve(premium: true, hasToken: true, keyRejected: true, online: false, paired: true),
+            .keyRejected
+        )
+        XCTAssertEqual(
+            TelegramBotStatus.resolve(premium: true, hasToken: true, keyRejected: false, online: false, paired: true),
+            .offline
+        )
+        XCTAssertEqual(
+            TelegramBotStatus.resolve(premium: true, hasToken: true, keyRejected: false, online: true, paired: false),
+            .chatNotLinked
+        )
+        XCTAssertEqual(
+            TelegramBotStatus.resolve(premium: true, hasToken: true, keyRejected: false, online: true, paired: true),
+            .connected
+        )
+        XCTAssertFalse(TelegramBotStatus.connected.isProblem)
+    }
+}

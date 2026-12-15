@@ -10,7 +10,6 @@ struct TelegramSettingsSection: View {
 
     var body: some View {
         let telegram = appState.telegram
-        let synced = telegram.listening && appState.link.isOnline
         Section("settings.telegram.title") {
             if !appState.link.isOnline {
                 Text("settings.sync.offline")
@@ -20,19 +19,38 @@ struct TelegramSettingsSection: View {
             Text("settings.telegram.desc")
                 .font(.appCaption)
                 .foregroundStyle(Color.forestTextSecondary)
+            let state = TelegramBotStatus.resolve(
+                premium: appState.premium.isActive,
+                hasToken: telegram.hasToken,
+                keyRejected: telegram.keyRejected,
+                online: appState.link.isOnline,
+                paired: telegram.paired
+            )
+            HStack(spacing: 8) {
+                Circle()
+                    .fill(state.isProblem ? Color.forestTextSecondary : Color.forestPrimary)
+                    .frame(width: 8, height: 8)
+                Text(LocalizedStringKey(state.titleKey))
+                    .font(.appCaption)
+                    .foregroundStyle(state.isProblem ? Color.forestTextSecondary : Color.forestPrimary)
+                    .accessibilityIdentifier("qa.telegram.state")
+            }
             if !appState.premium.isActive {
                 Text("premium.locked.telegram")
                     .font(.appCaption)
                     .foregroundStyle(Color.forestTextSecondary)
                 Button("premium.subscribe") { showPaywall = true }
             } else {
-                HStack(spacing: 8) {
-                    Circle()
-                        .fill(synced ? Color.forestPrimary : Color.forestTextSecondary)
-                        .frame(width: 8, height: 8)
-                    Text(synced ? "settings.telegram.active" : "settings.telegram.inactive")
-                        .font(.appCaption)
-                        .foregroundStyle(synced ? Color.forestPrimary : Color.forestTextSecondary)
+                if telegram.hasToken {
+                    if let last = telegram.lastCheckAt {
+                        Text("settings.telegram.lastCheck \(last.formatted(date: .omitted, time: .shortened))")
+                            .font(.appCaption)
+                            .foregroundStyle(Color.forestTextSecondary)
+                    } else {
+                        Text("settings.telegram.lastCheckNever")
+                            .font(.appCaption)
+                            .foregroundStyle(Color.forestTextSecondary)
+                    }
                 }
                 Text(telegram.hasToken ? "settings.telegram.configured" : "settings.telegram.missing")
                     .font(.appCaption)
@@ -76,6 +94,14 @@ struct TelegramSettingsSection: View {
                     }
                     .font(.appCaptionMedium)
                 }
+                DisclosureGroup("settings.telegram.whyLonger") {
+                    Text("settings.telegram.whyLongerDetails")
+                        .font(.appCaption)
+                        .foregroundStyle(Color.forestTextSecondary)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .font(.appCaption)
+                .accessibilityIdentifier("qa.telegram.whyLonger")
                 if telegram.busy { ProgressView() }
                 if let status = telegram.statusMessage, !status.isEmpty {
                     Text(status)

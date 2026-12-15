@@ -287,6 +287,7 @@
 		7CE9E5BDA0FAD1F4B8769648 /* TaxTables.swift */ = {isa = PBXBuildFile; fileRef = E4B5028A5CB277C33D052439 /* TaxTables.swift */; };
 		6F3F053A899FA31893F2F171 /* TaxYearSummary.swift */ = {isa = PBXBuildFile; fileRef = 8B1843571CA3FF8BC3EB9E30 /* TaxYearSummary.swift */; };
 		57D48107DCAD176096D80F9D /* XlsxWorkbook.swift */ = {isa = PBXBuildFile; fileRef = D15C682BE89F64CB2B7A8001 /* XlsxWorkbook.swift */; };
+		D573ED92FF9E79ECAE587E00 /* TelegramBotStatus.swift */ = {isa = PBXBuildFile; fileRef = CDC6812230639CDEA6B8F56D /* TelegramBotStatus.swift */; };
 		EF0716C4DA1B4426B52D35B6 /* TelegramCopy.swift */ = {isa = PBXBuildFile; fileRef = 1A7ECC665686BD45C1748A48 /* TelegramCopy.swift */; };
 		BC7F50E9BF3305935F66BB7F /* TelegramFoundation.swift */ = {isa = PBXBuildFile; fileRef = 3E43520566618F3BD7D35FD9 /* TelegramFoundation.swift */; };
 		6D11BA4CF1D376B8AB731962 /* TelegramHTTP.swift */ = {isa = PBXBuildFile; fileRef = B249EA0DE1C7915F0F8271F7 /* TelegramHTTP.swift */; };
@@ -623,6 +624,7 @@
 		A4473D3760B3D0825BC1E7E5 /* TaxTables.swift */ = {isa = PBXBuildFile; fileRef = E4B5028A5CB277C33D052439 /* TaxTables.swift */; };
 		5375230FF2DD46E297CC8023 /* TaxYearSummary.swift */ = {isa = PBXBuildFile; fileRef = 8B1843571CA3FF8BC3EB9E30 /* TaxYearSummary.swift */; };
 		B2BDA31761DC14F639F5792E /* XlsxWorkbook.swift */ = {isa = PBXBuildFile; fileRef = D15C682BE89F64CB2B7A8001 /* XlsxWorkbook.swift */; };
+		9095AD38C55B7C9D25E71796 /* TelegramBotStatus.swift */ = {isa = PBXBuildFile; fileRef = CDC6812230639CDEA6B8F56D /* TelegramBotStatus.swift */; };
 		24F32BD680D4742294695262 /* TelegramCopy.swift */ = {isa = PBXBuildFile; fileRef = 1A7ECC665686BD45C1748A48 /* TelegramCopy.swift */; };
 		43D694E4AC41FED4D15DA4EC /* TelegramFoundation.swift */ = {isa = PBXBuildFile; fileRef = 3E43520566618F3BD7D35FD9 /* TelegramFoundation.swift */; };
 		1F772CFE69F635A57D6FBD4E /* TelegramHTTP.swift */ = {isa = PBXBuildFile; fileRef = B249EA0DE1C7915F0F8271F7 /* TelegramHTTP.swift */; };
@@ -1033,6 +1035,7 @@
 		E4B5028A5CB277C33D052439 /* TaxTables.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TaxTables.swift"; sourceTree = "<group>"; };
 		8B1843571CA3FF8BC3EB9E30 /* TaxYearSummary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TaxYearSummary.swift"; sourceTree = "<group>"; };
 		D15C682BE89F64CB2B7A8001 /* XlsxWorkbook.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "XlsxWorkbook.swift"; sourceTree = "<group>"; };
+		CDC6812230639CDEA6B8F56D /* TelegramBotStatus.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TelegramBotStatus.swift"; sourceTree = "<group>"; };
 		1A7ECC665686BD45C1748A48 /* TelegramCopy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TelegramCopy.swift"; sourceTree = "<group>"; };
 		3E43520566618F3BD7D35FD9 /* TelegramFoundation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TelegramFoundation.swift"; sourceTree = "<group>"; };
 		B249EA0DE1C7915F0F8271F7 /* TelegramHTTP.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TelegramHTTP.swift"; sourceTree = "<group>"; };
@@ -1957,6 +1960,7 @@
 		B1F5FEDB0865207E1E84621B /* Telegram */ = {
 			isa = PBXGroup;
 			children = (
+				CDC6812230639CDEA6B8F56D /* TelegramBotStatus.swift */,
 				1A7ECC665686BD45C1748A48 /* TelegramCopy.swift */,
 				3E43520566618F3BD7D35FD9 /* TelegramFoundation.swift */,
 				B249EA0DE1C7915F0F8271F7 /* TelegramHTTP.swift */,
@@ -2953,6 +2957,7 @@
 				7CE9E5BDA0FAD1F4B8769648 /* TaxTables.swift */,
 				6F3F053A899FA31893F2F171 /* TaxYearSummary.swift */,
 				57D48107DCAD176096D80F9D /* XlsxWorkbook.swift */,
+				D573ED92FF9E79ECAE587E00 /* TelegramBotStatus.swift */,
 				EF0716C4DA1B4426B52D35B6 /* TelegramCopy.swift */,
 				BC7F50E9BF3305935F66BB7F /* TelegramFoundation.swift */,
 				6D11BA4CF1D376B8AB731962 /* TelegramHTTP.swift */,
@@ -3278,6 +3283,7 @@
 				A4473D3760B3D0825BC1E7E5 /* TaxTables.swift */,
 				5375230FF2DD46E297CC8023 /* TaxYearSummary.swift */,
 				B2BDA31761DC14F639F5792E /* XlsxWorkbook.swift */,
+				9095AD38C55B7C9D25E71796 /* TelegramBotStatus.swift */,
 				24F32BD680D4742294695262 /* TelegramCopy.swift */,
 				43D694E4AC41FED4D15DA4EC /* TelegramFoundation.swift */,
 				1F772CFE69F635A57D6FBD4E /* TelegramHTTP.swift */,

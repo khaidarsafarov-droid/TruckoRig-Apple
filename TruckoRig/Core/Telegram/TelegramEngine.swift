@@ -45,6 +45,7 @@ final class TelegramEngine {
                 status: response.status
             )
         }
+        prefs.lastCheckAt = Date()
         let batch = TelegramBotAPI.parseUpdates(response.body, requestedOffset: offset > 0 ? offset : nil)
         let (processed, stopped) = await process(batch, from: offset, token: token)
         // A failed update waits 5 s, then 15 s, before its next attempt.
@@ -122,6 +123,7 @@ final class TelegramEngine {
             if TelegramBotAPI.requireOK(method: "getUpdates", status: response.status, body: response.body) != nil {
                 return TelegramPollOutcome(failed: true, stop: response.status == 401, status: response.status)
             }
+            prefs.lastCheckAt = Date()
             let batch = TelegramBotAPI.parseUpdates(response.body, requestedOffset: offset > 0 ? offset : nil)
             let (processed, stopped) = await process(batch, from: offset, token: token)
             return TelegramPollOutcome(processed: processed, failed: stopped)

@@ -27,6 +27,8 @@ final class TelegramCoordinator {
     /// Telegram answered 401: the token was revoked. The poller is stopped until a new token is saved.
     private(set) var keyRejected = false
     private(set) var busy = false
+    /// When the bot last got an answer from Telegram. Nil before the first check.
+    private(set) var lastCheckAt: Date?
 
     init(database: AppDatabase, settings: AppSettings, scope: AccountScope = .local) {
         self.database = database
@@ -257,6 +259,7 @@ final class TelegramCoordinator {
             self.paired = self.prefs.chatId != nil
             self.pairingCode = self.paired ? "" : self.prefs.ensurePairingCode()
             self.listening = self.poll != nil
+            self.lastCheckAt = self.prefs.lastCheckAt
         }
     }
 }

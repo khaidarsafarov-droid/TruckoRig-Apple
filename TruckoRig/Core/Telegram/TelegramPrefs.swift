@@ -338,3 +338,14 @@ final class TelegramPrefs {
         defaults.set(try? JSONEncoder().encode(value), forKey: name)
     }
 }
+
+extension TelegramPrefs {
+    /// When getUpdates last answered OK. Nil before the first successful check.
+    var lastCheckAt: Date? {
+        get {
+            let value = defaults.double(forKey: key("lastCheck"))
+            return value > 0 ? Date(timeIntervalSince1970: value) : nil
+        }
+        set { defaults.set(newValue?.timeIntervalSince1970 ?? 0, forKey: key("lastCheck")) }
+    }
+}
