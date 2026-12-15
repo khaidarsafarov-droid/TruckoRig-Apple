@@ -90,12 +90,6 @@ final class TelegramSession: TelegramTransport, @unchecked Sendable {
         let text = String(decoding: data, as: UTF8.self)
         return TelegramBotAPI.requireOK(method: "setMyProfilePhoto", status: status, body: text) == nil
     }
-}
-
-enum TelegramSessionError: Error {
-    case badURL
-    case api(String)
-    case tooLarge
 
     func sendDocument(token: String, chatId: String, fileName: String, data: Data, caption: String) async -> Bool {
         let boundary = "TruckoRig\(UUID().uuidString.replacingOccurrences(of: "-", with: ""))"
@@ -122,4 +116,10 @@ enum TelegramSessionError: Error {
         let text = String(decoding: responseData, as: UTF8.self)
         return TelegramBotAPI.requireOK(method: "sendDocument", status: status, body: text) == nil
     }
+}
+
+enum TelegramSessionError: Error {
+    case badURL
+    case api(String)
+    case tooLarge
 }

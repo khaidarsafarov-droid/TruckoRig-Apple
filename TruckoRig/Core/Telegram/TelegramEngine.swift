@@ -469,23 +469,29 @@ final class TelegramEngine {
         guard let pending = prefs.replace(chatId) else { return false }
         prefs.setReplace(chatId, nil)
         if TelegramReplaceConfirm.isExpired(pending) {
-            return await reply(token, chatId, TelegramCopy.text("sync_replace_expired", language))
+            return await reply(token, chatId, TelegramCopy.text("sync_replace_expired", language), removeKeyboard: true)
         }
         if data == TelegramReplaceConfirm.keep {
-            return await reply(token, chatId, TelegramCopy.text("sync_replace_kept", language, pending.tripId))
+            return await reply(
+                token, chatId, TelegramCopy.text("sync_replace_kept", language, pending.tripId), removeKeyboard: true
+            )
         }
         let reference = pending.date.map { Date(timeIntervalSince1970: TimeInterval($0)) } ?? Date()
         guard case .saveLoads(let loads) = TelegramIngest.decide(
             pending.raw, fileName: pending.fileName, reference: reference
         ), let load = loads.first(where: { TripID.normalize($0.tripId) == TripID.normalize(pending.tripId) }) else {
-            return await reply(token, chatId, TelegramCopy.text("sync_parse_unrecognized", language))
+            return await reply(
+                token, chatId, TelegramCopy.text("sync_parse_unrecognized", language), removeKeyboard: true
+            )
         }
         let repository = LoadRepository(database: database, week: week) { [weak self] tables in
             self?.onJournalChanged?(tables)
         }
         do {
             guard let existing = try repository.load(tripId: TripID.normalize(pending.tripId)) else {
-                return await reply(token, chatId, TelegramCopy.text("sync_parse_unrecognized", language))
+                return await reply(
+                    token, chatId, TelegramCopy.text("sync_parse_unrecognized", language), removeKeyboard: true
+                )
             }
             try repository.update(existing, with: LoadDraft(parsed: load))
             prefs.lastLoadId = existing.id.uuidString
@@ -498,7 +504,7 @@ final class TelegramEngine {
         let body = TelegramIngest.savedLoadReply(
             load, added: true, language: language, system: settings.measurementSystem
         )
-        return await reply(token, chatId, head + "\n" + body)
+        return await reply(token, chatId, head + "\n" + body, removeKeyboard: true)
     }
 
     private func savePaycheckAnyway(_ token: String, _ chatId: String) async -> Bool {
@@ -975,7 +981,7 @@ final class TelegramEngine {
         guard let rows = try? DieselWorkbook.rows(from: data),
               let parsed = try? DieselSpreadsheetParser.parse(
                   rows: rows,
-                  fileName: fileName ?? "diesel.xlsx",
+                  fileName: fileName ?? "diesel",
                   week: settings.dieselWeek,
                   metricFallback: settings.measurementSystem == .kilometers
               ), !parsed.fills.isEmpty else { return nil }
