@@ -807,7 +807,9 @@ final class TelegramEngine {
         // (Android parity).
         if let documentText = await Self.documentText(data, fileName: fetch.fileName, mime: fetch.mime) {
             guard !documentText.isEmpty else {
-                return await reply(token, fetch.chatId, TelegramCopy.text("sync_receipt_empty_ocr", language), removeKeyboard: true)
+                return await reply(
+                    token, fetch.chatId, TelegramCopy.text("sync_receipt_empty_ocr", language), removeKeyboard: true
+                )
             }
             let body = ingestReply(documentText, date: fetch.date, fileName: fetch.fileName, chatId: fetch.chatId)
             return await deliverIngest(token, fetch.chatId, body)

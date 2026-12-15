@@ -139,7 +139,10 @@ final class TelegramTests: XCTestCase {
     }
 
     func testPDFAndDOCXDocumentsAreFetchedInsteadOfRefused() {
-        for (name, mime) in [("ratecon.pdf", "application/pdf"), ("ratecon.docx", "application/vnd.openxmlformats-officedocument.wordprocessingml.document"), ("fleet.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")] {
+        let docx = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+        let xlsx = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+        let files = [("ratecon.pdf", "application/pdf"), ("ratecon.docx", docx), ("fleet.xlsx", xlsx)]
+        for (name, mime) in files {
             let update = TelegramUpdate(
                 updateId: 6, chatId: "7", chatType: "private", text: "",
                 documentFileId: "f2", documentFileName: name, documentMimeType: mime,
@@ -147,7 +150,8 @@ final class TelegramTests: XCTestCase {
             )
             let steps = TelegramRouter.steps(for: update, context: TelegramRouterContext(boundChatId: 7, language: .en))
             XCTAssertTrue(steps.contains { if case .fetch = $0 { return true } else { return false } }, name)
-            XCTAssertFalse(steps.contains(.send(chatId: "7", text: TelegramCopy.text("sync_doc_not_supported", .en))), name)
+            let refused = TelegramCopy.text("sync_doc_not_supported", .en)
+            XCTAssertFalse(steps.contains(.send(chatId: "7", text: refused)), name)
         }
     }
 
