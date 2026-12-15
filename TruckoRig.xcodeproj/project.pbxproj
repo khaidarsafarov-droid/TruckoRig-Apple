@@ -294,6 +294,7 @@
 		D143CA9DEAB9A70503794A90 /* TelegramLoadReview.swift */ = {isa = PBXBuildFile; fileRef = 33B8CAD84FC2952426FBE670 /* TelegramLoadReview.swift */; };
 		6B76D8D57F42A23F697E374C /* TelegramOnboardingFlow.swift */ = {isa = PBXBuildFile; fileRef = 89AF2F284CE4CE290DC42DDE /* TelegramOnboardingFlow.swift */; };
 		E3FF8DB27EA2B6CDD30E6A49 /* TelegramPartialLoad.swift */ = {isa = PBXBuildFile; fileRef = 350760CE48C2C5A82CA6AB13 /* TelegramPartialLoad.swift */; };
+		D5DC9AA0FDAE22D95551E34F /* TelegramRetryPolicy.swift */ = {isa = PBXBuildFile; fileRef = 625752383EB8056F0B8B066F /* TelegramRetryPolicy.swift */; };
 		DE71D13A285D11E6AB76E54B /* TelegramRouter.swift */ = {isa = PBXBuildFile; fileRef = AB0FAE50F5588FF5A602096D /* TelegramRouter.swift */; };
 		C1B6ED0423C2D778FE6AA316 /* TelegramRules.swift */ = {isa = PBXBuildFile; fileRef = 47227EDBF85F0CF4CBE27DA1 /* TelegramRules.swift */; };
 		7CB1D16384BC1C97AD73E4C2 /* MeasurementUnits.swift */ = {isa = PBXBuildFile; fileRef = 95D3018275DEA547F3A5389A /* MeasurementUnits.swift */; };
@@ -628,6 +629,7 @@
 		F390AD87A1A2810CB9911D0F /* TelegramLoadReview.swift */ = {isa = PBXBuildFile; fileRef = 33B8CAD84FC2952426FBE670 /* TelegramLoadReview.swift */; };
 		5A4521701AACB39366E9B8F2 /* TelegramOnboardingFlow.swift */ = {isa = PBXBuildFile; fileRef = 89AF2F284CE4CE290DC42DDE /* TelegramOnboardingFlow.swift */; };
 		42F74D61AB8477081FED36F9 /* TelegramPartialLoad.swift */ = {isa = PBXBuildFile; fileRef = 350760CE48C2C5A82CA6AB13 /* TelegramPartialLoad.swift */; };
+		109A9021DC5DC1BBB32BA65C /* TelegramRetryPolicy.swift */ = {isa = PBXBuildFile; fileRef = 625752383EB8056F0B8B066F /* TelegramRetryPolicy.swift */; };
 		F788B0B8BA95E5C472405573 /* TelegramRouter.swift */ = {isa = PBXBuildFile; fileRef = AB0FAE50F5588FF5A602096D /* TelegramRouter.swift */; };
 		BAAEFB398A55F64E95C15231 /* TelegramRules.swift */ = {isa = PBXBuildFile; fileRef = 47227EDBF85F0CF4CBE27DA1 /* TelegramRules.swift */; };
 		15FBB178E5FF8913CC700977 /* MeasurementUnits.swift */ = {isa = PBXBuildFile; fileRef = 95D3018275DEA547F3A5389A /* MeasurementUnits.swift */; };
@@ -1036,6 +1038,7 @@
 		33B8CAD84FC2952426FBE670 /* TelegramLoadReview.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TelegramLoadReview.swift"; sourceTree = "<group>"; };
 		89AF2F284CE4CE290DC42DDE /* TelegramOnboardingFlow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TelegramOnboardingFlow.swift"; sourceTree = "<group>"; };
 		350760CE48C2C5A82CA6AB13 /* TelegramPartialLoad.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TelegramPartialLoad.swift"; sourceTree = "<group>"; };
+		625752383EB8056F0B8B066F /* TelegramRetryPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TelegramRetryPolicy.swift"; sourceTree = "<group>"; };
 		AB0FAE50F5588FF5A602096D /* TelegramRouter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TelegramRouter.swift"; sourceTree = "<group>"; };
 		47227EDBF85F0CF4CBE27DA1 /* TelegramRules.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TelegramRules.swift"; sourceTree = "<group>"; };
 		95D3018275DEA547F3A5389A /* MeasurementUnits.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MeasurementUnits.swift"; sourceTree = "<group>"; };
@@ -1958,6 +1961,7 @@
 				33B8CAD84FC2952426FBE670 /* TelegramLoadReview.swift */,
 				89AF2F284CE4CE290DC42DDE /* TelegramOnboardingFlow.swift */,
 				350760CE48C2C5A82CA6AB13 /* TelegramPartialLoad.swift */,
+				625752383EB8056F0B8B066F /* TelegramRetryPolicy.swift */,
 				AB0FAE50F5588FF5A602096D /* TelegramRouter.swift */,
 				47227EDBF85F0CF4CBE27DA1 /* TelegramRules.swift */,
 			);
@@ -2952,6 +2956,7 @@
 				D143CA9DEAB9A70503794A90 /* TelegramLoadReview.swift */,
 				6B76D8D57F42A23F697E374C /* TelegramOnboardingFlow.swift */,
 				E3FF8DB27EA2B6CDD30E6A49 /* TelegramPartialLoad.swift */,
+				D5DC9AA0FDAE22D95551E34F /* TelegramRetryPolicy.swift */,
 				DE71D13A285D11E6AB76E54B /* TelegramRouter.swift */,
 				C1B6ED0423C2D778FE6AA316 /* TelegramRules.swift */,
 				7CB1D16384BC1C97AD73E4C2 /* MeasurementUnits.swift */,
@@ -3275,6 +3280,7 @@
 				F390AD87A1A2810CB9911D0F /* TelegramLoadReview.swift */,
 				5A4521701AACB39366E9B8F2 /* TelegramOnboardingFlow.swift */,
 				42F74D61AB8477081FED36F9 /* TelegramPartialLoad.swift */,
+				109A9021DC5DC1BBB32BA65C /* TelegramRetryPolicy.swift */,
 				F788B0B8BA95E5C472405573 /* TelegramRouter.swift */,
 				BAAEFB398A55F64E95C15231 /* TelegramRules.swift */,
 				15FBB178E5FF8913CC700977 /* MeasurementUnits.swift */,
