@@ -24,6 +24,8 @@ final class TelegramCoordinator {
     private(set) var pairingCode = ""
     private(set) var username: String?
     private(set) var statusMessage: String?
+    /// Telegram answered 401: the token was revoked. The poller is stopped until a new token is saved.
+    private(set) var keyRejected = false
     private(set) var busy = false
 
     init(database: AppDatabase, settings: AppSettings, scope: AccountScope = .local) {
@@ -121,6 +123,7 @@ final class TelegramCoordinator {
         let engine = makeEngine()
         await engine.applyBranding(token: token, forceName: true)
         statusMessage = String(localized: "settings.telegram.saved")
+        keyRejected = false
         resume()
         return nil
     }
@@ -136,11 +139,13 @@ final class TelegramCoordinator {
         statusMessage = String(localized: "settings.telegram.checking")
         let health = await health(token)
         if health.ok {
+            keyRejected = false
             username = health.username
             statusMessage = String(localized: "settings.telegram.ok \(health.username ?? "")")
             resume()
         } else if health.unauthorized {
-            statusMessage = String(localized: "settings.telegram.invalid")
+            keyRejected = true
+            statusMessage = String(localized: "settings.telegram.keyRejected")
             pause()
         } else {
             statusMessage = health.error ?? String(localized: "settings.telegram.invalid")
@@ -193,7 +198,12 @@ final class TelegramCoordinator {
         while !Task.isCancelled {
             let outcome = await engine.runOnce(token: token)
             if outcome.stop {
-                statusMessage = String(localized: "settings.telegram.invalid")
+                if outcome.status == 401 {
+                    keyRejected = true
+                    statusMessage = String(localized: "settings.telegram.keyRejected")
+                } else {
+                    statusMessage = String(localized: "settings.telegram.invalid")
+                }
                 break
             }
             if outcome.failed {

@@ -38473,6 +38473,24 @@
         "ru": { "stringUnit": { "state": "translated", "value": "Не удалось удалить груз" } },
         "fr": { "stringUnit": { "state": "translated", "value": "Impossible de supprimer le chargement" } }
       }
+    },
+    "settings.telegram.keyRejected": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Key rejected by Telegram. Paste a new token from @BotFather." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Telegram rechazó la clave. Pega un token nuevo de @BotFather." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Telegram отклонил ключ. Вставьте новый токен от @BotFather." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Telegram a refusé la clé. Collez un nouveau jeton de @BotFather." } }
+      }
+    },
+    "settings.telegram.pasteNewToken": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Paste new token" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Pegar token nuevo" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Вставить новый токен" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Coller un nouveau jeton" } }
+      }
     }
   },
   "version": "1.0"

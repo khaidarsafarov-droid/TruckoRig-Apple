@@ -62,6 +62,20 @@ struct TelegramSettingsSection: View {
                         .accessibilityAction { showTokenDialog = true }
                     Button("onboard.telegram.botfather") { TelegramLinks.openBotFather() }
                 }
+                if telegram.keyRejected {
+                    Text("settings.telegram.keyRejected")
+                        .font(.appCaption)
+                        .foregroundStyle(Color.forestError)
+                        .accessibilityIdentifier("qa.telegram.keyRejected")
+                    HStack(spacing: 12) {
+                        Button("settings.telegram.pasteNewToken") {
+                            showTokenDialog = true
+                        }
+                        .accessibilityIdentifier("qa.telegram.pasteNewToken")
+                        Button("onboard.telegram.botfather") { TelegramLinks.openBotFather() }
+                    }
+                    .font(.appCaptionMedium)
+                }
                 if telegram.busy { ProgressView() }
                 if let status = telegram.statusMessage, !status.isEmpty {
                     Text(status)
