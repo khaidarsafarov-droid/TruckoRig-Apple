@@ -7,6 +7,7 @@ public enum TelegramCopy {
         switch language {
         case .ru: table = ru
         case .fr: table = fr
+        case .es: table = es
         case .en: table = en
         }
         let template = table[key] ?? en[key] ?? key
@@ -172,6 +173,24 @@ public enum TelegramCopy {
         "changes_detected": "Changes detected",
         "common_cancel": "Cancel",
         "telegram_export_caption": "📦 TruckoRig load export from %s",
+        "sync_amount_label_deductions": "deductions",
+        "sync_amount_label_gross": "gross",
+        "sync_amount_label_loads": "loads",
+        "sync_import_csv_analyzing": "📊 Analyzing CSV…",
+        "sync_import_error_generic": "Import failed. Try again, or send a different file.",
+        "sync_import_reason_auto_update_off": "auto-update off",
+        "sync_import_reason_booked": "already booked",
+        "sync_import_reason_no_changes": "no changes",
+        "sync_import_reason_suspicious": "suspicious duplicate",
+        "sync_load_typo_again": "Didn't catch that. Send the missing %1$s again, or /cancel.",
+        "sync_maintenance_receipt_in_app": "Add maintenance receipts in the app, on the Maintenance screen.",
+        "sync_parse_unrecognized":
+            "❓ Could not read this as a load. Send a clear screenshot or the load as "
+            + "text, or enter it manually in the app.",
+        "sync_receipt_download_failed": "Could not download the file. Send it again.",
+        "sync_teach_file_unsupported":
+            "For /teach, paste the confirmation as text. Files are not supported in "
+            + "this step."
     ]
 
     public static let ru: [String: String] = [
@@ -342,6 +361,22 @@ public enum TelegramCopy {
         "changes_detected": "Обнаружены изменения",
         "common_cancel": "Отмена",
         "telegram_export_caption": "📦 Экспорт грузов TruckoRig от %s",
+        "sync_amount_label_deductions": "удержания",
+        "sync_amount_label_gross": "гросс",
+        "sync_amount_label_loads": "рейсы",
+        "sync_import_csv_analyzing": "📊 Анализ CSV…",
+        "sync_import_error_generic": "Не удалось импортировать. Попробуйте ещё раз или отправьте другой файл.",
+        "sync_import_reason_auto_update_off": "авто-обновление отключено",
+        "sync_import_reason_booked": "уже забронирован",
+        "sync_import_reason_no_changes": "без изменений",
+        "sync_import_reason_suspicious": "подозрительный дубликат",
+        "sync_load_typo_again": "Не распознал. Пришлите недостающее (%1$s) ещё раз или /cancel.",
+        "sync_maintenance_receipt_in_app": "Чеки ТО добавляйте в приложении, на экране «ТО».",
+        "sync_parse_unrecognized":
+            "❓ Не удалось прочитать это как груз. Пришлите чёткий скриншот или текст "
+            + "груза либо введите вручную в приложении.",
+        "sync_receipt_download_failed": "Не удалось скачать файл. Отправьте его снова.",
+        "sync_teach_file_unsupported": "Для /teach вставьте подтверждение текстом. На этом шаге файлы не принимаются."
     ]
 
     public static let fr: [String: String] = [
@@ -512,5 +547,249 @@ public enum TelegramCopy {
         "changes_detected": "Changements détectés",
         "common_cancel": "Annuler",
         "telegram_export_caption": "📦 Exportation de voyages TruckoRig du %s",
+        "sync_amount_label_deductions": "déductions",
+        "sync_amount_label_gross": "brut",
+        "sync_amount_label_loads": "chargements",
+        "sync_import_csv_analyzing": "📊 Analyse du CSV…",
+        "sync_import_error_generic": "L'importation a échoué. Réessayez ou envoyez un autre fichier.",
+        "sync_import_reason_auto_update_off": "mise à jour automatique désactivée",
+        "sync_import_reason_booked": "déjà réservé",
+        "sync_import_reason_no_changes": "aucun changement",
+        "sync_import_reason_suspicious": "doublon suspect",
+        "sync_load_typo_again": "Pas compris. Renvoyez la donnée manquante (%1$s), ou /cancel.",
+        "sync_maintenance_receipt_in_app": "Ajoutez les reçus d'entretien dans l'appli, sur l'écran Entretien.",
+        "sync_parse_unrecognized":
+            "❓ Impossible de lire ceci comme un chargement. Envoyez une capture nette "
+            + "ou le texte du chargement, ou saisissez-le manuellement dans l'application.",
+        "sync_receipt_download_failed": "Impossible de télécharger le fichier. Renvoyez-le.",
+        "sync_teach_file_unsupported":
+            "Pour /teach, collez la confirmation en texte. Les fichiers ne sont pas "
+            + "acceptés à cette étape."
+    ]
+
+    public static let es: [String: String] = [
+        "sync_paycheck_invite":
+            "💰 Envía aquí un settlement (foto, PDF o texto con Grand Total) para registrar un pago.",
+        "sync_load_invite": "📦 Reenvía aquí una rate confirmation (texto, captura o PDF) para registrar una carga.",
+        "sync_welcome":
+            "🚛 ¡Bienvenido a TruckoRig!\n\nEnvía una rate confirmation (texto, captura, "
+            + "PDF o DOCX) para registrar una carga. Los settlements y recibos de combustible "
+            + "también funcionan.\n\nLas respuestas llegan en unos segundos mientras TruckoRig "
+            + "está abierto. Cuando la app está cerrada, pueden esperar hasta que vuelvas "
+            + "a abrir TruckoRig (Telegram guarda los mensajes 24 horas).\n\n/help · /status "
+            + "· /stats",
+        "sync_help":
+            "📋 Bot de TruckoRig\n\n1. Una carga clara se guarda enseguida.\n2. Un settlement "
+            + "o recibo de combustible pide confirmar el monto.\n3. Si falta la tarifa "
+            + "o una ciudad, el bot la pide.\n\n/status — registros en la app\n/stats — "
+            + "esta semana\n/load — registrar una carga\n/paycheck — registrar un settlement\n/undo "
+            + "— quitar la última carga guardada por este chat\n/rate 2500 — corregir "
+            + "la tarifa de esa carga\n/export — enviar la exportación del diario\n/import "
+            + "— importación masiva\n/restore — volver a cargar mensajes guardados\n/dedup "
+            + "— quitar duplicados\n/teach — recordar las etiquetas de un broker\n/cancel "
+            + "— detener la importación, restauración o una pregunta\n\nLas respuestas "
+            + "llegan en unos segundos mientras TruckoRig está abierto. Cuando la app "
+            + "está cerrada, pueden esperar hasta que vuelvas a abrir TruckoRig.",
+        "sync_status":
+            "📊 Estado de TruckoRig:\n• Cargas: %1$d\n• Pagos: %2$d\n• Diésel: %3$d\n\nEl "
+            + "bot está conectado. Las respuestas llegan en segundos mientras TruckoRig "
+            + "está abierto; cuando la app está cerrada, pueden esperar hasta que la "
+            + "vuelvas a abrir.",
+        "sync_help_load":
+            "📦 Carga:\nCopia una confirmación de tarifa desde cualquier app — WhatsApp, "
+            + "correo, Amazon Relay — o envía una foto, PDF o DOCX.\nUna carga clara se "
+            + "guarda al momento. Si falta la tarifa o una ciudad, el bot pide solo eso.",
+        "sync_help_pay":
+            "💰 Pago / diésel / DEF:\nEnvía una foto o archivo. El bot muestra el monto "
+            + "y otros totales del documento. Si eligió el incorrecto, toca otro o escribe "
+            + "el tuyo, p. ej. 4040.30.",
+        "sync_processing": "Mensaje recibido. Lo leo ahora.",
+        "sync_update_skipped_error": "Mensaje omitido por un error interno. Reenvíalo.",
+        "sync_chat_not_authorized":
+            "Este bot ya está vinculado a otro chat. Desvincúlalo en TruckoRig → Ajustes "
+            + "→ Bot de Telegram.",
+        "sync_link_code_invalid":
+            "Código de vinculación inválido o faltante. Abre TruckoRig → Ajustes → "
+            + "Bot de Telegram y toca 'Abrir bot y emparejar'.",
+        "sync_chat_pair_required": "Para vincular este chat, pulsa Iniciar en Telegram o envía /start.",
+        "sync_unpaired_replayed": "Se importaron %1$d mensaje(s) guardados antes de vincular este chat.",
+        "sync_no_new_data": "🔄 Conexión establecida, pero no se encontraron datos nuevos para sincronizar.",
+        "sync_stats":
+            "📊 Estadísticas:\nCargas totales: %1$d\nEsta semana: %2$d\nBruto semanal: "
+            + "$%3$s\nMillas semanales: %4$s",
+        "sync_stats_km":
+            "📊 Estadísticas:\nCargas totales: %1$d\nEsta semana: %2$d\nBruto semanal: "
+            + "$%3$s\nKilómetros semanales: %4$s",
+        "sync_dedup_running": "🔍 Escaneando la base de datos en busca de duplicados…",
+        "sync_dedup_done_title": "🧹 Limpieza de duplicados completa",
+        "sync_dedup_scanned": "• Cargas escaneadas: %1$d",
+        "sync_dedup_deleted_loads": "• Cargas eliminadas: %1$d",
+        "sync_dedup_deleted_paychecks": "• Pagos eliminados: %1$d",
+        "sync_dedup_deleted_diesel": "• Registros de diésel eliminados: %1$d",
+        "sync_dedup_duration": "• Tiempo: %1$d ms",
+        "sync_dedup_none": "No se encontraron duplicados ✅",
+        "sync_dedup_removed_loads": "Cargas eliminadas:",
+        "sync_import_prompt":
+            "📥 Modo importación activado\n\nEnvía:\n\n1. Archivos HTML de exportación de "
+            + "Telegram Desktop\n   messages.html, messages2.html…\n   (Ajustes del chat "
+            + "→ Exportar historial → HTML)\n\n2. Conversación de Amazon Relay (texto)\n\n3. "
+            + "Página HTML o CSV / exportación de TruckoRig (.txt)\n\nLímite: 100 cargas "
+            + "· archivo máx. 10 MB · tiempo de espera 30 s\n/cancel — cancelar",
+        "sync_import_need_command": "Envía /import primero para empezar la importación.",
+        "sync_import_empty_message": "❌ Mensaje vacío",
+        "sync_import_analyzing": "⏳ Analizando mensaje…",
+        "sync_import_progress": "⏳ Importación: %1$d/%2$d (%3$d%%)…",
+        "sync_import_cancelled": "❌ Importación cancelada",
+        "sync_import_and_restore_cancelled": "❌ Importación y restauración canceladas",
+        "sync_import_too_many": "❌ Demasiadas cargas: %1$d (máximo %2$d)",
+        "sync_import_timeout": "⏱️ Importación interrumpida: se superó el límite de %1$d s",
+        "sync_import_nothing_found": "❌ No se encontraron cargas. Revisa el formato (Trip ID, Total Rate, PU/DEL).",
+        "sync_import_error": "❌ Error de importación: %1$s",
+        "sync_import_done_title": "✅ ¡Importación completa!",
+        "sync_import_result_header": "📊 Resultado:",
+        "sync_import_found": "• Encontradas: %1$d",
+        "sync_import_added": "• Agregadas: %1$d ✅",
+        "sync_import_updated": "• Actualizadas: %1$d 🔄",
+        "sync_import_replaced": "• Reemplazadas: %1$d 🔄",
+        "sync_import_skipped": "• Omitidas: %1$d ⏭️",
+        "sync_import_failed": "• Errores: %1$d ❌",
+        "sync_import_duration": "• Tiempo: %1$d ms",
+        "sync_import_added_list": "📋 Cargas agregadas:",
+        "sync_import_added_line": "%1$d. %2$s | %3$s | $%4$.2f",
+        "sync_import_more": "…y %1$d cargas más",
+        "sync_import_skipped_list": "⏭️ Omitidas:",
+        "sync_import_failed_list": "❌ Errores de análisis:",
+        "sync_import_reason_duplicate": "duplicado",
+        "sync_import_reason_invalid": "datos no válidos",
+        "sync_import_unsupported_file":
+            "❌ Formato de archivo no admitido.\nAdmitidos: HTML (messages.html), JSON "
+            + "(result.json) o .txt (exportación de TruckoRig).",
+        "sync_import_file_too_large": "❌ Archivo demasiado grande (máx. %1$d MB)",
+        "sync_import_downloading": "⏳ Descargando archivo %1$s…",
+        "sync_import_download_failed": "❌ Error al descargar el archivo",
+        "sync_import_telegram_export_detected": "📄 Exportación de Telegram detectada. Analizando mensajes…",
+        "sync_import_html_analyzing": "📄 Archivo HTML. Analizando contenido…",
+        "sync_import_file_name": "• Archivo: %1$s",
+        "sync_import_files_processed": "• Archivos en esta importación: %1$d 📁",
+        "sync_import_json_analyzing": "📄 Exportación JSON de Telegram. Analizando mensajes…",
+        "sync_import_send_more":
+            "Puedes enviar más archivos (messages2.html, result.json…) o texto.\nArchivos "
+            + "en la sesión: %1$d · /cancel — cancelar",
+        "sync_restore_manual_prompt": "🔄 Envíame mensajes viejos de cargas (uno o varios).\n\nPara salir: /cancel",
+        "sync_restore_manual_added": "✅ Carga #%1$s agregada: %2$.0f millas por $%3$s",
+        "sync_restore_manual_added_km": "✅ Carga #%1$s añadida: %2$.0f km por $%3$s",
+        "sync_restore_manual_not_load": "❌ No parece una carga. Se omite.",
+        "sync_restore_manual_cancelled": "Modo restaurar cancelado.",
+        "sync_restore_not_active": "El modo restaurar no está activo.",
+        "sync_load_missing_fields":
+            "📦 Parece una carga, pero falta esto: %1$s.\nEnvía un archivo con esos campos "
+            + "o agrega la carga en la app, donde puedes completarlos.",
+        "sync_load_found_ask":
+            "📦 Encontré: %1$s\nTodavía falta: %2$s\nResponde con el dato que falta o "
+            + "agrega la carga en la app.",
+        "sync_load_found_partial":
+            "📦 Encontrado: %1$s\nTodavía falta: %2$s\nResponde con el primer dato que "
+            + "falta y lo guardaré cuando no falte nada.",
+        "sync_load_undo_done": "Quité la última carga que guardó este chat: %1$s",
+        "sync_load_undo_none": "Este chat no tiene una carga para quitar.",
+        "sync_load_rate_updated": "Tarifa actualizada para %1$s\n%2$s",
+        "sync_load_rate_bad": "Envía /rate y el monto, por ejemplo /rate 2500",
+        "sync_rate_parts_ask":
+            "El total del documento es $%1$s.\nLinehaul + combustible + adicionales "
+            + "suman $%2$s.\n¿Guardar el total del documento? O toca «Lo escribo» y envía "
+            + "el monto que quieras.",
+        "sync_teach_start":
+            "Envía el texto de la confirmación de tarifa. Después envía el número de "
+            + "carga y el total tal como están impresos. Recordaré esas etiquetas.",
+        "sync_teach_ask_trip": "Envía el número de carga exactamente como aparece.",
+        "sync_teach_ask_rate": "Envía la tarifa total exactamente como aparece, por ejemplo 2500.00.",
+        "sync_teach_saved":
+            "Guardado. La próxima vez, un documento con \"%1$s\" y \"%2$s\" usa esas etiquetas. "
+            + "Amazon Relay y los brokers conocidos siguen primero.",
+        "sync_teach_miss": "No encontré eso en el texto. Envíalo otra vez, como está impreso.",
+        "sync_receipt_guess_paycheck": "Reconocido: pago",
+        "sync_receipt_guess_diesel": "Reconocido: diésel",
+        "sync_receipt_guess_def": "Reconocido: DEF",
+        "sync_receipt_guess_load": "Reconocido: carga",
+        "sync_receipt_guess_unknown": "Texto leído del archivo",
+        "sync_receipt_ask_type": "¿Esto es una carga, diésel, DEF o pago?",
+        "sync_paycheck_confirm_ask": "¿Es correcto este total del pago: $%1$s? Solo se guardará si lo confirmas.",
+        "sync_paycheck_confirm_yes": "Sí, guardar",
+        "sync_paycheck_confirm_no": "No",
+        "sync_amount_confirm_ask": "¿Guardar $%1$s? Toca otro monto si no es correcto.",
+        "sync_diesel_save_ask": "¿Guardar $%1$s?",
+        "sync_amount_other_found": "Otros montos que encontré:",
+        "sync_amount_or_type": "O escribe el número correcto, p. ej. 4040.30",
+        "sync_amount_type_own": "Lo escribo yo",
+        "sync_amount_type_prompt": "Envía el monto correcto, p. ej. 4040.30",
+        "sync_amount_type_not_number": "Eso no parece un monto. Envía 4040.30 o toca Cancelar.",
+        "sync_paycheck_amount_missing":
+            "Parece un settlement, pero no se encontró el total neto. Envía un PDF "
+            + "con capa de texto o escribe Grand Total.",
+        "sync_receipt_btn_load": "Carga",
+        "sync_receipt_btn_diesel": "Diésel",
+        "sync_receipt_btn_def": "DEF",
+        "sync_receipt_btn_paycheck": "Pago",
+        "sync_receipt_cancelled": "No se guardó: cancelado.",
+        "sync_receipt_expired": "El borrador venció. Envía el archivo de nuevo.",
+        "sync_load_needs_review":
+            "⚠️ Carga reconocida, pero revísala:\n%1$s\nGuárdala ahora (Sí) o corrígela "
+            + "aquí (Editar).",
+        "sync_load_review_yes": "Sí",
+        "sync_load_review_edit": "Editar",
+        "sync_load_review_dates_hint": "No se guardó nada. Revisa las fechas y agrega la carga en la app.",
+        "sync_review_flag_rpm_low": "La tarifa por milla parece muy baja. Revisa la tarifa y las millas.",
+        "sync_review_flag_rpm_high": "La tarifa por milla parece muy alta. Revisa la tarifa y las millas.",
+        "sync_review_flag_revised": "Es una confirmación revisada. Compárala con la anterior.",
+        "sync_review_flag_pickup_after_delivery": "La recogida es después de la entrega. Revisa las fechas.",
+        "sync_review_flag_stop_order": "Las paradas no están en orden de tiempo. Revisa la lista de paradas.",
+        "sync_receipt_need_choice": "Elige carga, diésel, DEF o pago.",
+        "sync_receipt_load_parse_failed":
+            "No se pudo armar una carga con este archivo. Envía una confirmación de "
+            + "tarifa o texto con Rate / Miles / direcciones.",
+        "sync_receipt_empty_ocr":
+            "No se pudo leer texto del archivo. Envía una captura nítida o el texto "
+            + "de la carga, o introdúcela a mano en la app.",
+        "sync_receipt_extract_failed": "No se pudo descargar el archivo: %1$s",
+        "sync_parse_failed":
+            "❓ No se reconoció como carga, pago o diésel. Envía texto con Trip ID / "
+            + "Grand Total / fuel Total. /help — consejos.",
+        "sync_ocr_disabled": "📷 OCR desactivado. Copia y envía el texto de la carga, settlement o recibo.",
+        "sync_doc_not_supported":
+            "📎 Para importar cargas, envía los archivos HTML de exportación de Telegram "
+            + "(messages.html) o /import.",
+        "sync_paycheck_exists": "El pago de la semana %1$d ya está en el diario. Envía uno nuevo para agregar otro.",
+        "sync_last_paycheck": "Pago guardado: $%1$s (semana %2$d).",
+        "sync_duplicate_diesel": "Esta carga de diésel ya está en el diario. Envía una nueva para agregar otra.",
+        "sync_last_diesel": "Diésel guardado: $%1$s (semana %2$d).",
+        "sync_last_def": "DEF guardado: $%1$s (semana %2$d).",
+        "sync_diesel_not_found": "🔄 Sincronización correcta. No se encontraron datos nuevos de diésel (monto vacío).",
+        "sync_paycheck_not_found": "🔄 Sincronización correcta. No se encontraron datos nuevos de pago (monto vacío).",
+        "load_added": "✅ Nueva carga agregada: %1$s",
+        "load_updated": "🔄 Carga actualizada: %1$s",
+        "load_replaced": "🔄 Carga reemplazada: %1$s",
+        "load_skipped": "⏭️ Omitida (sin cambios): %1$s",
+        "changes_detected": "Se detectaron cambios",
+        "common_cancel": "Cancelar",
+        "telegram_export_caption": "📦 Exportación de cargas de TruckoRig del %s",
+        "sync_amount_label_deductions": "deducciones",
+        "sync_amount_label_gross": "bruto",
+        "sync_amount_label_loads": "viajes",
+        "sync_import_csv_analyzing": "📊 Analizando CSV…",
+        "sync_import_error_generic": "La importación falló. Inténtalo de nuevo o envía otro archivo.",
+        "sync_import_reason_auto_update_off": "actualización automática desactivada",
+        "sync_import_reason_booked": "ya reservado",
+        "sync_import_reason_no_changes": "sin cambios",
+        "sync_import_reason_suspicious": "duplicado sospechoso",
+        "sync_load_typo_again": "No lo entendí. Envía de nuevo el dato que falta (%1$s) o /cancel.",
+        "sync_maintenance_receipt_in_app":
+            "Agrega los recibos de mantenimiento en la app, en la pantalla Mantenimiento.",
+        "sync_parse_unrecognized":
+            "❓ No se pudo leer esto como una carga. Envía una captura nítida o el texto "
+            + "de la carga, o introdúcela a mano en la app.",
+        "sync_receipt_download_failed": "No se pudo descargar el archivo. Envíalo de nuevo.",
+        "sync_teach_file_unsupported":
+            "Para /teach, pega la confirmación como texto. En este paso no se admiten "
+            + "archivos."
     ]
 }

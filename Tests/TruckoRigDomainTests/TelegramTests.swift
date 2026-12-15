@@ -458,3 +458,28 @@ final class TelegramTests: XCTestCase {
         TelegramUpdate(updateId: id, chatId: chat, chatType: "private", text: text)
     }
 }
+
+final class TelegramSpanishCopyTests: XCTestCase {
+    func testSpanishCopyMatchesEnglishKeysAndResolves() {
+        XCTAssertEqual(Set(TelegramCopy.es.keys), Set(TelegramCopy.en.keys))
+        XCTAssertEqual(TelegramLanguage.resolve(appLanguage: "spanish", deviceIdentifier: "en_US"), .es)
+        XCTAssertEqual(TelegramLanguage.resolve(appLanguage: "system", deviceIdentifier: "es_MX"), .es)
+        XCTAssertTrue(TelegramCopy.text("sync_welcome", .es).contains("Bienvenido"))
+        XCTAssertEqual(TelegramIngest.fieldLabel("rate", .es), "tarifa")
+    }
+
+    func testAndroidReplyStringsMissingBeforeArePorted() {
+        let keys = [
+            "sync_amount_label_deductions", "sync_amount_label_gross", "sync_amount_label_loads",
+            "sync_import_csv_analyzing", "sync_import_error_generic", "sync_import_reason_auto_update_off",
+            "sync_import_reason_booked", "sync_import_reason_no_changes", "sync_import_reason_suspicious",
+            "sync_load_typo_again", "sync_maintenance_receipt_in_app", "sync_parse_unrecognized",
+            "sync_receipt_download_failed", "sync_teach_file_unsupported",
+        ]
+        for key in keys {
+            for language in [TelegramLanguage.en, .ru, .fr, .es] {
+                XCTAssertNotEqual(TelegramCopy.text(key, language), key, "\(key) \(language)")
+            }
+        }
+    }
+}

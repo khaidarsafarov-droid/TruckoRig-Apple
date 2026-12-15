@@ -402,7 +402,7 @@ final class TelegramEngine {
         case .paycheckAmountMissing:
             return TelegramCopy.text("sync_paycheck_amount_missing", language)
         case .unrecognized:
-            return TelegramCopy.text("sync_parse_failed", language)
+            return TelegramCopy.text("sync_parse_unrecognized", language)
         }
     }
 
@@ -838,7 +838,7 @@ final class TelegramEngine {
         if let documentText = await Self.documentText(data, fileName: fetch.fileName, mime: fetch.mime) {
             guard !documentText.isEmpty else {
                 return await reply(
-                    token, fetch.chatId, TelegramCopy.text("sync_receipt_empty_ocr", language), removeKeyboard: true
+                    token, fetch.chatId, TelegramCopy.text("sync_parse_unrecognized", language), removeKeyboard: true
                 )
             }
             let body = ingestReply(documentText, date: fetch.date, fileName: fetch.fileName, chatId: fetch.chatId)
@@ -853,7 +853,9 @@ final class TelegramEngine {
             let body = ingestReply(text, date: fetch.date, fileName: fetch.fileName, chatId: fetch.chatId)
             return await deliverIngest(token, fetch.chatId, body)
         }
-        return await reply(token, fetch.chatId, TelegramCopy.text("sync_receipt_empty_ocr", language), removeKeyboard: true)
+        return await reply(
+            token, fetch.chatId, TelegramCopy.text("sync_parse_unrecognized", language), removeKeyboard: true
+        )
     }
 
     private func replay(_ token: String, _ chatId: String) async -> Bool {
