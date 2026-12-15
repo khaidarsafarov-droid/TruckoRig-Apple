@@ -22,7 +22,9 @@ public enum TelegramCopy {
         "sync_processing": "Got your message. Reading it now.",
         "sync_update_skipped_error": "Message skipped due to an internal error. Please resend it.",
         "sync_chat_not_authorized": "This bot is already paired with another chat. Unpair it in TruckoRig → Settings → Telegram.",
-        "sync_link_code_invalid": "Invalid or missing link code. Open TruckoRig → Settings → Telegram bot and tap 'Open bot and link'.",
+        "sync_link_code_invalid":
+            "Invalid or missing link code. Open TruckoRig → Settings → "
+            + "Telegram bot and tap 'Open bot and link'.",
         "sync_chat_pair_required": "To pair this chat, press Start in Telegram or send /start.",
         "sync_unpaired_replayed": "Imported %1$d message(s) saved before this chat was paired.",
         "sync_no_new_data": "🔄 Connection established, but no new data found to sync.",
@@ -171,7 +173,9 @@ public enum TelegramCopy {
         "sync_processing": "Сообщение получил. Сейчас читаю.",
         "sync_update_skipped_error": "Сообщение пропущено из‑за внутренней ошибки. Пришлите его ещё раз.",
         "sync_chat_not_authorized": "Этот бот уже привязан к другому чату. Отвяжите его в TruckoRig → Настройки → Telegram.",
-        "sync_link_code_invalid": "Неверный код привязки или его нет. Откройте TruckoRig → Настройки → Telegram-бот и нажмите «Открыть бота и привязать».",
+        "sync_link_code_invalid":
+            "Неверный код привязки или его нет. Откройте TruckoRig → Настройки → "
+            + "Telegram-бот и нажмите «Открыть бота и привязать».",
         "sync_chat_pair_required": "Чтобы привязать этот чат, нажмите «Старт» в Telegram или отправьте /start.",
         "sync_unpaired_replayed": "Импортировано сообщений, сохранённых до привязки чата: %1$d.",
         "sync_no_new_data": "🔄 Связь установлена, но новых данных для синхронизации не обнаружено.",
@@ -317,7 +321,9 @@ public enum TelegramCopy {
         "sync_processing": "Message reçu. Je le lis.",
         "sync_update_skipped_error": "Message ignoré à cause d'une erreur interne. Veuillez le renvoyer.",
         "sync_chat_not_authorized": "Ce bot est déjà associé à une autre conversation. Dissociez-le dans TruckoRig → Réglages → Telegram.",
-        "sync_link_code_invalid": "Code de liaison invalide ou manquant. Ouvrez TruckoRig → Réglages → Bot Telegram et touchez « Ouvrir le bot et l'associer »." ,
+        "sync_link_code_invalid":
+            "Code de liaison invalide ou manquant. Ouvrez TruckoRig → Réglages → Bot "
+            + "Telegram et touchez « Ouvrir le bot et l'associer »."",
         "sync_chat_pair_required": "Pour associer cette conversation, appuyez sur Démarrer dans Telegram ou envoyez /start.",
         "sync_unpaired_replayed": "Importé : %1$d message(s) enregistré(s) avant l'association de cette conversation.",
         "sync_no_new_data": "🔄 Connexion établie, mais aucune nouvelle donnée à synchroniser.",
