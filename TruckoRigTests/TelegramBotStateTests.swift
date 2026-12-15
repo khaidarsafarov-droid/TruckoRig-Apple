@@ -161,6 +161,6 @@ final class TelegramBotStateTests: XCTestCase {
         XCTAssertEqual(try database.loads().count, 1)
         XCTAssertEqual(edit.sentTexts.count, 1)
         let sent = edit.sentTexts[0].replacingOccurrences(of: "+", with: " ").removingPercentEncoding ?? edit.sentTexts[0]
-        XCTAssertTrue(sent.contains("apply edits") || sent.contains("I don"), sent)
+        XCTAssertTrue(sent.contains("apply edits"), sent)
     }
 }
