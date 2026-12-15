@@ -323,7 +323,7 @@ public enum TelegramCopy {
         "sync_chat_not_authorized": "Ce bot est déjà associé à une autre conversation. Dissociez-le dans TruckoRig → Réglages → Telegram.",
         "sync_link_code_invalid":
             "Code de liaison invalide ou manquant. Ouvrez TruckoRig → Réglages → Bot "
-            + "Telegram et touchez « Ouvrir le bot et l'associer »."",
+            + "Telegram et touchez « Ouvrir le bot et l'associer ».",
         "sync_chat_pair_required": "Pour associer cette conversation, appuyez sur Démarrer dans Telegram ou envoyez /start.",
         "sync_unpaired_replayed": "Importé : %1$d message(s) enregistré(s) avant l'association de cette conversation.",
         "sync_no_new_data": "🔄 Connexion établie, mais aucune nouvelle donnée à synchroniser.",
