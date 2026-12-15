@@ -160,7 +160,8 @@ final class TelegramBotStateTests: XCTestCase {
         XCTAssertEqual(stored.totalRate, 2500, accuracy: 0.001)
         XCTAssertEqual(try database.loads().count, 1)
         XCTAssertEqual(edit.sentTexts.count, 1)
-        let sent = edit.sentTexts[0].replacingOccurrences(of: "+", with: " ").removingPercentEncoding ?? edit.sentTexts[0]
+        let spaced = edit.sentTexts[0].replacingOccurrences(of: "+", with: " ")
+        let sent = spaced.removingPercentEncoding ?? spaced
         XCTAssertTrue(sent.contains("apply edits"), sent)
     }
 }
