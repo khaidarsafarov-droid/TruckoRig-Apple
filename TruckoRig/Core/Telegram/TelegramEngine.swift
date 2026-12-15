@@ -426,6 +426,8 @@ final class TelegramEngine {
     private var pendingReviewMarkup: String?
     private var pendingIngestDate: Int64?
     private var pendingIngestFile: String?
+    private var pendingPaycheckDuplicateWeek: Int?
+    private var forcePaycheck = false
     /// Set when a journal write fails while handling the current update. See `reply`.
     private var writeFailed = false
 
@@ -497,6 +499,16 @@ final class TelegramEngine {
             load, added: true, language: language, system: settings.measurementSystem
         )
         return await reply(token, chatId, head + "\n" + body)
+    }
+
+    private func savePaycheckAnyway(_ token: String, _ chatId: String) async -> Bool {
+        guard case .ready(let draft) = prefs.lookupReceipt(chatId), draft.kind == "paycheck",
+              let amount = draft.amount, amount > 0 else { return false }
+        forcePaycheck = true
+        let body = writeReceipt(draft, amount: amount)
+        forcePaycheck = false
+        if !writeFailed { prefs.setReceipt(chatId, nil) }
+        return await reply(token, chatId, body, removeKeyboard: true)
     }
 
     private func noteWriteFailure(_ error: Error) {
@@ -749,6 +761,7 @@ final class TelegramEngine {
     private func receipt(_ token: String, _ chatId: String, _ data: String) async -> Bool {
         if TelegramLoadReview.isCallback(data) { return await loadReview(token, chatId, data) }
         if TelegramReplaceConfirm.isCallback(data) { return await replaceConfirm(token, chatId, data) }
+        if data == TelegramPaycheckSaveAnyway.callback { return await savePaycheckAnyway(token, chatId) }
         if data == TelegramReceiptData.cancel {
             prefs.setReceipt(chatId, nil)
             return await reply(token, chatId, TelegramCopy.text("sync_receipt_cancelled", language), removeKeyboard: true)
@@ -807,7 +820,15 @@ final class TelegramEngine {
             prefs.setReceipt(chatId, draft)
             return await reply(token, chatId, TelegramCopy.text("sync_amount_type_prompt", language), removeKeyboard: true)
         }
+        pendingPaycheckDuplicateWeek = nil
         let body = writeReceipt(draft, amount: amount)
+        if let week = pendingPaycheckDuplicateWeek {
+            pendingPaycheckDuplicateWeek = nil
+            _ = week
+            return await reply(
+                token, chatId, body, removeKeyboard: false, markup: TelegramPaycheckSaveAnyway.keyboard(language)
+            )
+        }
         if !writeFailed { prefs.setReceipt(chatId, nil) }
         return await reply(token, chatId, body, removeKeyboard: true)
     }
@@ -820,7 +841,11 @@ final class TelegramEngine {
         }
         if draft.kind == "paycheck" {
             let existing = ((try? database.fetchGraph().paychecks) ?? []).contains { $0.weekNumber == ref.weekNumber && $0.year == ref.year }
-            if existing { return TelegramCopy.text("sync_paycheck_exists", language, String(ref.weekNumber)) }
+            if existing && !forcePaycheck {
+                // Keep the draft so Save anyway can write the second paycheck for this week.
+                pendingPaycheckDuplicateWeek = ref.weekNumber
+                return TelegramCopy.text("sync_paycheck_exists", language, String(ref.weekNumber))
+            }
             do {
                 // Keep the statement fields the parser reads (gross, deductions, miles, carrier).
                 let parsed = PaycheckTextParser.parse(draft.text, fileName: draft.fileName)

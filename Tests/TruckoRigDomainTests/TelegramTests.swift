@@ -577,3 +577,25 @@ final class TelegramBotStatusTests: XCTestCase {
         XCTAssertFalse(TelegramBotStatus.connected.isProblem)
     }
 }
+
+final class TelegramPaycheckSaveAnywayTests: XCTestCase {
+    func testSaveAnywayButtonIsAReceiptCallback() {
+        XCTAssertTrue(TelegramReceiptData.isCallback(TelegramPaycheckSaveAnyway.callback))
+        XCTAssertNotEqual(TelegramPaycheckSaveAnyway.callback, TelegramReceiptData.paycheck)
+        XCTAssertNotEqual(TelegramPaycheckSaveAnyway.callback, TelegramReceiptData.confirm)
+        XCTAssertFalse(TelegramReplaceConfirm.isCallback(TelegramPaycheckSaveAnyway.callback))
+    }
+
+    func testSaveAnywayKeyboardInEveryLanguage() {
+        let expected: [(TelegramLanguage, String)] = [
+            (.en, "Save anyway"), (.ru, "Всё равно сохранить"),
+            (.fr, "Enregistrer quand même"), (.es, "Guardar de todos modos"),
+        ]
+        for (language, label) in expected {
+            let keyboard = TelegramPaycheckSaveAnyway.keyboard(language)
+            XCTAssertTrue(keyboard.contains(label), "\(language)")
+            XCTAssertTrue(keyboard.contains("rc:payforce"))
+            XCTAssertTrue(keyboard.contains(TelegramReceiptData.cancel))
+        }
+    }
+}
