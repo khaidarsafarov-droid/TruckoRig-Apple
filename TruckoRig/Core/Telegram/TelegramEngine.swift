@@ -37,24 +37,33 @@ final class TelegramEngine {
             return TelegramPollOutcome(failed: true, stop: TelegramSyncRules.shouldStop(errorMessage: message), delaySeconds: TelegramSyncRules.errorDelaySeconds)
         }
         if let error = TelegramBotAPI.requireOK(method: "getUpdates", status: response.status, body: response.body) {
+            let retryAfter = TelegramRetryPolicy.retryAfter(status: response.status, body: response.body)
             return TelegramPollOutcome(
                 failed: true,
                 stop: TelegramSyncRules.shouldStop(errorMessage: error) || response.status == 401,
-                delaySeconds: TelegramSyncRules.nextDelaySeconds(status: response.status),
+                delaySeconds: retryAfter ?? TelegramSyncRules.nextDelaySeconds(status: response.status),
                 status: response.status
             )
         }
         let batch = TelegramBotAPI.parseUpdates(response.body, requestedOffset: offset > 0 ? offset : nil)
-        let (processed, _) = await process(batch, from: offset, token: token)
+        let (processed, stopped) = await process(batch, from: offset, token: token)
+        // A failed update waits 5 s, then 15 s, before its next attempt.
+        let poisonDelay = stopped ? TelegramRetryPolicy.poisonRetryDelaySeconds(failures: lastPoisonFailures) : 0
         return TelegramPollOutcome(
             processed: processed,
-            delaySeconds: TelegramSyncRules.delayAfterPoll(processed: processed, updatesNonEmpty: !batch.updates.isEmpty)
+            delaySeconds: max(
+                poisonDelay,
+                TelegramSyncRules.delayAfterPoll(processed: processed, updatesNonEmpty: !batch.updates.isEmpty)
+            )
         )
     }
 
     /// Handles one batch in order. A failed update is retried on the next poll; after
     /// `maxPoisonRetries` it is skipped with a reply, so one bad message cannot block the chat.
     /// Returns how many updates were handled and whether the batch stopped at a failure.
+    /// Failures counted for the update that stopped the last batch.
+    private var lastPoisonFailures = 1
+
     private func process(_ batch: TelegramUpdateBatch, from offset: Int64, token: String) async -> (Int, Bool) {
         var next = offset
         var processed = 0
@@ -81,6 +90,7 @@ final class TelegramEngine {
                         await reply(token, update.chatId, TelegramCopy.text("sync_update_skipped_error", language), removeKeyboard: false)
                     }
                 } else {
+                    lastPoisonFailures = count
                     stopped = true
                     break
                 }
@@ -263,11 +273,31 @@ final class TelegramEngine {
         if writeFailed { return true }
         guard !chatId.isEmpty, !text.isEmpty else { return false }
         let markup = markup ?? (removeKeyboard ? TelegramMenu.removeKeyboardJSON : nil)
-        do {
-            let response = try await session.send(TelegramBotAPI.sendMessage(token: token, chatId: chatId, text: text, replyMarkup: markup))
-            return TelegramBotAPI.requireOK(method: "sendMessage", status: response.status, body: response.body) != nil
-        } catch {
-            return true
+        let request = TelegramBotAPI.sendMessage(token: token, chatId: chatId, text: text, replyMarkup: markup)
+        var attempt = 0
+        while true {
+            var status: Int?
+            var retryAfter: Int64?
+            do {
+                let response = try await session.send(request)
+                status = response.status
+                let failure = TelegramBotAPI.requireOK(
+                    method: "sendMessage", status: response.status, body: response.body
+                )
+                if failure == nil {
+                    return false
+                }
+                retryAfter = TelegramRetryPolicy.retryAfter(status: response.status, body: response.body)
+            } catch {
+                // Network error: retry with backoff.
+            }
+            guard let delay = TelegramRetryPolicy.sendRetryDelay(
+                attempt: attempt, status: status, retryAfter: retryAfter
+            ) else {
+                return true
+            }
+            attempt += 1
+            try? await Task.sleep(nanoseconds: UInt64(delay) * 1_000_000_000)
         }
     }
 

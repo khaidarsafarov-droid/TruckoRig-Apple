@@ -197,12 +197,19 @@ final class TelegramCoordinator {
                 break
             }
             if outcome.failed {
-                let delay = TelegramSyncRules.backoffDelayMs(attemptIndex: attempt)
+                // A 429 names its own pause (`retry_after`); otherwise back off.
+                let delay = outcome.status == 429 && outcome.delaySeconds > 0
+                    ? outcome.delaySeconds * 1_000
+                    : TelegramSyncRules.backoffDelayMs(attemptIndex: attempt)
                 attempt += 1
                 try? await Task.sleep(nanoseconds: UInt64(delay) * 1_000_000)
             } else {
                 attempt = 0
-                await Task.yield()
+                if outcome.delaySeconds > 0 {
+                    try? await Task.sleep(nanoseconds: UInt64(outcome.delaySeconds) * 1_000_000_000)
+                } else {
+                    await Task.yield()
+                }
             }
         }
         listening = false
