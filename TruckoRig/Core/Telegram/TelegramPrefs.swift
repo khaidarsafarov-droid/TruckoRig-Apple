@@ -253,6 +253,9 @@ final class TelegramPrefs {
         encode(key("load-review.\(chatId)"), draft)
     }
 
+    func replace(_ chatId: String) -> TelegramReplaceDraft? { decode(key("replace.\(chatId)")) }
+    func setReplace(_ chatId: String, _ draft: TelegramReplaceDraft?) { encode(key("replace.\(chatId)"), draft) }
+
     func teach(_ chatId: String) -> TelegramTeachDraft? { decode(key("teach.\(chatId)")) }
     func setTeach(_ chatId: String, _ draft: TelegramTeachDraft?) { encode(key("teach.\(chatId)"), draft) }
 
@@ -333,5 +336,16 @@ final class TelegramPrefs {
             return
         }
         defaults.set(try? JSONEncoder().encode(value), forKey: name)
+    }
+}
+
+extension TelegramPrefs {
+    /// When getUpdates last answered OK. Nil before the first successful check.
+    var lastCheckAt: Date? {
+        get {
+            let value = defaults.double(forKey: key("lastCheck"))
+            return value > 0 ? Date(timeIntervalSince1970: value) : nil
+        }
+        set { defaults.set(newValue?.timeIntervalSince1970 ?? 0, forKey: key("lastCheck")) }
     }
 }

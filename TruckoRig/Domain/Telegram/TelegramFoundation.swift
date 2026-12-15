@@ -5,16 +5,19 @@ public enum TelegramLanguage: String, Equatable, Sendable {
     case en
     case ru
     case fr
+    case es
 
     public static func resolve(appLanguage: String, deviceIdentifier: String) -> TelegramLanguage {
         switch appLanguage {
         case "russian": return .ru
         case "english": return .en
         case "french": return .fr
+        case "spanish": return .es
         default:
             let identifier = deviceIdentifier.lowercased()
             if identifier.hasPrefix("ru") { return .ru }
             if identifier.hasPrefix("fr") { return .fr }
+            if identifier.hasPrefix("es") { return .es }
             return .en
         }
     }

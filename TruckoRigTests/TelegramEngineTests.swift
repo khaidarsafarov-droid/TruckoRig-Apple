@@ -226,6 +226,8 @@ final class ScriptedTelegramTransport: TelegramTransport, @unchecked Sendable {
     var getUpdates: Result<TelegramHTTPResponse, Error>
     /// When false, `sendMessage` answers 500 so the update counts as failed.
     var acceptsMessages = true
+    /// When true, every call answers 401 Unauthorized.
+    var unauthorizedAll = false
     private(set) var urls: [String] = []
     private(set) var sentTexts: [String] = []
 
@@ -235,6 +237,10 @@ final class ScriptedTelegramTransport: TelegramTransport, @unchecked Sendable {
 
     func send(_ request: TelegramHTTPRequest) async throws -> TelegramHTTPResponse {
         urls.append(request.url)
+        if unauthorizedAll {
+            let body = #"{"ok":false,"error_code":401,"description":"Unauthorized"}"#
+            return TelegramHTTPResponse(status: 401, body: body)
+        }
         if request.url.contains("/getUpdates") {
             return try getUpdates.get()
         }

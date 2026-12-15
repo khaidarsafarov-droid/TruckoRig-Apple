@@ -23,6 +23,12 @@ public enum TelegramMenu {
         ("status", "Data count in the app", "Сколько данных в приложении", "Datos en la app",
          "Nombre de dossiers dans l'app"),
         ("stats", "Week totals", "Итоги за неделю", "Totales de la semana", "Totaux de la semaine"),
+        ("undo", "Remove the last load this chat saved", "Удалить последний груз этого чата",
+         "Quitar la última carga de este chat", "Retirer le dernier voyage de cette conversation"),
+        ("dedup", "Remove duplicate loads", "Удалить дубликаты грузов", "Quitar cargas duplicadas",
+         "Retirer les voyages en double"),
+        ("export", "Send the journal export", "Прислать экспорт журнала", "Enviar la exportación del diario",
+         "Envoyer l'exportation du journal"),
         ("import", "Bulk import loads", "Массовый импорт грузов", "Importar cargas",
          "Importation groupée de voyages"),
         ("cancel", "Cancel import or a pending question", "Отменить импорт или вопрос",
@@ -165,8 +171,7 @@ public enum TelegramStart {
         return isPrivate && isStart(text)
     }
 
-    /// Bind the chat only when the `/start` payload matches the code shown in the app,
-    /// or when the driver just tapped “Open the bot” and sent a bare `/start` inside that window.
+    /// Bind the chat only when the `/start` payload matches the code shown in the app.
     /// A stranger who finds the bot and taps Start does not get the journal.
     public static func authorizesPairing(
         text: String,
@@ -176,10 +181,9 @@ public enum TelegramStart {
         windowOpen: Bool
     ) -> Bool {
         guard shouldPair(text: text, isCallback: isCallback, chatType: chatType) else { return false }
-        if let payload = payload(text) {
-            return TelegramPairingCode.matches(stored: storedCode, candidate: payload)
-        }
-        return windowOpen
+        // A bare /start never pairs: only the deep link with the 8-character code does.
+        guard let payload = payload(text) else { return false }
+        return TelegramPairingCode.matches(stored: storedCode, candidate: payload)
     }
 }
 

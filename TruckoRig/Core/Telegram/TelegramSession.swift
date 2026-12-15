@@ -5,6 +5,13 @@ protocol TelegramTransport: Sendable {
     func send(_ request: TelegramHTTPRequest) async throws -> TelegramHTTPResponse
     func download(token: String, fileId: String) async throws -> Data
     func setProfilePhoto(token: String, jpeg: Data) async -> Bool
+    func sendDocument(token: String, chatId: String, fileName: String, data: Data, caption: String) async -> Bool
+}
+
+extension TelegramTransport {
+    func sendDocument(token: String, chatId: String, fileName: String, data: Data, caption: String) async -> Bool {
+        false
+    }
 }
 
 /// Device calls to `api.telegram.org`. No other host is used.
@@ -82,6 +89,32 @@ final class TelegramSession: TelegramTransport, @unchecked Sendable {
         let status = (response as? HTTPURLResponse)?.statusCode ?? 0
         let text = String(decoding: data, as: UTF8.self)
         return TelegramBotAPI.requireOK(method: "setMyProfilePhoto", status: status, body: text) == nil
+    }
+
+    func sendDocument(token: String, chatId: String, fileName: String, data: Data, caption: String) async -> Bool {
+        let boundary = "TruckoRig\(UUID().uuidString.replacingOccurrences(of: "-", with: ""))"
+        var body = Data()
+        func field(_ name: String, _ value: String) {
+            let head = "--\(boundary)\r\nContent-Disposition: form-data; name=\"\(name)\"\r\n\r\n"
+            body.append(Data((head + value + "\r\n").utf8))
+        }
+        field("chat_id", chatId)
+        field("caption", caption)
+        let docHead = "--\(boundary)\r\nContent-Disposition: form-data; name=\"document\"; "
+            + "filename=\"\(fileName)\"\r\nContent-Type: text/csv\r\n\r\n"
+        body.append(Data(docHead.utf8))
+        body.append(data)
+        body.append(Data("\r\n--\(boundary)--\r\n".utf8))
+        guard let url = URL(string: TelegramBotAPI.root(token) + "/sendDocument") else { return false }
+        var request = URLRequest(url: url)
+        request.httpMethod = "POST"
+        request.setValue("multipart/form-data; boundary=\(boundary)", forHTTPHeaderField: "Content-Type")
+        request.httpBody = body
+        request.timeoutInterval = 60
+        guard let (responseData, response) = try? await session.data(for: request) else { return false }
+        let status = (response as? HTTPURLResponse)?.statusCode ?? 0
+        let text = String(decoding: responseData, as: UTF8.self)
+        return TelegramBotAPI.requireOK(method: "sendDocument", status: status, body: text) == nil
     }
 }
 

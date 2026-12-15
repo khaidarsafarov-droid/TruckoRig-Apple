@@ -164,6 +164,12 @@ public enum TelegramIngest {
         case ("delivery", .fr): return "adresse de livraison"
         case ("miles", .fr): return "milles"
         case ("date", .fr): return "date"
+        case ("trip", .es): return "Trip ID"
+        case ("rate", .es): return "tarifa"
+        case ("pickup", .es): return "dirección de recogida"
+        case ("delivery", .es): return "dirección de entrega"
+        case ("miles", .es): return "millas"
+        case ("date", .es): return "fecha"
         default: return key
         }
     }

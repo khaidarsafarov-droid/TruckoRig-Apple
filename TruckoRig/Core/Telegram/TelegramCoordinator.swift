@@ -10,7 +10,7 @@ final class TelegramCoordinator {
     private let settings: AppSettings
     private let prefs: TelegramPrefs
     private let tokens: TelegramTokenStore
-    private let session = TelegramSession()
+    private let session: TelegramTransport
     private var poll: Task<Void, Never>?
     /// True only while the scene is active. Background catch-up uses a short poll instead.
     private var driverIsPresent = false
@@ -24,11 +24,21 @@ final class TelegramCoordinator {
     private(set) var pairingCode = ""
     private(set) var username: String?
     private(set) var statusMessage: String?
+    /// Telegram answered 401: the token was revoked. The poller is stopped until a new token is saved.
+    private(set) var keyRejected = false
     private(set) var busy = false
+    /// When the bot last got an answer from Telegram. Nil before the first check.
+    private(set) var lastCheckAt: Date?
 
-    init(database: AppDatabase, settings: AppSettings, scope: AccountScope = .local) {
+    init(
+        database: AppDatabase,
+        settings: AppSettings,
+        scope: AccountScope = .local,
+        session: TelegramTransport = TelegramSession()
+    ) {
         self.database = database
         self.settings = settings
+        self.session = session
         self.prefs = TelegramPrefs(scope: scope)
         self.tokens = TelegramTokenStore(account: scope.storeKey)
         UserBrokerTemplates.current = prefs.brokerTemplates
@@ -121,6 +131,7 @@ final class TelegramCoordinator {
         let engine = makeEngine()
         await engine.applyBranding(token: token, forceName: true)
         statusMessage = String(localized: "settings.telegram.saved")
+        keyRejected = false
         resume()
         return nil
     }
@@ -136,11 +147,13 @@ final class TelegramCoordinator {
         statusMessage = String(localized: "settings.telegram.checking")
         let health = await health(token)
         if health.ok {
+            keyRejected = false
             username = health.username
             statusMessage = String(localized: "settings.telegram.ok \(health.username ?? "")")
             resume()
         } else if health.unauthorized {
-            statusMessage = String(localized: "settings.telegram.invalid")
+            keyRejected = true
+            statusMessage = String(localized: "settings.telegram.keyRejected")
             pause()
         } else {
             statusMessage = health.error ?? String(localized: "settings.telegram.invalid")
@@ -193,16 +206,28 @@ final class TelegramCoordinator {
         while !Task.isCancelled {
             let outcome = await engine.runOnce(token: token)
             if outcome.stop {
-                statusMessage = String(localized: "settings.telegram.invalid")
+                if outcome.status == 401 {
+                    keyRejected = true
+                    statusMessage = String(localized: "settings.telegram.keyRejected")
+                } else {
+                    statusMessage = String(localized: "settings.telegram.invalid")
+                }
                 break
             }
             if outcome.failed {
-                let delay = TelegramSyncRules.backoffDelayMs(attemptIndex: attempt)
+                // A 429 names its own pause (`retry_after`); otherwise back off.
+                let delay = outcome.status == 429 && outcome.delaySeconds > 0
+                    ? outcome.delaySeconds * 1_000
+                    : TelegramSyncRules.backoffDelayMs(attemptIndex: attempt)
                 attempt += 1
                 try? await Task.sleep(nanoseconds: UInt64(delay) * 1_000_000)
             } else {
                 attempt = 0
-                await Task.yield()
+                if outcome.delaySeconds > 0 {
+                    try? await Task.sleep(nanoseconds: UInt64(outcome.delaySeconds) * 1_000_000_000)
+                } else {
+                    await Task.yield()
+                }
             }
         }
         listening = false
@@ -240,6 +265,7 @@ final class TelegramCoordinator {
             self.paired = self.prefs.chatId != nil
             self.pairingCode = self.paired ? "" : self.prefs.ensurePairingCode()
             self.listening = self.poll != nil
+            self.lastCheckAt = self.prefs.lastCheckAt
         }
     }
 }

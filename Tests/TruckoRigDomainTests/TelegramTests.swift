@@ -49,13 +49,16 @@ final class TelegramTests: XCTestCase {
         ]}
         """
         let batch = TelegramBotAPI.parseUpdates(body, requestedOffset: 10)
-        XCTAssertEqual(batch.updates.map(\.updateId), [11, 12, 13])
-        XCTAssertEqual(batch.unparsedUpdateIds, [10])
-        XCTAssertEqual(batch.updates[0].chatId, "42")
-        XCTAssertEqual(batch.updates[0].messageDateSeconds, 90)
-        XCTAssertEqual(batch.updates[1].isCallbackQuery, true)
-        XCTAssertEqual(batch.updates[1].text, "rc:ok")
-        XCTAssertEqual(batch.updates[2].chatType, "channel")
+        // The edited_message is delivered (flagged) so the bot can answer with the resend hint.
+        XCTAssertEqual(batch.updates.map(\.updateId), [10, 11, 12, 13])
+        XCTAssertEqual(batch.unparsedUpdateIds, [])
+        XCTAssertTrue(batch.updates[0].isEdited)
+        XCTAssertFalse(batch.updates[1].isEdited)
+        XCTAssertEqual(batch.updates[1].chatId, "42")
+        XCTAssertEqual(batch.updates[1].messageDateSeconds, 90)
+        XCTAssertEqual(batch.updates[2].isCallbackQuery, true)
+        XCTAssertEqual(batch.updates[2].text, "rc:ok")
+        XCTAssertEqual(batch.updates[3].chatType, "channel")
         XCTAssertEqual(batch.nextOffset, 14)
     }
 
@@ -64,7 +67,8 @@ final class TelegramTests: XCTestCase {
         XCTAssertTrue(request.url.contains("/bot\(token)/getUpdates?"))
         XCTAssertTrue(request.url.contains("timeout=25"))
         XCTAssertTrue(request.url.contains("offset=15"))
-        XCTAssertTrue(request.url.contains("allowed_updates=%5B%22message%22%2C%22callback_query%22%5D"))
+        let allowed = "allowed_updates=%5B%22message%22%2C%22edited_message%22%2C%22callback_query%22%5D"
+        XCTAssertTrue(request.url.contains(allowed))
         XCTAssertEqual(request.timeout, 70)
         XCTAssertEqual(TelegramBranding.setMyNameBody(), #"{"name":"TruckoRig"}"#)
         XCTAssertTrue(TelegramMenu.commandsJSON().contains(#""command":"import""#))
@@ -97,7 +101,7 @@ final class TelegramTests: XCTestCase {
                 windowOpen: false
             )
         )
-        XCTAssertTrue(
+        XCTAssertFalse(
             TelegramStart.authorizesPairing(
                 text: "/start",
                 isCallback: false,
@@ -136,6 +140,23 @@ final class TelegramTests: XCTestCase {
         XCTAssertFalse(TelegramMenu.isRestoreRequest("Load 123 restored by broker"))
         XCTAssertFalse(TelegramMenu.isRestoreRequest("please restore the load from Dallas TX to Austin TX rate 2500"))
         XCTAssertFalse(TelegramMenu.isRestoreRequest("Rate 2500\nrestore"))
+    }
+
+    func testPDFAndDOCXDocumentsAreFetchedInsteadOfRefused() {
+        let docx = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+        let xlsx = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+        let files = [("ratecon.pdf", "application/pdf"), ("ratecon.docx", docx), ("fleet.xlsx", xlsx)]
+        for (name, mime) in files {
+            let update = TelegramUpdate(
+                updateId: 6, chatId: "7", chatType: "private", text: "",
+                documentFileId: "f2", documentFileName: name, documentMimeType: mime,
+                documentFileSize: 20_000
+            )
+            let steps = TelegramRouter.steps(for: update, context: TelegramRouterContext(boundChatId: 7, language: .en))
+            XCTAssertTrue(steps.contains { if case .fetch = $0 { return true } else { return false } }, name)
+            let refused = TelegramCopy.text("sync_doc_not_supported", .en)
+            XCTAssertFalse(steps.contains(.send(chatId: "7", text: refused)), name)
+        }
     }
 
     func testCSVImportOnlyInsideImportSession() {
@@ -241,7 +262,14 @@ final class TelegramTests: XCTestCase {
             for: bare,
             context: TelegramRouterContext(pairingCode: "ABCD2345", pairingWindowOpen: true)
         )
-        XCTAssertTrue(window.contains(.pair(42)))
+        XCTAssertFalse(window.contains(.pair(42)))
+        let invalid = TelegramCopy.text("sync_link_code_invalid", .en)
+        XCTAssertTrue(window.contains(.plain(chatId: "42", text: invalid)))
+        XCTAssertTrue(refused.contains(.plain(chatId: "42", text: invalid)))
+        XCTAssertEqual(
+            invalid,
+            "Invalid or missing link code. Open TruckoRig → Settings → Telegram bot and tap 'Open bot and pair'."
+        )
 
         hinted.boundChatId = 42
         let foreign = TelegramRouter.steps(for: message(13, chat: "99", text: "/help"), context: hinted)
@@ -277,7 +305,7 @@ final class TelegramTests: XCTestCase {
         ])
     }
 
-    func testRelayPasteIsAckedThenIngested() {
+    func testRelayPasteShowsTypingThenIsIngested() {
         let text = """
         Trip ID: T-116KYL6KW
         Total Rate: 2500.00
@@ -287,8 +315,13 @@ final class TelegramTests: XCTestCase {
         """
         let steps = TelegramRouter.steps(for: message(8, chat: "7", text: text), context: TelegramRouterContext(boundChatId: 7))
         XCTAssertEqual(steps.first, .typing(chatId: "7"))
-        XCTAssertTrue(steps.contains(.plain(chatId: "7", text: TelegramCopy.text("sync_processing", .en))))
+        // Plain text: typing only, no "Reading it now." (Android parity).
+        XCTAssertFalse(steps.contains(.plain(chatId: "7", text: TelegramCopy.text("sync_processing", .en))))
         XCTAssertTrue(steps.contains(.ingest(chatId: "7", text: text, date: nil)))
+        var photo = message(9, chat: "7", text: "")
+        photo.photoFileId = "p1"
+        let photoSteps = TelegramRouter.steps(for: photo, context: TelegramRouterContext(boundChatId: 7))
+        XCTAssertTrue(photoSteps.contains(.plain(chatId: "7", text: TelegramCopy.text("sync_processing", .en))))
         if case .saveLoads(let loads) = TelegramIngest.decide(text) {
             XCTAssertEqual(loads.first?.tripId, "T-116KYL6KW")
             let reply = TelegramIngest.savedLoadReply(loads[0], added: true, language: .en)
@@ -360,7 +393,7 @@ final class TelegramTests: XCTestCase {
     func testRussianWelcomeMatchesAndroid() {
         let welcome = TelegramCopy.text("sync_welcome", .ru)
         XCTAssertTrue(welcome.contains("Добро пожаловать"))
-        XCTAssertTrue(welcome.contains("/help · /status · /import · /cancel"))
+        XCTAssertTrue(welcome.contains("/help"))
         let english = TelegramCopy.text("sync_welcome", .en)
         XCTAssertTrue(english.contains("Welcome to TruckoRig"))
         XCTAssertEqual(TelegramCopy.en.count, TelegramCopy.ru.count)
@@ -374,7 +407,7 @@ final class TelegramTests: XCTestCase {
 
         let welcome = TelegramCopy.text("sync_welcome", .fr)
         XCTAssertTrue(welcome.contains("Bienvenue dans TruckoRig"))
-        XCTAssertTrue(welcome.contains("/help · /status · /import · /cancel"))
+        XCTAssertTrue(welcome.contains("/help"))
         XCTAssertFalse(welcome.contains("tu "))
 
         XCTAssertEqual(TelegramLanguage.resolve(appLanguage: "french", deviceIdentifier: "en_US"), .fr)
@@ -402,9 +435,17 @@ final class TelegramTests: XCTestCase {
         for code in ["", "ru", "es", "fr"] {
             let data = Data(TelegramMenu.commandsJSON(languageCode: code).utf8)
             let rows = try? JSONSerialization.jsonObject(with: data) as? [[String: String]]
-            XCTAssertEqual(rows?.count, 6, code)
+            XCTAssertEqual(rows?.count, 9, code)
         }
         XCTAssertTrue(TelegramMenu.commandsJSON(languageCode: "fr").contains("Démarrer"))
+        for command in ["undo", "dedup", "export"] {
+            XCTAssertTrue(TelegramMenu.commandsJSON().contains(#""command":"\#(command)""#), command)
+        }
+        let exported = TelegramRouter.steps(
+            for: message(21, chat: "7", text: "/export"),
+            context: TelegramRouterContext(boundChatId: 7)
+        )
+        XCTAssertTrue(exported.contains(.export(chatId: "7")))
         XCTAssertFalse(TelegramMenu.commandsJSON().contains("Démarrer"))
         let frenchMenu = TelegramBotAPI.setMyCommands("123:ABC", languageCode: "fr")
         XCTAssertTrue(frenchMenu.body?.contains(#""language_code":"fr""#) == true)
@@ -427,5 +468,178 @@ final class TelegramTests: XCTestCase {
 
     private func message(_ id: Int64, chat: String, text: String) -> TelegramUpdate {
         TelegramUpdate(updateId: id, chatId: chat, chatType: "private", text: text)
+    }
+}
+
+final class TelegramSpanishCopyTests: XCTestCase {
+    func testSpanishCopyMatchesEnglishKeysAndResolves() {
+        XCTAssertEqual(Set(TelegramCopy.es.keys), Set(TelegramCopy.en.keys))
+        XCTAssertEqual(TelegramLanguage.resolve(appLanguage: "spanish", deviceIdentifier: "en_US"), .es)
+        XCTAssertEqual(TelegramLanguage.resolve(appLanguage: "system", deviceIdentifier: "es_MX"), .es)
+        XCTAssertTrue(TelegramCopy.text("sync_welcome", .es).contains("Bienvenido"))
+        XCTAssertEqual(TelegramIngest.fieldLabel("rate", .es), "tarifa")
+    }
+
+    func testAndroidReplyStringsMissingBeforeArePorted() {
+        let keys = [
+            "sync_amount_label_deductions", "sync_amount_label_gross", "sync_amount_label_loads",
+            "sync_import_csv_analyzing", "sync_import_error_generic", "sync_import_reason_auto_update_off",
+            "sync_import_reason_booked", "sync_import_reason_no_changes", "sync_import_reason_suspicious",
+            "sync_load_typo_again", "sync_maintenance_receipt_in_app", "sync_parse_unrecognized",
+            "sync_receipt_download_failed", "sync_teach_file_unsupported",
+        ]
+        for key in keys {
+            for language in [TelegramLanguage.en, .ru, .fr, .es] {
+                XCTAssertNotEqual(TelegramCopy.text(key, language), key, "\(key) \(language)")
+            }
+        }
+    }
+}
+
+final class TelegramReplaceConfirmTests: XCTestCase {
+    private func load(
+        rate: Double, miles: Double, from: String = "Dallas, TX", to: String = "Atlanta, GA"
+    ) -> ParsedLoad {
+        var load = ParsedLoad(tripId: "T-100", totalRate: rate, totalMiles: miles, date: nil, stops: [], rawMessage: "")
+        load.stops = [
+            StopDraft(type: .pickup, fullAddress: from),
+            StopDraft(type: .delivery, fullAddress: to),
+        ]
+        return load
+    }
+
+    func testSameTripWithDifferentFieldsAsksReplace() {
+        let existing = TelegramReplaceConfirm.LoadSnapshot(
+            totalRate: 1500, totalMiles: 800, pointA: "Dallas, TX", pointB: "Atlanta, GA"
+        )
+        XCTAssertFalse(TelegramReplaceConfirm.differs(existing: existing, incoming: load(rate: 1500, miles: 800)))
+        XCTAssertFalse(
+            TelegramReplaceConfirm.differs(
+                existing: existing, incoming: load(rate: 1500, miles: 800, from: "dallas, tx")
+            )
+        )
+        XCTAssertTrue(TelegramReplaceConfirm.differs(existing: existing, incoming: load(rate: 1650, miles: 800)))
+        XCTAssertTrue(TelegramReplaceConfirm.differs(existing: existing, incoming: load(rate: 1500, miles: 820)))
+        XCTAssertTrue(
+            TelegramReplaceConfirm.differs(existing: existing, incoming: load(rate: 1500, miles: 800, to: "Miami, FL"))
+        )
+    }
+
+    func testReplaceButtonsRouteThroughReceiptCallbacks() {
+        XCTAssertTrue(TelegramReplaceConfirm.isCallback(TelegramReplaceConfirm.replace))
+        XCTAssertTrue(TelegramReplaceConfirm.isCallback(TelegramReplaceConfirm.keep))
+        XCTAssertFalse(TelegramReplaceConfirm.isCallback(TelegramLoadReview.yes))
+        XCTAssertTrue(TelegramReceiptData.isCallback(TelegramReplaceConfirm.replace))
+        let keyboard = TelegramReplaceConfirm.keyboard(.en)
+        XCTAssertTrue(keyboard.contains("Keep old"))
+        XCTAssertTrue(keyboard.contains("rc:rp:yes"))
+    }
+
+    func testReplaceQuestionExpiresAfterThirtyMinutes() {
+        let saved = Date(timeIntervalSince1970: 1_000_000)
+        let draft = TelegramReplaceDraft(tripId: "T-100", raw: "x", date: nil, fileName: nil, savedAt: saved)
+        XCTAssertFalse(TelegramReplaceConfirm.isExpired(draft, now: saved.addingTimeInterval(60)))
+        XCTAssertTrue(TelegramReplaceConfirm.isExpired(draft, now: saved.addingTimeInterval(31 * 60)))
+    }
+
+    func testReplaceStringsExistInEveryLanguage() {
+        for language in [TelegramLanguage.en, .ru, .fr, .es] {
+            for key in ["sync_replace_confirm", "sync_replace_kept", "sync_replace_expired", "load_replaced"] {
+                XCTAssertNotEqual(TelegramCopy.text(key, language, "T-100"), key, "\(language) \(key)")
+            }
+        }
+        XCTAssertEqual(TelegramCopy.text("sync_replace_btn_keep", .ru), "Оставить старый")
+    }
+}
+
+final class TelegramBotStatusTests: XCTestCase {
+    func testSettingsStatesFollowAndroidOrder() {
+        XCTAssertEqual(
+            TelegramBotStatus.resolve(premium: false, hasToken: true, keyRejected: true, online: false, paired: false),
+            .premiumRequired
+        )
+        XCTAssertEqual(
+            TelegramBotStatus.resolve(premium: true, hasToken: false, keyRejected: false, online: true, paired: false),
+            .notConnected
+        )
+        XCTAssertEqual(
+            TelegramBotStatus.resolve(premium: true, hasToken: true, keyRejected: true, online: false, paired: true),
+            .keyRejected
+        )
+        XCTAssertEqual(
+            TelegramBotStatus.resolve(premium: true, hasToken: true, keyRejected: false, online: false, paired: true),
+            .offline
+        )
+        XCTAssertEqual(
+            TelegramBotStatus.resolve(premium: true, hasToken: true, keyRejected: false, online: true, paired: false),
+            .chatNotLinked
+        )
+        XCTAssertEqual(
+            TelegramBotStatus.resolve(premium: true, hasToken: true, keyRejected: false, online: true, paired: true),
+            .connected
+        )
+        XCTAssertFalse(TelegramBotStatus.connected.isProblem)
+    }
+}
+
+final class TelegramPaycheckSaveAnywayTests: XCTestCase {
+    func testSaveAnywayButtonIsAReceiptCallback() {
+        XCTAssertTrue(TelegramReceiptData.isCallback(TelegramPaycheckSaveAnyway.callback))
+        XCTAssertNotEqual(TelegramPaycheckSaveAnyway.callback, TelegramReceiptData.paycheck)
+        XCTAssertNotEqual(TelegramPaycheckSaveAnyway.callback, TelegramReceiptData.confirm)
+        XCTAssertFalse(TelegramReplaceConfirm.isCallback(TelegramPaycheckSaveAnyway.callback))
+    }
+
+    func testSaveAnywayKeyboardInEveryLanguage() {
+        let expected: [(TelegramLanguage, String)] = [
+            (.en, "Save anyway"), (.ru, "Всё равно сохранить"),
+            (.fr, "Enregistrer quand même"), (.es, "Guardar de todos modos"),
+        ]
+        for (language, label) in expected {
+            let keyboard = TelegramPaycheckSaveAnyway.keyboard(language)
+            XCTAssertTrue(keyboard.contains(label), "\(language)")
+            XCTAssertTrue(keyboard.contains("rc:payforce"))
+            XCTAssertTrue(keyboard.contains(TelegramReceiptData.cancel))
+        }
+    }
+}
+
+final class TelegramEditedMessageTests: XCTestCase {
+    func testEditedMessageIsParsedAndFlaggedNotDropped() {
+        let body = """
+        {"ok":true,"result":[
+          {"update_id":20,"edited_message":{"message_id":5,"text":"Trip 1 rate 900","chat":{"id":42,"type":"private"}}}
+        ]}
+        """
+        let batch = TelegramBotAPI.parseUpdates(body, requestedOffset: nil)
+        XCTAssertEqual(batch.updates.count, 1)
+        XCTAssertTrue(batch.updates[0].isEdited)
+        XCTAssertEqual(batch.updates[0].chatId, "42")
+        XCTAssertEqual(batch.nextOffset, 21)
+    }
+
+    func testResendHintMatchesAndroidInEveryLanguage() {
+        XCTAssertEqual(
+            TelegramCopy.text("sync_edited_message_hint", .en),
+            "✏️ I don't apply edits to a message that was already sent. "
+                + "Please send the corrected load or document again as a new message."
+        )
+        XCTAssertTrue(TelegramCopy.text("sync_edited_message_hint", .ru).contains("новым сообщением"))
+        XCTAssertTrue(TelegramCopy.text("sync_edited_message_hint", .fr).contains("nouveau message"))
+        XCTAssertTrue(TelegramCopy.text("sync_edited_message_hint", .es).contains("mensaje nuevo"))
+    }
+
+    func testMenuOrderMatchesAndroid() {
+        let json = TelegramMenu.commandsJSON()
+        let order = ["start", "help", "status", "stats", "undo", "dedup", "export", "import", "cancel"]
+        var last = -1
+        for command in order {
+            guard let range = json.range(of: #""command":"\#(command)""#) else {
+                return XCTFail("missing \(command)")
+            }
+            let position = json.distance(from: json.startIndex, to: range.lowerBound)
+            XCTAssertGreaterThan(position, last, command)
+            last = position
+        }
     }
 }

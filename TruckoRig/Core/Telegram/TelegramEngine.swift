@@ -37,24 +37,34 @@ final class TelegramEngine {
             return TelegramPollOutcome(failed: true, stop: TelegramSyncRules.shouldStop(errorMessage: message), delaySeconds: TelegramSyncRules.errorDelaySeconds)
         }
         if let error = TelegramBotAPI.requireOK(method: "getUpdates", status: response.status, body: response.body) {
+            let retryAfter = TelegramRetryPolicy.retryAfter(status: response.status, body: response.body)
             return TelegramPollOutcome(
                 failed: true,
                 stop: TelegramSyncRules.shouldStop(errorMessage: error) || response.status == 401,
-                delaySeconds: TelegramSyncRules.nextDelaySeconds(status: response.status),
+                delaySeconds: retryAfter ?? TelegramSyncRules.nextDelaySeconds(status: response.status),
                 status: response.status
             )
         }
+        prefs.lastCheckAt = Date()
         let batch = TelegramBotAPI.parseUpdates(response.body, requestedOffset: offset > 0 ? offset : nil)
-        let (processed, _) = await process(batch, from: offset, token: token)
+        let (processed, stopped) = await process(batch, from: offset, token: token)
+        // A failed update waits 5 s, then 15 s, before its next attempt.
+        let poisonDelay = stopped ? TelegramRetryPolicy.poisonRetryDelaySeconds(failures: lastPoisonFailures) : 0
         return TelegramPollOutcome(
             processed: processed,
-            delaySeconds: TelegramSyncRules.delayAfterPoll(processed: processed, updatesNonEmpty: !batch.updates.isEmpty)
+            delaySeconds: max(
+                poisonDelay,
+                TelegramSyncRules.delayAfterPoll(processed: processed, updatesNonEmpty: !batch.updates.isEmpty)
+            )
         )
     }
 
     /// Handles one batch in order. A failed update is retried on the next poll; after
     /// `maxPoisonRetries` it is skipped with a reply, so one bad message cannot block the chat.
     /// Returns how many updates were handled and whether the batch stopped at a failure.
+    /// Failures counted for the update that stopped the last batch.
+    private var lastPoisonFailures = 1
+
     private func process(_ batch: TelegramUpdateBatch, from offset: Int64, token: String) async -> (Int, Bool) {
         var next = offset
         var processed = 0
@@ -81,6 +91,7 @@ final class TelegramEngine {
                         await reply(token, update.chatId, TelegramCopy.text("sync_update_skipped_error", language), removeKeyboard: false)
                     }
                 } else {
+                    lastPoisonFailures = count
                     stopped = true
                     break
                 }
@@ -112,6 +123,7 @@ final class TelegramEngine {
             if TelegramBotAPI.requireOK(method: "getUpdates", status: response.status, body: response.body) != nil {
                 return TelegramPollOutcome(failed: true, stop: response.status == 401, status: response.status)
             }
+            prefs.lastCheckAt = Date()
             let batch = TelegramBotAPI.parseUpdates(response.body, requestedOffset: offset > 0 ? offset : nil)
             let (processed, stopped) = await process(batch, from: offset, token: token)
             return TelegramPollOutcome(processed: processed, failed: stopped)
@@ -150,6 +162,12 @@ final class TelegramEngine {
     private func handle(_ update: TelegramUpdate, token: String) async -> Bool {
         writeFailed = false
         defer { writeFailed = false }
+        if update.isEdited {
+            // Edits are never re-parsed: answer once with the resend hint, only in the paired chat.
+            guard let paired = prefs.chatId, String(paired) == update.chatId else { return false }
+            let hint = TelegramCopy.text("sync_edited_message_hint", language)
+            return await reply(token, update.chatId, hint, removeKeyboard: false)
+        }
         let context = routerContext(for: update.chatId)
         let steps = TelegramRouter.steps(for: update, context: context)
         for step in steps {
@@ -216,6 +234,8 @@ final class TelegramEngine {
             if await reply(token, chatId, rateReply(amount), removeKeyboard: true) { return true }
         case .dedup(let chatId):
             if await reply(token, chatId, dedupReply(), removeKeyboard: true) { return true }
+        case .export(let chatId):
+            if await exportJournal(token, chatId) { return true }
         case .teachStart(let chatId):
             prefs.setTeach(chatId, TelegramTeachDraft(phase: TelegramTeach.document, body: "", tripLabel: ""))
         case .teachContinue(let chatId, let text):
@@ -263,11 +283,31 @@ final class TelegramEngine {
         if writeFailed { return true }
         guard !chatId.isEmpty, !text.isEmpty else { return false }
         let markup = markup ?? (removeKeyboard ? TelegramMenu.removeKeyboardJSON : nil)
-        do {
-            let response = try await session.send(TelegramBotAPI.sendMessage(token: token, chatId: chatId, text: text, replyMarkup: markup))
-            return TelegramBotAPI.requireOK(method: "sendMessage", status: response.status, body: response.body) != nil
-        } catch {
-            return true
+        let request = TelegramBotAPI.sendMessage(token: token, chatId: chatId, text: text, replyMarkup: markup)
+        var attempt = 0
+        while true {
+            var status: Int?
+            var retryAfter: Int64?
+            do {
+                let response = try await session.send(request)
+                status = response.status
+                let failure = TelegramBotAPI.requireOK(
+                    method: "sendMessage", status: response.status, body: response.body
+                )
+                if failure == nil {
+                    return false
+                }
+                retryAfter = TelegramRetryPolicy.retryAfter(status: response.status, body: response.body)
+            } catch {
+                // Network error: retry with backoff.
+            }
+            guard let delay = TelegramRetryPolicy.sendRetryDelay(
+                attempt: attempt, status: status, retryAfter: retryAfter
+            ) else {
+                return true
+            }
+            attempt += 1
+            try? await Task.sleep(nanoseconds: UInt64(delay) * 1_000_000_000)
         }
     }
 
@@ -333,6 +373,8 @@ final class TelegramEngine {
         UserBrokerTemplates.current = prefs.brokerTemplates
         pendingDraft = nil
         pendingReviewMarkup = nil
+        pendingIngestDate = date
+        pendingIngestFile = fileName
         let reference = date.map { Date(timeIntervalSince1970: TimeInterval($0)) } ?? Date()
         switch TelegramIngest.decide(text, fileName: fileName, reference: reference) {
         case .saveLoads(let loads):
@@ -347,7 +389,7 @@ final class TelegramEngine {
                 pendingReviewMarkup = TelegramLoadReview.keyboard(language)
                 return TelegramLoadReview.message(review, language)
             }
-            return saveLoads(loads, raw: text)
+            return saveLoads(loads, raw: text, chatId: chatId)
         case .missingFields(let fields):
             let labels = fields.map { TelegramIngest.fieldLabel($0, language) }.joined(separator: ", ")
             return TelegramCopy.text("sync_load_missing_fields", language, labels)
@@ -372,7 +414,7 @@ final class TelegramEngine {
         case .paycheckAmountMissing:
             return TelegramCopy.text("sync_paycheck_amount_missing", language)
         case .unrecognized:
-            return TelegramCopy.text("sync_parse_failed", language)
+            return TelegramCopy.text("sync_parse_unrecognized", language)
         }
     }
 
@@ -388,6 +430,10 @@ final class TelegramEngine {
     private var pendingDraft: TelegramReceiptDraft?
     /// Inline «Да / Править» buttons for the reply `ingestReply` just built.
     private var pendingReviewMarkup: String?
+    private var pendingIngestDate: Int64?
+    private var pendingIngestFile: String?
+    private var pendingPaycheckDuplicateWeek: Int?
+    private var forcePaycheck = false
     /// Set when a journal write fails while handling the current update. See `reply`.
     private var writeFailed = false
 
@@ -411,7 +457,7 @@ final class TelegramEngine {
             var loads = [review.draft.load]
             let again = TelegramIngest.decide(review.raw, fileName: review.fileName, reference: reference)
             if case .saveLoads(let parsed) = again { loads = parsed }
-            let body = saveLoads(loads, raw: review.raw)
+            let body = saveLoads(loads, raw: review.raw, chatId: chatId)
             // On a failed write the review stays, so the retried tap can still save it.
             if !writeFailed { prefs.setLoadReview(chatId, nil) }
             return await reply(token, chatId, body, removeKeyboard: true)
@@ -425,12 +471,64 @@ final class TelegramEngine {
         return await reply(token, chatId, hint, removeKeyboard: true)
     }
 
+    private func replaceConfirm(_ token: String, _ chatId: String, _ data: String) async -> Bool {
+        guard let pending = prefs.replace(chatId) else { return false }
+        prefs.setReplace(chatId, nil)
+        if TelegramReplaceConfirm.isExpired(pending) {
+            return await reply(token, chatId, TelegramCopy.text("sync_replace_expired", language), removeKeyboard: true)
+        }
+        if data == TelegramReplaceConfirm.keep {
+            return await reply(
+                token, chatId, TelegramCopy.text("sync_replace_kept", language, pending.tripId), removeKeyboard: true
+            )
+        }
+        let reference = pending.date.map { Date(timeIntervalSince1970: TimeInterval($0)) } ?? Date()
+        guard case .saveLoads(let loads) = TelegramIngest.decide(
+            pending.raw, fileName: pending.fileName, reference: reference
+        ), let load = loads.first(where: { TripID.normalize($0.tripId) == TripID.normalize(pending.tripId) }) else {
+            return await reply(
+                token, chatId, TelegramCopy.text("sync_parse_unrecognized", language), removeKeyboard: true
+            )
+        }
+        let repository = LoadRepository(database: database, week: week) { [weak self] tables in
+            self?.onJournalChanged?(tables)
+        }
+        do {
+            guard let existing = try repository.load(tripId: TripID.normalize(pending.tripId)) else {
+                return await reply(
+                    token, chatId, TelegramCopy.text("sync_parse_unrecognized", language), removeKeyboard: true
+                )
+            }
+            try repository.update(existing, with: LoadDraft(parsed: load))
+            prefs.lastLoadId = existing.id.uuidString
+            prefs.lastLoadTrip = existing.tripId
+        } catch {
+            noteWriteFailure(error)
+            return false
+        }
+        let head = TelegramCopy.text("load_replaced", language, pending.tripId)
+        let body = TelegramIngest.savedLoadReply(
+            load, added: true, language: language, system: settings.measurementSystem
+        )
+        return await reply(token, chatId, head + "\n" + body, removeKeyboard: true)
+    }
+
+    private func savePaycheckAnyway(_ token: String, _ chatId: String) async -> Bool {
+        guard case .ready(let draft) = prefs.lookupReceipt(chatId), draft.kind == "paycheck",
+              let amount = draft.amount, amount > 0 else { return false }
+        forcePaycheck = true
+        let body = writeReceipt(draft, amount: amount)
+        forcePaycheck = false
+        if !writeFailed { prefs.setReceipt(chatId, nil) }
+        return await reply(token, chatId, body, removeKeyboard: true)
+    }
+
     private func noteWriteFailure(_ error: Error) {
         writeFailed = true
         AppLog.persistence.error("Telegram journal write failed: \(error.localizedDescription, privacy: .public)")
     }
 
-    private func saveLoads(_ loads: [ParsedLoad], raw: String) -> String {
+    private func saveLoads(_ loads: [ParsedLoad], raw: String, chatId: String? = nil) -> String {
         let repository = LoadRepository(database: database, week: week) { [weak self] tables in
             self?.onJournalChanged?(tables)
         }
@@ -444,6 +542,26 @@ final class TelegramEngine {
                 prefs.lastLoadTrip = saved.tripId
                 lines.append(TelegramIngest.savedLoadReply(load, added: true, language: language, system: settings.measurementSystem))
             } catch LoadRepositoryError.duplicateTripId {
+                // Same Trip ID with different fields: ask Replace / Keep old instead of silently skipping.
+                if let chatId, loads.count == 1,
+                   let existing = (try? repository.load(tripId: TripID.normalize(load.tripId))) ?? nil,
+                   TelegramReplaceConfirm.differs(
+                       existing: .init(
+                           totalRate: existing.totalRate, totalMiles: existing.totalMiles,
+                           pointA: existing.pointA, pointB: existing.pointB
+                       ),
+                       incoming: load
+                   ) {
+                    prefs.setReplace(
+                        chatId,
+                        TelegramReplaceDraft(
+                            tripId: existing.tripId, raw: raw, date: pendingIngestDate, fileName: pendingIngestFile
+                        )
+                    )
+                    pendingReviewMarkup = TelegramReplaceConfirm.keyboard(language)
+                    lines.append(TelegramCopy.text("sync_replace_confirm", language, existing.tripId))
+                    continue
+                }
                 lines.append(TelegramIngest.duplicateReply(load.tripId, language))
             } catch {
                 // Not a duplicate: the journal did not take the row. Retry the update instead of
@@ -654,6 +772,8 @@ final class TelegramEngine {
 
     private func receipt(_ token: String, _ chatId: String, _ data: String) async -> Bool {
         if TelegramLoadReview.isCallback(data) { return await loadReview(token, chatId, data) }
+        if TelegramReplaceConfirm.isCallback(data) { return await replaceConfirm(token, chatId, data) }
+        if data == TelegramPaycheckSaveAnyway.callback { return await savePaycheckAnyway(token, chatId) }
         if data == TelegramReceiptData.cancel {
             prefs.setReceipt(chatId, nil)
             return await reply(token, chatId, TelegramCopy.text("sync_receipt_cancelled", language), removeKeyboard: true)
@@ -712,7 +832,15 @@ final class TelegramEngine {
             prefs.setReceipt(chatId, draft)
             return await reply(token, chatId, TelegramCopy.text("sync_amount_type_prompt", language), removeKeyboard: true)
         }
+        pendingPaycheckDuplicateWeek = nil
         let body = writeReceipt(draft, amount: amount)
+        if let week = pendingPaycheckDuplicateWeek {
+            pendingPaycheckDuplicateWeek = nil
+            _ = week
+            return await reply(
+                token, chatId, body, removeKeyboard: false, markup: TelegramPaycheckSaveAnyway.keyboard(language)
+            )
+        }
         if !writeFailed { prefs.setReceipt(chatId, nil) }
         return await reply(token, chatId, body, removeKeyboard: true)
     }
@@ -725,7 +853,11 @@ final class TelegramEngine {
         }
         if draft.kind == "paycheck" {
             let existing = ((try? database.fetchGraph().paychecks) ?? []).contains { $0.weekNumber == ref.weekNumber && $0.year == ref.year }
-            if existing { return TelegramCopy.text("sync_paycheck_exists", language, String(ref.weekNumber)) }
+            if existing && !forcePaycheck {
+                // Keep the draft so Save anyway can write the second paycheck for this week.
+                pendingPaycheckDuplicateWeek = ref.weekNumber
+                return TelegramCopy.text("sync_paycheck_exists", language, String(ref.weekNumber))
+            }
             do {
                 // Keep the statement fields the parser reads (gross, deductions, miles, carrier).
                 let parsed = PaycheckTextParser.parse(draft.text, fileName: draft.fileName)
@@ -803,6 +935,21 @@ final class TelegramEngine {
             let body = await importReply(text, fileName: fetch.fileName)
             return await reply(token, fetch.chatId, body, removeKeyboard: true)
         }
+        // A fleet diesel spreadsheet is saved as fills, like the Files import.
+        if let dieselReply = dieselSpreadsheetReply(data, fileName: fetch.fileName, mime: fetch.mime) {
+            return await reply(token, fetch.chatId, dieselReply, removeKeyboard: true)
+        }
+        // PDF / DOCX / XLSX go through the same reader the Files import uses
+        // (Android parity).
+        if let documentText = await Self.documentText(data, fileName: fetch.fileName, mime: fetch.mime) {
+            guard !documentText.isEmpty else {
+                return await reply(
+                    token, fetch.chatId, TelegramCopy.text("sync_parse_unrecognized", language), removeKeyboard: true
+                )
+            }
+            let body = ingestReply(documentText, date: fetch.date, fileName: fetch.fileName, chatId: fetch.chatId)
+            return await deliverIngest(token, fetch.chatId, body)
+        }
         if let image = UIImage(data: data), let recognition = await OCRService.recognizeText(in: image), !recognition.text.isEmpty {
             let body = ingestReply(recognition.text, date: fetch.date, fileName: fetch.fileName, chatId: fetch.chatId)
             return await deliverIngest(token, fetch.chatId, body)
@@ -812,7 +959,9 @@ final class TelegramEngine {
             let body = ingestReply(text, date: fetch.date, fileName: fetch.fileName, chatId: fetch.chatId)
             return await deliverIngest(token, fetch.chatId, body)
         }
-        return await reply(token, fetch.chatId, TelegramCopy.text("sync_receipt_empty_ocr", language), removeKeyboard: true)
+        return await reply(
+            token, fetch.chatId, TelegramCopy.text("sync_parse_unrecognized", language), removeKeyboard: true
+        )
     }
 
     private func replay(_ token: String, _ chatId: String) async -> Bool {
@@ -828,5 +977,107 @@ final class TelegramEngine {
             prefs.setStash(prefs.stash().filter { $0.updateId != done })
         }
         return await reply(token, chatId, TelegramCopy.text("sync_unpaired_replayed", language, String(rows.count)), removeKeyboard: true)
+    }
+
+    /// Saves the fills of a diesel spreadsheet. Nil when the file is not a diesel spreadsheet.
+    private func dieselSpreadsheetReply(_ data: Data, fileName: String?, mime: String?) -> String? {
+        let name = (fileName ?? "").lowercased()
+        let type = (mime ?? "").lowercased()
+        guard name.hasSuffix(".xlsx") || type.contains("spreadsheetml") else { return nil }
+        guard let rows = try? DieselWorkbook.rows(from: data),
+              let parsed = try? DieselSpreadsheetParser.parse(
+                  rows: rows,
+                  fileName: fileName ?? "diesel",
+                  week: settings.dieselWeek,
+                  metricFallback: settings.measurementSystem == .kilometers
+              ), !parsed.fills.isEmpty else { return nil }
+        let week = settings.dieselWeek
+        let fallback = week.startDate(of: WeekRef(weekNumber: parsed.weekNumber, year: parsed.year)) ?? Date()
+        let existing = (try? database.fetchGraph().diesel) ?? []
+        let known = Set(existing.compactMap { $0.rawText })
+        let fresh = parsed.fills.filter { !known.contains($0.rawLine) }.map { fill in
+            Diesel(
+                gallons: fill.gallons ?? 0,
+                totalCost: fill.totalAmount,
+                pricePerGallon: fill.pricePerGallon ?? 0,
+                location: fill.location,
+                date: DieselSpreadsheetParser.transactionDate(fill.transactionDate, week: week, fallback: fallback),
+                discountPricePerGallon: fill.discountPricePerGallon,
+                rawText: fill.rawLine,
+                sourceFileName: parsed.fileName
+            )
+        }
+        if fresh.isEmpty {
+            return TelegramCopy.text("sync_diesel_sheet_no_new", language)
+        }
+        let finance = FinanceRepository(database: database, week: week) { [weak self] tables in
+            self?.onJournalChanged?(tables)
+        }
+        do {
+            try finance.importDiesel(removing: [], fills: fresh)
+        } catch {
+            noteWriteFailure(error)
+            return ""
+        }
+        return TelegramCopy.text("sync_diesel_sheet_saved", language, String(fresh.count))
+    }
+
+    /// Text of a PDF, Word or Excel document sent to the bot. `nil` when the file is not one of those.
+    /// A PDF without a text layer is rendered page by page and read with OCR, like Android.
+    static func documentText(_ data: Data, fileName: String?, mime: String?) async -> String? {
+        let name = (fileName ?? "").lowercased()
+        let type = (mime ?? "").lowercased()
+        let isPDF = name.hasSuffix(".pdf") || type.contains("pdf") || data.starts(with: Array("%PDF".utf8))
+        let isOffice = name.hasSuffix(".docx") || name.hasSuffix(".xlsx")
+            || type.contains("wordprocessingml") || type.contains("spreadsheetml")
+        guard isPDF || isOffice else { return nil }
+        let ext = isPDF ? "pdf" : (name.hasSuffix(".xlsx") || type.contains("spreadsheetml") ? "xlsx" : "docx")
+        let url = FileManager.default.temporaryDirectory
+            .appendingPathComponent("tg-doc-\(UUID().uuidString).\(ext)")
+        defer { try? FileManager.default.removeItem(at: url) }
+        if (try? data.write(to: url)) != nil, let text = try? LoadDocumentText.read(url: url), !text.isEmpty {
+            if !isPDF || text.count >= 40 { return text }
+        }
+        guard isPDF else { return "" }
+        var pages: [String] = []
+        for image in ScanPDFWriter.ocrPageImages(data: data) {
+            if let recognition = await OCRService.recognizeText(in: image), !recognition.text.isEmpty {
+                pages.append(recognition.text)
+            }
+        }
+        return pages.joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    /// `/export`: sends the journal as a CSV document with the "TruckoRig load export from <date>" caption.
+    private func exportJournal(_ token: String, _ chatId: String) async -> Bool {
+        let loads = ((try? database.fetchSlice([.loads]))?.loads ?? []).sorted { $0.date < $1.date }
+        guard !loads.isEmpty else {
+            let empty = TelegramCopy.text("sync_export_no_loads", language)
+            return await reply(token, chatId, empty, removeKeyboard: true)
+        }
+        let records = loads.map { load in
+            LoadCSVRecord(
+                tripId: load.tripId,
+                date: DateUtils.isoDay(load.date),
+                pointA: load.pointA ?? "",
+                pointB: load.pointB ?? "",
+                totalRate: load.totalRate,
+                totalMiles: load.drivenMiles,
+                stopCount: load.stopCount,
+                weekNumber: load.weekNumber,
+                year: load.year,
+                isCancelled: load.isCancelled
+            )
+        }
+        let csv = CSVExportParser.csv(from: records)
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = "dd.MM.yyyy HH:mm"
+        let caption = TelegramCopy.text("telegram_export_caption", language)
+            .replacingOccurrences(of: "%s", with: formatter.string(from: Date()))
+        let sent = await session.sendDocument(
+            token: token, chatId: chatId, fileName: "TruckoRig-loads.csv", data: Data(csv.utf8), caption: caption
+        )
+        return !sent
     }
 }

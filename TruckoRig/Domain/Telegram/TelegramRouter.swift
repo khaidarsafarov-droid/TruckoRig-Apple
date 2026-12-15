@@ -91,6 +91,7 @@ public enum TelegramStep: Equatable, Sendable {
     case undo(chatId: String)
     case setRate(chatId: String, amount: Double)
     case dedup(chatId: String)
+    case export(chatId: String)
     case teachStart(chatId: String)
     case teachContinue(chatId: String, text: String)
     case receipt(chatId: String, data: String)
@@ -118,7 +119,8 @@ public enum TelegramRouter {
             if !update.isCallbackQuery && TelegramRestorable.isData(update.text) {
                 steps.append(.stash(updateId: update.updateId, chatId: update.chatId, text: update.text, date: update.messageDateSeconds))
             }
-            let hint = TelegramCopy.text("sync_chat_pair_required", language)
+            let bareStart = !update.isCallbackQuery && TelegramStart.isStart(update.text)
+            let hint = TelegramCopy.text(bareStart ? "sync_link_code_invalid" : "sync_chat_pair_required", language)
             if update.isCallbackQuery, let callback = update.callbackQueryId {
                 steps.append(.answer(callbackId: callback, text: hint))
             } else if !context.hintedChatIds.contains(update.chatId) {
@@ -137,7 +139,10 @@ public enum TelegramRouter {
 
         if shouldAck(update) {
             steps.append(.typing(chatId: update.chatId))
-            steps.append(.plain(chatId: update.chatId, text: TelegramCopy.text("sync_processing", language)))
+            // Android parity: the "Reading it now." text only for files and photos; plain text just shows typing.
+            if update.photoFileId != nil || update.documentFileId != nil {
+                steps.append(.plain(chatId: update.chatId, text: TelegramCopy.text("sync_processing", language)))
+            }
         }
 
         if update.isCallbackQuery {
@@ -185,6 +190,10 @@ public enum TelegramRouter {
             steps.append(.send(chatId: update.chatId, text: stats(context)))
             return steps
         }
+        if TelegramMenu.isSlash(raw, "/export") {
+            steps.append(.export(chatId: update.chatId))
+            return steps
+        }
         if TelegramMenu.isSlash(raw, "/dedup") {
             steps.append(.send(chatId: update.chatId, text: TelegramCopy.text("sync_dedup_running", language)))
             steps.append(.dedup(chatId: update.chatId))
@@ -201,6 +210,15 @@ public enum TelegramRouter {
             steps.append(.setRestore(chatId: update.chatId, active: false))
             steps.append(.setImport(chatId: update.chatId, active: true))
             steps.append(.send(chatId: update.chatId, text: TelegramCopy.text("sync_import_prompt", language)))
+            return steps
+        }
+        // /load and /paycheck invite the driver to send the document (Gemini review P2).
+        if TelegramMenu.isSlash(update.text.trimmingCharacters(in: .whitespacesAndNewlines), "/load") {
+            steps.append(.send(chatId: update.chatId, text: TelegramCopy.text("sync_load_invite", language)))
+            return steps
+        }
+        if TelegramMenu.isSlash(update.text.trimmingCharacters(in: .whitespacesAndNewlines), "/paycheck") {
+            steps.append(.send(chatId: update.chatId, text: TelegramCopy.text("sync_paycheck_invite", language)))
             return steps
         }
         if TelegramMenu.isSlash(raw, "/help_load") {
@@ -406,10 +424,6 @@ public enum TelegramRouter {
         }
         let fileId = update.documentFileId ?? update.photoFileId
         guard let fileId else {
-            return [.send(chatId: update.chatId, text: TelegramCopy.text("sync_doc_not_supported", language))]
-        }
-        let name = (update.documentFileName ?? "").lowercased()
-        if name.hasSuffix(".pdf") || name.hasSuffix(".docx") || (update.documentMimeType ?? "").contains("pdf") {
             return [.send(chatId: update.chatId, text: TelegramCopy.text("sync_doc_not_supported", language))]
         }
         return [.fetch(TelegramFetch(
