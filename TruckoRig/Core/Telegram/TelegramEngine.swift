@@ -803,7 +803,8 @@ final class TelegramEngine {
             let body = await importReply(text, fileName: fetch.fileName)
             return await reply(token, fetch.chatId, body, removeKeyboard: true)
         }
-        // PDF / DOCX / XLSX go through the same reader the Files import uses (Android parity).
+        // PDF / DOCX / XLSX go through the same reader the Files import uses
+        // (Android parity).
         if let documentText = await Self.documentText(data, fileName: fetch.fileName, mime: fetch.mime) {
             guard !documentText.isEmpty else {
                 return await reply(token, fetch.chatId, TelegramCopy.text("sync_receipt_empty_ocr", language), removeKeyboard: true)
