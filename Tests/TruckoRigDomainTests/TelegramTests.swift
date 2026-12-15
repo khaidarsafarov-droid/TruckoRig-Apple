@@ -301,7 +301,7 @@ final class TelegramTests: XCTestCase {
         ])
     }
 
-    func testRelayPasteIsAckedThenIngested() {
+    func testRelayPasteShowsTypingThenIsIngested() {
         let text = """
         Trip ID: T-116KYL6KW
         Total Rate: 2500.00
@@ -311,8 +311,13 @@ final class TelegramTests: XCTestCase {
         """
         let steps = TelegramRouter.steps(for: message(8, chat: "7", text: text), context: TelegramRouterContext(boundChatId: 7))
         XCTAssertEqual(steps.first, .typing(chatId: "7"))
-        XCTAssertTrue(steps.contains(.plain(chatId: "7", text: TelegramCopy.text("sync_processing", .en))))
+        // Plain text: typing only, no "Reading it now." (Android parity).
+        XCTAssertFalse(steps.contains(.plain(chatId: "7", text: TelegramCopy.text("sync_processing", .en))))
         XCTAssertTrue(steps.contains(.ingest(chatId: "7", text: text, date: nil)))
+        var photo = message(9, chat: "7", text: "")
+        photo.photoFileId = "p1"
+        let photoSteps = TelegramRouter.steps(for: photo, context: TelegramRouterContext(boundChatId: 7))
+        XCTAssertTrue(photoSteps.contains(.plain(chatId: "7", text: TelegramCopy.text("sync_processing", .en))))
         if case .saveLoads(let loads) = TelegramIngest.decide(text) {
             XCTAssertEqual(loads.first?.tripId, "T-116KYL6KW")
             let reply = TelegramIngest.savedLoadReply(loads[0], added: true, language: .en)

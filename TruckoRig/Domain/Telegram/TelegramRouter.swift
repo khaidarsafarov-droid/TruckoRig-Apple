@@ -138,7 +138,10 @@ public enum TelegramRouter {
 
         if shouldAck(update) {
             steps.append(.typing(chatId: update.chatId))
-            steps.append(.plain(chatId: update.chatId, text: TelegramCopy.text("sync_processing", language)))
+            // Android parity: the "Reading it now." text only for files and photos; plain text just shows typing.
+            if update.photoFileId != nil || update.documentFileId != nil {
+                steps.append(.plain(chatId: update.chatId, text: TelegramCopy.text("sync_processing", language)))
+            }
         }
 
         if update.isCallbackQuery {
