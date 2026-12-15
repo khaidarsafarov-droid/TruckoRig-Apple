@@ -45,7 +45,7 @@ public enum TelegramCopy {
         "sync_chat_not_authorized": "This bot is already paired with another chat. Unpair it in TruckoRig → Settings → Telegram.",
         "sync_link_code_invalid":
             "Invalid or missing link code. Open TruckoRig → Settings → "
-            + "Telegram bot and tap 'Open bot and link'.",
+            + "Telegram bot and tap 'Open bot and pair'.",
         "sync_chat_pair_required": "To pair this chat, press Start in Telegram or send /start.",
         "sync_unpaired_replayed": "Imported %1$d message(s) saved before this chat was paired.",
         "sync_no_new_data": "🔄 Connection established, but no new data found to sync.",

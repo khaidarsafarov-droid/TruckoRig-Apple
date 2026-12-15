@@ -264,7 +264,7 @@ final class TelegramTests: XCTestCase {
         XCTAssertTrue(refused.contains(.plain(chatId: "42", text: invalid)))
         XCTAssertEqual(
             invalid,
-            "Invalid or missing link code. Open TruckoRig → Settings → Telegram bot and tap 'Open bot and link'."
+            "Invalid or missing link code. Open TruckoRig → Settings → Telegram bot and tap 'Open bot and pair'."
         )
 
         hinted.boundChatId = 42
