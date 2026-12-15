@@ -10,7 +10,7 @@ final class TelegramCoordinator {
     private let settings: AppSettings
     private let prefs: TelegramPrefs
     private let tokens: TelegramTokenStore
-    private let session = TelegramSession()
+    private let session: TelegramTransport
     private var poll: Task<Void, Never>?
     /// True only while the scene is active. Background catch-up uses a short poll instead.
     private var driverIsPresent = false
@@ -30,9 +30,15 @@ final class TelegramCoordinator {
     /// When the bot last got an answer from Telegram. Nil before the first check.
     private(set) var lastCheckAt: Date?
 
-    init(database: AppDatabase, settings: AppSettings, scope: AccountScope = .local) {
+    init(
+        database: AppDatabase,
+        settings: AppSettings,
+        scope: AccountScope = .local,
+        session: TelegramTransport = TelegramSession()
+    ) {
         self.database = database
         self.settings = settings
+        self.session = session
         self.prefs = TelegramPrefs(scope: scope)
         self.tokens = TelegramTokenStore(account: scope.storeKey)
         UserBrokerTemplates.current = prefs.brokerTemplates
