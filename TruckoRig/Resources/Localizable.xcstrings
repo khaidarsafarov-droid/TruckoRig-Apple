@@ -38420,16 +38420,16 @@
       "extractionState": "manual",
       "localizations": {
         "en": { "stringUnit": { "state": "translated", "value": "Key rejected by Telegram. Paste a new token from @BotFather." } },
-        "es": { "stringUnit": { "state": "translated", "value": "Telegram rechazó la clave. Pega un token nuevo de @BotFather." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Telegram rechazó la clave. Pega un nuevo token de @BotFather." } },
         "ru": { "stringUnit": { "state": "translated", "value": "Telegram отклонил ключ. Вставьте новый токен от @BotFather." } },
-        "fr": { "stringUnit": { "state": "translated", "value": "Telegram a refusé la clé. Collez un nouveau jeton de @BotFather." } }
+        "fr": { "stringUnit": { "state": "translated", "value": "Clé refusée par Telegram. Collez un nouveau jeton depuis @BotFather." } }
       }
     },
     "settings.telegram.pasteNewToken": {
       "extractionState": "manual",
       "localizations": {
         "en": { "stringUnit": { "state": "translated", "value": "Paste new token" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Pegar token nuevo" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Pegar nuevo token" } },
         "ru": { "stringUnit": { "state": "translated", "value": "Вставить новый токен" } },
         "fr": { "stringUnit": { "state": "translated", "value": "Coller un nouveau jeton" } }
       }

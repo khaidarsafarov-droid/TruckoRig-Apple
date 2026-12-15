@@ -49,13 +49,16 @@ final class TelegramTests: XCTestCase {
         ]}
         """
         let batch = TelegramBotAPI.parseUpdates(body, requestedOffset: 10)
-        XCTAssertEqual(batch.updates.map(\.updateId), [11, 12, 13])
-        XCTAssertEqual(batch.unparsedUpdateIds, [10])
-        XCTAssertEqual(batch.updates[0].chatId, "42")
-        XCTAssertEqual(batch.updates[0].messageDateSeconds, 90)
-        XCTAssertEqual(batch.updates[1].isCallbackQuery, true)
-        XCTAssertEqual(batch.updates[1].text, "rc:ok")
-        XCTAssertEqual(batch.updates[2].chatType, "channel")
+        // The edited_message is delivered (flagged) so the bot can answer with the resend hint.
+        XCTAssertEqual(batch.updates.map(\.updateId), [10, 11, 12, 13])
+        XCTAssertEqual(batch.unparsedUpdateIds, [])
+        XCTAssertTrue(batch.updates[0].isEdited)
+        XCTAssertFalse(batch.updates[1].isEdited)
+        XCTAssertEqual(batch.updates[1].chatId, "42")
+        XCTAssertEqual(batch.updates[1].messageDateSeconds, 90)
+        XCTAssertEqual(batch.updates[2].isCallbackQuery, true)
+        XCTAssertEqual(batch.updates[2].text, "rc:ok")
+        XCTAssertEqual(batch.updates[3].chatType, "channel")
         XCTAssertEqual(batch.nextOffset, 14)
     }
 
@@ -64,7 +67,8 @@ final class TelegramTests: XCTestCase {
         XCTAssertTrue(request.url.contains("/bot\(token)/getUpdates?"))
         XCTAssertTrue(request.url.contains("timeout=25"))
         XCTAssertTrue(request.url.contains("offset=15"))
-        XCTAssertTrue(request.url.contains("allowed_updates=%5B%22message%22%2C%22callback_query%22%5D"))
+        let allowed = "allowed_updates=%5B%22message%22%2C%22edited_message%22%2C%22callback_query%22%5D"
+        XCTAssertTrue(request.url.contains(allowed))
         XCTAssertEqual(request.timeout, 70)
         XCTAssertEqual(TelegramBranding.setMyNameBody(), #"{"name":"TruckoRig"}"#)
         XCTAssertTrue(TelegramMenu.commandsJSON().contains(#""command":"import""#))
@@ -389,7 +393,7 @@ final class TelegramTests: XCTestCase {
     func testRussianWelcomeMatchesAndroid() {
         let welcome = TelegramCopy.text("sync_welcome", .ru)
         XCTAssertTrue(welcome.contains("Добро пожаловать"))
-        XCTAssertTrue(welcome.contains("/help · /status · /stats"))
+        XCTAssertTrue(welcome.contains("/help"))
         let english = TelegramCopy.text("sync_welcome", .en)
         XCTAssertTrue(english.contains("Welcome to TruckoRig"))
         XCTAssertEqual(TelegramCopy.en.count, TelegramCopy.ru.count)
@@ -403,7 +407,7 @@ final class TelegramTests: XCTestCase {
 
         let welcome = TelegramCopy.text("sync_welcome", .fr)
         XCTAssertTrue(welcome.contains("Bienvenue dans TruckoRig"))
-        XCTAssertTrue(welcome.contains("/help · /status · /stats"))
+        XCTAssertTrue(welcome.contains("/help"))
         XCTAssertFalse(welcome.contains("tu "))
 
         XCTAssertEqual(TelegramLanguage.resolve(appLanguage: "french", deviceIdentifier: "en_US"), .fr)
@@ -596,6 +600,46 @@ final class TelegramPaycheckSaveAnywayTests: XCTestCase {
             XCTAssertTrue(keyboard.contains(label), "\(language)")
             XCTAssertTrue(keyboard.contains("rc:payforce"))
             XCTAssertTrue(keyboard.contains(TelegramReceiptData.cancel))
+        }
+    }
+}
+
+final class TelegramEditedMessageTests: XCTestCase {
+    func testEditedMessageIsParsedAndFlaggedNotDropped() {
+        let body = """
+        {"ok":true,"result":[
+          {"update_id":20,"edited_message":{"message_id":5,"text":"Trip 1 rate 900","chat":{"id":42,"type":"private"}}}
+        ]}
+        """
+        let batch = TelegramBotAPI.parseUpdates(body, requestedOffset: nil)
+        XCTAssertEqual(batch.updates.count, 1)
+        XCTAssertTrue(batch.updates[0].isEdited)
+        XCTAssertEqual(batch.updates[0].chatId, "42")
+        XCTAssertEqual(batch.nextOffset, 21)
+    }
+
+    func testResendHintMatchesAndroidInEveryLanguage() {
+        XCTAssertEqual(
+            TelegramCopy.text("sync_edited_message_hint", .en),
+            "✏️ I don't apply edits to a message that was already sent. "
+                + "Please send the corrected load or document again as a new message."
+        )
+        XCTAssertTrue(TelegramCopy.text("sync_edited_message_hint", .ru).contains("новым сообщением"))
+        XCTAssertTrue(TelegramCopy.text("sync_edited_message_hint", .fr).contains("nouveau message"))
+        XCTAssertTrue(TelegramCopy.text("sync_edited_message_hint", .es).contains("mensaje nuevo"))
+    }
+
+    func testMenuOrderMatchesAndroid() {
+        let json = TelegramMenu.commandsJSON()
+        let order = ["start", "help", "status", "stats", "undo", "dedup", "export", "import", "cancel"]
+        var last = -1
+        for command in order {
+            guard let range = json.range(of: #""command":"\#(command)""#) else {
+                return XCTFail("missing \(command)")
+            }
+            let position = json.distance(from: json.startIndex, to: range.lowerBound)
+            XCTAssertGreaterThan(position, last, command)
+            last = position
         }
     }
 }

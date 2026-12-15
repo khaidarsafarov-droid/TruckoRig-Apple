@@ -162,6 +162,12 @@ final class TelegramEngine {
     private func handle(_ update: TelegramUpdate, token: String) async -> Bool {
         writeFailed = false
         defer { writeFailed = false }
+        if update.isEdited {
+            // Edits are never re-parsed: answer once with the resend hint, only in the paired chat.
+            guard let paired = prefs.chatId, String(paired) == update.chatId else { return false }
+            let hint = TelegramCopy.text("sync_edited_message_hint", language)
+            return await reply(token, update.chatId, hint, removeKeyboard: false)
+        }
         let context = routerContext(for: update.chatId)
         let steps = TelegramRouter.steps(for: update, context: context)
         for step in steps {
@@ -1046,7 +1052,7 @@ final class TelegramEngine {
     private func exportJournal(_ token: String, _ chatId: String) async -> Bool {
         let loads = ((try? database.fetchSlice([.loads]))?.loads ?? []).sorted { $0.date < $1.date }
         guard !loads.isEmpty else {
-            let empty = TelegramCopy.text("sync_import_nothing_found", language)
+            let empty = TelegramCopy.text("sync_export_no_loads", language)
             return await reply(token, chatId, empty, removeKeyboard: true)
         }
         let records = loads.map { load in

@@ -66,6 +66,8 @@ public struct TelegramUpdate: Equatable, Sendable {
     public var messageDateSeconds: Int64?
     public var callbackQueryId: String?
     public var isCallbackQuery: Bool
+    /// True for edited_message updates: the bot only replies with a resend hint, never re-parses them.
+    public var isEdited: Bool
 
     public init(
         updateId: Int64,
@@ -79,7 +81,8 @@ public struct TelegramUpdate: Equatable, Sendable {
         photoFileId: String? = nil,
         messageDateSeconds: Int64? = nil,
         callbackQueryId: String? = nil,
-        isCallbackQuery: Bool = false
+        isCallbackQuery: Bool = false,
+        isEdited: Bool = false
     ) {
         self.updateId = updateId
         self.chatId = chatId
@@ -93,6 +96,7 @@ public struct TelegramUpdate: Equatable, Sendable {
         self.messageDateSeconds = messageDateSeconds
         self.callbackQueryId = callbackQueryId
         self.isCallbackQuery = isCallbackQuery
+        self.isEdited = isEdited
     }
 }
 
@@ -146,7 +150,7 @@ public enum TelegramBotAPI {
     }
 
     public static func getUpdates(token: String, offset: Int64?, timeoutSeconds: Int = longPollSeconds, limit: Int = 100) -> TelegramHTTPRequest {
-        let allowed = Self.formEncode(#"["message","callback_query"]"#)
+        let allowed = Self.formEncode(#"["message","edited_message","callback_query"]"#)
         var url = root(token) + "/getUpdates?timeout=\(timeoutSeconds)&limit=\(min(100, max(1, limit)))&allowed_updates=\(allowed)"
         if let offset, offset > 0 { url += "&offset=\(offset)" }
         return TelegramHTTPRequest(method: "GET", url: url, timeout: readTimeout)
@@ -244,8 +248,11 @@ public enum TelegramBotAPI {
                 isCallbackQuery: true
             )
         }
-        // edited_message is ignored so a correction does not replace a saved load.
-        guard let message = (row["message"] as? [String: Any]) ?? (row["channel_post"] as? [String: Any]) else {
+        // edited_message is parsed only to answer once with a resend hint; it is never re-parsed.
+        let edited = (row["message"] as? [String: Any]) == nil && (row["edited_message"] as? [String: Any]) != nil
+        guard let message = (row["message"] as? [String: Any])
+            ?? (row["channel_post"] as? [String: Any])
+            ?? (row["edited_message"] as? [String: Any]) else {
             return nil
         }
         let chat = message["chat"] as? [String: Any]
@@ -291,7 +298,8 @@ public enum TelegramBotAPI {
             documentMimeType: documentMimeType,
             documentFileSize: documentFileSize,
             photoFileId: photoFileId,
-            messageDateSeconds: messageDate
+            messageDateSeconds: messageDate,
+            isEdited: edited
         )
     }
 
