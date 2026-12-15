@@ -803,6 +803,14 @@ final class TelegramEngine {
             let body = await importReply(text, fileName: fetch.fileName)
             return await reply(token, fetch.chatId, body, removeKeyboard: true)
         }
+        // PDF / DOCX / XLSX go through the same reader the Files import uses (Android parity).
+        if let documentText = await Self.documentText(data, fileName: fetch.fileName, mime: fetch.mime) {
+            guard !documentText.isEmpty else {
+                return await reply(token, fetch.chatId, TelegramCopy.text("sync_receipt_empty_ocr", language), removeKeyboard: true)
+            }
+            let body = ingestReply(documentText, date: fetch.date, fileName: fetch.fileName, chatId: fetch.chatId)
+            return await deliverIngest(token, fetch.chatId, body)
+        }
         if let image = UIImage(data: data), let recognition = await OCRService.recognizeText(in: image), !recognition.text.isEmpty {
             let body = ingestReply(recognition.text, date: fetch.date, fileName: fetch.fileName, chatId: fetch.chatId)
             return await deliverIngest(token, fetch.chatId, body)
@@ -828,5 +836,31 @@ final class TelegramEngine {
             prefs.setStash(prefs.stash().filter { $0.updateId != done })
         }
         return await reply(token, chatId, TelegramCopy.text("sync_unpaired_replayed", language, String(rows.count)), removeKeyboard: true)
+    }
+
+    /// Text of a PDF, Word or Excel document sent to the bot. `nil` when the file is not one of those.
+    /// A PDF without a text layer is rendered page by page and read with OCR, like Android.
+    static func documentText(_ data: Data, fileName: String?, mime: String?) async -> String? {
+        let name = (fileName ?? "").lowercased()
+        let type = (mime ?? "").lowercased()
+        let isPDF = name.hasSuffix(".pdf") || type.contains("pdf") || data.starts(with: Array("%PDF".utf8))
+        let isOffice = name.hasSuffix(".docx") || name.hasSuffix(".xlsx")
+            || type.contains("wordprocessingml") || type.contains("spreadsheetml")
+        guard isPDF || isOffice else { return nil }
+        let ext = isPDF ? "pdf" : (name.hasSuffix(".xlsx") || type.contains("spreadsheetml") ? "xlsx" : "docx")
+        let url = FileManager.default.temporaryDirectory
+            .appendingPathComponent("tg-doc-\(UUID().uuidString).\(ext)")
+        defer { try? FileManager.default.removeItem(at: url) }
+        if (try? data.write(to: url)) != nil, let text = try? LoadDocumentText.read(url: url), !text.isEmpty {
+            if !isPDF || text.count >= 40 { return text }
+        }
+        guard isPDF else { return "" }
+        var pages: [String] = []
+        for image in ScanPDFWriter.ocrPageImages(data: data) {
+            if let recognition = await OCRService.recognizeText(in: image), !recognition.text.isEmpty {
+                pages.append(recognition.text)
+            }
+        }
+        return pages.joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines)
     }
 }

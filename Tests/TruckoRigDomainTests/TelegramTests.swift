@@ -138,6 +138,19 @@ final class TelegramTests: XCTestCase {
         XCTAssertFalse(TelegramMenu.isRestoreRequest("Rate 2500\nrestore"))
     }
 
+    func testPDFAndDOCXDocumentsAreFetchedInsteadOfRefused() {
+        for (name, mime) in [("ratecon.pdf", "application/pdf"), ("ratecon.docx", "application/vnd.openxmlformats-officedocument.wordprocessingml.document"), ("fleet.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")] {
+            let update = TelegramUpdate(
+                updateId: 6, chatId: "7", chatType: "private", text: "",
+                documentFileId: "f2", documentFileName: name, documentMimeType: mime,
+                documentFileSize: 20_000
+            )
+            let steps = TelegramRouter.steps(for: update, context: TelegramRouterContext(boundChatId: 7, language: .en))
+            XCTAssertTrue(steps.contains { if case .fetch = $0 { return true } else { return false } }, name)
+            XCTAssertFalse(steps.contains(.send(chatId: "7", text: TelegramCopy.text("sync_doc_not_supported", .en))), name)
+        }
+    }
+
     func testCSVImportOnlyInsideImportSession() {
         XCTAssertTrue(TelegramFiles.isCSV(name: "loads.CSV", mime: "application/octet-stream"))
         XCTAssertTrue(TelegramFiles.isCSV(name: "export", mime: "text/csv"))

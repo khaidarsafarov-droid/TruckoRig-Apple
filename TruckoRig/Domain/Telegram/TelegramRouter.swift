@@ -408,10 +408,6 @@ public enum TelegramRouter {
         guard let fileId else {
             return [.send(chatId: update.chatId, text: TelegramCopy.text("sync_doc_not_supported", language))]
         }
-        let name = (update.documentFileName ?? "").lowercased()
-        if name.hasSuffix(".pdf") || name.hasSuffix(".docx") || (update.documentMimeType ?? "").contains("pdf") {
-            return [.send(chatId: update.chatId, text: TelegramCopy.text("sync_doc_not_supported", language))]
-        }
         return [.fetch(TelegramFetch(
             chatId: update.chatId,
             fileId: fileId,

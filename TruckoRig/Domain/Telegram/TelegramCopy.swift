@@ -129,7 +129,7 @@ public enum TelegramCopy {
         "sync_receipt_need_choice": "Choose load, diesel, DEF, or paycheck.",
         "sync_receipt_load_parse_failed": "Could not build a load from this file. Send a rate confirmation or text with Rate / Miles / addresses.",
         // swiftlint:disable:next line_length
-        "sync_receipt_empty_ocr": "Could not read text from the file. Send a clearer photo, or copy the text. PDF and DOCX are not imported.",
+        "sync_receipt_empty_ocr": "Could not read text from the file. Send a clear screenshot or the load as text, or enter it manually in the app.",
         "sync_receipt_extract_failed": "Could not download the file: %1$s",
         "sync_parse_failed": "❓ Could not recognize as load, paycheck, or diesel. Send text with Trip ID / Grand Total / fuel Total. /help — tips.",
         "sync_ocr_disabled": "📷 OCR disabled. Copy and send load, settlement, or receipt text.",
@@ -282,7 +282,7 @@ public enum TelegramCopy {
         "sync_receipt_need_choice": "Выберите груз, дизель, DEF или зарплату.",
         "sync_receipt_load_parse_failed": "Не удалось собрать груз из файла. Пришлите rate confirmation или текст с Rate / Miles / адресами.",
         // swiftlint:disable:next line_length
-        "sync_receipt_empty_ocr": "Не удалось прочитать текст из файла. Пришлите более чёткое фото или скопируйте текст. PDF и DOCX не импортируются.",
+        "sync_receipt_empty_ocr": "Не удалось прочитать текст из файла. Пришлите чёткий скриншот или груз текстом, либо введите его вручную в приложении.",
         "sync_receipt_extract_failed": "Не скачал файл: %1$s",
         "sync_parse_failed": "❓ Не удалось распознать как груз, зарплату или дизель. Отправьте текст с Trip ID " +
             "/ Grand Total / fuel Total. /help — подсказка.",
@@ -425,7 +425,7 @@ public enum TelegramCopy {
         "sync_receipt_need_choice": "Choisissez voyage, diesel, DEF ou paie.",
         "sync_receipt_load_parse_failed": "Impossible de construire un voyage à partir de ce fichier. Envoyez une rate confirmation ou un texte avec Rate / Miles / adresses.",
         // swiftlint:disable:next line_length
-        "sync_receipt_empty_ocr": "Impossible de lire le texte du fichier. Envoyez une photo plus nette ou copiez le texte. Les PDF et DOCX ne sont pas importés.",
+        "sync_receipt_empty_ocr": "Impossible de lire le texte du fichier. Envoyez une capture nette ou le voyage en texte, ou saisissez-le dans l'app.",
         "sync_receipt_extract_failed": "Impossible de télécharger le fichier : %1$s",
         "sync_parse_failed": "❓ Impossible de reconnaître un voyage, une paie ou du diesel. Envoyez un texte avec Trip ID / Grand Total / fuel Total. /help — aide.",
         "sync_ocr_disabled": "📷 OCR désactivé. Copiez et envoyez le texte du voyage, du relevé ou du reçu.",
