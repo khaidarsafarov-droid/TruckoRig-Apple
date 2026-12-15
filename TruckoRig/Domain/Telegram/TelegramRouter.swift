@@ -118,7 +118,8 @@ public enum TelegramRouter {
             if !update.isCallbackQuery && TelegramRestorable.isData(update.text) {
                 steps.append(.stash(updateId: update.updateId, chatId: update.chatId, text: update.text, date: update.messageDateSeconds))
             }
-            let hint = TelegramCopy.text("sync_chat_pair_required", language)
+            let bareStart = !update.isCallbackQuery && TelegramStart.isStart(update.text)
+            let hint = TelegramCopy.text(bareStart ? "sync_link_code_invalid" : "sync_chat_pair_required", language)
             if update.isCallbackQuery, let callback = update.callbackQueryId {
                 steps.append(.answer(callbackId: callback, text: hint))
             } else if !context.hintedChatIds.contains(update.chatId) {

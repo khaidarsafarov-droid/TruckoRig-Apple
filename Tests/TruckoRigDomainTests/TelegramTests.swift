@@ -97,7 +97,7 @@ final class TelegramTests: XCTestCase {
                 windowOpen: false
             )
         )
-        XCTAssertTrue(
+        XCTAssertFalse(
             TelegramStart.authorizesPairing(
                 text: "/start",
                 isCallback: false,
@@ -258,7 +258,14 @@ final class TelegramTests: XCTestCase {
             for: bare,
             context: TelegramRouterContext(pairingCode: "ABCD2345", pairingWindowOpen: true)
         )
-        XCTAssertTrue(window.contains(.pair(42)))
+        XCTAssertFalse(window.contains(.pair(42)))
+        let invalid = TelegramCopy.text("sync_link_code_invalid", .en)
+        XCTAssertTrue(window.contains(.plain(chatId: "42", text: invalid)))
+        XCTAssertTrue(refused.contains(.plain(chatId: "42", text: invalid)))
+        XCTAssertEqual(
+            invalid,
+            "Invalid or missing link code. Open TruckoRig → Settings → Telegram bot and tap 'Open bot and link'."
+        )
 
         hinted.boundChatId = 42
         let foreign = TelegramRouter.steps(for: message(13, chat: "99", text: "/help"), context: hinted)

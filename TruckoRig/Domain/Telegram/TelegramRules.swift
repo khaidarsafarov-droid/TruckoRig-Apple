@@ -165,8 +165,7 @@ public enum TelegramStart {
         return isPrivate && isStart(text)
     }
 
-    /// Bind the chat only when the `/start` payload matches the code shown in the app,
-    /// or when the driver just tapped “Open the bot” and sent a bare `/start` inside that window.
+    /// Bind the chat only when the `/start` payload matches the code shown in the app.
     /// A stranger who finds the bot and taps Start does not get the journal.
     public static func authorizesPairing(
         text: String,
@@ -176,10 +175,9 @@ public enum TelegramStart {
         windowOpen: Bool
     ) -> Bool {
         guard shouldPair(text: text, isCallback: isCallback, chatType: chatType) else { return false }
-        if let payload = payload(text) {
-            return TelegramPairingCode.matches(stored: storedCode, candidate: payload)
-        }
-        return windowOpen
+        // A bare /start never pairs: only the deep link with the 8-character code does.
+        guard let payload = payload(text) else { return false }
+        return TelegramPairingCode.matches(stored: storedCode, candidate: payload)
     }
 }
 
