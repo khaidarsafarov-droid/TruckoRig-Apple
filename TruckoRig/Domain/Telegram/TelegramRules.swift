@@ -25,6 +25,12 @@ public enum TelegramMenu {
         ("stats", "Week totals", "Итоги за неделю", "Totales de la semana", "Totaux de la semaine"),
         ("import", "Bulk import loads", "Массовый импорт грузов", "Importar cargas",
          "Importation groupée de voyages"),
+        ("undo", "Remove the last load this chat saved", "Удалить последний груз этого чата",
+         "Quitar la última carga de este chat", "Retirer le dernier voyage de cette conversation"),
+        ("dedup", "Remove duplicate loads", "Удалить дубликаты грузов", "Quitar cargas duplicadas",
+         "Retirer les voyages en double"),
+        ("export", "Send the journal export", "Прислать экспорт журнала", "Enviar la exportación del diario",
+         "Envoyer l'exportation du journal"),
         ("cancel", "Cancel import or a pending question", "Отменить импорт или вопрос",
          "Cancelar importación o pregunta", "Annuler l'importation ou une question en cours"),
     ]

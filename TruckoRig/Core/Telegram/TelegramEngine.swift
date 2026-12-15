@@ -226,6 +226,8 @@ final class TelegramEngine {
             if await reply(token, chatId, rateReply(amount), removeKeyboard: true) { return true }
         case .dedup(let chatId):
             if await reply(token, chatId, dedupReply(), removeKeyboard: true) { return true }
+        case .export(let chatId):
+            if await exportJournal(token, chatId) { return true }
         case .teachStart(let chatId):
             prefs.setTeach(chatId, TelegramTeachDraft(phase: TelegramTeach.document, body: "", tripLabel: ""))
         case .teachContinue(let chatId, let text):
@@ -897,5 +899,38 @@ final class TelegramEngine {
             }
         }
         return pages.joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    /// `/export`: sends the journal as a CSV document with the "TruckoRig load export from <date>" caption.
+    private func exportJournal(_ token: String, _ chatId: String) async -> Bool {
+        let loads = ((try? database.fetchSlice([.loads]))?.loads ?? []).sorted { $0.date < $1.date }
+        guard !loads.isEmpty else {
+            let empty = TelegramCopy.text("sync_import_nothing_found", language)
+            return await reply(token, chatId, empty, removeKeyboard: true)
+        }
+        let records = loads.map { load in
+            LoadCSVRecord(
+                tripId: load.tripId,
+                date: DateUtils.isoDay(load.date),
+                pointA: load.pointA ?? "",
+                pointB: load.pointB ?? "",
+                totalRate: load.totalRate,
+                totalMiles: load.drivenMiles,
+                stopCount: load.stopCount,
+                weekNumber: load.weekNumber,
+                year: load.year,
+                isCancelled: load.isCancelled
+            )
+        }
+        let csv = CSVExportParser.csv(from: records)
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = "dd.MM.yyyy HH:mm"
+        let caption = TelegramCopy.text("telegram_export_caption", language)
+            .replacingOccurrences(of: "%s", with: formatter.string(from: Date()))
+        let sent = await session.sendDocument(
+            token: token, chatId: chatId, fileName: "TruckoRig-loads.csv", data: Data(csv.utf8), caption: caption
+        )
+        return !sent
     }
 }

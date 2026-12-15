@@ -431,9 +431,17 @@ final class TelegramTests: XCTestCase {
         for code in ["", "ru", "es", "fr"] {
             let data = Data(TelegramMenu.commandsJSON(languageCode: code).utf8)
             let rows = try? JSONSerialization.jsonObject(with: data) as? [[String: String]]
-            XCTAssertEqual(rows?.count, 6, code)
+            XCTAssertEqual(rows?.count, 9, code)
         }
         XCTAssertTrue(TelegramMenu.commandsJSON(languageCode: "fr").contains("Démarrer"))
+        for command in ["undo", "dedup", "export"] {
+            XCTAssertTrue(TelegramMenu.commandsJSON().contains(#""command":"\#(command)""#), command)
+        }
+        let exported = TelegramRouter.steps(
+            for: message(21, chat: "7", text: "/export"),
+            context: TelegramRouterContext(boundChatId: 7)
+        )
+        XCTAssertTrue(exported.contains(.export(chatId: "7")))
         XCTAssertFalse(TelegramMenu.commandsJSON().contains("Démarrer"))
         let frenchMenu = TelegramBotAPI.setMyCommands("123:ABC", languageCode: "fr")
         XCTAssertTrue(frenchMenu.body?.contains(#""language_code":"fr""#) == true)

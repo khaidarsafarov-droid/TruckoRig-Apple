@@ -91,6 +91,7 @@ public enum TelegramStep: Equatable, Sendable {
     case undo(chatId: String)
     case setRate(chatId: String, amount: Double)
     case dedup(chatId: String)
+    case export(chatId: String)
     case teachStart(chatId: String)
     case teachContinue(chatId: String, text: String)
     case receipt(chatId: String, data: String)
@@ -187,6 +188,10 @@ public enum TelegramRouter {
         }
         if TelegramMenu.isSlash(raw, "/stats") {
             steps.append(.send(chatId: update.chatId, text: stats(context)))
+            return steps
+        }
+        if TelegramMenu.isSlash(raw, "/export") {
+            steps.append(.export(chatId: update.chatId))
             return steps
         }
         if TelegramMenu.isSlash(raw, "/dedup") {
