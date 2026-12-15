@@ -177,7 +177,8 @@ public enum TelegramCopy {
     public static let ru: [String: String] = [
 
 
-        "sync_paycheck_invite": "💰 Пришлите сюда платёжку (фото, PDF или текст с Grand Total), чтобы записать зарплату.",
+        "sync_paycheck_invite":
+            "💰 Пришлите сюда платёжку (фото, PDF или текст с Grand Total), чтобы записать зарплату.",
         "sync_load_invite": "📦 Перешлите сюда rate confirmation (текст, скриншот или PDF), чтобы записать груз.",
         "sync_welcome":
             "🚛 Добро пожаловать в TruckoRig!\n\nПришлите rate confirmation (текст, скриншот, PDF "
