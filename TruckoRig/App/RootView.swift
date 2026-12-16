@@ -47,7 +47,15 @@ struct RootView: View {
                 }
             }
             .onOpenURL { url in
-                appState.open(url)
+                appState.openWhenOnboarded(url)
+            }
+            .onChange(of: appState.settings.onboardingComplete) { _, complete in
+                guard complete else { return }
+                appState.releaseDeferredInbound()
+                if let route = QuickActionInbox.shared.pending {
+                    QuickActionInbox.shared.pending = nil
+                    appState.open(WidgetDeepLink.url(for: route))
+                }
             }
             .sheet(item: Binding(
                 get: { appState.pendingOpenedFile },
