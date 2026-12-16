@@ -8,9 +8,9 @@ struct OnboardingView: View {
     @Environment(\.openURL) private var openURL
     // Scene storage: iOS may end the app while the driver is in Telegram/BotFather; the name and the
     // wizard step come back instead of starting over (GB-138 3.3).
-    @SceneStorage("onboard.step") private var step = 0
-    @SceneStorage("onboard.givenName") private var givenName = ""
-    @SceneStorage("onboard.familyName") private var familyName = ""
+    @SceneStorage("OnboardDraftStep") private var step = 0
+    @SceneStorage("OnboardDraftGivenName") private var givenName = ""
+    @SceneStorage("OnboardDraftFamilyName") private var familyName = ""
     @State private var token = ""
     @State private var revealed = false
     @State private var errorMessage: String?
