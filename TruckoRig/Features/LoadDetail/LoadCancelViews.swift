@@ -56,7 +56,9 @@ struct LoadCancelSheet: View {
                             .background(Color.warningContainer, in: RoundedRectangle(cornerRadius: 12))
                     }
                     quickPicks
-                    SoftNumberField(title: "load.cancel.tonu", value: $amount, money: true)
+                    // Empty until a pick or a typed amount (GB-138 2.9): a grey "0" read as "No pay" while Save
+                    // stayed disabled.
+                    SoftNumberField(title: "load.cancel.tonu", value: $amount, placeholder: "", money: true)
                         .onChange(of: amount) { _, newValue in
                             if newValue > 0 { noPay = false }
                         }
