@@ -108,6 +108,7 @@ struct RootView: View {
             .onChange(of: scenePhase) { _, phase in
                 appState.telegram.noteDriverPresence(phase == .active)
                 if phase == .active {
+                    appState.lock.lockIfGraceExpired(enabled: appState.settings.appLockEnabled)
                     appState.importSharedLoads()
                     appState.scheduleReminders()
                     TelegramBackgroundRegistrar.submit()
@@ -119,7 +120,7 @@ struct RootView: View {
                         appState.settings.appLockEnabled = false
                         appState.lock.clear()
                     } else {
-                        appState.lock.lockIfEnabled(appState.settings.appLockEnabled)
+                        appState.lock.noteBackground(enabled: appState.settings.appLockEnabled)
                     }
                     TelegramBackgroundRegistrar.submit()
                     ICloudBackgroundRegistrar.submit()

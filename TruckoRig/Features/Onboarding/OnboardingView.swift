@@ -19,7 +19,8 @@ struct OnboardingView: View {
     @FocusState private var focus: String?
 
     private var canContinueName: Bool {
-        !givenName.trimmed.isEmpty && !familyName.trimmed.isEmpty
+        // GB-138 3.6: first OR last name is enough, the same rule as Android DisplayNameRules.isPresent.
+        !givenName.trimmed.isEmpty || !familyName.trimmed.isEmpty
     }
 
     var body: some View {
@@ -29,9 +30,11 @@ struct OnboardingView: View {
                     if step == 0 {
                         nameStep
                     } else {
-                        Text("onboard.telegram.subtitle")
-                            .font(.appBody)
-                            .foregroundStyle(Color.forestTextSecondary)
+                        if telegramWizardStep != .pair {
+                            Text("onboard.telegram.subtitle")
+                                .font(.appBody)
+                                .foregroundStyle(Color.forestTextSecondary)
+                        }
                         switch telegramWizardStep {
                         case .premium: premiumStep
                         case .token: telegramStep
@@ -186,6 +189,14 @@ struct OnboardingView: View {
                     .foregroundStyle(Color.forestTextSecondary)
                 if let url = telegram.openBotURL() {
                     SoftButton(title: "onboard.telegram.openBotStart") { openURL(url) }
+                } else {
+                    // GB-138 3.11: offline or no bot name yet; say so instead of a missing button.
+                    Text("onboard.telegram.offline")
+                        .font(.appCaption)
+                        .foregroundStyle(Color.forestWarning)
+                    SoftButton(title: "settings.premium.retry", role: .secondary) {
+                        Task { await appState.telegram.refreshUsername() }
+                    }
                 }
                 Button("onboard.telegram.pairLater") { finish(name: enteredName) }
                     .font(.appCaptionMedium)
@@ -229,9 +240,19 @@ struct OnboardingView: View {
                 autocapitalization: .never
             )
             .keyboardFocus(KeyboardField.telegramToken, in: focusBinding)
-            Button(revealed ? "settings.telegram.hide" : "settings.telegram.show") { revealed.toggle() }
-                .font(.appCaptionMedium)
-                .foregroundStyle(Color.forestPrimary)
+            HStack(spacing: Spacing.standard) {
+                // GB-138 3.11: paste the BotFather token in one tap.
+                PasteButton(payloadType: String.self) { strings in
+                    guard let pasted = strings.first?.trimmed, !pasted.isEmpty else { return }
+                    Task { @MainActor in token = pasted }
+                }
+                .tint(Color.brandGold)
+                .buttonBorderShape(.capsule)
+                .labelStyle(.titleAndIcon)
+                Button(revealed ? "settings.telegram.hide" : "settings.telegram.show") { revealed.toggle() }
+                    .font(.appCaptionMedium)
+                    .foregroundStyle(Color.forestPrimary)
+            }
             if let errorMessage {
                 Text(errorMessage)
                     .font(.appCaption)
@@ -241,7 +262,7 @@ struct OnboardingView: View {
             SoftButton(title: "onboard.telegram.save") {
                 Task { await saveToken() }
             }
-            .disabled(appState.telegram.busy)
+            .disabled(appState.telegram.busy || token.trimmed.isEmpty)
             Button("onboard.telegram.skip") { finish(name: enteredName) }
                 .font(.appCaptionMedium)
                 .foregroundStyle(Color.forestTextSecondary)

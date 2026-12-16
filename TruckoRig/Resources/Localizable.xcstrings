@@ -19729,25 +19729,25 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Enter first and last name"
+            "value": "Enter a first or last name"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ingresa nombre y apellido"
+            "value": "Ingresa un nombre o apellido"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Введите имя и фамилию"
+            "value": "Введите имя или фамилию"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Entrez le prénom et le nom"
+            "value": "Entrez un prénom ou un nom"
           }
         }
       }
@@ -21990,25 +21990,54 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "After you create an account, connect a bot so Telegram messages can be parsed and saved as loads."
+            "value": "Forward rate confirmations (WhatsApp, email, Amazon Relay, PDF), settlements, or fuel receipts in Telegram — TruckoRig logs them automatically."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Después de crear una cuenta, conecta un bot para que los mensajes de Telegram se analicen y se guarden como cargas."
+            "value": "Reenvía en Telegram tus rate confirmations (WhatsApp, correo, Amazon Relay, PDF), liquidaciones o recibos de combustible: TruckoRig los guarda en tu diario."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "После регистрации можно сразу привязать бота: он будет разбирать грузы из Telegram и сохранять их в приложение."
+            "value": "Пересылайте в Telegram rate confirmation (WhatsApp, почта, Amazon Relay, PDF), платёжки и чеки за топливо — TruckoRig сам добавит их в журнал."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Après la création du compte, connectez un bot pour que les messages Telegram soient analysés et enregistrés comme voyages."
+            "value": "Transférez sur Telegram vos confirmations de tarif (WhatsApp, e-mail, Amazon Relay, PDF), décomptes ou reçus de carburant : TruckoRig les ajoute au journal."
+          }
+        }
+      }
+    },
+    "onboard.telegram.offline": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't reach Telegram. Check your internet and try again."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось связаться с Telegram. Проверьте интернет и попробуйте ещё раз."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo conectar con Telegram. Revisa tu conexión e inténtalo de nuevo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de joindre Telegram. Vérifiez votre connexion et réessayez."
           }
         }
       }
