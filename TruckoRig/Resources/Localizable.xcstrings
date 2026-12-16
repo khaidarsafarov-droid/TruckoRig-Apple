@@ -5065,6 +5065,35 @@
         "fr": { "stringUnit": { "state": "translated", "value": "Économisez %lld %%" } }
       }
     },
+    "premium.plan.saveAmount %lld %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save %lld%% · %@"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выгода %lld%% · %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ahorra %lld%% · %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Économisez %lld %% · %@"
+          }
+        }
+      }
+    },
     "premium.locked.open": {
       "extractionState": "manual",
       "localizations": {

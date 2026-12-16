@@ -211,6 +211,7 @@ struct PremiumPaywallSheet: View {
             annualIncludesFreeMonth: premium.includesFreeMonth(for: .annual),
             annualSavingsPercent: premium.annualSavingsPercent,
             annualPerMonthText: premium.annualPerMonthDisplayPrice,
+            annualSavingsText: premium.annualSavingsDisplayPrice,
             trialLength: premium.trialLength(for: .monthly),
             annualTrialLength: premium.trialLength(for: .annual),
             onSubscribe: { Task { await premium.purchase() } },

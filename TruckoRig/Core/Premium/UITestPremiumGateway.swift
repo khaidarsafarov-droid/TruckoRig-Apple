@@ -20,7 +20,8 @@ final class UITestPremiumGateway: PremiumGateway {
             monthlyTrial: trial,
             annualTrial: trial,
             annualSavingsPercent: 16,
-            annualPerMonthDisplayPrice: "$4.17"
+            annualPerMonthDisplayPrice: "$4.17",
+            annualSavingsDisplayPrice: "$9.89"
         )
     }
 

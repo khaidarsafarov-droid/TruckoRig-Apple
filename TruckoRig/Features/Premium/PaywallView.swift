@@ -45,6 +45,8 @@ struct PaywallView: View {
     var annualSavingsPercent: Int? = nil
     /// Yearly price ÷ 12, formatted with the product's price style.
     var annualPerMonthText: String? = nil
+    /// "$9.89" saved a year against monthly, from StoreKit. Nil shows the percent only.
+    var annualSavingsText: String? = nil
     /// StoreKit trial lengths; `nil` uses the 14-day fallback on both plans.
     var trialLength: StoreTrialLength? = nil
     var annualTrialLength: StoreTrialLength? = nil
@@ -242,7 +244,8 @@ struct PaywallView: View {
             title: "premium.plan.annual",
             price: annualPriceText.map { "premium.plan.perYear \($0)" },
             equivalent: annualPerMonthText.map { "premium.plan.perMonth \($0)" },
-            badge: annualSavingsPercent.map { "premium.plan.save \($0)" },
+            badge: annualBadge,
+            trial: cardTrial(.annual, free: annualIncludesFreeMonth, length: annualTrialLength),
             selected: plan == .annual,
             identifier: "paywall.plan.annual"
         ) { chosenPlan = .annual }
@@ -251,9 +254,22 @@ struct PaywallView: View {
             price: priceText.map { "premium.plan.perMonth \($0)" },
             equivalent: nil,
             badge: nil,
+            trial: cardTrial(.monthly, free: includesFreeMonth, length: trialLength),
             selected: plan == .monthly,
             identifier: "paywall.plan.monthly"
         ) { chosenPlan = .monthly }
+    }
+
+    private func cardTrial(_ plan: PremiumPlan, free: Bool, length: StoreTrialLength?) -> LocalizedStringKey? {
+        guard free else { return nil }
+        return "premium.pill.trial \(StoreTrialLength.resolved(length, plan: plan).days)"
+    }
+
+    /// "Save 16% · $9.89" when StoreKit gave both numbers (GB-138 6.14).
+    private var annualBadge: LocalizedStringKey? {
+        guard let percent = annualSavingsPercent else { return nil }
+        if let amount = annualSavingsText { return "premium.plan.saveAmount \(percent) \(amount)" }
+        return "premium.plan.save \(percent)"
     }
 
     private func footer(inset: CGFloat) -> some View {
@@ -357,6 +373,8 @@ private struct PaywallPlanCard: View {
     var price: LocalizedStringKey?
     var equivalent: LocalizedStringKey?
     var badge: LocalizedStringKey?
+    /// "14 days free" inside the card when this plan has the store trial.
+    var trial: LocalizedStringKey? = nil
     var selected: Bool
     var identifier: String
     var action: () -> Void
@@ -383,6 +401,12 @@ private struct PaywallPlanCard: View {
                     Text(equivalent)
                         .font(.appCallout)
                         .foregroundStyle(Color.forestTextSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                if let trial {
+                    Text(trial)
+                        .font(.appCaptionMedium)
+                        .foregroundStyle(Color.brandGold)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 if let badge {
