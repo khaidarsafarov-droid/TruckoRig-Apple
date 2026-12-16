@@ -38,7 +38,6 @@ struct SettingsView: View {
                     BackupStatusRow()
                 }
                 .accessibilityIdentifier("qa.settings.page.backup")
-                SettingsJournalExport()
             }
 
             Section("settings.section.loads") {

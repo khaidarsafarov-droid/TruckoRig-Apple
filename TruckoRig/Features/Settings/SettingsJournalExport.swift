@@ -8,7 +8,22 @@ struct SettingsJournalExport: View {
     @State private var errorMessage: String?
 
     var body: some View {
-        Button("settings.export.csv") { export() }
+        // One place only (Data & backups), with the Premium tag Android shows (GB-138 4.15).
+        Button { export() } label: {
+            HStack {
+                Text("settings.export.csv")
+                Spacer()
+                if !appState.premium.isActive {
+                    Text("profile.premium.tag")
+                        .font(.appCaptionMedium)
+                        .foregroundStyle(Color.goldOnGold)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 2)
+                        .background(Color.brandGold, in: Capsule())
+                }
+            }
+        }
+        .accessibilityIdentifier("qa.settings.export.csv")
         .sheet(item: $shareFile) { file in
             ShareSheet(items: [file.url])
         }
@@ -27,6 +42,10 @@ struct SettingsJournalExport: View {
     private func export() {
         guard appState.premium.isActive else {
             showPaywall = true
+            return
+        }
+        guard !appState.catalog.loads.isEmpty else {
+            errorMessage = String(localized: "settings.export.csv.empty")
             return
         }
         let records = appState.catalog.loads.map { load in

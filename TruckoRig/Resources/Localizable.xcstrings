@@ -24711,6 +24711,35 @@
         }
       }
     },
+    "settings.export.csv.empty": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No loads to export yet."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пока нет грузов для экспорта."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aún no hay cargas para exportar."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun chargement à exporter pour l’instant."
+          }
+        }
+      }
+    },
     "journal.filter.yesterday": {
       "extractionState": "manual",
       "localizations": {
@@ -27545,6 +27574,93 @@
         "es": { "stringUnit": { "state": "translated", "value": "Premium" } },
         "fr": { "stringUnit": { "state": "translated", "value": "Premium" } },
         "ru": { "stringUnit": { "state": "translated", "value": "Premium" } }
+      }
+    },
+    "profile.addLoad": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add load"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Добавить груз"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añadir carga"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter un chargement"
+          }
+        }
+      }
+    },
+    "profile.experience.invalid": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter 0–70 years"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Введите от 0 до 70 лет"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Introduce de 0 a 70 años"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saisissez de 0 à 70 ans"
+          }
+        }
+      }
+    },
+    "profile.truckYear.invalid %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter a year from 1970 to %@, or leave it empty"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Введите год от 1970 до %@ или оставьте пустым"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Introduce un año de 1970 a %@ o déjalo vacío"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saisissez une année de 1970 à %@ ou laissez vide"
+          }
+        }
       }
     },
     "profile.free": {
