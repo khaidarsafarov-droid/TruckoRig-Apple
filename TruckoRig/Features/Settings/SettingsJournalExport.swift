@@ -62,11 +62,14 @@ struct SettingsJournalExport: View {
                 isCancelled: load.isCancelled
             )
         }
+        // Dated name so two exports don't overwrite each other in Files (GB-138 5.13).
+        let name = "TruckoRig-loads-\(DateUtils.isoDay(Date())).csv"
         Task {
             do {
                 let url = try await Task.detached(priority: .userInitiated) {
-                    let csv = CSVExportParser.csv(from: records)
-                    let url = FileManager.default.temporaryDirectory.appendingPathComponent("TruckoRig-loads.csv")
+                    // UTF-8 BOM: Excel on Windows reads the arrow and Cyrillic correctly.
+                    let csv = "\u{FEFF}" + CSVExportParser.csv(from: records)
+                    let url = FileManager.default.temporaryDirectory.appendingPathComponent(name)
                     try csv.write(to: url, atomically: true, encoding: .utf8)
                     return url
                 }.value
