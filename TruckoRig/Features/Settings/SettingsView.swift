@@ -48,7 +48,8 @@ struct SettingsView: View {
                 NavigationLink { SettingsRPMPage() } label: {
                     SettingsRowLabel(
                         title: UnitCopy.settingsRate(settings.measurementSystem),
-                        systemImage: "gauge.with.dots.needle.33percent"
+                        systemImage: "gauge.with.dots.needle.33percent",
+                        value: rpmValue
                     )
                 }
                 .accessibilityIdentifier("qa.settings.page.rpm")
@@ -64,7 +65,7 @@ struct SettingsView: View {
 
             Section("settings.section.app") {
                 NavigationLink { SettingsSecurityPage() } label: {
-                    SettingsRowLabel(title: "settings.security", systemImage: "faceid")
+                    SettingsRowLabel(title: "settings.security", systemImage: securitySymbol, value: securityValue)
                 }
                 .accessibilityIdentifier("qa.settings.page.security")
                 NavigationLink { SettingsAppearancePage() } label: {
@@ -144,6 +145,27 @@ struct SettingsView: View {
         let loads = SettingsFormat.weekday(settings.weekStart)
         let diesel = SettingsFormat.weekday(settings.dieselWeekStart)
         return String(localized: "settings.page.weeks.value \(loads) \(diesel)")
+    }
+
+    /// "$2.00 / $2.50": the floor and the target, at a glance (GB-138 4.19).
+    private var rpmValue: String {
+        let thresholds = settings.rpmThresholds
+        let floor = USMoneyFormat.rpmPerMile(thresholds.minProfit, system: settings.measurementSystem)
+        let target = USMoneyFormat.rpmPerMile(thresholds.targetProfit, system: settings.measurementSystem)
+        return "\(floor) / \(target)"
+    }
+
+    /// The phone's own unlock symbol, not always Face ID.
+    private var securitySymbol: String {
+        switch AppLock.biometry {
+        case .faceID: return "faceid"
+        case .touchID: return "touchid"
+        default: return "lock"
+        }
+    }
+
+    private var securityValue: String {
+        String(localized: settings.appLockEnabled ? "settings.value.on" : "settings.value.off")
     }
 
     /// "English • Miles": language and units share one page, like Android.
