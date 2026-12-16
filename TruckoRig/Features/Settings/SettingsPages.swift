@@ -467,7 +467,7 @@ struct BackupFileFlow: ViewModifier {
             }
             .fileImporter(
                 isPresented: $isImporting,
-                allowedContentTypes: [.json, .plainText, .text, .data]
+                allowedContentTypes: [.json, .zip, .plainText, .text, .data]
             ) { result in
                 switch result {
                 case .success(let url):

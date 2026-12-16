@@ -15,6 +15,7 @@
 		02F5A88B4493524F0C362DF1 /* UITestLaunch.swift */ = {isa = PBXBuildFile; fileRef = A9C8223763F5A332C63B60F2 /* UITestLaunch.swift */; };
 		5A9BCDF30C20AD26B24C47F4 /* BackupIdentity.swift */ = {isa = PBXBuildFile; fileRef = E47BC1BB85D69309838F79B6 /* BackupIdentity.swift */; };
 		8B5A088FC7272F60C4AE8CC9 /* BackupJournalMapper.swift */ = {isa = PBXBuildFile; fileRef = 4D6A0CD7262CE632C6604370 /* BackupJournalMapper.swift */; };
+		F521BC231033C767173144F6 /* BackupZipArchive.swift */ = {isa = PBXBuildFile; fileRef = D6CD3A3725EE9DFA469384D9 /* BackupZipArchive.swift */; };
 		AA3F49AF32913287AB976ED3 /* DeviceLink.swift */ = {isa = PBXBuildFile; fileRef = EE05B477F44AF7227F1984AC /* DeviceLink.swift */; };
 		3F896985C84EB47E4D48BE10 /* ICloudBackupController.swift */ = {isa = PBXBuildFile; fileRef = B3B50EF8DD1DA66B8D5B6806 /* ICloudBackupController.swift */; };
 		4974FB1BBA7336ABA2F45C25 /* ICloudBackupSync.swift */ = {isa = PBXBuildFile; fileRef = 21D16F4BE528B10060B4D5C6 /* ICloudBackupSync.swift */; };
@@ -654,6 +655,7 @@
 		9CFD6456A72D7BE43AA026EF /* Localizable.xcstrings */ = {isa = PBXBuildFile; fileRef = 1E65A644EB70BB6C3B22229A /* Localizable.xcstrings */; };
 		1B809AFF29BC27DE742E2771 /* BackupRestoreSessionTests.swift */ = {isa = PBXBuildFile; fileRef = 540633E98D8F26E01F692F7E /* BackupRestoreSessionTests.swift */; };
 		330B6D79605EAB60611D5B1B /* BackupRestoreTests.swift */ = {isa = PBXBuildFile; fileRef = 366E62CEF35F2A92F020456E /* BackupRestoreTests.swift */; };
+		EF6B288E99356431D5062E4D /* BackupZipArchiveTests.swift */ = {isa = PBXBuildFile; fileRef = A31706352FC661F2EC0B7850 /* BackupZipArchiveTests.swift */; };
 		0DE339A6E80731706C348061 /* CamscanMigrationTests.swift */ = {isa = PBXBuildFile; fileRef = 0FC943B1B26AEDB4E825D31F /* CamscanMigrationTests.swift */; };
 		B62E97EEA50E15943D9B5BB3 /* DateFormatCacheTests.swift */ = {isa = PBXBuildFile; fileRef = ECA68A40924FB86CCC9F2B91 /* DateFormatCacheTests.swift */; };
 		6247BB683169494C6B36A700 /* EditLoadRoundTripTests.swift */ = {isa = PBXBuildFile; fileRef = A5FD89269DC169C691F2A901 /* EditLoadRoundTripTests.swift */; };
@@ -766,6 +768,7 @@
 		A9C8223763F5A332C63B60F2 /* UITestLaunch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UITestLaunch.swift"; sourceTree = "<group>"; };
 		E47BC1BB85D69309838F79B6 /* BackupIdentity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "BackupIdentity.swift"; sourceTree = "<group>"; };
 		4D6A0CD7262CE632C6604370 /* BackupJournalMapper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "BackupJournalMapper.swift"; sourceTree = "<group>"; };
+		D6CD3A3725EE9DFA469384D9 /* BackupZipArchive.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "BackupZipArchive.swift"; sourceTree = "<group>"; };
 		EE05B477F44AF7227F1984AC /* DeviceLink.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DeviceLink.swift"; sourceTree = "<group>"; };
 		B3B50EF8DD1DA66B8D5B6806 /* ICloudBackupController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ICloudBackupController.swift"; sourceTree = "<group>"; };
 		21D16F4BE528B10060B4D5C6 /* ICloudBackupSync.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ICloudBackupSync.swift"; sourceTree = "<group>"; };
@@ -1183,6 +1186,7 @@
 		B665D7FFCC99A85205749C7B /* TruckoRigShare.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "TruckoRigShare.entitlements"; sourceTree = "<group>"; };
 		540633E98D8F26E01F692F7E /* BackupRestoreSessionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "BackupRestoreSessionTests.swift"; sourceTree = "<group>"; };
 		366E62CEF35F2A92F020456E /* BackupRestoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "BackupRestoreTests.swift"; sourceTree = "<group>"; };
+		A31706352FC661F2EC0B7850 /* BackupZipArchiveTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "BackupZipArchiveTests.swift"; sourceTree = "<group>"; };
 		0FC943B1B26AEDB4E825D31F /* CamscanMigrationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CamscanMigrationTests.swift"; sourceTree = "<group>"; };
 		ECA68A40924FB86CCC9F2B91 /* DateFormatCacheTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DateFormatCacheTests.swift"; sourceTree = "<group>"; };
 		A5FD89269DC169C691F2A901 /* EditLoadRoundTripTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "EditLoadRoundTripTests.swift"; sourceTree = "<group>"; };
@@ -1372,6 +1376,7 @@
 			children = (
 				E47BC1BB85D69309838F79B6 /* BackupIdentity.swift */,
 				4D6A0CD7262CE632C6604370 /* BackupJournalMapper.swift */,
+				D6CD3A3725EE9DFA469384D9 /* BackupZipArchive.swift */,
 				EE05B477F44AF7227F1984AC /* DeviceLink.swift */,
 				B3B50EF8DD1DA66B8D5B6806 /* ICloudBackupController.swift */,
 				21D16F4BE528B10060B4D5C6 /* ICloudBackupSync.swift */,
@@ -2377,6 +2382,7 @@
 				3599A9817DF8C0771C5BF21A /* Fixtures */,
 				540633E98D8F26E01F692F7E /* BackupRestoreSessionTests.swift */,
 				366E62CEF35F2A92F020456E /* BackupRestoreTests.swift */,
+				A31706352FC661F2EC0B7850 /* BackupZipArchiveTests.swift */,
 				0FC943B1B26AEDB4E825D31F /* CamscanMigrationTests.swift */,
 				ECA68A40924FB86CCC9F2B91 /* DateFormatCacheTests.swift */,
 				A5FD89269DC169C691F2A901 /* EditLoadRoundTripTests.swift */,
@@ -2692,6 +2698,7 @@
 				02F5A88B4493524F0C362DF1 /* UITestLaunch.swift */,
 				5A9BCDF30C20AD26B24C47F4 /* BackupIdentity.swift */,
 				8B5A088FC7272F60C4AE8CC9 /* BackupJournalMapper.swift */,
+				F521BC231033C767173144F6 /* BackupZipArchive.swift */,
 				AA3F49AF32913287AB976ED3 /* DeviceLink.swift */,
 				3F896985C84EB47E4D48BE10 /* ICloudBackupController.swift */,
 				4974FB1BBA7336ABA2F45C25 /* ICloudBackupSync.swift */,
@@ -3325,6 +3332,7 @@
 			files = (
 				1B809AFF29BC27DE742E2771 /* BackupRestoreSessionTests.swift */,
 				330B6D79605EAB60611D5B1B /* BackupRestoreTests.swift */,
+				EF6B288E99356431D5062E4D /* BackupZipArchiveTests.swift */,
 				0DE339A6E80731706C348061 /* CamscanMigrationTests.swift */,
 				B62E97EEA50E15943D9B5BB3 /* DateFormatCacheTests.swift */,
 				6247BB683169494C6B36A700 /* EditLoadRoundTripTests.swift */,

@@ -110,7 +110,8 @@ enum BackupService {
     }
 
     static func preview(data: Data, activeAccountId: String = BackupAccount.localDev) throws -> Preview {
-        if data.count > BackupSchedule.maxRestoreBytes { throw Failure.tooLarge }
+        // A zip with media is checked by its backup.json size, not the whole archive (GB-138 5.1).
+        if !BackupZipArchive.isZip(data), data.count > BackupSchedule.maxRestoreBytes { throw Failure.tooLarge }
         let json = try jsonText(from: data)
         let backup = try decode(json)
         let account = backup.accountId?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
@@ -140,6 +141,14 @@ enum BackupService {
         do {
             let handle = try FileHandle(forReadingFrom: url)
             defer { try? handle.close() }
+            let head = try handle.read(upToCount: 4) ?? Data()
+            if BackupZipArchive.isZip(head) {
+                // Android "backup with media" (.zip): mapped, so photos do not all sit in memory.
+                data = try Data(contentsOf: url, options: .alwaysMapped)
+                if data.count > maxArchiveBytes { throw Failure.tooLarge }
+                return data
+            }
+            try handle.seek(toOffset: 0)
             data = try handle.read(upToCount: BackupSchedule.maxRestoreBytes + 1) ?? Data()
         } catch let error as Failure {
             throw error
@@ -240,7 +249,27 @@ enum BackupService {
         }
     }
 
+    /// Largest .zip accepted; backup.json inside still has the 32 MB cap.
+    static let maxArchiveBytes = 2 * 1024 * 1024 * 1024
+
     private static func jsonText(from data: Data) throws -> String {
+        var data = data
+        if BackupZipArchive.isZip(data) {
+            do {
+                guard let json = try BackupZipArchive.entry(
+                    named: BackupZipArchive.jsonEntry,
+                    in: data,
+                    maxBytes: BackupSchedule.maxRestoreBytes
+                ) else { throw Failure.invalidFormat }
+                data = json
+            } catch BackupZipArchive.Failure.tooLarge {
+                throw Failure.tooLarge
+            } catch let error as Failure {
+                throw error
+            } catch {
+                throw Failure.corrupted
+            }
+        }
         do {
             return try BackupRestoreParser.parseToJSON(data)
         } catch let error as BackupParseFailure {
