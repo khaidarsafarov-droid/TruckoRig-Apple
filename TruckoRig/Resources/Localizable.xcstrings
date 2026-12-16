@@ -8204,31 +8204,176 @@
         }
       }
     },
-    "load.duplicate.message %@": {
+    "load.incomplete.fill": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ is already saved. Open it from the journal to edit it."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ ya está guardado. Ábrelo desde el diario para editarlo."
+            "value": "Fill in"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ уже сохранён. Откройте его в журнале, чтобы изменить."
+            "value": "Дописать"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Completar"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ est déjà enregistré. Ouvrez-le dans le journal pour le modifier."
+            "value": "Compléter"
+          }
+        }
+      }
+    },
+    "load.incomplete.save": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save anyway"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Всё равно сохранить"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guardar de todos modos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enregistrer quand même"
+          }
+        }
+      }
+    },
+    "load.incomplete.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No addresses, delivery or miles yet. You can fill them in later from the load."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пока нет адресов, доставки или миль. Их можно дописать позже в карточке груза."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aún faltan direcciones, entrega o millas. Puedes completarlas después desde la carga."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il manque encore des adresses, la livraison ou les miles. Vous pourrez les compléter plus tard depuis le chargement."
+          }
+        }
+      }
+    },
+    "load.incomplete.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save an incomplete load?"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сохранить неполный груз?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Guardar una carga incompleta?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enregistrer un chargement incomplet ?"
+          }
+        }
+      }
+    },
+    "load.duplicate.update": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Update"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Обновить"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actualizar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mettre à jour"
+          }
+        }
+      }
+    },
+    "load.duplicate.updateMessage %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ is already in the journal. Update it with this rate con? The finish date, dispute and penalties stay."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ уже есть в журнале. Обновить его по этому rate con? Дата финиша, диспут и штрафы сохранятся."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ya está en el diario. ¿Actualizarlo con este rate con? La fecha de fin, la disputa y las multas se conservan."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ est déjà dans le journal. Le mettre à jour avec ce rate con ? La date de fin, le litige et les pénalités restent."
           }
         }
       }

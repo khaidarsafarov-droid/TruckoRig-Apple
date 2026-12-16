@@ -33,7 +33,7 @@ final class AddLoadViewModel {
         return keys
     }
 
-    var canSave: Bool { draft.isValid && !isSaving }
+    var canSave: Bool { draft.validationErrorsAllowingBlankTrip.isEmpty && !isSaving }
 
     // MARK: - Relay paste
 
@@ -152,8 +152,16 @@ final class AddLoadViewModel {
         isSaving = true
         defer { isSaving = false }
 
+        var toSave = draft
+        if !TripID.isValid(toSave.tripId) {
+            // Spot and cash loads may have no number yet (GB-138 1.4).
+            toSave.tripId = TripID.generateManual(date: toSave.date)
+            while repository.exists(tripId: toSave.tripId) {
+                toSave.tripId = TripID.generateManual(date: toSave.date)
+            }
+        }
         do {
-            savedLoad = try repository.create(draft)
+            savedLoad = try repository.create(toSave)
         } catch LoadRepositoryError.duplicateTripId(let tripId) {
             duplicateTripId = tripId
             return false
@@ -169,5 +177,24 @@ final class AddLoadViewModel {
             }
         }
         return true
+    }
+
+    /// Duplicate Trip ID answered with Update: the saved load takes the revised rate con, keeping
+    /// its finish date, dispute and penalties (GB-138 1.4).
+    func updateExisting(using repository: LoadRepository) -> Bool {
+        guard let tripId = duplicateTripId else { return false }
+        duplicateTripId = nil
+        isSaving = true
+        defer { isSaving = false }
+        do {
+            guard let existing = try repository.load(tripId: tripId) else { return false }
+            let merged = LoadDraft.mergingRevised(draft, into: LoadDraft(load: existing))
+            try repository.update(existing, with: merged)
+            savedLoad = existing
+            return true
+        } catch {
+            errorMessage = error.localizedDescription
+            return false
+        }
     }
 }

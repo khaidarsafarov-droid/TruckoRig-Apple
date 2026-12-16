@@ -19,6 +19,8 @@ struct AddLoadView: View {
     @State private var isReadingDocument = false
     /// The draft date when it came from a pickup-only document; the notice hides once the driver changes it.
     @State private var pickupOnlyDate: Date?
+    /// "Save an incomplete load?" before a load without addresses or miles is saved (GB-138 1.5).
+    @State private var confirmIncomplete = false
 
     var body: some View {
         @Bindable var model = viewModel
@@ -103,7 +105,13 @@ struct AddLoadView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("action.save") { save() }
+                    Button("action.save") {
+                        if viewModel.draft.isIncomplete {
+                            confirmIncomplete = true
+                        } else {
+                            save()
+                        }
+                    }
                         .disabled(!viewModel.canSave)
                         .accessibilityIdentifier("addLoad.save")
                 }
@@ -119,9 +127,23 @@ struct AddLoadView: View {
             .alert(
                 "load.duplicate.title",
                 isPresented: .isPresented($model.duplicateTripId),
-                actions: { Button("action.ok") {} },
-                message: { Text("load.duplicate.message \(viewModel.duplicateTripId ?? "")") }
+                actions: {
+                    Button("action.cancel", role: .cancel) {}
+                    // A revised rate con (detention, layover, new miles) updates the saved trip (GB-138 1.4).
+                    Button("load.duplicate.update") { updateExisting() }
+                },
+                message: { Text("load.duplicate.updateMessage \(viewModel.duplicateTripId ?? "")") }
             )
+            .confirmationDialog(
+                "load.incomplete.title",
+                isPresented: $confirmIncomplete,
+                titleVisibility: .visible
+            ) {
+                Button("load.incomplete.save") { save() }
+                Button("load.incomplete.fill", role: .cancel) {}
+            } message: {
+                Text("load.incomplete.message")
+            }
             .loadingOverlay(viewModel.isSaving, message: "status.saving")
             .onAppear {
                 if let scannedSource, source == nil {
@@ -171,19 +193,30 @@ struct AddLoadView: View {
         documentMessage = String(localized: "load.document.imported")
     }
 
+    private func updateExisting() {
+        let repository = appState.loadRepository()
+        if viewModel.updateExisting(using: repository) {
+            finishSaved(repository)
+        }
+    }
+
     private func save() {
         let repository = appState.loadRepository()
         if viewModel.save(using: repository) {
-            if let source, let load = viewModel.savedLoad {
-                let fileName = LoadSourceAttachment.attach(source, to: load, appState: appState)
-                // The pickup day printed on the rate con drives the pickup alarm (Android does the same).
-                let pickupDate = LoadPickupDate.fromDocument(source.text)
-                if pickupDate != nil || fileName != nil {
-                    try? repository.setDocumentFields(load, pickupDate: pickupDate, rateConFileName: fileName)
-                }
-            }
-            dismiss()
+            finishSaved(repository)
         }
+    }
+
+    private func finishSaved(_ repository: LoadRepository) {
+        if let source, let load = viewModel.savedLoad {
+            let fileName = LoadSourceAttachment.attach(source, to: load, appState: appState)
+            // The pickup day printed on the rate con drives the pickup alarm (Android does the same).
+            let pickupDate = LoadPickupDate.fromDocument(source.text)
+            if pickupDate != nil || fileName != nil {
+                try? repository.setDocumentFields(load, pickupDate: pickupDate, rateConFileName: fileName)
+            }
+        }
+        dismiss()
     }
 }
 

@@ -136,6 +136,7 @@ final class SettingsAndLoadUITests: XCTestCase {
         let ready = XCTNSPredicateExpectation(predicate: enabled, object: save)
         XCTAssertEqual(XCTWaiter().wait(for: [ready], timeout: 8), .completed, app.debugDescription)
         save.tap()
+        UITestDriver.confirmIncompleteLoadIfAsked(app)
         XCTAssertTrue(UITestDriver.waitForText(app, "QADETAIL"), app.debugDescription)
 
         let camera = UITestDriver.any(app, "qa.load.camera")
