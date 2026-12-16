@@ -14,6 +14,7 @@ struct OnboardingView: View {
     @State private var errorMessage: String?
     @State private var tokenSaved = false
     @State private var showPaywall = false
+    @State private var pickedPlan: PremiumPlan?
     @State private var isFinishing = false
     @State private var saveError: String?
     @FocusState private var focus: String?
@@ -147,11 +148,7 @@ struct OnboardingView: View {
             .font(.appCaption)
             .foregroundStyle(Color.forestTextSecondary)
             .fixedSize(horizontal: false, vertical: true)
-            if let annual = appState.premium.annualDisplayPrice {
-                Text("premium.plan.perYear \(annual)")
-                    .font(.appCaption)
-                    .foregroundStyle(Color.forestTextSecondary)
-            }
+            premiumPlans
             SoftButton(title: "onboard.telegram.premiumOpen") { showPaywall = true }
             Button("onboard.telegram.later") { finish(name: enteredName) }
                 .font(.appCaptionMedium)
@@ -161,8 +158,49 @@ struct OnboardingView: View {
                 .foregroundStyle(Color.forestTextSecondary)
         }
         .sheet(isPresented: $showPaywall) {
-            PremiumPaywallSheet(entry: .general, onClose: { showPaywall = false })
+            PremiumPaywallSheet(entry: .general, initialPlan: onboardingPlan, onClose: { showPaywall = false })
         }
+    }
+
+    /// Year and month cards as on Android's Premium step, or Retry when StoreKit sent no price.
+    @ViewBuilder private var premiumPlans: some View {
+        let premium = appState.premium
+        if premium.displayPrice == nil, premium.didRefresh {
+            Text("settings.premium.priceError")
+                .font(.appCaption)
+                .foregroundStyle(Color.forestTextSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+            SoftButton(title: "settings.premium.retry", role: .secondary) {
+                Task { await premium.refresh() }
+            }
+            .accessibilityIdentifier("qa.onboard.premium.retry")
+        } else {
+            if let annual = premium.annualDisplayPrice {
+                PaywallPlanCard(
+                    title: "premium.plan.annual",
+                    price: "premium.plan.perYear \(annual)",
+                    equivalent: premium.annualPerMonthDisplayPrice.map { "premium.plan.perMonth \($0)" },
+                    badge: premium.annualSavingsPercent.map { "premium.plan.save \($0)" },
+                    selected: onboardingPlan == .annual,
+                    identifier: "qa.onboard.plan.annual"
+                ) { pickedPlan = .annual }
+            }
+            PaywallPlanCard(
+                title: "premium.plan.monthly",
+                price: premium.displayPrice.map { "premium.plan.perMonth \($0)" },
+                equivalent: nil,
+                badge: nil,
+                selected: onboardingPlan == .monthly,
+                identifier: "qa.onboard.plan.monthly"
+            ) { pickedPlan = .monthly }
+        }
+    }
+
+    /// The year is preselected when StoreKit offers it, like the paywall.
+    private var onboardingPlan: PremiumPlan {
+        let offersAnnual = appState.premium.annualDisplayPrice != nil
+        if let pickedPlan, pickedPlan == .monthly || offersAnnual { return pickedPlan }
+        return offersAnnual ? .annual : .monthly
     }
 
     /// Key saved: the chat still has to be linked with Start before loads arrive (Android PAIR step).
