@@ -162,7 +162,7 @@ final class AppState {
             PremiumCopy.locale(for: resolved?.language ?? .system)
         }
         controller.quietHoursProvider = { [weak resolved] in
-            guard let resolved else { return (false, 22, 7) }
+            guard let resolved else { return (false, QuietHours.defaultStartMinutes, QuietHours.defaultEndMinutes) }
             return (resolved.quietHoursEnabled, resolved.quietStartMinutes, resolved.quietEndMinutes)
         }
         self.premium = controller
