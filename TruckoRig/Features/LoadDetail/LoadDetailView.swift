@@ -549,9 +549,17 @@ enum StopAddress {
         street = street.trimmingCharacters(in: CharacterSet(charactersIn: ", ").union(.whitespaces))
         guard !street.isEmpty,
               street.caseInsensitiveCompare(cityState) != .orderedSame,
-              street.caseInsensitiveCompare(city) != .orderedSame
+              street.caseInsensitiveCompare(city) != .orderedSame,
+              !startsWithCityLine(street, city: city, cityState: cityState)
         else { return nil }
         return street
+    }
+
+    /// "Garner, NC 27529" is the city line plus a ZIP, not a street.
+    private static func startsWithCityLine(_ text: String, city: String, cityState: String) -> Bool {
+        let lower = text.lowercased()
+        if !cityState.isEmpty, lower.hasPrefix(cityState.lowercased()) { return true }
+        return !city.isEmpty && lower.hasPrefix(city.lowercased() + ",")
     }
 
     static func query(for stop: Stop) -> String {
