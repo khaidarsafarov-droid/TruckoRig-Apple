@@ -21,6 +21,14 @@ public enum LoadPickupDate {
         valid(pickupDate) ?? loadDate
     }
 
+    /// The pickup notification instant: only an exact pickup time that is still more than a minute
+    /// ahead. A day without a time no longer rings at 00:00, and a past pickup never fires a phantom
+    /// alarm right away (GB-138 7.4).
+    public static func notificationInstant(firstPickupAt: Date?, now: Date = Date()) -> Date? {
+        guard let firstPickupAt, firstPickupAt.timeIntervalSince(now) > 60 else { return nil }
+        return firstPickupAt
+    }
+
     /// When the pickup notification fires: the parsed pickup time, else the start of the pickup day
     /// (`alarmDay`: the stored pickup date, else the load date, like Android) while that is still ahead.
     /// Nil means no notification.
