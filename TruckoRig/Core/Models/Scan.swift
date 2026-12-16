@@ -21,6 +21,8 @@ final class Scan: Identifiable {
     /// Record this scan belongs to: `ScanLinkType` key (`expense`, `maintenance`, …) and that record's id.
     var linkedEntityType: String?
     var linkedEntityId: String?
+    /// GB-138 2.7 LoadDocTag raw value; nil is untagged.
+    var docTag: String?
 
     var load: Load? {
         didSet { loadId = load?.id }

@@ -362,14 +362,14 @@ struct LoadDetailView: View {
             GalleryItem(
                 id: photo.id, loadID: load.id, tripID: load.tripId, route: "", loadDate: load.date,
                 fileName: photo.fileName, filePath: photo.filePath, kind: .photo,
-                timestamp: photo.timestamp, subtitle: nil
+                timestamp: photo.timestamp, subtitle: nil, docTag: photo.docTag
             )
         }
         let scans = (load.scans ?? []).map { scan in
             GalleryItem(
                 id: scan.id, loadID: load.id, tripID: load.tripId, route: "", loadDate: load.date,
                 fileName: scan.fileName, filePath: scan.filePath, kind: .scan,
-                timestamp: scan.timestamp, subtitle: nil
+                timestamp: scan.timestamp, subtitle: nil, docTag: scan.docTag
             )
         }
         return Array((photos + scans).sorted { $0.timestamp > $1.timestamp }.prefix(12))

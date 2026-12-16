@@ -18,6 +18,8 @@ public struct BackupScan: Equatable, Sendable {
     public var category: String
     public var linkedEntityType: String?
     public var linkedEntityId: String?
+    /// GB-138 2.7 LoadDocTag raw value (BOL, RATE_CON, ...); nil is untagged.
+    public var docTag: String?
 
     public init(
         id: String,
@@ -30,7 +32,8 @@ public struct BackupScan: Equatable, Sendable {
         loadId: String? = nil,
         category: String = "OTHER",
         linkedEntityType: String? = nil,
-        linkedEntityId: String? = nil
+        linkedEntityId: String? = nil,
+        docTag: String? = nil
     ) {
         self.id = id
         self.fileName = fileName
@@ -43,6 +46,7 @@ public struct BackupScan: Equatable, Sendable {
         self.category = category
         self.linkedEntityType = linkedEntityType
         self.linkedEntityId = linkedEntityId
+        self.docTag = docTag
     }
 }
 

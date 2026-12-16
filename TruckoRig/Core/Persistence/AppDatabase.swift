@@ -313,6 +313,10 @@ final class AppDatabase {
         migrator.registerMigration(Self.camscanLinksMigration) { db in
             try Self.addCamscanColumns(db)
         }
+        // GB-138 2.7 document tags on photos and scans.
+        migrator.registerMigration(Self.docTagMigration) { db in
+            try Self.addDocTagColumns(db)
+        }
         return migrator
     }
 
