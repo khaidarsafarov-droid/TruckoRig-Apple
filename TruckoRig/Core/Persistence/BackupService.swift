@@ -86,14 +86,24 @@ enum BackupService {
         )
     }
 
-    static func newestLoadMillis(in database: AppDatabase) throws -> Int64 {
-        let loads = try database.fetchGraph().loads
-        return loads.map { max(millis($0.updatedAt), millis($0.parsedAt)) }.max() ?? 0
+    /// Newest change anywhere in the journal, not only loads: a new paycheck, fill, expense or
+    /// maintenance entry must make iCloud sync upload and the restore warning fire (GB-138 5.4).
+    static func newestJournalMillis(in database: AppDatabase) throws -> Int64 {
+        let graph = try database.fetchGraph()
+        var stamps: [Int64] = graph.loads.map { max(millis($0.updatedAt), millis($0.parsedAt)) }
+        stamps += graph.paychecks.map { millis($0.updatedAt) }
+        stamps += graph.diesel.map { millis($0.updatedAt) }
+        stamps += graph.expenses.map { max(millis($0.updatedAt), millis($0.createdAt)) }
+        stamps += graph.maintenance.map { max($0.updatedAt, $0.createdAt) }
+        stamps += graph.maintenanceArchive.map(\.createdAt)
+        stamps += graph.photos.map { millis($0.timestamp) }
+        stamps += graph.scans.map { millis($0.timestamp) }
+        return stamps.max() ?? 0
     }
 
     static func shouldWarnBeforeRestore(in database: AppDatabase, backupExportedAt: Int64) throws -> Bool {
         try shouldWarnBeforeRestore(
-            localNewestMillis: newestLoadMillis(in: database),
+            localNewestMillis: newestJournalMillis(in: database),
             backupExportedAt: backupExportedAt
         )
     }
