@@ -63,6 +63,11 @@ struct SettingsWeeksPage: View {
                     }
                 }
                 .accessibilityIdentifier("qa.settings.dieselWeek")
+                // Diesel weeks feed the journal, widgets and last-week reminders too (GB-138 4.4).
+                .onChange(of: settings.dieselWeekStart) {
+                    reindexWeeks()
+                    appState.scheduleReminders()
+                }
                 Text("settings.dieselWeekStart.hint")
                     .font(.appCaption)
                     .foregroundStyle(Color.forestTextSecondary)
