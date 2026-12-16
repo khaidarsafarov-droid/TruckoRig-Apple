@@ -121,8 +121,9 @@ public enum TrialReminderPolicy {
         let planned = hasRecord ? triggerDate(trialEnd: end!) : nil
         let trigger = planned.map { futureTrigger($0, now: now) }
         // Something already queued for a reminder time that has passed was delivered or is due: keep it.
+        let plannedPassed = planned.map { $0 <= now } ?? false
         let alreadyQueued = planned != nil && state.scheduledFire != nil
-            && (state.scheduledFire == trigger || state.scheduledFire == planned || (planned.map { $0 <= now } ?? false))
+            && (state.scheduledFire == trigger || state.scheduledFire == planned || plannedPassed)
         let work: TrialWorkAction
         if !onTrial {
             work = .cancel
