@@ -677,6 +677,7 @@
 		46F68FCCA41D52652AECFDB1 /* ScreenCatalogScreenshotTests.swift */ = {isa = PBXBuildFile; fileRef = 83909C77615C7DCDF5FCEF33 /* ScreenCatalogScreenshotTests.swift */; };
 		B73F68E186EBA6E6366F267C /* ShareImportProcessorTests.swift */ = {isa = PBXBuildFile; fileRef = EEE124AC09734D80806413A4 /* ShareImportProcessorTests.swift */; };
 		DF83CA8EEC054906699FE39F /* SharePayloadReaderTests.swift */ = {isa = PBXBuildFile; fileRef = 350F33DB299D2A42FA86975F /* SharePayloadReaderTests.swift */; };
+		E4CBBCB652E532093C555172 /* StopAddressTests.swift */ = {isa = PBXBuildFile; fileRef = DBBA940B6A0E1D14724E079A /* StopAddressTests.swift */; };
 		386ECDD0CBF03A492DC3F2C4 /* TaxStoreTests.swift */ = {isa = PBXBuildFile; fileRef = 871928EEDA1B5EAA75FDAFE2 /* TaxStoreTests.swift */; };
 		B30A7307006CDA8607850896 /* TelegramBotStateTests.swift */ = {isa = PBXBuildFile; fileRef = C70DB29F86554C466C370EC1 /* TelegramBotStateTests.swift */; };
 		F5D582F2CBB5F45E6FC4485D /* TelegramEngineTests.swift */ = {isa = PBXBuildFile; fileRef = 58ABDAD7AE95814CAC3DEB9D /* TelegramEngineTests.swift */; };
@@ -1211,6 +1212,7 @@
 		83909C77615C7DCDF5FCEF33 /* ScreenCatalogScreenshotTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ScreenCatalogScreenshotTests.swift"; sourceTree = "<group>"; };
 		EEE124AC09734D80806413A4 /* ShareImportProcessorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ShareImportProcessorTests.swift"; sourceTree = "<group>"; };
 		350F33DB299D2A42FA86975F /* SharePayloadReaderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SharePayloadReaderTests.swift"; sourceTree = "<group>"; };
+		DBBA940B6A0E1D14724E079A /* StopAddressTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "StopAddressTests.swift"; sourceTree = "<group>"; };
 		871928EEDA1B5EAA75FDAFE2 /* TaxStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TaxStoreTests.swift"; sourceTree = "<group>"; };
 		C70DB29F86554C466C370EC1 /* TelegramBotStateTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TelegramBotStateTests.swift"; sourceTree = "<group>"; };
 		58ABDAD7AE95814CAC3DEB9D /* TelegramEngineTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TelegramEngineTests.swift"; sourceTree = "<group>"; };
@@ -2400,6 +2402,7 @@
 				83909C77615C7DCDF5FCEF33 /* ScreenCatalogScreenshotTests.swift */,
 				EEE124AC09734D80806413A4 /* ShareImportProcessorTests.swift */,
 				350F33DB299D2A42FA86975F /* SharePayloadReaderTests.swift */,
+				DBBA940B6A0E1D14724E079A /* StopAddressTests.swift */,
 				871928EEDA1B5EAA75FDAFE2 /* TaxStoreTests.swift */,
 				C70DB29F86554C466C370EC1 /* TelegramBotStateTests.swift */,
 				58ABDAD7AE95814CAC3DEB9D /* TelegramEngineTests.swift */,
@@ -3348,6 +3351,7 @@
 				46F68FCCA41D52652AECFDB1 /* ScreenCatalogScreenshotTests.swift */,
 				B73F68E186EBA6E6366F267C /* ShareImportProcessorTests.swift */,
 				DF83CA8EEC054906699FE39F /* SharePayloadReaderTests.swift */,
+				E4CBBCB652E532093C555172 /* StopAddressTests.swift */,
 				386ECDD0CBF03A492DC3F2C4 /* TaxStoreTests.swift */,
 				B30A7307006CDA8607850896 /* TelegramBotStateTests.swift */,
 				F5D582F2CBB5F45E6FC4485D /* TelegramEngineTests.swift */,

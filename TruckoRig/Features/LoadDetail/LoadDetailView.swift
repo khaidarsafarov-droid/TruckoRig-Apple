@@ -14,6 +14,7 @@ struct LoadDetailView: View {
     @Environment(AppState.self) private var appState
     @Environment(\.dismiss) private var dismiss
 
+    @Environment(\.openURL) private var openURL
     @State private var isEditing = false
     @State private var editorFocus: LoadEditorFocus?
     @State private var isConfirmingDelete = false
@@ -201,6 +202,19 @@ struct LoadDetailView: View {
                         Text(stop.cityState)
                             .font(.appBodyMedium)
                             .foregroundStyle(Color.forestText)
+                        // Street line and PU# (GB-138 2.4), without repeating the city line.
+                        if let street = StopAddress.street(of: stop) {
+                            Text(street)
+                                .font(.appCaption)
+                                .foregroundStyle(Color.forestTextSecondary)
+                                .textSelection(.enabled)
+                        }
+                        if let pu = stop.puNumber?.nonEmpty {
+                            Text("load.stop.puNumber \(pu)")
+                                .font(.appCaption)
+                                .foregroundStyle(Color.forestTextSecondary)
+                                .textSelection(.enabled)
+                        }
                         if let facility = stop.facility {
                             Text(facility)
                                 .font(.appCaption)
@@ -217,10 +231,38 @@ struct LoadDetailView: View {
                                 .foregroundStyle(Color.forestTextSecondary)
                         }
                     }
+                    .accessibilityElement(children: .combine)
                     Spacer()
+                    stopActions(stop)
                 }
-                .accessibilityElement(children: .combine)
             }
+        }
+    }
+
+    /// Directions and copy on every stop, 44 pt targets (GB-138 2.5).
+    private func stopActions(_ stop: Stop) -> some View {
+        HStack(spacing: 0) {
+            if let url = StopAddress.mapsURL(for: stop) {
+                Button { openURL(url) } label: {
+                    Image(systemName: "arrow.triangle.turn.up.right.diamond")
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.borderless)
+                .tint(Color.brandGold)
+                .accessibilityLabel("load.stop.navigate")
+            }
+            Button {
+                UIPasteboard.general.string = StopAddress.copyText(for: stop)
+                UINotificationFeedbackGenerator().notificationOccurred(.success)
+            } label: {
+                Image(systemName: "doc.on.doc")
+                    .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.borderless)
+            .tint(Color.forestTextSecondary)
+            .accessibilityLabel("load.stop.copy")
         }
     }
 
@@ -359,5 +401,49 @@ struct LoadDetailView: View {
         } catch {
             errorMessage = error.localizedDescription
         }
+    }
+}
+
+/// Stop address text for the detail card, directions and copy (GB-138 2.4 / 2.5).
+enum StopAddress {
+    /// The street part of fullAddress, or nil when it only repeats the city line.
+    static func street(of stop: Stop) -> String? {
+        street(fullAddress: stop.fullAddress, city: stop.city, cityState: stop.cityState)
+    }
+
+    static func street(fullAddress: String, city: String, cityState: String) -> String? {
+        var street = fullAddress.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !city.isEmpty, let range = street.range(of: ", " + city, options: [.caseInsensitive, .backwards]) {
+            street = String(street[..<range.lowerBound])
+        }
+        street = street.trimmingCharacters(in: CharacterSet(charactersIn: ", ").union(.whitespaces))
+        guard !street.isEmpty,
+              street.caseInsensitiveCompare(cityState) != .orderedSame,
+              street.caseInsensitiveCompare(city) != .orderedSame
+        else { return nil }
+        return street
+    }
+
+    static func query(for stop: Stop) -> String {
+        let address = stop.fullAddress.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !address.isEmpty { return address }
+        return [stop.cityState, stop.zip ?? ""].filter { !$0.isEmpty }.joined(separator: " ")
+    }
+
+    static func mapsURL(for stop: Stop) -> URL? {
+        let query = query(for: stop)
+        guard !query.isEmpty else { return nil }
+        var components = URLComponents(string: "https://maps.apple.com/")
+        components?.queryItems = [URLQueryItem(name: "q", value: query)]
+        return components?.url
+    }
+
+    /// "PU# 1A2B3C", facility and address, one per line.
+    static func copyText(for stop: Stop) -> String {
+        let pu = stop.puNumber?.nonEmpty.map { "PU# " + $0 }
+        return [pu, stop.facility?.nonEmpty, query(for: stop)]
+            .compactMap { $0 }
+            .filter { !$0.isEmpty }
+            .joined(separator: "\n")
     }
 }
