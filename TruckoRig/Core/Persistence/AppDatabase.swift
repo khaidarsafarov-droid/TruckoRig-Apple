@@ -313,6 +313,10 @@ final class AppDatabase {
         migrator.registerMigration(Self.camscanLinksMigration) { db in
             try Self.addCamscanColumns(db)
         }
+        // GB-138 4.3: home state is a US code or nothing (Android does the same).
+        migrator.registerMigration(Self.homeStateCodesMigration) { db in
+            try Self.normalizeHomeStates(db)
+        }
         return migrator
     }
 

@@ -37,7 +37,7 @@ extension AppDatabase {
             truckModel: string(row, "truckModel"),
             truckYear: int(row, "truckYear"),
             licensePlate: string(row, "licensePlate"),
-            homeState: string(row, "homeState"),
+            homeState: USStates.homeStateCode(string(row, "homeState")),
             truckType: string(row, "truckType"),
             experienceYears: int(row, "experienceYears"),
             preferredLanguage: AppLanguage(rawValue: rawLanguage) ?? .system,

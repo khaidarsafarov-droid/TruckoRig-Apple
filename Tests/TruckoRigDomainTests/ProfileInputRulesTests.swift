@@ -31,3 +31,16 @@ final class ProfileInputRulesTests: XCTestCase {
         XCTAssertFalse(ProfileInputRules.experienceIsValid("71"))
     }
 }
+
+/// GB-138 4.3: home state is a US state or DC code, same rule as Android.
+final class HomeStateCodeTests: XCTestCase {
+    func testCodesAreKeptUppercasedAndEverythingElseIsCleared() {
+        XCTAssertEqual(USStates.homeStateCode(" pa "), "PA")
+        XCTAssertEqual(USStates.homeStateCode("DC"), "DC")
+        XCTAssertNil(USStates.homeStateCode("Pennsylvania"))
+        XCTAssertNil(USStates.homeStateCode("RU"))
+        XCTAssertNil(USStates.homeStateCode(""))
+        XCTAssertNil(USStates.homeStateCode(nil))
+        XCTAssertEqual(USStates.all.count, 51)
+    }
+}
