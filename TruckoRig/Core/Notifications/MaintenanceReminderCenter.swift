@@ -66,8 +66,8 @@ enum MaintenanceReminderCenter {
             calendar: week.calendar,
             lastRunAt: settings.smartNotificationLastRun,
             quietEnabled: settings.quietHoursEnabled,
-            quietStartHour: settings.quietStartHour,
-            quietEndHour: settings.quietEndHour,
+            quietStartMinutes: settings.quietStartMinutes,
+            quietEndMinutes: settings.quietEndMinutes,
             allowMissingWeek: settings.notifyMissingWeek,
             allowMaintenance: settings.notifyMaintenance,
             // A week marked "Off duty" on the paycheck screen needs no reminder either.

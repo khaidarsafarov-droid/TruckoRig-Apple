@@ -19,7 +19,7 @@ final class GoalNudgePlanTests: XCTestCase {
         weekStart: Int = 22,
         target: Double = 10_000,
         includePace: Bool = true,
-        quiet: (enabled: Bool, start: Int, end: Int) = (false, 22, 7)
+        quiet: (enabled: Bool, start: Int, end: Int) = (false, 22 * 60, 7 * 60)
     ) -> [GoalNudge] {
         GoalNudgePlan.plan(
             target: target,
@@ -64,7 +64,7 @@ final class GoalNudgePlanTests: XCTestCase {
     }
 
     func testQuietHoursMoveSaturdayLater() {
-        let nudges = plan(gross: 4_000, now: 23, quiet: (true, 17, 19))
+        let nudges = plan(gross: 4_000, now: 23, quiet: (true, 17 * 60, 19 * 60))
         XCTAssertEqual(nudges.last?.fireAt, date(28, 19))
     }
 }

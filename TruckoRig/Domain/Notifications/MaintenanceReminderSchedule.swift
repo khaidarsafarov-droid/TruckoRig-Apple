@@ -32,8 +32,8 @@ public enum MaintenanceReminderSchedule {
         now: Date,
         calendar: Calendar,
         quietEnabled: Bool,
-        quietStartHour: Int,
-        quietEndHour: Int,
+        quietStartMinutes: Int,
+        quietEndMinutes: Int,
         snoozeUntil: [String: Date],
         notificationsEnabled: Bool
     ) -> [MaintenanceFire] {
@@ -47,8 +47,8 @@ public enum MaintenanceReminderSchedule {
                     now: now,
                     calendar: calendar,
                     quietEnabled: quietEnabled,
-                    quietStartHour: quietStartHour,
-                    quietEndHour: quietEndHour,
+                    quietStartMinutes: quietStartMinutes,
+                    quietEndMinutes: quietEndMinutes,
                     markWhenQueued: false
                 )
             }
@@ -59,8 +59,8 @@ public enum MaintenanceReminderSchedule {
                     now: now,
                     calendar: calendar,
                     quietEnabled: quietEnabled,
-                    quietStartHour: quietStartHour,
-                    quietEndHour: quietEndHour
+                    quietStartMinutes: quietStartMinutes,
+                    quietEndMinutes: quietEndMinutes
                 )
             case .miles:
                 let due = progressByID[task.id]?.isDue == true
@@ -71,8 +71,8 @@ public enum MaintenanceReminderSchedule {
                         now: now,
                         calendar: calendar,
                         quietEnabled: quietEnabled,
-                        quietStartHour: quietStartHour,
-                        quietEndHour: quietEndHour
+                        quietStartMinutes: quietStartMinutes,
+                        quietEndMinutes: quietEndMinutes
                     )
                 }
                 guard due, task.notifiedAt == nil else { return nil }
@@ -82,8 +82,8 @@ public enum MaintenanceReminderSchedule {
                     now: now,
                     calendar: calendar,
                     quietEnabled: quietEnabled,
-                    quietStartHour: quietStartHour,
-                    quietEndHour: quietEndHour,
+                    quietStartMinutes: quietStartMinutes,
+                    quietEndMinutes: quietEndMinutes,
                     markWhenQueued: true
                 )
             }
@@ -138,8 +138,8 @@ public enum MaintenanceReminderSchedule {
         now: Date,
         calendar: Calendar,
         quietEnabled: Bool,
-        quietStartHour: Int,
-        quietEndHour: Int
+        quietStartMinutes: Int,
+        quietEndMinutes: Int
     ) -> MaintenanceFire? {
         guard let dueText = task.dueDate,
               let dueDay = MaintenanceMileage.parseDay(dueText, calendar: calendar)
@@ -156,8 +156,8 @@ public enum MaintenanceReminderSchedule {
                 now: now,
                 calendar: calendar,
                 quietEnabled: quietEnabled,
-                quietStartHour: quietStartHour,
-                quietEndHour: quietEndHour,
+                quietStartMinutes: quietStartMinutes,
+                quietEndMinutes: quietEndMinutes,
                 markWhenQueued: false
             )
         }
@@ -168,8 +168,8 @@ public enum MaintenanceReminderSchedule {
             now: now,
             calendar: calendar,
             quietEnabled: quietEnabled,
-            quietStartHour: quietStartHour,
-            quietEndHour: quietEndHour,
+            quietStartMinutes: quietStartMinutes,
+            quietEndMinutes: quietEndMinutes,
             markWhenQueued: true
         )
     }
@@ -180,14 +180,14 @@ public enum MaintenanceReminderSchedule {
         now: Date,
         calendar: Calendar,
         quietEnabled: Bool,
-        quietStartHour: Int,
-        quietEndHour: Int,
+        quietStartMinutes: Int,
+        quietEndMinutes: Int,
         markWhenQueued: Bool
     ) -> MaintenanceFire? {
         guard let adjusted = QuietHours.adjustedFireDate(
             raw,
-            startHour: quietStartHour,
-            endHour: quietEndHour,
+            startMinutes: quietStartMinutes,
+            endMinutes: quietEndMinutes,
             enabled: quietEnabled,
             calendar: calendar
         ) else { return nil }

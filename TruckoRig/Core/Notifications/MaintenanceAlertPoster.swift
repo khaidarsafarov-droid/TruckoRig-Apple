@@ -32,8 +32,8 @@ enum MaintenanceAlertPoster {
             now: now,
             calendar: week.calendar,
             quietEnabled: settings.quietHoursEnabled,
-            quietStartHour: settings.quietStartHour,
-            quietEndHour: settings.quietEndHour,
+            quietStartMinutes: settings.quietStartMinutes,
+            quietEndMinutes: settings.quietEndMinutes,
             snoozeUntil: MaintenanceSnoozeStore.all(),
             notificationsEnabled: settings.notifyMaintenance
         )

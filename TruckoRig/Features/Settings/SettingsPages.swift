@@ -198,8 +198,10 @@ struct SettingsNotificationsPage: View {
                     .font(.appCaption)
                     .foregroundStyle(Color.forestTextSecondary)
                 if settings.quietHoursEnabled {
-                    quietHour("settings.quiet.start", hour: $settings.quietStartHour)
-                    quietHour("settings.quiet.end", hour: $settings.quietEndHour)
+                    quietTime("settings.quiet.start", minutes: $settings.quietStartMinutes)
+                        .accessibilityIdentifier("qa.settings.quietStart")
+                    quietTime("settings.quiet.end", minutes: $settings.quietEndMinutes)
+                        .accessibilityIdentifier("qa.settings.quietEnd")
                     Text(quietRange)
                         .font(.appCaption)
                         .foregroundStyle(Color.forestTextSecondary)
@@ -212,8 +214,8 @@ struct SettingsNotificationsPage: View {
             .onChange(of: settings.notifyMissingWeek) { appState.scheduleReminders() }
             .onChange(of: settings.notifyMaintenance) { appState.scheduleReminders() }
             .onChange(of: settings.quietHoursEnabled) { appState.scheduleReminders() }
-            .onChange(of: settings.quietStartHour) { appState.scheduleReminders() }
-            .onChange(of: settings.quietEndHour) { appState.scheduleReminders() }
+            .onChange(of: settings.quietStartMinutes) { appState.scheduleReminders() }
+            .onChange(of: settings.quietEndMinutes) { appState.scheduleReminders() }
             .onChange(of: goalNudgesOn) { _, isOn in
                 if !isOn {
                     UNUserNotificationCenter.current()
@@ -233,40 +235,47 @@ struct SettingsNotificationsPage: View {
     }
 
     private var quietRange: String {
-        let start = quietClock(appState.settings.quietStartHour)
-        let end = quietClock(appState.settings.quietEndHour)
+        let start = quietClock(appState.settings.quietStartMinutes)
+        let end = quietClock(appState.settings.quietEndMinutes)
         return String(localized: "settings.quiet.range \(start) \(end)")
     }
 
     /// 12-hour in a US locale, 24-hour where the locale says so. Not a fixed `%02d:00`.
-    private func quietClock(_ hour: Int) -> String {
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = .current
-        let date = calendar.date(from: DateComponents(timeZone: .current, hour: hour, minute: 0)) ?? Date()
-        return date.formatted(
+    private func quietClock(_ minutes: Int) -> String {
+        quietDate(minutes).formatted(
             Date.FormatStyle(date: .omitted, time: .shortened)
                 .locale(AppLocale.locale)
         )
     }
 
-    private func quietHour(_ title: LocalizedStringKey, hour: Binding<Int>) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            HStack {
-                Text(title)
-                Spacer()
-                Text(quietClock(hour.wrappedValue))
-                    .foregroundStyle(Color.forestPrimary)
-                    .monospacedDigit()
-            }
-            Slider(
-                value: Binding(
-                    get: { Double(hour.wrappedValue) },
-                    set: { hour.wrappedValue = Int($0.rounded()) }
-                ),
-                in: 0...23,
-                step: 1
-            )
-        }
+    private func quietDate(_ minutes: Int) -> Date {
+        let value = QuietHours.normalize(minutes)
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = .current
+        let parts = DateComponents(
+            timeZone: .current,
+            hour: value / QuietHours.minutesPerHour,
+            minute: value % QuietHours.minutesPerHour
+        )
+        return calendar.date(from: parts) ?? Date()
+    }
+
+    /// Hour and minute, so 22:30 → 06:15 works (Android stores the same minutes).
+    private func quietTime(_ title: LocalizedStringKey, minutes: Binding<Int>) -> some View {
+        DatePicker(
+            title,
+            selection: Binding(
+                get: { quietDate(minutes.wrappedValue) },
+                set: { date in
+                    let clock = Calendar.current.dateComponents([.hour, .minute], from: date)
+                    minutes.wrappedValue = QuietHours.normalize(
+                        (clock.hour ?? 0) * QuietHours.minutesPerHour + (clock.minute ?? 0)
+                    )
+                }
+            ),
+            displayedComponents: .hourAndMinute
+        )
+        .environment(\.locale, AppLocale.locale)
     }
 }
 

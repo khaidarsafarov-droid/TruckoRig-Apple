@@ -35,7 +35,9 @@ public enum GoalNudgePlan {
         weekStart: Date,
         calendar: Calendar,
         includePace: Bool = true,
-        quiet: (enabled: Bool, start: Int, end: Int) = (false, 22, 7)
+        quiet: (enabled: Bool, start: Int, end: Int) = (
+            false, QuietHours.defaultStartMinutes, QuietHours.defaultEndMinutes
+        )
     ) -> [GoalNudge] {
         guard target > 0,
               let weekEnd = calendar.date(byAdding: .day, value: 7, to: calendar.startOfDay(for: weekStart))
@@ -74,7 +76,7 @@ public enum GoalNudgePlan {
         guard let raw = calendar.nextDate(after: now, matching: match, matchingPolicy: .nextTime),
               raw < weekEnd,
               let adjusted = QuietHours.adjustedFireDate(
-                  raw, startHour: quiet.start, endHour: quiet.end, enabled: quiet.enabled, calendar: calendar
+                  raw, startMinutes: quiet.start, endMinutes: quiet.end, enabled: quiet.enabled, calendar: calendar
               ),
               adjusted < weekEnd
         else { return nil }

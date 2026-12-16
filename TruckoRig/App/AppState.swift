@@ -163,7 +163,7 @@ final class AppState {
         }
         controller.quietHoursProvider = { [weak resolved] in
             guard let resolved else { return (false, 22, 7) }
-            return (resolved.quietHoursEnabled, resolved.quietStartHour, resolved.quietEndHour)
+            return (resolved.quietHoursEnabled, resolved.quietStartMinutes, resolved.quietEndMinutes)
         }
         self.premium = controller
         let telegram = TelegramCoordinator(

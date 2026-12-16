@@ -1,26 +1,46 @@
 import Foundation
 
-/// Port of Android `QuietHours`. A window that wraps midnight (22 → 7) is quiet overnight.
-/// `endHour` is exclusive. `start == end` quiets the whole day, so that window has no end.
+/// Port of Android `QuietHours`. Bounds are minutes from midnight (0...1439), so 22:30 is 1350.
+/// A window that wraps midnight (22:00 → 07:00) is quiet overnight. The end is exclusive.
+/// `start == end` quiets the whole day, so that window has no end.
 public enum QuietHours {
-    public static func isActive(nowHour: Int, startHour: Int, endHour: Int, enabled: Bool) -> Bool {
+    public static let minutesPerHour = 60
+    public static let minutesInDay = 24 * 60
+    public static let defaultStartMinutes = 22 * 60
+    public static let defaultEndMinutes = 7 * 60
+
+    /// Clamps to 0...1439.
+    public static func normalize(_ minutes: Int) -> Int {
+        min(minutesInDay - 1, max(0, minutes))
+    }
+
+    /// Backups and older builds: 0...23 were clock hours, anything else is minutes.
+    /// Same rule as Android `QuietHours.fromLegacyStorage`.
+    public static func fromLegacyStorage(_ stored: Int) -> Int {
+        (0...23).contains(stored) ? stored * minutesPerHour : normalize(stored)
+    }
+
+    public static func isActive(nowMinutes: Int, startMinutes: Int, endMinutes: Int, enabled: Bool) -> Bool {
         if !enabled { return false }
-        let now = min(23, max(0, nowHour))
-        let start = min(23, max(0, startHour))
-        let end = min(23, max(0, endHour))
+        let now = normalize(nowMinutes)
+        let start = normalize(startMinutes)
+        let end = normalize(endMinutes)
         if start == end { return true }
         if start < end { return now >= start && now < end }
         return now >= start || now < end
     }
 
-    /// Moves `fireAt` to the first minute the quiet window has ended.
-    ///
-    /// Android `SmartNotificationWorker` returns without posting while `QuietHours.isActive` is
-    /// true. iOS has no 24-hour worker to retry that run, so a fire time inside the window is
-    /// delivered at `endHour:00` instead of being dropped. An overnight window (start after end)
-    /// lands on the next morning when the fire hour is still on the evening side of midnight.
-    /// A same-day window lands later that day. A time outside the window, including the exclusive
-    /// end hour, is unchanged. `start == end` never leaves the window, so the result is `nil`.
+    /// Whole-hour form, kept for callers and tests that think in hours.
+    public static func isActive(nowHour: Int, startHour: Int, endHour: Int, enabled: Bool) -> Bool {
+        isActive(
+            nowMinutes: min(23, max(0, nowHour)) * minutesPerHour,
+            startMinutes: min(23, max(0, startHour)) * minutesPerHour,
+            endMinutes: min(23, max(0, endHour)) * minutesPerHour,
+            enabled: enabled
+        )
+    }
+
+    /// Whole-hour form of the minute-based `adjustedFireDate`.
     public static func adjustedFireDate(
         _ fireAt: Date,
         startHour: Int,
@@ -28,16 +48,41 @@ public enum QuietHours {
         enabled: Bool,
         calendar: Calendar
     ) -> Date? {
-        let start = min(23, max(0, startHour))
-        let end = min(23, max(0, endHour))
-        let hour = calendar.component(.hour, from: fireAt)
-        guard isActive(nowHour: hour, startHour: start, endHour: end, enabled: enabled) else {
+        adjustedFireDate(
+            fireAt,
+            startMinutes: min(23, max(0, startHour)) * minutesPerHour,
+            endMinutes: min(23, max(0, endHour)) * minutesPerHour,
+            enabled: enabled,
+            calendar: calendar
+        )
+    }
+
+    /// Moves `fireAt` to the first minute the quiet window has ended.
+    ///
+    /// Android `SmartNotificationWorker` returns without posting while `QuietHours.isActive` is
+    /// true. iOS has no 24-hour worker to retry that run, so a fire time inside the window is
+    /// delivered at the end minute instead of being dropped. An overnight window (start after end)
+    /// lands on the next morning when the fire hour is still on the evening side of midnight.
+    /// A same-day window lands later that day. A time outside the window, including the exclusive
+    /// end hour, is unchanged. `start == end` never leaves the window, so the result is `nil`.
+    public static func adjustedFireDate(
+        _ fireAt: Date,
+        startMinutes: Int,
+        endMinutes: Int,
+        enabled: Bool,
+        calendar: Calendar
+    ) -> Date? {
+        let start = normalize(startMinutes)
+        let end = normalize(endMinutes)
+        let clock = calendar.dateComponents([.hour, .minute], from: fireAt)
+        let now = (clock.hour ?? 0) * minutesPerHour + (clock.minute ?? 0)
+        guard isActive(nowMinutes: now, startMinutes: start, endMinutes: end, enabled: enabled) else {
             return fireAt
         }
         guard start != end else { return nil }
         var parts = calendar.dateComponents([.year, .month, .day], from: fireAt)
-        parts.hour = end
-        parts.minute = 0
+        parts.hour = end / minutesPerHour
+        parts.minute = end % minutesPerHour
         parts.second = 0
         parts.nanosecond = 0
         guard var endDate = calendar.date(from: parts) else { return fireAt }
@@ -193,8 +238,8 @@ public struct SmartNotificationRequest: Sendable {
     public var lastRunAt: Date?
     /// When false, this is the first evaluation: anchor `lastRunAt` to `now` and fire one period later.
     public var quietEnabled: Bool
-    public var quietStartHour: Int
-    public var quietEndHour: Int
+    public var quietStartMinutes: Int
+    public var quietEndMinutes: Int
     public var allowMissingWeek: Bool
     public var allowMaintenance: Bool
     public var hasPaycheckForLastWeek: Bool
@@ -211,8 +256,8 @@ public struct SmartNotificationRequest: Sendable {
         calendar: Calendar,
         lastRunAt: Date?,
         quietEnabled: Bool,
-        quietStartHour: Int,
-        quietEndHour: Int,
+        quietStartMinutes: Int,
+        quietEndMinutes: Int,
         allowMissingWeek: Bool,
         allowMaintenance: Bool,
         hasPaycheckForLastWeek: Bool,
@@ -227,8 +272,8 @@ public struct SmartNotificationRequest: Sendable {
         self.calendar = calendar
         self.lastRunAt = lastRunAt
         self.quietEnabled = quietEnabled
-        self.quietStartHour = quietStartHour
-        self.quietEndHour = quietEndHour
+        self.quietStartMinutes = quietStartMinutes
+        self.quietEndMinutes = quietEndMinutes
         self.allowMissingWeek = allowMissingWeek
         self.allowMaintenance = allowMaintenance
         self.hasPaycheckForLastWeek = hasPaycheckForLastWeek
@@ -251,8 +296,8 @@ public enum SmartNotificationEngine {
         let rawFireAt = dueNow ? request.now : next
         guard let fireAt = QuietHours.adjustedFireDate(
             rawFireAt,
-            startHour: request.quietStartHour,
-            endHour: request.quietEndHour,
+            startMinutes: request.quietStartMinutes,
+            endMinutes: request.quietEndMinutes,
             enabled: request.quietEnabled,
             calendar: request.calendar
         ) else {

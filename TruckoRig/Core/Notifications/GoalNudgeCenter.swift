@@ -28,7 +28,7 @@ enum GoalNudgeCenter {
             weekStart: weekStart,
             calendar: settings.truckingWeek.calendar,
             includePace: premium,
-            quiet: (settings.quietHoursEnabled, settings.quietStartHour, settings.quietEndHour)
+            quiet: (settings.quietHoursEnabled, settings.quietStartMinutes, settings.quietEndMinutes)
         )
         guard !nudges.isEmpty else { return }
         Task {

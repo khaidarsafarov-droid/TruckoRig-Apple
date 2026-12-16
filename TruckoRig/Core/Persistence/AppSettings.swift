@@ -45,8 +45,8 @@ final class AppSettings {
         self.notifyMissingWeek = Self.read(defaults, scope, .notifyMissingWeek, default: true)
         self.notifyMaintenance = Self.read(defaults, scope, .notifyMaintenance, default: true)
         self.quietHoursEnabled = Self.read(defaults, scope, .quietHoursEnabled, default: false)
-        self.quietStartHour = Self.read(defaults, scope, .quietStartHour, default: 22)
-        self.quietEndHour = Self.read(defaults, scope, .quietEndHour, default: 7)
+        self.quietStartMinutes = Self.readQuietMinutes(defaults, scope, start: true)
+        self.quietEndMinutes = Self.readQuietMinutes(defaults, scope, start: false)
         let lastRun = Self.read(defaults, scope, .smartNotificationLastRun, default: 0.0)
         self.smartNotificationLastRun = lastRun > 0 ? Date(timeIntervalSince1970: lastRun) : nil
         self.missingNotifiedWeek = Self.read(defaults, scope, .missingNotifiedWeek, default: "")
@@ -117,8 +117,9 @@ final class AppSettings {
     /// Android `notifyMaintenance`, default on.
     var notifyMaintenance: Bool { didSet { write(.notifyMaintenance, notifyMaintenance) } }
     var quietHoursEnabled: Bool { didSet { write(.quietHoursEnabled, quietHoursEnabled) } }
-    var quietStartHour: Int { didSet { write(.quietStartHour, min(23, max(0, quietStartHour))) } }
-    var quietEndHour: Int { didSet { write(.quietEndHour, min(23, max(0, quietEndHour))) } }
+    /// Minutes from midnight (0...1439), like Android `quiet_hours_start_min`.
+    var quietStartMinutes: Int { didSet { write(.quietStartMinutes, QuietHours.normalize(quietStartMinutes)) } }
+    var quietEndMinutes: Int { didSet { write(.quietEndMinutes, QuietHours.normalize(quietEndMinutes)) } }
     var smartNotificationLastRun: Date? {
         didSet {
             let key = Self.storageKey(scope, .smartNotificationLastRun)
@@ -252,8 +253,8 @@ final class AppSettings {
         notifyMissingWeek = true
         notifyMaintenance = true
         quietHoursEnabled = false
-        quietStartHour = 22
-        quietEndHour = 7
+        quietStartMinutes = QuietHours.defaultStartMinutes
+        quietEndMinutes = QuietHours.defaultEndMinutes
         smartNotificationLastRun = nil
         missingNotifiedWeek = ""
         paycheckOffDutyWeeks = []
@@ -280,8 +281,11 @@ final class AppSettings {
         case notifyMissingWeek
         case notifyMaintenance
         case quietHoursEnabled
+        /// Older builds stored whole hours under these keys; read once as a fallback.
         case quietStartHour
         case quietEndHour
+        case quietStartMinutes
+        case quietEndMinutes
         case smartNotificationLastRun
         case missingNotifiedWeek
         case paycheckOffDutyWeeks = "paycheck_off_duty_weeks"
@@ -308,6 +312,15 @@ final class AppSettings {
 
     private static func read<T>(_ defaults: UserDefaults, _ scope: AccountScope, _ key: Key, default fallback: T) -> T {
         defaults.object(forKey: storageKey(scope, key)) as? T ?? fallback
+    }
+
+    /// Exact minute keys win. Otherwise the older whole-hour key is converted, so an upgrade keeps 22:00.
+    private static func readQuietMinutes(_ defaults: UserDefaults, _ scope: AccountScope, start: Bool) -> Int {
+        let exact = defaults.object(forKey: storageKey(scope, start ? .quietStartMinutes : .quietEndMinutes)) as? Int
+        if let exact { return QuietHours.normalize(exact) }
+        let legacy = defaults.object(forKey: storageKey(scope, start ? .quietStartHour : .quietEndHour)) as? Int
+        if let legacy { return QuietHours.fromLegacyStorage(legacy) }
+        return start ? QuietHours.defaultStartMinutes : QuietHours.defaultEndMinutes
     }
 
     private static func readCalibration(_ defaults: UserDefaults, _ scope: AccountScope) -> OdometerCalibration? {
