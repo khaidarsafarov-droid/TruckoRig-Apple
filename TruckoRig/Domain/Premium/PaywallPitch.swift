@@ -33,22 +33,30 @@ public struct PaywallTimelineDays: Equatable, Sendable {
     }
 }
 
-/// Bullets on the short paywall. The tool the driver tapped moves first.
+/// Bullets on both paywalls. The tool the driver tapped moves first (GB-138 6.7: Telegram and taxes too,
+/// same six lines as Android).
 public enum PaywallBullet: String, CaseIterable, Sendable {
     case rate
     case week
     case proof
+    case telegram
+    case tax
     case export
 
-    public static func ordered(for entry: PaywallEntry) -> [PaywallBullet] {
+    public static func lead(for entry: PaywallEntry) -> PaywallBullet {
         switch entry {
-        case .export:
-            return [.export, .week, .rate, .proof]
-        case .goal:
-            return [.week, .rate, .export, .proof]
-        case .general, .telegram, .map, .analytics, .tax, .scanner, .camera:
-            return [.rate, .week, .proof, .export]
+        case .export: return .export
+        case .goal: return .week
+        case .telegram: return .telegram
+        case .tax: return .tax
+        case .scanner, .camera: return .proof
+        case .general, .map, .analytics: return .rate
         }
+    }
+
+    public static func ordered(for entry: PaywallEntry) -> [PaywallBullet] {
+        let first = lead(for: entry)
+        return [first] + allCases.filter { $0 != first }
     }
 }
 

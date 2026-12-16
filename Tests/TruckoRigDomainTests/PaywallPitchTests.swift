@@ -33,7 +33,10 @@ final class PaywallPitchTests: XCTestCase {
     func testShortBulletsLeadWithTheLockedTool() {
         XCTAssertEqual(PaywallBullet.ordered(for: .goal).first, .week)
         XCTAssertEqual(PaywallBullet.ordered(for: .export).first, .export)
-        XCTAssertEqual(PaywallBullet.ordered(for: .goal).count, 4)
+        XCTAssertEqual(PaywallBullet.ordered(for: .goal).count, 6)
+        XCTAssertEqual(PaywallBullet.ordered(for: .telegram).first, .telegram)
+        XCTAssertEqual(PaywallBullet.ordered(for: .tax).first, .tax)
+        XCTAssertEqual(PaywallBullet.ordered(for: .scanner).first, .proof)
         XCTAssertEqual(Set(PaywallBullet.ordered(for: .map)), Set(PaywallBullet.allCases))
     }
 

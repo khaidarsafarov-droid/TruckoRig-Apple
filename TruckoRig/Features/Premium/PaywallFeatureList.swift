@@ -15,7 +15,14 @@ enum PaywallHeadline {
         case .full:
             return "premium.full.headline"
         case .short:
-            return "premium.short.headline"
+            // The tapped tool's own line where it has one (GB-138 6.7).
+            switch entry {
+            case .telegram: return "premium.short.headline.telegram"
+            case .tax: return "premium.short.headline.tax"
+            case .scanner, .camera: return "premium.short.headline.scanner"
+            case .map: return "premium.short.headline.map"
+            case .general, .goal, .export, .analytics: return "premium.short.headline"
+            }
         }
     }
 
@@ -33,6 +40,8 @@ extension PaywallBullet {
         case .week: return "calendar"
         case .proof: return "camera"
         case .export: return "square.and.arrow.up"
+        case .telegram: return "paperplane"
+        case .tax: return "building.columns"
         }
     }
 
@@ -42,6 +51,8 @@ extension PaywallBullet {
         case .week: return "premium.bullet.week"
         case .proof: return "premium.bullet.proof"
         case .export: return "premium.bullet.export"
+        case .telegram: return "premium.bullet.telegram"
+        case .tax: return "premium.bullet.tax"
         }
     }
 
