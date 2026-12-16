@@ -62,6 +62,8 @@ final class PremiumController {
     var now: () -> Date = Date.init
     var calendar = Calendar.current
     var localeProvider: () -> Locale = { .autoupdatingCurrent }
+    /// Quiet hours (enabled, start hour, end hour). The trial reminder moves out of them (GB-138 7.9).
+    var quietHoursProvider: () -> (enabled: Bool, start: Int, end: Int) = { (false, 22, 7) }
 
     init(
         gateway: any PremiumGateway,
@@ -355,7 +357,11 @@ final class PremiumController {
             let granted = await permissionGranted()
             guard granted else { return }
             let locale = localeProvider()
-            let components = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: trigger)
+            let quiet = quietHoursProvider()
+            let fireAt = QuietHours.adjustedFireDate(
+                trigger, startHour: quiet.start, endHour: quiet.end, enabled: quiet.enabled, calendar: calendar
+            ) ?? trigger
+            let components = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: fireAt)
             do {
                 try await notifications.add(
                     id: PremiumReminder.notificationID(purchaseID: state.purchaseID),

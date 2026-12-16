@@ -17721,25 +17721,83 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "When a week has no loads"
+            "value": "When last week has no paycheck or diesel"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Si la semana no tiene cargas"
+            "value": "Si la semana pasada no tiene pago ni diésel"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Если неделя без грузов"
+            "value": "Если за прошлую неделю не внесены зарплата или дизель"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lorsqu'une semaine n'a aucun voyage"
+            "value": "Si la semaine dernière n’a ni paie ni gazole"
+          }
+        }
+      }
+    },
+    "settings.notify.blocked": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notifications are off for TruckoRig in iPhone Settings, so no reminder can reach you."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Уведомления TruckoRig выключены в настройках iPhone — ни одно напоминание не дойдёт."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las notificaciones de TruckoRig están desactivadas en Ajustes del iPhone; no te llegará ningún recordatorio."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les notifications de TruckoRig sont désactivées dans les Réglages de l’iPhone : aucun rappel ne vous parviendra."
+          }
+        }
+      }
+    },
+    "settings.notify.openSystem": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open notification settings"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Открыть настройки уведомлений"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir ajustes de notificaciones"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir les réglages de notifications"
           }
         }
       }

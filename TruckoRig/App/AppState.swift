@@ -161,6 +161,10 @@ final class AppState {
         controller.localeProvider = { [weak resolved] in
             PremiumCopy.locale(for: resolved?.language ?? .system)
         }
+        controller.quietHoursProvider = { [weak resolved] in
+            guard let resolved else { return (false, 22, 7) }
+            return (resolved.quietHoursEnabled, resolved.quietStartHour, resolved.quietEndHour)
+        }
         self.premium = controller
         let telegram = TelegramCoordinator(
             database: persistence.database,

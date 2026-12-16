@@ -1,4 +1,5 @@
 import SwiftUI
+import UserNotifications
 import UIKit
 import UniformTypeIdentifiers
 
@@ -151,10 +152,30 @@ struct SettingsTelegramPage: View {
 /// Reminders and quiet hours.
 struct SettingsNotificationsPage: View {
     @Environment(AppState.self) private var appState
+    @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.openURL) private var openURL
+    /// Same switch as the goal editor (GB-138 7.12).
+    @AppStorage(GoalPlanKeys.nudges) private var goalNudgesOn = true
+    @State private var notificationsOff = false
 
     var body: some View {
         @Bindable var settings = appState.settings
         Form {
+            if notificationsOff {
+                // GB-138 7.11: say so when iOS blocks every reminder, with the way to fix it.
+                Section {
+                    Label("settings.notify.blocked", systemImage: "bell.slash")
+                        .font(.appBodyMedium)
+                        .foregroundStyle(Color.forestWarning)
+                    Button {
+                        if let url = URL(string: UIApplication.openNotificationSettingsURLString) { openURL(url) }
+                    } label: {
+                        Text("settings.notify.openSystem")
+                            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                    }
+                    .accessibilityIdentifier("qa.settings.notify.openSystem")
+                }
+            }
             Section {
                 Toggle("settings.notify.missing", isOn: $settings.notifyMissingWeek)
                     .accessibilityIdentifier("qa.settings.notifyMissing")
@@ -164,6 +185,11 @@ struct SettingsNotificationsPage: View {
                 Toggle("settings.notify.maintenance", isOn: $settings.notifyMaintenance)
                     .accessibilityIdentifier("qa.settings.notifyMaintenance")
                 Text("settings.notify.maintenance.subtitle")
+                    .font(.appCaption)
+                    .foregroundStyle(Color.forestTextSecondary)
+                Toggle("goal.nudges.toggle", isOn: $goalNudgesOn)
+                    .accessibilityIdentifier("qa.settings.goalNudges")
+                Text("goal.nudges.hint")
                     .font(.appCaption)
                     .foregroundStyle(Color.forestTextSecondary)
                 Toggle("settings.quiet.title", isOn: $settings.quietHoursEnabled)
@@ -188,6 +214,18 @@ struct SettingsNotificationsPage: View {
             .onChange(of: settings.quietHoursEnabled) { appState.scheduleReminders() }
             .onChange(of: settings.quietStartHour) { appState.scheduleReminders() }
             .onChange(of: settings.quietEndHour) { appState.scheduleReminders() }
+            .onChange(of: goalNudgesOn) { _, isOn in
+                if !isOn {
+                    UNUserNotificationCenter.current()
+                        .removePendingNotificationRequests(withIdentifiers: GoalNudgeCenter.identifiers)
+                }
+                appState.scheduleReminders()
+            }
+        }
+        .task(id: scenePhase) {
+            guard scenePhase == .active else { return }
+            let status = await UNUserNotificationCenter.current().notificationSettings().authorizationStatus
+            notificationsOff = status == .denied
         }
         .navigationTitle("settings.page.notifications")
         .navigationBarTitleDisplayMode(.inline)

@@ -59,6 +59,7 @@ enum MaintenanceReminderCenter {
         let settings = appState.settings
         let week = settings.truckingWeek
         let previous = week.previousWeek(now: now)
+        let dieselWeek = settings.dieselWeek
         let weekKey = "\(previous.year)-W\(previous.weekNumber)"
         return SmartNotificationEngine.evaluate(SmartNotificationRequest(
             now: now,
@@ -73,7 +74,12 @@ enum MaintenanceReminderCenter {
             hasPaycheckForLastWeek: appState.catalog.paychecks.contains {
                 $0.weekNumber == previous.weekNumber && $0.year == previous.year
             } || settings.paycheckOffDutyWeeks.contains(PaycheckOffDuty.key(for: previous, trucking: week) ?? ""),
-            dieselEntriesLastWeek: dieselCount(in: previous, week: week, fills: appState.catalog.diesel),
+            // Diesel has its own week start (GB-138 7.15), like Android.
+            dieselEntriesLastWeek: dieselCount(
+                in: dieselWeek.previousWeek(now: now),
+                week: dieselWeek,
+                fills: appState.catalog.diesel
+            ),
             alreadyNotifiedMissingWeek: settings.missingNotifiedWeek == weekKey,
             missingWeekNumber: previous.weekNumber,
             maintenanceDue: [],
