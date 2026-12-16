@@ -20,6 +20,11 @@ public struct LoadDraft: Equatable, Sendable {
     public var equipmentType: String?
     public var deadheadMiles: Double
     public var rawMessage: String?
+    /// Booking details (GB-138 1.12, Android Load.broker / pickupWindow / deliveryWindow). Blank = none.
+    public var broker = ""
+    /// Pickup appointment "HH:mm" or window "HH:mm-HH:mm", free text. Blank = none.
+    public var pickupWindow = ""
+    public var deliveryWindow = ""
 
     public init(
         tripId: String = "",
@@ -131,5 +136,21 @@ public struct LoadDraft: Equatable, Sendable {
             copy.disputeAmount = committed > 0 ? committed : nil
         }
         return copy
+    }
+}
+
+/// Android BookingText rules: trimmed, at most 80 characters, blank stored as nil.
+public enum LoadBooking {
+    public static let maxLength = 80
+
+    public static func clean(_ text: String?) -> String? {
+        guard let text else { return nil }
+        let trimmed = String(text.trimmingCharacters(in: .whitespacesAndNewlines).prefix(maxLength))
+        return trimmed.isEmpty ? nil : trimmed
+    }
+
+    /// "08:00-12:00", "08:00" or "" from a parsed appointment window (Android windowValue).
+    public static func windowValue(_ window: TimeWindowText?) -> String {
+        [window?.start, window?.end].compactMap { $0 }.joined(separator: "-")
     }
 }

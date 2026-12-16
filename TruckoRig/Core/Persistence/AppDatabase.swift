@@ -313,6 +313,9 @@ final class AppDatabase {
         migrator.registerMigration(Self.camscanLinksMigration) { db in
             try Self.addCamscanColumns(db)
         }
+        migrator.registerMigration(Self.loadBookingMigration) { db in
+            try Self.addLoadBookingColumns(db)
+        }
         return migrator
     }
 

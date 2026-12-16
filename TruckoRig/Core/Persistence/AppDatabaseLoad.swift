@@ -31,8 +31,9 @@ extension AppDatabase {
             weekNumber, year, rawMessage, parsedAt, updatedAt, isDispute, disputeCompleted,
             disputeResponseDate, disputeAmount, actualFinishDate, firstPickupAt, lastDeliveryAt, durationDays,
             disputeApplyToLoad, disputeAmountApplied, equipmentType, deadheadMiles,
-            isCancelled, cancelledAt, originalRate, originalMiles, pickupDate, rateConFileName
-        ) VALUES (\(marks(33)))
+            isCancelled, cancelledAt, originalRate, originalMiles, pickupDate, rateConFileName,
+            broker, pickupWindow, deliveryWindow
+        ) VALUES (\(marks(36)))
         ON CONFLICT(id) DO UPDATE SET
             tripId = excluded.tripId,
             date = excluded.date,
@@ -65,7 +66,10 @@ extension AppDatabase {
             originalRate = excluded.originalRate,
             originalMiles = excluded.originalMiles,
             pickupDate = excluded.pickupDate,
-            rateConFileName = excluded.rateConFileName
+            rateConFileName = excluded.rateConFileName,
+            broker = excluded.broker,
+            pickupWindow = excluded.pickupWindow,
+            deliveryWindow = excluded.deliveryWindow
         """, [
             load.id.uuidString, load.tripId, load.date.timeIntervalSince1970, load.totalRate, load.totalMiles,
             load.pointA, load.pointB, load.puCount, load.delCount, load.stopCount, load.weekNumber, load.year,
@@ -78,6 +82,7 @@ extension AppDatabase {
             load.equipmentType, load.deadheadMiles,
             load.isCancelled ? 1 : 0, load.cancelledAt?.timeIntervalSince1970, load.originalRate, load.originalMiles,
             load.pickupDate, load.rateConFileName,
+            load.broker, load.pickupWindow, load.deliveryWindow,
         ])
         try db.execute(sql: "DELETE FROM stop WHERE loadId = ?", arguments: [load.id.uuidString])
         try db.execute(sql: "DELETE FROM penalty WHERE loadId = ?", arguments: [load.id.uuidString])
@@ -182,7 +187,10 @@ extension AppDatabase {
             originalRate: double(row, "originalRate"),
             originalMiles: double(row, "originalMiles"),
             pickupDate: string(row, "pickupDate"),
-            rateConFileName: string(row, "rateConFileName")
+            rateConFileName: string(row, "rateConFileName"),
+            broker: string(row, "broker"),
+            pickupWindow: string(row, "pickupWindow"),
+            deliveryWindow: string(row, "deliveryWindow")
         )
     }
 

@@ -259,6 +259,14 @@ public enum BackupDataCodec {
         if let rateCon = nonEmpty(load.rateConFileName) {
             fields.append(("rateConFileName", BackupJSON.escape(rateCon)))
         }
+        // Booking keys (Android Room 52) follow rateConFileName, as in Android Load; only when set.
+        if let broker = LoadBooking.clean(load.broker) { fields.append(("broker", BackupJSON.escape(broker))) }
+        if let window = LoadBooking.clean(load.pickupWindow) {
+            fields.append(("pickupWindow", BackupJSON.escape(window)))
+        }
+        if let window = LoadBooking.clean(load.deliveryWindow) {
+            fields.append(("deliveryWindow", BackupJSON.escape(window)))
+        }
         return object(fields)
     }
 
@@ -598,7 +606,10 @@ public enum BackupDataCodec {
             originalRateCents: try cents(row["originalRate"]),
             originalMiles: double(row["originalMiles"]),
             pickupDate: string(row["pickupDate"]).flatMap { FinanceDate(iso: String($0.prefix(10)))?.iso },
-            rateConFileName: string(row["rateConFileName"])
+            rateConFileName: string(row["rateConFileName"]),
+            broker: LoadBooking.clean(string(row["broker"])),
+            pickupWindow: LoadBooking.clean(string(row["pickupWindow"])),
+            deliveryWindow: LoadBooking.clean(string(row["deliveryWindow"]))
         )
     }
 

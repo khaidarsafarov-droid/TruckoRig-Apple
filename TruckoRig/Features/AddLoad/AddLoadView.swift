@@ -208,7 +208,18 @@ struct AddLoadView: View {
         let result = await Task.detached(priority: .utility) {
             LoadReviewAnalyzer.analyze(text, fields: fields)
         }.value
-        if !Task.isCancelled { review = result }
+        guard !Task.isCancelled else { return }
+        review = result
+        // Android BookingText.fromReview: what the text names fills only fields the driver left blank.
+        if viewModel.draft.broker.trimmed.isEmpty, let broker = result.broker {
+            viewModel.draft.broker = broker
+        }
+        if viewModel.draft.pickupWindow.trimmed.isEmpty {
+            viewModel.draft.pickupWindow = LoadBooking.windowValue(result.pickupWindow)
+        }
+        if viewModel.draft.deliveryWindow.trimmed.isEmpty {
+            viewModel.draft.deliveryWindow = LoadBooking.windowValue(result.deliveryWindow)
+        }
     }
 
     private var isDirty: Bool {
