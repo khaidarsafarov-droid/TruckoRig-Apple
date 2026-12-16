@@ -19819,6 +19819,35 @@
         "fr": { "stringUnit": { "state": "translated", "value": "Le profil n'a pas pu être enregistré. Libérez de l'espace et réessayez." } }
       }
     },
+    "onboard.enterWithoutName": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continue without saving the name"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Продолжить без сохранения имени"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continuar sin guardar el nombre"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continuer sans enregistrer le nom"
+          }
+        }
+      }
+    },
     "onboard.skip": {
       "extractionState": "manual",
       "localizations": {
