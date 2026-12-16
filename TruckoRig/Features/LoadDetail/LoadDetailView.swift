@@ -351,6 +351,27 @@ struct LoadDetailView: View {
         }
     }
 
+    private var mediaStore: MediaStore { MediaStore(scope: appState.persistence.scope) }
+
+    /// Newest photos and scans first, at most 12, for the strip on the media card.
+    private var mediaPreviewItems: [GalleryItem] {
+        let photos = (load.photos ?? []).map { photo in
+            GalleryItem(
+                id: photo.id, loadID: load.id, tripID: load.tripId, route: "", loadDate: load.date,
+                fileName: photo.fileName, filePath: photo.filePath, kind: .photo,
+                timestamp: photo.timestamp, subtitle: nil
+            )
+        }
+        let scans = (load.scans ?? []).map { scan in
+            GalleryItem(
+                id: scan.id, loadID: load.id, tripID: load.tripId, route: "", loadDate: load.date,
+                fileName: scan.fileName, filePath: scan.filePath, kind: .scan,
+                timestamp: scan.timestamp, subtitle: nil
+            )
+        }
+        return Array((photos + scans).sorted { $0.timestamp > $1.timestamp }.prefix(12))
+    }
+
     private var mediaCard: some View {
         SoftCard {
             SectionHeader(title: "load.media")
@@ -365,8 +386,19 @@ struct LoadDetailView: View {
                 NavigationLink {
                     GalleryView(load: load)
                 } label: {
-                    Label("load.media.count \(photos.count) \(scans.count)", systemImage: "photo.on.rectangle")
-                        .font(.appBody)
+                    VStack(alignment: .leading, spacing: Spacing.tight) {
+                        Label("load.media.count \(photos.count) \(scans.count)", systemImage: "photo.on.rectangle")
+                            .font(.appBody)
+                        // Inline previews (GB-138 2.12), like Android's 96 dp strip.
+                        ScrollView(.horizontal, showsIndicators: false) {
+                            HStack(spacing: 6) {
+                                ForEach(mediaPreviewItems) { item in
+                                    GalleryThumbnail(item: item, store: mediaStore, side: 88)
+                                }
+                            }
+                        }
+                        .accessibilityHidden(true)
+                    }
                 }
             }
 
