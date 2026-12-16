@@ -33,7 +33,11 @@ struct DeleteAllDataSection: View {
                 .foregroundStyle(Color.forestError)
         }
         // Step 1 (GB-138 4.5/4.6): the backup is the gold, first choice; going on to delete is secondary.
-        .confirmationDialog("settings.deleteAll.backupStep.title", isPresented: $confirming, titleVisibility: .visible) {
+        .confirmationDialog(
+            "settings.deleteAll.backupStep.title",
+            isPresented: $confirming,
+            titleVisibility: .visible
+        ) {
             Button("settings.deleteAll.backupStep.save") { exportFirst() }
                 .accessibilityIdentifier("qa.deleteAll.backupFirst")
             Button("settings.deleteAll.backupStep.continue") { finalStep = true }
