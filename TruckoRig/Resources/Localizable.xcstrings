@@ -9507,6 +9507,35 @@
         }
       }
     },
+    "premium.restore.success": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Subscription restored"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подписка восстановлена"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suscripción restaurada"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abonnement restauré"
+          }
+        }
+      }
+    },
     "premium.reminder.body %@ %@": {
       "extractionState": "manual",
       "localizations": {
@@ -12929,6 +12958,35 @@
           "stringUnit": {
             "state": "translated",
             "value": "renouvellement dans l'App Store"
+          }
+        }
+      }
+    },
+    "settings.premium.lapses": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "auto-renew is off: Premium ends with the current period"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "автопродление выключено: Premium закончится в конце периода"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "la renovación automática está desactivada: Premium termina con el período actual"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "renouvellement automatique désactivé : Premium prend fin avec la période en cours"
           }
         }
       }
