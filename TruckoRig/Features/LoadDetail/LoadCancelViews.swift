@@ -3,8 +3,8 @@ import SwiftUI
 /// "Load cancelled" form: the driver enters the TONU pay the broker agreed to.
 ///
 /// $175 (Amazon Relay) and $225 (typical broker) are quick picks only. Any amount can be typed,
-/// and "No pay" records a cancellation without TONU. A new cancellation asks once more before
-/// it changes the load; editing the TONU of an already cancelled load saves directly.
+/// and "No pay" records a cancellation without TONU. Saving applies at once, like Android: the
+/// sheet is the confirmation, and "Restore load" undoes it (GB-138 2.9).
 struct LoadCancelSheet: View {
     let load: Load
     let onConfirm: (Double) -> Void
@@ -13,7 +13,6 @@ struct LoadCancelSheet: View {
 
     @State private var amount: Double
     @State private var noPay: Bool
-    @State private var isConfirming = false
     private let inWindow: Bool
 
     init(load: Load, now: Date = Date(), onConfirm: @escaping (Double) -> Void) {
@@ -85,12 +84,6 @@ struct LoadCancelSheet: View {
                     Button("action.back") { dismiss() }
                 }
             }
-            .alert("load.cancel.confirm.title", isPresented: $isConfirming) {
-                Button("load.cancel.confirm", role: .destructive) { apply() }
-                Button("action.back", role: .cancel) {}
-            } message: {
-                Text("load.cancel.confirm.body \(Formatters.moneyPrecise(amount))")
-            }
         }
         .presentationDetents([.large])
     }
@@ -125,6 +118,9 @@ struct LoadCancelSheet: View {
                 .padding(.horizontal, 10)
                 .padding(.vertical, 8)
                 .background(selected ? Color.forestPrimary : Color.forestPrimary.opacity(0.12), in: Capsule())
+                // Glove-sized target (GB-138 2.11): the capsule stays compact, the tap area is 44 pt.
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(selected ? .isSelected : [])
@@ -132,14 +128,6 @@ struct LoadCancelSheet: View {
 
     private func submit() {
         guard isValid else { return }
-        if load.isCancelled {
-            apply()
-        } else {
-            isConfirming = true
-        }
-    }
-
-    private func apply() {
         onConfirm(noPay ? 0 : amount)
         dismiss()
     }

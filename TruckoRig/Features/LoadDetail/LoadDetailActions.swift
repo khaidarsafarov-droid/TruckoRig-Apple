@@ -97,6 +97,9 @@ struct LoadDetailActionChips: View {
                 .padding(.horizontal, 10)
                 .padding(.vertical, 6)
                 .background(tint.opacity(0.14), in: Capsule())
+                // Glove-sized target (GB-138 2.11): the capsule stays compact, the tap area is 44 pt.
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier(identifier)

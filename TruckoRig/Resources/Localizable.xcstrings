@@ -25532,64 +25532,6 @@
         }
       }
     },
-    "load.cancel.confirm.title": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mark this load cancelled?"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "¿Marcar esta carga como cancelada?"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Отметить груз как отменённый?"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Marquer ce chargement comme annulé ?"
-          }
-        }
-      }
-    },
-    "load.cancel.confirm.body %@": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The rate becomes %@ TONU and loaded miles become 0. Deadhead stays. You can restore the load later."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La tarifa pasa a %@ TONU y las millas cargadas a 0. El deadhead se mantiene. Puedes restaurar la carga después."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ставка станет %@ TONU, гружёные мили — 0. Дедхед останется. Груз можно вернуть позже."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Le tarif devient %@ TONU et les miles chargés passent à 0. Le deadhead reste. Vous pourrez restaurer le chargement plus tard."
-          }
-        }
-      }
-    },
     "load.cancel.badge": {
       "extractionState": "manual",
       "localizations": {
