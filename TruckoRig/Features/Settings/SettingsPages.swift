@@ -42,22 +42,44 @@ struct SettingsBackupPage: View {
 struct SettingsWeeksPage: View {
     @Environment(AppState.self) private var appState
     @State private var errorMessage: String?
+    /// A picked day waits for "Recalculate weeks", like Android WeekStartConfirmDialog (GB-138 4.4).
+    @State private var pendingWeekStart: WeekStartDay?
+    @State private var pendingDieselWeekStart: WeekStartDay?
 
     var body: some View {
         @Bindable var settings = appState.settings
         Form {
             Section {
-                Picker("settings.weekStart", selection: $settings.weekStart) {
+                Picker("settings.weekStart", selection: Binding(
+                    get: { settings.weekStart },
+                    set: { day in if day != settings.weekStart { pendingWeekStart = day } }
+                )) {
                     ForEach(WeekStartDay.allCases, id: \.self) { day in
                         Text(SettingsFormat.weekday(day)).tag(day)
                     }
                 }
                 .accessibilityIdentifier("qa.settings.weekStart")
                 .onChange(of: settings.weekStart) { reindexWeeks() }
+                .confirmationDialog(
+                    "settings.weekStart.confirm.title",
+                    isPresented: .isPresented($pendingWeekStart),
+                    titleVisibility: .visible
+                ) {
+                    Button("settings.weekStart.confirm.apply") {
+                        if let day = pendingWeekStart { settings.weekStart = day }
+                        pendingWeekStart = nil
+                    }
+                    Button("action.cancel", role: .cancel) { pendingWeekStart = nil }
+                } message: {
+                    Text("settings.weekStart.confirm.message")
+                }
                 Text("settings.weekStart.hint")
                     .font(.appCaption)
                     .foregroundStyle(Color.forestTextSecondary)
-                Picker("settings.dieselWeekStart", selection: $settings.dieselWeekStart) {
+                Picker("settings.dieselWeekStart", selection: Binding(
+                    get: { settings.dieselWeekStart },
+                    set: { day in if day != settings.dieselWeekStart { pendingDieselWeekStart = day } }
+                )) {
                     ForEach(WeekStartDay.allCases, id: \.self) { day in
                         Text(SettingsFormat.weekday(day)).tag(day)
                     }
@@ -67,6 +89,19 @@ struct SettingsWeeksPage: View {
                 .onChange(of: settings.dieselWeekStart) {
                     reindexWeeks()
                     appState.scheduleReminders()
+                }
+                .confirmationDialog(
+                    "settings.weekStart.confirm.title",
+                    isPresented: .isPresented($pendingDieselWeekStart),
+                    titleVisibility: .visible
+                ) {
+                    Button("settings.weekStart.confirm.apply") {
+                        if let day = pendingDieselWeekStart { settings.dieselWeekStart = day }
+                        pendingDieselWeekStart = nil
+                    }
+                    Button("action.cancel", role: .cancel) { pendingDieselWeekStart = nil }
+                } message: {
+                    Text("settings.weekStart.confirm.message")
                 }
                 Text("settings.dieselWeekStart.hint")
                     .font(.appCaption)

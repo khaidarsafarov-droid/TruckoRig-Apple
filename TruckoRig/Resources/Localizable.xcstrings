@@ -13368,6 +13368,93 @@
         }
       }
     },
+    "settings.weekStart.confirm.apply": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recalculate weeks"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пересчитать недели"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recalcular semanas"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recalculer les semaines"
+          }
+        }
+      }
+    },
+    "settings.weekStart.confirm.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Week numbers for every load, paycheck and diesel fill are recalculated, so weekly totals can move."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Номера недель у всех грузов, зарплат и заправок пересчитаются, итоги по неделям могут сдвинуться."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se recalculan las semanas de todas las cargas, pagos y repostajes; los totales semanales pueden cambiar."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les numéros de semaine de tous les chargements, paies et pleins sont recalculés ; les totaux par semaine peuvent changer."
+          }
+        }
+      }
+    },
+    "settings.weekStart.confirm.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Change the week start?"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сменить начало недели?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Cambiar el inicio de la semana?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Changer le début de la semaine ?"
+          }
+        }
+      }
+    },
     "stat.daysActive": {
       "extractionState": "manual",
       "localizations": {

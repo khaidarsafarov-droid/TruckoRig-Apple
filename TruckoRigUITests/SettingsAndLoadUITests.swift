@@ -61,8 +61,10 @@ final class SettingsAndLoadUITests: XCTestCase {
         openPage(app, "qa.settings.page.weeks")
         openPicker(app, "qa.settings.weekStart", label: "Week starts on")
         choose(app, "Sunday")
+        confirmWeekChange(app)
         openPicker(app, "qa.settings.dieselWeek", label: "Diesel week starts")
         choose(app, "Monday")
+        confirmWeekChange(app)
         backToSettings(app)
 
         openPage(app, "qa.settings.page.rpm")
@@ -210,6 +212,14 @@ final class SettingsAndLoadUITests: XCTestCase {
         let row = app.staticTexts[label].firstMatch
         XCTAssertTrue(UITestDriver.reveal(row, in: app), app.debugDescription)
         UITestDriver.press(app, row)
+    }
+
+    /// Changing a week start asks first (GB-138 4.4).
+    private func confirmWeekChange(_ app: XCUIApplication) {
+        let apply = app.buttons.matching(
+            NSPredicate(format: "label IN %@", ["Recalculate weeks", "Пересчитать недели"])
+        ).firstMatch
+        if apply.waitForExistence(timeout: 3) { apply.tap() }
     }
 
     private func choose(_ app: XCUIApplication, _ label: String) {
