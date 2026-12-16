@@ -51,8 +51,15 @@ struct EditLoadView: View {
     /// GB-138 1.10: a changed form asks before Cancel or a swipe-down throws the edits away.
     private var isDirty: Bool {
         var current = draft
-        current.actualFinishDate = hasFinishOverride ? finishDate : nil
-        return current != originalDraft
+        current.actualFinishDate = hasFinishOverride ? Self.wholeMinute(finishDate) : nil
+        var original = originalDraft
+        original.actualFinishDate = original.actualFinishDate.map(Self.wholeMinute)
+        return current != original
+    }
+
+    /// The finish picker shows whole minutes, so seconds left on the suggested time are not an edit.
+    private static func wholeMinute(_ date: Date) -> Date {
+        Date(timeIntervalSinceReferenceDate: (date.timeIntervalSinceReferenceDate / 60).rounded(.down) * 60)
     }
 
     var body: some View {
