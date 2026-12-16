@@ -5,6 +5,8 @@ import Observation
 @MainActor
 @Observable
 final class AddLoadViewModel {
+    /// The running Parse-button parse; cancelled by a newer parse or Clear.
+    @ObservationIgnored private var parseTask: Task<Void, Never>?
 
     var draft = LoadDraft()
     var relayText = ""
@@ -51,29 +53,37 @@ final class AddLoadViewModel {
         parseRelayText(now: now)
     }
 
+    /// Fire-and-forget parse for the Parse button. A newer tap or Clear cancels the older run so a
+    /// stale result never overwrites the form (GB-138 1.2).
     func parseRelayText(now: Date = Date()) {
+        parseTask?.cancel()
+        parseTask = Task { await parseRelayTextAsync(now: now) }
+    }
+
+    /// Parses the pasted text and fills the form. Callers that adjust the draft afterwards (document
+    /// import sets the delivery date) await this so the parse cannot overwrite their change.
+    func parseRelayTextAsync(now: Date = Date()) async {
         parseMessage = nil
         errorMessage = nil
         additionalParsed = []
         highlightMissing = false
         let text = relayText
-        Task {
-            let prepared = await Task.detached(priority: .userInitiated) {
-                ParserInput.prepare(text)
-            }.value
-            let results = await Task.detached(priority: .userInitiated) {
-                AmazonRelayParser.parseAll(prepared, reference: now)
-            }.value
-            guard let first = results.first else {
-                await fillFromPartial(text: prepared, now: now)
-                return
-            }
-            draft = LoadDraft(parsed: first.load, fallbackDate: now)
-            additionalParsed = results.dropFirst().map(\.load)
-            parseMessage = additionalParsed.isEmpty
-                ? String(localized: "relay.parsed.one \(first.tripId)")
-                : String(localized: "relay.parsed.many \(results.count)")
+        let prepared = await Task.detached(priority: .userInitiated) {
+            ParserInput.prepare(text)
+        }.value
+        let results = await Task.detached(priority: .userInitiated) {
+            AmazonRelayParser.parseAll(prepared, reference: now)
+        }.value
+        guard !Task.isCancelled, relayText == text else { return }
+        guard let first = results.first else {
+            await fillFromPartial(text: prepared, now: now)
+            return
         }
+        draft = LoadDraft(parsed: first.load, fallbackDate: now)
+        additionalParsed = results.dropFirst().map(\.load)
+        parseMessage = additionalParsed.isEmpty
+            ? String(localized: "relay.parsed.one \(first.tripId)")
+            : String(localized: "relay.parsed.many \(results.count)")
     }
 
     /// Text that is a load but lacks a required piece (no rate yet, no address): fill every field that was found,
@@ -83,6 +93,7 @@ final class AddLoadViewModel {
         let fields = await Task.detached(priority: .userInitiated) {
             LoadFieldsExtractor.extract(text, reference: now)
         }.value
+        guard !Task.isCancelled else { return }
         guard !fields.isEmpty else {
             errorMessage = AmazonRelayParser.diagnose(text).localizedMessage
             return
@@ -99,6 +110,8 @@ final class AddLoadViewModel {
     }
 
     func clearRelayText() {
+        parseTask?.cancel()
+        parseTask = nil
         relayText = ""
         parseMessage = nil
         errorMessage = nil

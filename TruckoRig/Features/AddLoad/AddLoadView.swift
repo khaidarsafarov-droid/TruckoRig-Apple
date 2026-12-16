@@ -162,7 +162,8 @@ struct AddLoadView: View {
         }
         viewModel.replaceWithDocument()
         viewModel.relayText = file.text
-        viewModel.parseRelayText()
+        // Wait for the parse so it cannot overwrite the delivery date set below (GB-138 1.2).
+        await viewModel.parseRelayTextAsync()
         source = file
         let business = LoadBusinessDate.resolve(text: file.text, draftDate: viewModel.draft.date)
         viewModel.draft.date = business.date
