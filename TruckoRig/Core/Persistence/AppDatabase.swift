@@ -87,6 +87,15 @@ final class AppDatabase {
         return try work()
     }
 
+    /// Internal bookkeeping (alert-sent markers) is not new journal data: no stamp, so it does not
+    /// make iCloud upload again.
+    func bookkeeping<T>(_ work: () throws -> T) rethrows -> T {
+        let wasSuspended = mutations?.suspended ?? false
+        mutations?.suspended = true
+        defer { mutations?.suspended = wasSuspended }
+        return try work()
+    }
+
     private func installMutationObserver(key: String) {
         let observer = JournalMutationObserver(defaultsKey: key)
         queue.add(transactionObserver: observer, extent: .databaseLifetime)

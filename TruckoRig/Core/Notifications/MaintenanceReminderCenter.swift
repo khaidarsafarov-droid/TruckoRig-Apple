@@ -145,10 +145,11 @@ enum MaintenanceReminderCenter {
         let millis = Int64(now.timeIntervalSince1970 * 1000)
         for id in ids {
             guard var task = appState.catalog.maintenance.first(where: { $0.id == id }) else { continue }
+            // An alert-sent marker is bookkeeping, not an edit: updatedAt and the journal stamp stay,
+            // so it does not trigger an iCloud upload (GB-138 5.4).
             task.notifiedAt = millis
-            task.updatedAt = millis
             do {
-                try appState.persistence.database.save(task)
+                try appState.persistence.database.bookkeeping { try appState.persistence.database.save(task) }
             } catch {
                 appState.noteJournalFailure(error)
             }
@@ -159,13 +160,12 @@ enum MaintenanceReminderCenter {
     /// Drops the "already alerted" stamp when a mileage interval is no longer due.
     static func clearNotified(_ ids: [String], in appState: AppState, now: Date = Date()) {
         guard !ids.isEmpty else { return }
-        let millis = Int64(now.timeIntervalSince1970 * 1000)
+        _ = now
         for id in ids {
             guard var task = appState.catalog.maintenance.first(where: { $0.id == id }) else { continue }
             task.notifiedAt = nil
-            task.updatedAt = millis
             do {
-                try appState.persistence.database.save(task)
+                try appState.persistence.database.bookkeeping { try appState.persistence.database.save(task) }
             } catch {
                 appState.noteJournalFailure(error)
             }
