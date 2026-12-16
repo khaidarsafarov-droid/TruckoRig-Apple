@@ -3,7 +3,7 @@ import XCTest
 
 @MainActor
 final class WeekReindexerTests: XCTestCase {
-    private let utc = TimeZone(secondsFromGMT: 0)!
+    private let utc = TimeZone(identifier: "UTC") ?? .gmt
 
     /// GB-138 4.4: only rows whose week moved are written, and they are written with the new week.
     func testOnlyMovedRowsAreRefiledInOneWrite() throws {

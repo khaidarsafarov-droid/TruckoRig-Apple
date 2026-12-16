@@ -383,7 +383,9 @@ final class BackupRestoreTests: XCTestCase {
         let defaults = try XCTUnwrap(UserDefaults(suiteName: "backup-zip-\(UUID().uuidString)"))
         let settings = AppSettings(scope: .local, defaults: defaults)
         let identity = BackupIdentityStore(defaults: defaults)
-        let load = Load(tripId: "T-ZIP", date: Date(timeIntervalSince1970: 1_700_000_000), totalRate: 100, totalMiles: 10)
+        let load = Load(
+            tripId: "T-ZIP", date: Date(timeIntervalSince1970: 1_700_000_000), totalRate: 100, totalMiles: 10
+        )
         try source.save(load)
         let file = try BackupService.exportFile(from: source, settings: settings, identity: identity)
         var backup = try BackupDataCodec.decode(String(decoding: file.data, as: UTF8.self))
