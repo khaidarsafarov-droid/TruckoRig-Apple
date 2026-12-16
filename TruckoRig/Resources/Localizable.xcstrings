@@ -11172,31 +11172,89 @@
         }
       }
     },
-    "settings.backup.preview %lld %lld %lld": {
+    "settings.backup.fileCounts %lld %lld %lld": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This file has %lld loads, %lld paychecks, and %lld fuel entries. Restoring replaces the journal on this phone. Photos and scans linked to removed loads will be deleted."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Este archivo tiene %lld cargas, %lld pagos y %lld registros de combustible. Restaurar reemplaza el diario en este teléfono. Se eliminarán las fotos y los escaneos vinculados a cargas quitadas."
+            "value": "%lld loads · %lld paychecks · %lld fuel entries"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "В файле %lld грузов, %lld зарплат и %lld записей о топливе. Восстановление заменит журнал на этом телефоне. Фото и сканы, привязанные к удалённым грузам, будут удалены."
+            "value": "Грузов: %lld · зарплат: %lld · заправок: %lld"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld cargas · %lld pagos · %lld repostajes"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ce fichier contient %lld chargements, %lld chèques de paie et %lld relevés de carburant. La restauration remplace le journal sur ce téléphone. Les photos et numérisations liées aux chargements retirés seront supprimées."
+            "value": "%lld chargements · %lld paies · %lld pleins"
+          }
+        }
+      }
+    },
+    "settings.backup.fileSaved %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backup from %@"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бэкап от %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copia del %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sauvegarde du %@"
+          }
+        }
+      }
+    },
+    "settings.backup.replaceBody": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restoring replaces the journal on this phone. Photos and scans from replaced loads stay in the Gallery, unlinked."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Восстановление заменит журнал на этом телефоне. Фото и сканы заменённых грузов останутся в Галерее без привязки."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restaurar reemplaza el diario de este teléfono. Las fotos y escaneos de las cargas reemplazadas se quedan en la Galería, sin vincular."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La restauration remplace le journal de ce téléphone. Les photos et scans des chargements remplacés restent dans la Galerie, sans lien."
           }
         }
       }
@@ -11204,10 +11262,10 @@
     "settings.backup.unboundTitle": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "This file has no account" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Este archivo no tiene cuenta" } },
-        "ru": { "stringUnit": { "state": "translated", "value": "В файле нет аккаунта" } },
-        "fr": { "stringUnit": { "state": "translated", "value": "Ce fichier n'a pas de compte" } }
+        "en": { "stringUnit": { "state": "translated", "value": "This file is from another device" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Archivo de otro dispositivo" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Файл с другого устройства" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Fichier d’un autre appareil" } }
       }
     },
     "settings.backup.restoreTitle": {
@@ -11576,25 +11634,25 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This backup is not tied to an account. Restoring it replaces the journal on this device."
+            "value": "This backup was created on another device or an older version of the app. Restoring it replaces the journal on this phone."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Esta copia no está vinculada a una cuenta. Restaurarla reemplaza el diario de este dispositivo."
+            "value": "Esta copia se creó en otro dispositivo o en una versión anterior de la app. Restaurarla reemplaza el diario de este teléfono."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "В этой копии нет привязки к аккаунту. Восстановление заменит журнал на этом устройстве."
+            "value": "Этот бэкап создан на другом устройстве или в старой версии приложения. Восстановление заменит журнал на этом телефоне."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cette sauvegarde n'est pas liée à un compte. La restauration remplacera le journal sur cet appareil."
+            "value": "Cette sauvegarde a été créée sur un autre appareil ou une version plus ancienne de l’app. La restaurer remplace le journal de ce téléphone."
           }
         }
       }
@@ -11692,25 +11750,25 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This copy belongs to another account (for example an Android sign-in). You can restore it. The journal on this device will be replaced."
+            "value": "This backup came from another phone (for example Android). You can restore it; the journal on this phone will be replaced."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Esta copia pertenece a otra cuenta (por ejemplo, un inicio de sesión en Android). Puedes restaurarla. El registro de este dispositivo se reemplazará."
+            "value": "Esta copia viene de otro teléfono (por ejemplo, Android). Puedes restaurarla; el diario de este teléfono se reemplazará."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Эта копия принадлежит другому аккаунту (например, вход на Android). Её можно восстановить. Журнал на этом устройстве будет заменён."
+            "value": "Этот бэкап с другого телефона (например, Android). Его можно восстановить; журнал на этом телефоне будет заменён."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cette copie appartient à un autre compte (par exemple une connexion Android). Vous pouvez la restaurer. Le journal de cet appareil sera remplacé."
+            "value": "Cette sauvegarde vient d’un autre téléphone (par exemple Android). Vous pouvez la restaurer ; le journal de ce téléphone sera remplacé."
           }
         }
       }

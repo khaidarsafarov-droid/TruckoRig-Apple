@@ -37,6 +37,18 @@ public enum BackupStatusSummary: Equatable, Sendable {
         return false
     }
 
+    /// GB-138 5.19: three states for the row. A copy older than a week is not green.
+    public enum Level: Equatable, Sendable {
+        case protected
+        case stale
+        case unprotected
+    }
+
+    public func level(now: Date, staleAfter: TimeInterval = 7 * 24 * 3600) -> Level {
+        guard isProtected else { return .unprotected }
+        return isStale(now: now, staleAfter: staleAfter) ? .stale : .protected
+    }
+
     /// The last copy is older than `staleAfter` (default 7 days) even though auto-backup is on.
     public func isStale(now: Date, staleAfter: TimeInterval = 7 * 24 * 3600) -> Bool {
         guard case .icloudOn(let millis) = self else { return false }
