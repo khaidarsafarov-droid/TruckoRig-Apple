@@ -103,6 +103,10 @@ public enum TrialReminderPolicy {
         trialEnd.addingTimeInterval(-lead)
     }
 
+    static func futureTrigger(_ trigger: Date, now: Date) -> Date {
+        trigger > now ? trigger : now.addingTimeInterval(60)
+    }
+
     public static func decide(
         premiumActive: Bool,
         state: TrialReminderState,
@@ -112,8 +116,13 @@ public enum TrialReminderPolicy {
         let end = state.trialEnd
         let onTrial = premiumActive && hasRecord && now < end!
         let inWindow = onTrial && inReminderWindow(now: now, trialEnd: end!)
-        let trigger = hasRecord ? triggerDate(trialEnd: end!) : nil
-        let alreadyQueued = trigger != nil && state.scheduledFire == trigger
+        // GB-138 6.12: a reinstall inside the 2-day window would put the calendar trigger in the past,
+        // and iOS never fires that. Fire a minute from now instead (whole minutes: the trigger drops seconds).
+        let planned = hasRecord ? triggerDate(trialEnd: end!) : nil
+        let trigger = planned.map { futureTrigger($0, now: now) }
+        // Something already queued for a reminder time that has passed was delivered or is due: keep it.
+        let alreadyQueued = planned != nil && state.scheduledFire != nil
+            && (state.scheduledFire == trigger || state.scheduledFire == planned || (planned.map { $0 <= now } ?? false))
         let work: TrialWorkAction
         if !onTrial {
             work = .cancel
