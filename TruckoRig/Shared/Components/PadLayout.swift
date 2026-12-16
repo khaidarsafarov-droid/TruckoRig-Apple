@@ -28,7 +28,27 @@ struct PadReadableWidth: ViewModifier {
     }
 }
 
+/// Widths for iPad layouts that follow the real window, not the size class. A portrait iPad or a
+/// 2/3 Split View still reports .regular while only giving the screen 680–820 pt.
+enum PadLayout {
+    /// Two equal columns (goal, analytics cards) need this much before each column is too narrow.
+    static let twoColumnMinWidth: CGFloat = 700
+    /// The journal list beside a load detail needs this much, or the load opens as a pushed page.
+    static let listDetailMinWidth: CGFloat = 780
+    /// Two-column dashboards stop growing here on a 13-inch iPad.
+    static let dashboardMaxWidth: CGFloat = 1120
+}
+
 extension View {
+    /// Writes the width this view is given into the binding, so a layout can switch on it.
+    func readsContainerWidth(_ width: Binding<CGFloat>) -> some View {
+        onGeometryChange(for: CGFloat.self) { proxy in
+            proxy.size.width
+        } action: { newWidth in
+            width.wrappedValue = newWidth
+        }
+    }
+
     func padReadable(maxWidth: CGFloat = 840) -> some View {
         modifier(PadReadableWidth(maxWidth: maxWidth))
     }

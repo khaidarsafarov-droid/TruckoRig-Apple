@@ -10,6 +10,7 @@ struct AnalyticsView: View {
     @Environment(AppState.self) private var appState
     @Environment(\.dismiss) private var dismiss
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @State private var contentWidth: CGFloat = 0
 
     @State private var viewModel = AnalyticsViewModel()
     @State private var isSharing = false
@@ -56,7 +57,7 @@ struct AnalyticsView: View {
                 } else {
                     MyNumbersHeroCard(page: page, system: system)
                     MyNumbersKpiGrid(page: page, system: system)
-                    if horizontalSizeClass == .regular {
+                    if horizontalSizeClass == .regular && contentWidth >= PadLayout.twoColumnMinWidth {
                         LazyVGrid(
                             columns: [GridItem(.flexible(), spacing: 16), GridItem(.flexible(), spacing: 16)],
                             spacing: 16
@@ -70,7 +71,9 @@ struct AnalyticsView: View {
             }
             .padding(.horizontal, 16)
             .padding(.bottom, 24)
+            .padReadable(maxWidth: PadLayout.dashboardMaxWidth)
         }
+        .readsContainerWidth($contentWidth)
         .forestBackground()
         .premiumGated("premium.locked.analytics", entry: .analytics, blurred: true)
         .onAppear {
