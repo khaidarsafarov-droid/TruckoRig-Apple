@@ -311,6 +311,7 @@ final class ZDeleteAllDataUITests: XCTestCase {
         // The P0 backup status row pushes "Delete all data" down behind the tab bar; bring it up first.
         scrollRowIntoVisibleBand(UITestDriver.any(app, "truckorig.settings.deleteAll"), in: app)
         UITestDriver.tap(app, "truckorig.settings.deleteAll")
+        UITestDriver.tap(app, "qa.deleteAll.continue")
         UITestDriver.tap(app, "qa.deleteAll.confirm")
         let reset = app.navigationBars["What’s your name?"]
         XCTAssertTrue(reset.waitForExistence(timeout: 8), app.debugDescription)

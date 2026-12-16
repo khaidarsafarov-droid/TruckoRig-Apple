@@ -193,7 +193,10 @@ struct SettingsRowLabel: View {
 
 enum SettingsFormat {
     static func weekday(_ day: WeekStartDay) -> String {
-        let symbols = Calendar.current.weekdaySymbols
+        // The app's language, not the phone's (GB-138 4.9).
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.locale = AppLocale.locale
+        let symbols = calendar.weekdaySymbols
         let index = day.calendarWeekday - 1
         return symbols.indices.contains(index) ? symbols[index].capitalized : day.rawValue
     }
