@@ -36,7 +36,8 @@ enum BackupJournalMapper {
         settings: AppSettings,
         identity: BackupIdentityStore,
         accountId: String,
-        exportedAt: Int64
+        exportedAt: Int64,
+        includePhotos: Bool = false
     ) -> BackupData {
         var book = identity.load()
         var usedStops = Set<Int>()
@@ -99,7 +100,24 @@ enum BackupJournalMapper {
             taxProfile: graph.taxSettings.map(BackupTaxProfile.init(settings:)),
             taxPayments: graph.taxPayments.map(BackupTaxPayment.init(payment:)),
             rateMapPrefs: BackupRateMapPrefs(prefs: settings.rateMapPrefs),
-            scans: graph.scans.map { exportScan($0, loadIds: loadIds, links: linkTables) }
+            scans: graph.scans.map { exportScan($0, loadIds: loadIds, links: linkTables) },
+            // Photo rows only travel in a .zip, next to their files (GB-138 5.1); plain JSON stays as before.
+            photos: includePhotos ? graph.photos.map { exportPhoto($0, loadIds: loadIds) } : nil
+        )
+    }
+
+    private static func exportPhoto(_ photo: Photo, loadIds: [UUID: String]) -> BackupPhoto {
+        BackupPhoto(
+            id: photo.id.uuidString,
+            fileName: photo.fileName,
+            filePath: photo.filePath ?? PhotoCapture.relativePath(fileName: photo.fileName),
+            latitude: photo.latitude ?? 0,
+            longitude: photo.longitude ?? 0,
+            city: photo.city,
+            state: photo.state,
+            zipCode: photo.zipCode,
+            timestamp: millis(photo.timestamp),
+            loadId: (photo.loadId ?? photo.load?.id).flatMap { loadIds[$0] }
         )
     }
 

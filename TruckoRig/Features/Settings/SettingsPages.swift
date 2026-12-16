@@ -440,6 +440,7 @@ struct BackupFileFlow: ViewModifier {
     @State private var exportDocument = BackupJSONDocument()
     @State private var exportName = "TruckoRig_Backup"
     @State private var exportLoadCount = 0
+    @State private var exportIsArchive = false
     @State private var isExporting = false
     @State private var isImporting = false
     @State private var statusMessage: String?
@@ -452,7 +453,7 @@ struct BackupFileFlow: ViewModifier {
             .fileExporter(
                 isPresented: $isExporting,
                 document: exportDocument,
-                contentType: .json,
+                contentType: exportIsArchive ? .zip : .json,
                 defaultFilename: exportName
             ) { result in
                 switch result {
@@ -529,18 +530,22 @@ struct BackupFileFlow: ViewModifier {
     private func exportBackup() {
         let database = appState.persistence.database
         let settings = appState.settings
+        // Photos and scans go along in a .zip that Android opens too (GB-138 5.1).
+        let media = MediaStore(scope: appState.persistence.scope)
         Task {
             do {
                 let file = try await Task.detached(priority: .userInitiated) {
                     try BackupService.exportFile(
                         from: database,
                         settings: settings,
-                        identity: BackupIdentityStore.standard()
+                        identity: BackupIdentityStore.standard(),
+                        media: media
                     )
                 }.value
                 exportDocument = BackupJSONDocument(data: file.data)
                 exportLoadCount = file.loadCount
-                exportName = file.fileName.hasSuffix(".json") ? String(file.fileName.dropLast(5)) : file.fileName
+                exportIsArchive = file.isArchive
+                exportName = (file.fileName as NSString).deletingPathExtension
                 isExporting = true
             } catch let error as BackupService.Failure {
                 errorMessage = BackupService.userMessage(for: error)

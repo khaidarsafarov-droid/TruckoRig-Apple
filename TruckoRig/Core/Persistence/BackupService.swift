@@ -13,6 +13,8 @@ enum BackupService {
         var data: Data
         var fileName: String
         var loadCount: Int
+        /// A .zip with backup.json plus media/photos and media/scans (Android "backup with media").
+        var isArchive = false
     }
 
     struct Preview: Equatable {
@@ -57,25 +59,65 @@ enum BackupService {
         exportedAt: Int64 = nowMillis(),
         originDevice: String? = nil,
         originPlatform: String? = nil,
-        trialStartedAt: Int64? = nil
+        trialStartedAt: Int64? = nil,
+        media: MediaStore? = nil
     ) throws -> ExportFile {
+        let graph = try database.fetchGraph()
         var backup = BackupJournalMapper.export(
-            graph: try database.fetchGraph(),
+            graph: graph,
             settings: settings,
             identity: identity,
             accountId: accountId,
-            exportedAt: exportedAt
+            exportedAt: exportedAt,
+            includePhotos: media != nil
         )
         backup.originDevice = originDevice
         backup.originPlatform = originPlatform
         backup.trialStartedAt = trialStartedAt
         guard BackupDataCodec.hasExportableContent(backup) else { throw Failure.empty }
+        if let media {
+            let files = mediaEntries(graph: graph, media: media)
+            if !files.isEmpty {
+                var kept = backup
+                let names = Set(files.map(\.name))
+                kept.photos = backup.photos?.filter { names.contains(BackupZipArchive.photoPrefix + $0.id) }
+                let json = BackupDataCodec.encode(kept)
+                let jsonEntry = BackupZipArchive.Entry(name: BackupZipArchive.jsonEntry, data: Data(json.utf8))
+                let stem = BackupSchema.jsonFileName(exportedAt: backup.exportedAt)
+                return ExportFile(
+                    data: BackupZipArchive.write([jsonEntry] + files),
+                    fileName: (stem.hasSuffix(".json") ? String(stem.dropLast(5)) : stem) + ".zip",
+                    loadCount: backup.loads.count,
+                    isArchive: true
+                )
+            }
+            backup.photos = nil
+        }
         let json = BackupDataCodec.encode(backup)
         return ExportFile(
             data: Data(json.utf8),
             fileName: BackupSchema.jsonFileName(exportedAt: backup.exportedAt),
             loadCount: backup.loads.count
         )
+    }
+
+    /// Photo and scan files on the phone, named as Android's BackupArchive expects.
+    /// A row whose file is gone is left out of the archive (its row still travels for scans).
+    private static func mediaEntries(graph: AppDatabase.StoredGraph, media: MediaStore) -> [BackupZipArchive.Entry] {
+        var entries: [BackupZipArchive.Entry] = []
+        for photo in graph.photos {
+            guard let url = media.existingFile(fileName: photo.fileName, filePath: photo.filePath, kind: .photo),
+                  let data = try? Data(contentsOf: url, options: .alwaysMapped), !data.isEmpty
+            else { continue }
+            entries.append(.init(name: BackupZipArchive.photoPrefix + photo.id.uuidString, data: data))
+        }
+        for scan in graph.scans {
+            guard let url = media.existingFile(fileName: scan.fileName, filePath: scan.filePath, kind: .scan),
+                  let data = try? Data(contentsOf: url, options: .alwaysMapped), !data.isEmpty
+            else { continue }
+            entries.append(.init(name: BackupZipArchive.scanPrefix + scan.id.uuidString, data: data))
+        }
+        return entries
     }
 
     /// Warn when local load activity is newer than the file about to replace it.
