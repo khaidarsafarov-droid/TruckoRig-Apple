@@ -251,9 +251,7 @@ struct BackupRestoreDialog: View {
 
     /// What is in the file first, on every prompt (GB-138 5.8), then the warning for this case.
     private var message: String {
-        "\(previewText)
-
-\(warning)"
+        "\(previewText)\n\n\(warning)"
     }
 
     private var warning: String {
@@ -276,8 +274,7 @@ struct BackupRestoreDialog: View {
         let counts = String(localized: "settings.backup.fileCounts \(loads) \(paychecks) \(fuel)")
         guard session.fileExportedAt > 0 else { return counts }
         let date = ICloudCopyPresentation.dateText(session.fileExportedAt)
-        return String(localized: "settings.backup.fileSaved \(date)") + "
-" + counts
+        return String(localized: "settings.backup.fileSaved \(date)") + "\n" + counts
     }
 
     private func commit() {
