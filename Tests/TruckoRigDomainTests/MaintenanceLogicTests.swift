@@ -427,7 +427,9 @@ final class SmartNotificationTests: XCTestCase {
 
         var off = repeatRun
         off.allowMissingWeek = false
-        let offIDs = SmartNotificationEngine.cancelIdentifiers(decision: SmartNotificationEngine.evaluate(off), request: off)
+        let offIDs = SmartNotificationEngine.cancelIdentifiers(
+            decision: SmartNotificationEngine.evaluate(off), request: off
+        )
         XCTAssertTrue(offIDs.contains("1"))
         XCTAssertTrue(offIDs.contains("2"))
     }
