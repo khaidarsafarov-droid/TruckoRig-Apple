@@ -98,6 +98,7 @@ enum BackupService {
         stamps += graph.maintenanceArchive.map(\.createdAt)
         stamps += graph.photos.map { millis($0.timestamp) }
         stamps += graph.scans.map { millis($0.timestamp) }
+        stamps.append(database.lastMutationMillis)
         return stamps.max() ?? 0
     }
 
@@ -175,6 +176,21 @@ enum BackupService {
             throw Failure.wrongAccount
         }
         let plan = BackupJournalMapper.importBackup(backup, settings: settings, identity: identity)
+        return try database.withoutMutationStamp {
+            try applyRestore(
+                backup, plan: plan, database: database, settings: settings, identity: identity, media: media
+            )
+        }
+    }
+
+    private static func applyRestore(
+        _ backup: BackupData,
+        plan: BackupJournalPlan,
+        database: AppDatabase,
+        settings: AppSettings,
+        identity: BackupIdentityStore,
+        media: MediaStore
+    ) throws -> Report {
         let removed = try database.applyBackupJournal(plan)
         for photo in removed.photos {
             media.delete(fileName: photo.fileName, filePath: photo.filePath, kind: .photo)
