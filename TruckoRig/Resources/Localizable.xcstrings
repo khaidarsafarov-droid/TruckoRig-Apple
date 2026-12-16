@@ -8802,6 +8802,35 @@
         }
       }
     },
+    "load.markedDelivered": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marked delivered. Tap Delivered to change the time."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отмечено как доставлено. Нажмите «Доставлен», чтобы изменить время."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marcada como entregada. Toca Entregado para cambiar la hora."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marqué livré. Touchez Livré pour changer l’heure."
+          }
+        }
+      }
+    },
     "load.stop.navigate": {
       "extractionState": "manual",
       "localizations": {

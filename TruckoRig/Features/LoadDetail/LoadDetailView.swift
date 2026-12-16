@@ -21,11 +21,15 @@ struct LoadDetailView: View {
     @State private var errorMessage: String?
     @State private var isCancelSheetShown = false
     @State private var isConfirmingRestore = false
+    @State private var notice: String?
 
     /// The catalog instance, so a reload of photos and scans does not leave a stale copy on screen.
     private var load: Load {
         appState.catalog.loads.first { $0.id == loadID } ?? fallback
     }
+
+    /// GB-138 2.10: no made-up duration and pace while an unfinished load has no delivery time.
+    private var measured: Bool { LoadYieldCalculator.hasMeasuredDuration(of: load.summary) }
 
     private var band: RPMBand {
         RPMCalculator.band(for: load.ratePerMile, thresholds: appState.settings.rpmThresholds)
@@ -102,6 +106,23 @@ struct LoadDetailView: View {
             actions: { Button("action.ok") {} },
             message: { Text(errorMessage ?? "") }
         )
+        .overlay(alignment: .bottom) {
+            if let notice {
+                Text(notice)
+                    .font(.appCaptionMedium)
+                    .foregroundStyle(Color.forestText)
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 12)
+                    .background(Color.forestSurfaceMuted, in: Capsule())
+                    .overlay(Capsule().strokeBorder(Color.brandGold.opacity(0.6), lineWidth: 1))
+                    .padding(.bottom, 24)
+                    .accessibilityIdentifier("qa.load.notice")
+                    .task(id: notice) {
+                        try? await Task.sleep(for: .seconds(3))
+                        self.notice = nil
+                    }
+            }
+        }
     }
 
     // MARK: - Cards
@@ -135,10 +156,12 @@ struct LoadDetailView: View {
             }
 
             HStack {
-                StatTile(title: "stat.duration", value: DateUtils.durationDays(load.durationDays))
+                StatTile(title: "stat.duration", value: measured ? DateUtils.durationDays(load.durationDays) : "—")
                 StatTile(
                     title: "stat.pace",
-                    value: load.isCancelled ? "—" : Formatters.perDay(LoadYieldCalculator.pace(of: load.summary))
+                    value: load.isCancelled || !measured
+                        ? "—"
+                        : Formatters.perDay(LoadYieldCalculator.pace(of: load.summary))
                 )
                 StatTile(title: "stat.stops", value: "\(load.stopCount)")
             }
@@ -159,7 +182,9 @@ struct LoadDetailView: View {
                 load: load,
                 onMiles: { editorFocus = .miles },
                 onDeadhead: { editorFocus = .deadhead },
-                onFinish: { editorFocus = .finish },
+                onFinish: {
+                    if load.actualFinishDate == nil { completeNow() } else { editorFocus = .finish }
+                },
                 onDispute: { editorFocus = .dispute },
                 onCancel: { isCancelSheetShown = true }
             )
@@ -177,6 +202,19 @@ struct LoadDetailView: View {
         case .boxTruck: return "load.equipment.boxTruck"
         case .cargoVan: return "load.equipment.cargoVan"
         case .other: return "load.equipment.other"
+        }
+    }
+
+    /// GB-138 2.6 (Android completeNow): one tap marks the load delivered at the last DEL time, or now.
+    /// Tapping Delivered again opens the editor to change the time.
+    private func completeNow() {
+        var draft = LoadDraft(load: load)
+        draft.actualFinishDate = load.lastDeliveryAt ?? Date()
+        do {
+            try appState.loadRepository().update(load, with: draft)
+            notice = String(localized: "load.markedDelivered")
+        } catch {
+            errorMessage = error.localizedDescription
         }
     }
 

@@ -41,7 +41,8 @@ struct LoadDetailActionChips: View {
         chip(
             finishTitle,
             identifier: "uitest.chip.finish",
-            tint: load.actualFinishDate == nil ? Color.forestSecondary : Color.forestSuccess,
+            // The next step for a load in transit, so it is the gold accent (GB-138 2.6).
+            tint: load.actualFinishDate == nil ? Color.brandGold : Color.forestSuccess,
             action: onFinish
         )
         chip(
