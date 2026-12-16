@@ -115,6 +115,11 @@ final class PaywallFeatureListTests: XCTestCase {
             "paywall.timeline.remind",
             "paywall.timeline.end",
             "paywall.privacy",
+            // GB-138 6.6: the full paywall lists what Premium gives too.
+            "paywall.bullet.rate",
+            "paywall.bullet.week",
+            "paywall.bullet.proof",
+            "paywall.bullet.export",
         ]
         XCTAssertEqual(rows.ids, expected, "laid-out paywall rows \(rows.ids)")
         XCTAssertGreaterThan(

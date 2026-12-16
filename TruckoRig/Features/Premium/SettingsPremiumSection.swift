@@ -194,13 +194,17 @@ struct PremiumPaywallSheet: View {
     @Environment(AppState.self) private var appState
     var entry: PaywallEntry = .general
     var onClose: () -> Void
+    /// GB-138 6.8: same 15 s limit as Settings, then Retry instead of an endless spinner.
+    @State private var priceTimedOut = false
+    @State private var priceAttempt = 0
 
     var body: some View {
         let premium = appState.premium
+        let noPrice = premium.displayPrice == nil
         PaywallView(
             priceText: premium.displayPrice,
             includesFreeMonth: premium.includesFreeMonth,
-            isLoading: premium.isPurchasing || (premium.displayPrice == nil && !premium.didRefresh),
+            isLoading: premium.isPurchasing || (noPrice && !premium.didRefresh && !priceTimedOut),
             isPurchasing: premium.isPurchasing,
             entry: entry,
             annualPriceText: premium.annualDisplayPrice,
@@ -212,8 +216,18 @@ struct PremiumPaywallSheet: View {
             onSubscribe: { Task { await premium.purchase() } },
             onRestore: { Task { await premium.restore() } },
             onClose: onClose,
-            onSubscribePlan: { plan in Task { await premium.purchase(plan: plan) } }
+            onSubscribePlan: { plan in Task { await premium.purchase(plan: plan) } },
+            priceFailed: noPrice && (premium.didRefresh || priceTimedOut),
+            onRetryPrice: {
+                priceTimedOut = false
+                priceAttempt += 1
+                Task { await premium.refresh() }
+            }
         )
+        .task(id: priceAttempt) {
+            try? await Task.sleep(for: .seconds(15))
+            if !Task.isCancelled, appState.premium.displayPrice == nil { priceTimedOut = true }
+        }
         .onChange(of: premium.subscriptionActive) { _, active in
             if active { onClose() }
         }
