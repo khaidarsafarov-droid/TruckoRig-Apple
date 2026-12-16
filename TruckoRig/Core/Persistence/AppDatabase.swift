@@ -623,6 +623,15 @@ final class AppDatabase {
         try queue.write { try Self.upsert($0, paycheck) }
     }
 
+    /// Many loads and paychecks in one transaction: one commit, one journal stamp (week refiling).
+    func saveAll(loads: [Load], paychecks: [Paycheck]) throws {
+        guard !loads.isEmpty || !paychecks.isEmpty else { return }
+        try queue.write { db in
+            for load in loads { try Self.upsert(load, db) }
+            for paycheck in paychecks { try Self.upsert(db, paycheck) }
+        }
+    }
+
     func delete(_ paycheck: Paycheck) throws {
         try queue.write { db in
             try db.execute(sql: "DELETE FROM paycheck WHERE id = ?", arguments: [paycheck.id.uuidString])

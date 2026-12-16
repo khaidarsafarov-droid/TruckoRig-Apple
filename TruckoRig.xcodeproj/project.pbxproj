@@ -687,6 +687,7 @@
 		9C8948936BC8981F577782E7 /* ThemeSettingsTests.swift */ = {isa = PBXBuildFile; fileRef = C0F00487D2E98C3F6364BD52 /* ThemeSettingsTests.swift */; };
 		43D54791D61086D4D2F17BED /* TrialReminderControllerTests.swift */ = {isa = PBXBuildFile; fileRef = F7305FAC908320297959AC8C /* TrialReminderControllerTests.swift */; };
 		E2C87B3C6FEE89C6DC18615F /* UnitSettingsTests.swift */ = {isa = PBXBuildFile; fileRef = F5B65FB147624C2CD30BA9F4 /* UnitSettingsTests.swift */; };
+		412A70E68C1E5D3A8F614114 /* WeekReindexerTests.swift */ = {isa = PBXBuildFile; fileRef = D59772BD2CDB2CE65BF1665D /* WeekReindexerTests.swift */; };
 		8C92BA158F040C1659892D89 /* WidgetLayoutTests.swift */ = {isa = PBXBuildFile; fileRef = C14E0FACB026AC31873F73FD /* WidgetLayoutTests.swift */; };
 		F77294220412F337EAFAD077 /* long-text.pdf */ = {isa = PBXBuildFile; fileRef = 06D8BAC7C7FDB04CC014C660 /* long-text.pdf */; };
 		1058CE2CE313AB075CD393AD /* pixel.jpg */ = {isa = PBXBuildFile; fileRef = 114E5BA909A27D322AB07E55 /* pixel.jpg */; };
@@ -1223,6 +1224,7 @@
 		C0F00487D2E98C3F6364BD52 /* ThemeSettingsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ThemeSettingsTests.swift"; sourceTree = "<group>"; };
 		F7305FAC908320297959AC8C /* TrialReminderControllerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TrialReminderControllerTests.swift"; sourceTree = "<group>"; };
 		F5B65FB147624C2CD30BA9F4 /* UnitSettingsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UnitSettingsTests.swift"; sourceTree = "<group>"; };
+		D59772BD2CDB2CE65BF1665D /* WeekReindexerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "WeekReindexerTests.swift"; sourceTree = "<group>"; };
 		C14E0FACB026AC31873F73FD /* WidgetLayoutTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "WidgetLayoutTests.swift"; sourceTree = "<group>"; };
 		47D50E1D4AF8308CD5BD8328 /* AddLoadNotesUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AddLoadNotesUITests.swift"; sourceTree = "<group>"; };
 		DE12E9A2936866417EC6CEAA /* BillingUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "BillingUITests.swift"; sourceTree = "<group>"; };
@@ -2414,6 +2416,7 @@
 				C0F00487D2E98C3F6364BD52 /* ThemeSettingsTests.swift */,
 				F7305FAC908320297959AC8C /* TrialReminderControllerTests.swift */,
 				F5B65FB147624C2CD30BA9F4 /* UnitSettingsTests.swift */,
+				D59772BD2CDB2CE65BF1665D /* WeekReindexerTests.swift */,
 				C14E0FACB026AC31873F73FD /* WidgetLayoutTests.swift */,
 			);
 			path = "TruckoRigTests";
@@ -3364,6 +3367,7 @@
 				9C8948936BC8981F577782E7 /* ThemeSettingsTests.swift */,
 				43D54791D61086D4D2F17BED /* TrialReminderControllerTests.swift */,
 				E2C87B3C6FEE89C6DC18615F /* UnitSettingsTests.swift */,
+				412A70E68C1E5D3A8F614114 /* WeekReindexerTests.swift */,
 				8C92BA158F040C1659892D89 /* WidgetLayoutTests.swift */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
