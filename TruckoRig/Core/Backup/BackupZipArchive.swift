@@ -40,6 +40,18 @@ enum BackupZipArchive {
         return try extract(record, from: data, maxBytes: maxBytes)
     }
 
+    /// Calls body for each wanted entry, parsing the directory once and holding one file at a time.
+    static func forEach(
+        in data: Data,
+        named names: Set<String>,
+        maxEntryBytes: Int = .max,
+        _ body: (String, Data) throws -> Void
+    ) throws {
+        for record in try directory(of: data) where names.contains(record.name) {
+            try body(record.name, try extract(record, from: data, maxBytes: maxEntryBytes))
+        }
+    }
+
     /// Every file entry (folders skipped).
     static func entries(in data: Data, maxEntryBytes: Int = .max) throws -> [Entry] {
         try directory(of: data).filter { !$0.name.hasSuffix("/") }.map {

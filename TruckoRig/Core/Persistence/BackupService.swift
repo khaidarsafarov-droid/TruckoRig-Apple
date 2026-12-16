@@ -173,7 +173,8 @@ enum BackupService {
         media: MediaStore,
         activeAccountId: String = BackupAccount.localDev,
         allowUnboundAccount: Bool,
-        allowForeignAccount: Bool = false
+        allowForeignAccount: Bool = false,
+        mediaArchive: Data? = nil
     ) throws -> Report {
         if json.utf8.count > BackupSchedule.maxRestoreBytes { throw Failure.tooLarge }
         let backup = try decode(json)
@@ -187,7 +188,8 @@ enum BackupService {
         let plan = BackupJournalMapper.importBackup(backup, settings: settings, identity: identity)
         return try database.withoutMutationStamp {
             try applyRestore(
-                backup, plan: plan, database: database, settings: settings, identity: identity, media: media
+                backup, plan: plan, database: database, settings: settings, identity: identity, media: media,
+                mediaArchive: mediaArchive
             )
         }
     }
@@ -198,7 +200,8 @@ enum BackupService {
         database: AppDatabase,
         settings: AppSettings,
         identity: BackupIdentityStore,
-        media: MediaStore
+        media: MediaStore,
+        mediaArchive: Data?
     ) throws -> Report {
         let removed = try database.applyBackupJournal(plan)
         for photo in removed.photos {
@@ -208,11 +211,20 @@ enum BackupService {
             media.delete(fileName: scan.fileName, filePath: scan.filePath, kind: .scan)
         }
         BackupJournalMapper.commitSideEffects(plan, settings: settings, identity: identity)
+        // An Android .zip carries the photo and scan files; they land before their rows (GB-138 5.1).
+        if let mediaArchive {
+            BackupJournalMapper.importArchiveMedia(mediaArchive, backup: backup, media: media)
+        }
         // Scan rows and their links ride on top of the journal; one bad row must not undo the restore.
         do {
             try BackupJournalMapper.restoreScans(backup, plan: plan, database: database, media: media)
         } catch {
             AppLog.media.notice("Backup restore: scan rows were not restored")
+        }
+        do {
+            try BackupJournalMapper.restorePhotos(backup, plan: plan, database: database, media: media)
+        } catch {
+            AppLog.media.notice("Backup restore: photo rows were not restored")
         }
         if let profile = try database.fetchGraph().profile {
             profile.weeklyGoal = settings.weeklyGoal
