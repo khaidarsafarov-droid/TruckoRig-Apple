@@ -1,4 +1,5 @@
 import SwiftUI
+import UniformTypeIdentifiers
 
 /// Full trip card: route, money, stops, penalties and attached media.
 struct LoadDetailView: View {
@@ -22,6 +23,8 @@ struct LoadDetailView: View {
     @State private var isCancelSheetShown = false
     @State private var isConfirmingRestore = false
     @State private var notice: String?
+    @State private var isImportingFiles = false
+    @State private var isAttachingFiles = false
 
     /// The catalog instance, so a reload of photos and scans does not leave a stale copy on screen.
     private var load: Load {
@@ -416,8 +419,65 @@ struct LoadDetailView: View {
                     Label("screen.scanner", systemImage: "doc.viewfinder")
                         .font(.appCaptionMedium)
                 }
+                Spacer()
+                // A PDF or photo from Files (broker rate con, lumper receipt): GB-138 2.7.
+                Button { isImportingFiles = true } label: {
+                    Label("load.media.importFile", systemImage: "folder")
+                        .font(.appCaptionMedium)
+                }
+                .buttonStyle(.borderless)
+                .disabled(isAttachingFiles)
+                .accessibilityIdentifier("qa.load.importFile")
             }
             .padding(.top, 4)
+            if isAttachingFiles { ProgressView() }
+
+            let packet = packetURLs
+            if !packet.isEmpty {
+                // Every attached file in one share sheet for the broker or dispatcher (GB-138 2.7).
+                ShareLink(items: packet) {
+                    Label("load.media.sharePacket \(packet.count)", systemImage: "square.and.arrow.up")
+                        .font(.appCaptionMedium)
+                        .foregroundStyle(Color.brandGold)
+                }
+                .accessibilityIdentifier("qa.load.sharePacket")
+            }
+        }
+        .fileImporter(
+            isPresented: $isImportingFiles,
+            allowedContentTypes: [.pdf, .image],
+            allowsMultipleSelection: true
+        ) { result in
+            guard case .success(let urls) = result, !urls.isEmpty else { return }
+            Task { await attachFiles(urls) }
+        }
+    }
+
+    /// Files of this load that exist on the phone: photos first, then scans.
+    private var packetURLs: [URL] {
+        let store = mediaStore
+        let photos = (load.photos ?? []).compactMap {
+            store.existingFile(fileName: $0.fileName, filePath: $0.filePath, kind: .photo)
+        }
+        let scans = (load.scans ?? []).compactMap {
+            store.existingFile(fileName: $0.fileName, filePath: $0.filePath, kind: .scan)
+        }
+        return photos + scans
+    }
+
+    /// Files each picked PDF or image with this load as a scan (same path as a rate con on Add load).
+    private func attachFiles(_ urls: [URL]) async {
+        isAttachingFiles = true
+        defer { isAttachingFiles = false }
+        var attached = 0
+        for url in urls {
+            guard let source = await LoadSourceReader.read(url: url) else { continue }
+            if LoadSourceAttachment.attach(source, to: load, appState: appState) != nil { attached += 1 }
+        }
+        if attached > 0 {
+            notice = String(localized: "load.media.attached \(attached)")
+        } else {
+            errorMessage = String(localized: "load.media.attachFailed")
         }
     }
 
