@@ -84,6 +84,10 @@ struct PremiumBlurredTeaser<Content: View>: View {
                 .blur(radius: 9)
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
+            // Scrim so the lock text reads over bright blurred numbers (GB-138 6.11).
+            Color.forestBackground.opacity(0.35)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
             VStack(spacing: Spacing.tight) {
                 Image(systemName: "lock.fill")
                     .foregroundStyle(Color.brandGoldInk)
