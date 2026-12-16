@@ -17,6 +17,7 @@ struct AddLoadView: View {
     @State private var documentMessage: String?
     @State private var source: LoadSourceFile?
     @State private var isReadingDocument = false
+    @State private var isAskingToDiscard = false
     /// The draft date when it came from a pickup-only document; the notice hides once the driver changes it.
     @State private var pickupOnlyDate: Date?
 
@@ -108,9 +109,13 @@ struct AddLoadView: View {
                         .accessibilityIdentifier("addLoad.save")
                 }
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("action.cancel") { dismiss() }
+                    Button("action.cancel") {
+                        if isDirty { isAskingToDiscard = true } else { dismiss() }
+                    }
+                    .accessibilityIdentifier("addLoad.cancel")
                 }
             }
+            .discardChangesGuard(isDirty: isDirty, isAsking: $isAskingToDiscard) { dismiss() }
             .sheet(item: $editingStop) { target in
                 if model.draft.stops.indices.contains(target.index) {
                     StopEditorView(stop: $model.draft.stops[target.index])
@@ -168,6 +173,10 @@ struct AddLoadView: View {
         viewModel.draft.date = business.date
         pickupOnlyDate = business.pickupOnly ? business.date : nil
         documentMessage = String(localized: "load.document.imported")
+    }
+
+    private var isDirty: Bool {
+        !viewModel.isSaving && (viewModel.isDirty || source != nil)
     }
 
     private func save() {
@@ -294,5 +303,30 @@ private extension View {
         } else {
             self
         }
+    }
+}
+
+/// Swipe-down and Cancel on an edited load form ask before the changes are thrown away
+/// (GB-138 1.10, same as Android rememberFormBack).
+private struct DiscardChangesGuard: ViewModifier {
+    let isDirty: Bool
+    @Binding var isAsking: Bool
+    let onDiscard: () -> Void
+
+    func body(content: Content) -> some View {
+        content
+            .interactiveDismissDisabled(isDirty)
+            .confirmationDialog("load.discard.title", isPresented: $isAsking, titleVisibility: .visible) {
+                Button("load.discard.confirm", role: .destructive, action: onDiscard)
+                Button("load.discard.keep", role: .cancel) {}
+            } message: {
+                Text("load.discard.message")
+            }
+    }
+}
+
+extension View {
+    func discardChangesGuard(isDirty: Bool, isAsking: Binding<Bool>, onDiscard: @escaping () -> Void) -> some View {
+        modifier(DiscardChangesGuard(isDirty: isDirty, isAsking: isAsking, onDiscard: onDiscard))
     }
 }

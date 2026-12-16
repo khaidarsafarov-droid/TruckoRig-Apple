@@ -6,13 +6,25 @@ import Observation
 @Observable
 final class AddLoadViewModel {
 
-    var draft = LoadDraft()
+    var draft: LoadDraft
+    @ObservationIgnored private let pristineDraft: LoadDraft
     var relayText = ""
     var parseMessage: String?
     var errorMessage: String?
     /// Trip ID that already exists, driving the duplicate alert.
     var duplicateTripId: String?
     var isSaving = false
+
+    init() {
+        let blank = LoadDraft()
+        draft = blank
+        pristineDraft = blank
+    }
+
+    /// Anything typed, pasted or parsed that a close would lose (GB-138 1.10).
+    var isDirty: Bool {
+        draft != pristineDraft || !relayText.trimmed.isEmpty
+    }
     /// The row the last successful save created, so the view can file the source rate con with it.
     private(set) var savedLoad: Load?
     /// Extra trips found in the same paste, offered as a bulk import.
