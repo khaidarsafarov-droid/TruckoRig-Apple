@@ -113,12 +113,13 @@ public enum TrialReminderPolicy {
         now: Date
     ) -> TrialReminderDecision {
         let hasRecord = !state.purchaseID.isEmpty && state.trialEnd != nil
-        let end = state.trialEnd
-        let onTrial = premiumActive && hasRecord && now < end!
-        let inWindow = onTrial && inReminderWindow(now: now, trialEnd: end!)
+        // Only read when hasRecord is true, so the fallback never decides anything.
+        let end = state.trialEnd ?? .distantPast
+        let onTrial = premiumActive && hasRecord && now < end
+        let inWindow = onTrial && inReminderWindow(now: now, trialEnd: end)
         // GB-138 6.12: a reinstall inside the 2-day window would put the calendar trigger in the past,
         // and iOS never fires that. Fire a minute from now instead (whole minutes: the trigger drops seconds).
-        let planned = hasRecord ? triggerDate(trialEnd: end!) : nil
+        let planned = hasRecord ? triggerDate(trialEnd: end) : nil
         let trigger = planned.map { futureTrigger($0, now: now) }
         // Something already queued for a reminder time that has passed was delivered or is due: keep it.
         let plannedPassed = planned.map { $0 <= now } ?? false
