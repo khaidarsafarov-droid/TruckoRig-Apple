@@ -49,7 +49,8 @@ struct LoadDetailActionChips: View {
         chip(
             finishTitle,
             identifier: "uitest.chip.finish",
-            tint: load.actualFinishDate == nil ? Color.forestSecondary : Color.forestSuccess,
+            // The next step for a load in transit, so it is the gold accent (GB-138 2.6).
+            tint: load.actualFinishDate == nil ? Color.brandGold : Color.forestSuccess,
             action: onFinish
         )
         chip(
@@ -105,6 +106,9 @@ struct LoadDetailActionChips: View {
                 .padding(.horizontal, 10)
                 .padding(.vertical, 6)
                 .background(tint.opacity(0.14), in: Capsule())
+                // Glove-sized target (GB-138 2.11): the capsule stays compact, the tap area is 44 pt.
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier(identifier)

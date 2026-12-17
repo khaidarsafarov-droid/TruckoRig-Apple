@@ -1,4 +1,5 @@
 import SwiftUI
+import UniformTypeIdentifiers
 
 /// Full trip card: route, money, stops, penalties and attached media.
 struct LoadDetailView: View {
@@ -14,17 +15,24 @@ struct LoadDetailView: View {
     @Environment(AppState.self) private var appState
     @Environment(\.dismiss) private var dismiss
 
+    @Environment(\.openURL) private var openURL
     @State private var isEditing = false
     @State private var editorFocus: LoadEditorFocus?
     @State private var isConfirmingDelete = false
     @State private var errorMessage: String?
     @State private var isCancelSheetShown = false
     @State private var isConfirmingRestore = false
+    @State private var notice: String?
+    @State private var isImportingFiles = false
+    @State private var isAttachingFiles = false
 
     /// The catalog instance, so a reload of photos and scans does not leave a stale copy on screen.
     private var load: Load {
         appState.catalog.loads.first { $0.id == loadID } ?? fallback
     }
+
+    /// GB-138 2.10: no made-up duration and pace while an unfinished load has no delivery time.
+    private var measured: Bool { LoadYieldCalculator.hasMeasuredDuration(of: load.summary) }
 
     private var band: RPMBand {
         RPMCalculator.band(for: load.ratePerMile, thresholds: appState.settings.rpmThresholds)
@@ -101,6 +109,23 @@ struct LoadDetailView: View {
             actions: { Button("action.ok") {} },
             message: { Text(errorMessage ?? "") }
         )
+        .overlay(alignment: .bottom) {
+            if let notice {
+                Text(notice)
+                    .font(.appCaptionMedium)
+                    .foregroundStyle(Color.forestText)
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 12)
+                    .background(Color.forestSurfaceMuted, in: Capsule())
+                    .overlay(Capsule().strokeBorder(Color.brandGold.opacity(0.6), lineWidth: 1))
+                    .padding(.bottom, 24)
+                    .accessibilityIdentifier("qa.load.notice")
+                    .task(id: notice) {
+                        try? await Task.sleep(for: .seconds(3))
+                        self.notice = nil
+                    }
+            }
+        }
     }
 
     // MARK: - Cards
@@ -134,10 +159,12 @@ struct LoadDetailView: View {
             }
 
             HStack {
-                StatTile(title: "stat.duration", value: DateUtils.durationDays(load.durationDays))
+                StatTile(title: "stat.duration", value: measured ? DateUtils.durationDays(load.durationDays) : "—")
                 StatTile(
                     title: "stat.pace",
-                    value: load.isCancelled ? "—" : Formatters.perDay(LoadYieldCalculator.pace(of: load.summary))
+                    value: load.isCancelled || !measured
+                        ? "—"
+                        : Formatters.perDay(LoadYieldCalculator.pace(of: load.summary))
                 )
                 StatTile(title: "stat.stops", value: "\(load.stopCount)")
             }
@@ -158,7 +185,9 @@ struct LoadDetailView: View {
                 load: load,
                 onMiles: { editorFocus = .miles },
                 onDeadhead: { editorFocus = .deadhead },
-                onFinish: { editorFocus = .finish },
+                onFinish: {
+                    if load.actualFinishDate == nil { completeNow() } else { editorFocus = .finish }
+                },
                 onDispute: { editorFocus = .dispute },
                 onCancel: { isCancelSheetShown = true }
             )
@@ -176,6 +205,19 @@ struct LoadDetailView: View {
         case .boxTruck: return "load.equipment.boxTruck"
         case .cargoVan: return "load.equipment.cargoVan"
         case .other: return "load.equipment.other"
+        }
+    }
+
+    /// GB-138 2.6 (Android completeNow): one tap marks the load delivered at the last DEL time, or now.
+    /// Tapping Delivered again opens the editor to change the time.
+    private func completeNow() {
+        var draft = LoadDraft(load: load)
+        draft.actualFinishDate = load.lastDeliveryAt ?? Date()
+        do {
+            try appState.loadRepository().update(load, with: draft)
+            notice = String(localized: "load.markedDelivered")
+        } catch {
+            errorMessage = error.localizedDescription
         }
     }
 
@@ -201,6 +243,19 @@ struct LoadDetailView: View {
                         Text(stop.cityState)
                             .font(.appBodyMedium)
                             .foregroundStyle(Color.forestText)
+                        // Street line and PU# (GB-138 2.4), without repeating the city line.
+                        if let street = StopAddress.street(of: stop) {
+                            Text(street)
+                                .font(.appCaption)
+                                .foregroundStyle(Color.forestTextSecondary)
+                                .textSelection(.enabled)
+                        }
+                        if let pu = stop.puNumber?.nonEmpty {
+                            Text("load.stop.puNumber \(pu)")
+                                .font(.appCaption)
+                                .foregroundStyle(Color.forestTextSecondary)
+                                .textSelection(.enabled)
+                        }
                         if let facility = stop.facility {
                             Text(facility)
                                 .font(.appCaption)
@@ -217,10 +272,38 @@ struct LoadDetailView: View {
                                 .foregroundStyle(Color.forestTextSecondary)
                         }
                     }
+                    .accessibilityElement(children: .combine)
                     Spacer()
+                    stopActions(stop)
                 }
-                .accessibilityElement(children: .combine)
             }
+        }
+    }
+
+    /// Directions and copy on every stop, 44 pt targets (GB-138 2.5).
+    private func stopActions(_ stop: Stop) -> some View {
+        HStack(spacing: 0) {
+            if let url = StopAddress.mapsURL(for: stop) {
+                Button { openURL(url) } label: {
+                    Image(systemName: "arrow.triangle.turn.up.right.diamond")
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.borderless)
+                .tint(Color.brandGold)
+                .accessibilityLabel("load.stop.navigate")
+            }
+            Button {
+                UIPasteboard.general.string = StopAddress.copyText(for: stop)
+                UINotificationFeedbackGenerator().notificationOccurred(.success)
+            } label: {
+                Image(systemName: "doc.on.doc")
+                    .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.borderless)
+            .tint(Color.forestTextSecondary)
+            .accessibilityLabel("load.stop.copy")
         }
     }
 
@@ -271,6 +354,27 @@ struct LoadDetailView: View {
         }
     }
 
+    private var mediaStore: MediaStore { MediaStore(scope: appState.persistence.scope) }
+
+    /// Newest photos and scans first, at most 12, for the strip on the media card.
+    private var mediaPreviewItems: [GalleryItem] {
+        let photos = (load.photos ?? []).map { photo in
+            GalleryItem(
+                id: photo.id, loadID: load.id, tripID: load.tripId, route: "", loadDate: load.date,
+                fileName: photo.fileName, filePath: photo.filePath, kind: .photo,
+                timestamp: photo.timestamp, subtitle: nil, docTag: photo.docTag
+            )
+        }
+        let scans = (load.scans ?? []).map { scan in
+            GalleryItem(
+                id: scan.id, loadID: load.id, tripID: load.tripId, route: "", loadDate: load.date,
+                fileName: scan.fileName, filePath: scan.filePath, kind: .scan,
+                timestamp: scan.timestamp, subtitle: nil, docTag: scan.docTag
+            )
+        }
+        return Array((photos + scans).sorted { $0.timestamp > $1.timestamp }.prefix(12))
+    }
+
     private var mediaCard: some View {
         SoftCard {
             SectionHeader(title: "load.media")
@@ -285,8 +389,19 @@ struct LoadDetailView: View {
                 NavigationLink {
                     GalleryView(load: load)
                 } label: {
-                    Label("load.media.count \(photos.count) \(scans.count)", systemImage: "photo.on.rectangle")
-                        .font(.appBody)
+                    VStack(alignment: .leading, spacing: Spacing.tight) {
+                        Label("load.media.count \(photos.count) \(scans.count)", systemImage: "photo.on.rectangle")
+                            .font(.appBody)
+                        // Inline previews (GB-138 2.12), like Android's 96 dp strip.
+                        ScrollView(.horizontal, showsIndicators: false) {
+                            HStack(spacing: 6) {
+                                ForEach(mediaPreviewItems) { item in
+                                    GalleryThumbnail(item: item, store: mediaStore, side: 88)
+                                }
+                            }
+                        }
+                        .accessibilityHidden(true)
+                    }
                 }
             }
 
@@ -304,8 +419,65 @@ struct LoadDetailView: View {
                     Label("screen.scanner", systemImage: "doc.viewfinder")
                         .font(.appCaptionMedium)
                 }
+                Spacer()
+                // A PDF or photo from Files (broker rate con, lumper receipt): GB-138 2.7.
+                Button { isImportingFiles = true } label: {
+                    Label("load.media.importFile", systemImage: "folder")
+                        .font(.appCaptionMedium)
+                }
+                .buttonStyle(.borderless)
+                .disabled(isAttachingFiles)
+                .accessibilityIdentifier("qa.load.importFile")
             }
             .padding(.top, 4)
+            if isAttachingFiles { ProgressView() }
+
+            let packet = packetURLs
+            if !packet.isEmpty {
+                // Every attached file in one share sheet for the broker or dispatcher (GB-138 2.7).
+                ShareLink(items: packet) {
+                    Label("load.media.sharePacket \(packet.count)", systemImage: "square.and.arrow.up")
+                        .font(.appCaptionMedium)
+                        .foregroundStyle(Color.brandGold)
+                }
+                .accessibilityIdentifier("qa.load.sharePacket")
+            }
+        }
+        .fileImporter(
+            isPresented: $isImportingFiles,
+            allowedContentTypes: [.pdf, .image],
+            allowsMultipleSelection: true
+        ) { result in
+            guard case .success(let urls) = result, !urls.isEmpty else { return }
+            Task { await attachFiles(urls) }
+        }
+    }
+
+    /// Files of this load that exist on the phone: photos first, then scans.
+    private var packetURLs: [URL] {
+        let store = mediaStore
+        let photos = (load.photos ?? []).compactMap {
+            store.existingFile(fileName: $0.fileName, filePath: $0.filePath, kind: .photo)
+        }
+        let scans = (load.scans ?? []).compactMap {
+            store.existingFile(fileName: $0.fileName, filePath: $0.filePath, kind: .scan)
+        }
+        return photos + scans
+    }
+
+    /// Files each picked PDF or image with this load as a scan (same path as a rate con on Add load).
+    private func attachFiles(_ urls: [URL]) async {
+        isAttachingFiles = true
+        defer { isAttachingFiles = false }
+        var attached = 0
+        for url in urls {
+            guard let source = await LoadSourceReader.read(url: url) else { continue }
+            if LoadSourceAttachment.attach(source, to: load, appState: appState) != nil { attached += 1 }
+        }
+        if attached > 0 {
+            notice = String(localized: "load.media.attached \(attached)")
+        } else {
+            errorMessage = String(localized: "load.media.attachFailed")
         }
     }
 
@@ -359,5 +531,57 @@ struct LoadDetailView: View {
         } catch {
             errorMessage = error.localizedDescription
         }
+    }
+}
+
+/// Stop address text for the detail card, directions and copy (GB-138 2.4 / 2.5).
+enum StopAddress {
+    /// The street part of fullAddress, or nil when it only repeats the city line.
+    static func street(of stop: Stop) -> String? {
+        street(fullAddress: stop.fullAddress, city: stop.city, cityState: stop.cityState)
+    }
+
+    static func street(fullAddress: String, city: String, cityState: String) -> String? {
+        var street = fullAddress.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !city.isEmpty, let range = street.range(of: ", " + city, options: [.caseInsensitive, .backwards]) {
+            street = String(street[..<range.lowerBound])
+        }
+        street = street.trimmingCharacters(in: CharacterSet(charactersIn: ", ").union(.whitespaces))
+        guard !street.isEmpty,
+              street.caseInsensitiveCompare(cityState) != .orderedSame,
+              street.caseInsensitiveCompare(city) != .orderedSame,
+              !startsWithCityLine(street, city: city, cityState: cityState)
+        else { return nil }
+        return street
+    }
+
+    /// "Garner, NC 27529" is the city line plus a ZIP, not a street.
+    private static func startsWithCityLine(_ text: String, city: String, cityState: String) -> Bool {
+        let lower = text.lowercased()
+        if !cityState.isEmpty, lower.hasPrefix(cityState.lowercased()) { return true }
+        return !city.isEmpty && lower.hasPrefix(city.lowercased() + ",")
+    }
+
+    static func query(for stop: Stop) -> String {
+        let address = stop.fullAddress.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !address.isEmpty { return address }
+        return [stop.cityState, stop.zip ?? ""].filter { !$0.isEmpty }.joined(separator: " ")
+    }
+
+    static func mapsURL(for stop: Stop) -> URL? {
+        let query = query(for: stop)
+        guard !query.isEmpty else { return nil }
+        var components = URLComponents(string: "https://maps.apple.com/")
+        components?.queryItems = [URLQueryItem(name: "q", value: query)]
+        return components?.url
+    }
+
+    /// "PU# 1A2B3C", facility and address, one per line.
+    static func copyText(for stop: Stop) -> String {
+        let pu = stop.puNumber?.nonEmpty.map { "PU# " + $0 }
+        return [pu, stop.facility?.nonEmpty, query(for: stop)]
+            .compactMap { $0 }
+            .filter { !$0.isEmpty }
+            .joined(separator: "\n")
     }
 }
