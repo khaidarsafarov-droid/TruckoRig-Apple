@@ -117,7 +117,8 @@ enum BackupJournalMapper {
             state: photo.state,
             zipCode: photo.zipCode,
             timestamp: millis(photo.timestamp),
-            loadId: (photo.loadId ?? photo.load?.id).flatMap { loadIds[$0] }
+            loadId: (photo.loadId ?? photo.load?.id).flatMap { loadIds[$0] },
+            docTag: photo.docTag
         )
     }
 
@@ -331,6 +332,7 @@ enum BackupJournalMapper {
         var added = 0
         for row in rows where !row.fileName.isEmpty {
             let id = UUID(uuidString: row.id) ?? BackupIdentity.deterministicUUID("photo-\(row.id)")
+            // A photo already on this phone keeps its row unchanged, as on Android.
             guard !knownIds.contains(id), !knownNames.contains(row.fileName),
                   media.existingFile(fileName: row.fileName, filePath: nil, kind: .photo) != nil
             else { continue }
@@ -346,6 +348,7 @@ enum BackupJournalMapper {
                 timestamp: instant(row.timestamp) ?? Date(timeIntervalSince1970: 0)
             )
             photo.loadId = row.loadId.flatMap { loadTable[$0] }.flatMap(UUID.init(uuidString:))
+            photo.docTag = row.docTag
             try database.save(photo)
             knownIds.insert(id)
             knownNames.insert(row.fileName)

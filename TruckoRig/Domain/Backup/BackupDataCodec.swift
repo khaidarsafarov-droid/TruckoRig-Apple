@@ -753,6 +753,8 @@ public enum BackupDataCodec {
             ("timestamp", String(photo.timestamp)),
         ]
         if let loadId = photo.loadId { fields.append(("loadId", BackupJSON.escape(loadId))) }
+        // Written only when set, like scans[], so an untagged photo keeps the old shape.
+        if let tag = LoadDocTag.fromStored(photo.docTag) { fields.append(("docTag", BackupJSON.escape(tag.rawValue))) }
         return object(fields)
     }
 
@@ -769,7 +771,8 @@ public enum BackupDataCodec {
             state: string(row["state"]) ?? "",
             zipCode: string(row["zipCode"]) ?? "",
             timestamp: int64(row["timestamp"]) ?? 0,
-            loadId: string(row["loadId"])
+            loadId: string(row["loadId"]),
+            docTag: LoadDocTag.fromStored(string(row["docTag"]))?.rawValue
         )
     }
 
