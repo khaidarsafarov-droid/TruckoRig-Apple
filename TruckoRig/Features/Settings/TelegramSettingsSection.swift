@@ -43,7 +43,10 @@ struct TelegramSettingsSection: View {
             } else {
                 if telegram.hasToken {
                     if let last = telegram.lastCheckAt {
-                        Text("settings.telegram.lastCheck \(last.formatted(date: .omitted, time: .shortened))")
+                        let time = last.formatted(
+                            Date.FormatStyle(date: .omitted, time: .shortened).locale(AppLocale.locale)
+                        )
+                        Text("settings.telegram.lastCheck \(time)")
                             .font(.appCaption)
                             .foregroundStyle(Color.forestTextSecondary)
                     } else {

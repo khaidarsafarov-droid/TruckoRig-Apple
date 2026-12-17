@@ -91,6 +91,13 @@ public enum USStates {
         return byLowercasedName[trimmed.lowercased()]?.code ?? trimmed.uppercased()
     }
 
+    /// GB-138 4.3: the stored home state. A 50-states-or-DC code once trimmed and uppercased, else nil.
+    /// Android applies the same rule.
+    public static func homeStateCode(_ raw: String?) -> String? {
+        let code = (raw ?? "").trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
+        return byCode[code] == nil ? nil : code
+    }
+
     public static func isKnown(_ raw: String) -> Bool {
         let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         return byCode[trimmed.uppercased()] != nil || byLowercasedName[trimmed.lowercased()] != nil

@@ -38,7 +38,6 @@ struct SettingsView: View {
                     BackupStatusRow()
                 }
                 .accessibilityIdentifier("qa.settings.page.backup")
-                SettingsJournalExport()
             }
 
             Section("settings.section.loads") {
@@ -49,7 +48,8 @@ struct SettingsView: View {
                 NavigationLink { SettingsRPMPage() } label: {
                     SettingsRowLabel(
                         title: UnitCopy.settingsRate(settings.measurementSystem),
-                        systemImage: "gauge.with.dots.needle.33percent"
+                        systemImage: "gauge.with.dots.needle.33percent",
+                        value: rpmValue
                     )
                 }
                 .accessibilityIdentifier("qa.settings.page.rpm")
@@ -65,7 +65,7 @@ struct SettingsView: View {
 
             Section("settings.section.app") {
                 NavigationLink { SettingsSecurityPage() } label: {
-                    SettingsRowLabel(title: "settings.security", systemImage: "faceid")
+                    SettingsRowLabel(title: "settings.security", systemImage: securitySymbol, value: securityValue)
                 }
                 .accessibilityIdentifier("qa.settings.page.security")
                 NavigationLink { SettingsAppearancePage() } label: {
@@ -147,6 +147,27 @@ struct SettingsView: View {
         return String(localized: "settings.page.weeks.value \(loads) \(diesel)")
     }
 
+    /// "$2.00 / $2.50": the floor and the target, at a glance (GB-138 4.19).
+    private var rpmValue: String {
+        let thresholds = settings.rpmThresholds
+        let floor = USMoneyFormat.rpmPerMile(thresholds.minProfit, system: settings.measurementSystem)
+        let target = USMoneyFormat.rpmPerMile(thresholds.targetProfit, system: settings.measurementSystem)
+        return "\(floor) / \(target)"
+    }
+
+    /// The phone's own unlock symbol, not always Face ID.
+    private var securitySymbol: String {
+        switch AppLock.biometry {
+        case .faceID: return "faceid"
+        case .touchID: return "touchid"
+        default: return "lock"
+        }
+    }
+
+    private var securityValue: String {
+        String(localized: settings.appLockEnabled ? "settings.value.on" : "settings.value.off")
+    }
+
     /// "English • Miles": language and units share one page, like Android.
     private var languageValue: String {
         let units = settings.measurementSystem == .miles
@@ -193,7 +214,10 @@ struct SettingsRowLabel: View {
 
 enum SettingsFormat {
     static func weekday(_ day: WeekStartDay) -> String {
-        let symbols = Calendar.current.weekdaySymbols
+        // The app's language, not the phone's (GB-138 4.9).
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.locale = AppLocale.locale
+        let symbols = calendar.weekdaySymbols
         let index = day.calendarWeekday - 1
         return symbols.indices.contains(index) ? symbols[index].capitalized : day.rawValue
     }
