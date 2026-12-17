@@ -49,6 +49,7 @@
 		DA2162316E2389A1ECB42C5E /* MaintenanceAlertPoster.swift */ = {isa = PBXBuildFile; fileRef = A5D2073737BEC105B66CD0D5 /* MaintenanceAlertPoster.swift */; };
 		876D32D16C300C963E91750E /* MaintenanceReminderCenter.swift */ = {isa = PBXBuildFile; fileRef = 849BAB73D902DDB025E8E1EC /* MaintenanceReminderCenter.swift */; };
 		241F2516253F5004BB467025 /* PickupAlarmCenter.swift */ = {isa = PBXBuildFile; fileRef = 80FFABA1248383F8138ABA6C /* PickupAlarmCenter.swift */; };
+		53ECDC5BE6272E55C0310345 /* PickupAlarmStore.swift */ = {isa = PBXBuildFile; fileRef = 6C83415B3DD080ECAFAE47D1 /* PickupAlarmStore.swift */; };
 		512D6791792E4032E227341D /* AccountScopedContainer.swift */ = {isa = PBXBuildFile; fileRef = 4A3A1F5229805A58D1D55633 /* AccountScopedContainer.swift */; };
 		696D4F7AFAA9FE8036E89F54 /* AccountSnapshot.swift */ = {isa = PBXBuildFile; fileRef = 231D79631C3AA436E4E1B0F4 /* AccountSnapshot.swift */; };
 		5874DDD389F3358E74105040 /* AppDatabase.swift */ = {isa = PBXBuildFile; fileRef = B9BA8ECB9F6D426DF392A6B0 /* AppDatabase.swift */; };
@@ -816,6 +817,7 @@
 		A5D2073737BEC105B66CD0D5 /* MaintenanceAlertPoster.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MaintenanceAlertPoster.swift"; sourceTree = "<group>"; };
 		849BAB73D902DDB025E8E1EC /* MaintenanceReminderCenter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MaintenanceReminderCenter.swift"; sourceTree = "<group>"; };
 		80FFABA1248383F8138ABA6C /* PickupAlarmCenter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PickupAlarmCenter.swift"; sourceTree = "<group>"; };
+		6C83415B3DD080ECAFAE47D1 /* PickupAlarmStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PickupAlarmStore.swift"; sourceTree = "<group>"; };
 		4A3A1F5229805A58D1D55633 /* AccountScopedContainer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AccountScopedContainer.swift"; sourceTree = "<group>"; };
 		231D79631C3AA436E4E1B0F4 /* AccountSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AccountSnapshot.swift"; sourceTree = "<group>"; };
 		B9BA8ECB9F6D426DF392A6B0 /* AppDatabase.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppDatabase.swift"; sourceTree = "<group>"; };
@@ -1491,6 +1493,7 @@
 				A5D2073737BEC105B66CD0D5 /* MaintenanceAlertPoster.swift */,
 				849BAB73D902DDB025E8E1EC /* MaintenanceReminderCenter.swift */,
 				80FFABA1248383F8138ABA6C /* PickupAlarmCenter.swift */,
+				6C83415B3DD080ECAFAE47D1 /* PickupAlarmStore.swift */,
 			);
 			path = "Notifications";
 			sourceTree = "<group>";
@@ -2776,6 +2779,7 @@
 				DA2162316E2389A1ECB42C5E /* MaintenanceAlertPoster.swift */,
 				876D32D16C300C963E91750E /* MaintenanceReminderCenter.swift */,
 				241F2516253F5004BB467025 /* PickupAlarmCenter.swift */,
+				53ECDC5BE6272E55C0310345 /* PickupAlarmStore.swift */,
 				512D6791792E4032E227341D /* AccountScopedContainer.swift */,
 				696D4F7AFAA9FE8036E89F54 /* AccountSnapshot.swift */,
 				5874DDD389F3358E74105040 /* AppDatabase.swift */,

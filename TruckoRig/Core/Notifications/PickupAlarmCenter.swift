@@ -11,10 +11,13 @@ enum PickupAlarmCenter {
         let center = UNUserNotificationCenter.current()
         let identifier = identifier(for: load.id)
         center.removePendingNotificationRequests(withIdentifiers: [identifier])
-        // Only an exact pickup time still ahead (GB-138 7.4): no 00:00 fallback, no past pickups.
+        // Only an alarm the driver chose after saving the load (area 1 parity 10), and only while
+        // that time is still ahead and the load is not cancelled. Saving never sets one silently.
         guard !load.isCancelled,
-              let when = LoadPickupDate.notificationInstant(firstPickupAt: load.firstPickupAt)
+              let chosen = PickupAlarmStore.get(loadID: load.id),
+              chosen.triggerAt.timeIntervalSinceNow > 1
         else { return }
+        let when = chosen.triggerAt
         if UITestLaunch.suppressesSystemPrompts { return }
         Task {
             guard await authorized(center) else { return }
@@ -36,7 +39,14 @@ enum PickupAlarmCenter {
         }
     }
 
+    /// Arms the alarm the driver picked in the offer dialog.
+    static func choose(for load: Load, triggerAt: Date, pickup: Date) {
+        PickupAlarmStore.put(PickupAlarmStore.Entry(triggerAt: triggerAt, pickup: pickup), loadID: load.id)
+        schedule(for: load)
+    }
+
     static func cancel(loadID: UUID) {
+        PickupAlarmStore.remove(loadID: loadID)
         UNUserNotificationCenter.current().removePendingNotificationRequests(
             withIdentifiers: [identifier(for: loadID)]
         )
