@@ -254,7 +254,7 @@ enum SettingsChrome {
 
 /// JSON document handed to the Files exporter. The suggested name supplies the `.json` extension.
 struct BackupJSONDocument: FileDocument {
-    static var readableContentTypes: [UTType] { [.json] }
+    static var readableContentTypes: [UTType] { [.json, .zip] }
     var data: Data
 
     init(data: Data = Data()) {

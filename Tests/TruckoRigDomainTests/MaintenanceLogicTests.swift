@@ -404,6 +404,36 @@ final class SmartNotificationTests: XCTestCase {
         XCTAssertEqual(shifted.markNotifiedIDs, ["oil"])
     }
 
+    /// GB-138 7.3: reopening the app must not cancel last-week reminders that are still pending.
+    func testAlreadyNotifiedWeekKeepsPendingLastWeekReminders() {
+        let now = makeDate(2026, 7, 28, 15, 0)
+        var repeatRun = request(now: now, lastRunAt: now.addingTimeInterval(-3600))
+        repeatRun.alreadyNotifiedMissingWeek = true
+        repeatRun.hasPaycheckForLastWeek = false
+        repeatRun.dieselEntriesLastWeek = 0
+        let decision = SmartNotificationEngine.evaluate(repeatRun)
+        let kept = SmartNotificationEngine.cancelIdentifiers(decision: decision, request: repeatRun)
+        XCTAssertFalse(kept.contains("1"))
+        XCTAssertFalse(kept.contains("2"))
+
+        var logged = repeatRun
+        logged.hasPaycheckForLastWeek = true
+        logged.dieselEntriesLastWeek = 1
+        let loggedIDs = SmartNotificationEngine.cancelIdentifiers(
+            decision: SmartNotificationEngine.evaluate(logged), request: logged
+        )
+        XCTAssertTrue(loggedIDs.contains("1"))
+        XCTAssertTrue(loggedIDs.contains("2"))
+
+        var off = repeatRun
+        off.allowMissingWeek = false
+        let offIDs = SmartNotificationEngine.cancelIdentifiers(
+            decision: SmartNotificationEngine.evaluate(off), request: off
+        )
+        XCTAssertTrue(offIDs.contains("1"))
+        XCTAssertTrue(offIDs.contains("2"))
+    }
+
     func testQuietFireInsideSameDayWindowMovesToEndHour() {
         let fire = makeDate(2026, 7, 28, 14, 40)
         let adjusted = QuietHours.adjustedFireDate(fire, startHour: 13, endHour: 17, enabled: true, calendar: calendar)

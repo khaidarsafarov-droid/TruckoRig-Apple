@@ -20,6 +20,11 @@ public struct LoadDraft: Equatable, Sendable {
     public var equipmentType: String?
     public var deadheadMiles: Double
     public var rawMessage: String?
+    /// Booking details (GB-138 1.12, Android Load.broker / pickupWindow / deliveryWindow). Blank = none.
+    public var broker = ""
+    /// Pickup appointment "HH:mm" or window "HH:mm-HH:mm", free text. Blank = none.
+    public var pickupWindow = ""
+    public var deliveryWindow = ""
 
     public init(
         tripId: String = "",
@@ -114,6 +119,38 @@ public struct LoadDraft: Equatable, Sendable {
 
     public var isValid: Bool { validationErrors.isEmpty }
 
+    /// Add Load accepts a blank Trip ID (spot or cash loads); one is generated on save (GB-138 1.4).
+    public var validationErrorsAllowingBlankTrip: [ValidationError] {
+        validationErrors.filter { $0 != .missingTripId }
+    }
+
+    /// No address at all, no delivery, or no miles: Add Load asks before saving (Android
+    /// AddLoadConfirmIncompleteDialog, GB-138 1.5).
+    public var isIncomplete: Bool {
+        let blank: (String) -> Bool = { $0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+        return stops.allSatisfy { blank($0.cityState) } || blank(pointB) || totalMiles <= 0
+    }
+
+    /// A revised rate con for a trip already in the journal: the new trip details, keeping what the
+    /// driver recorded on the saved one (finish date, dispute), like Android ExistingTripLoadMerge.
+    public static func mergingRevised(_ revised: LoadDraft, into existing: LoadDraft) -> LoadDraft {
+        var merged = revised
+        merged.tripId = existing.tripId
+        merged.actualFinishDate = revised.actualFinishDate ?? existing.actualFinishDate
+        merged.isDispute = existing.isDispute
+        merged.disputeCompleted = existing.disputeCompleted
+        merged.disputeResponseDate = existing.disputeResponseDate
+        merged.disputeAmount = existing.disputeAmount
+        merged.disputeApplyToLoad = existing.disputeApplyToLoad
+        merged.disputeAmountApplied = existing.disputeAmountApplied
+        if existing.disputeAmountApplied, let amount = existing.disputeAmount, amount > 0 {
+            // The saved rate already carries the settled dispute; the revised one does not yet.
+            merged.totalRate = revised.totalRate + amount
+        }
+        if merged.rawMessage == nil { merged.rawMessage = existing.rawMessage }
+        return merged
+    }
+
     /// Edit Load opened and saved with no keystrokes. Money is read back from the field text.
     public func savingUntouchedForm(locale: Locale = Locale(identifier: "en_US_POSIX")) -> LoadDraft {
         var copy = self
@@ -131,5 +168,21 @@ public struct LoadDraft: Equatable, Sendable {
             copy.disputeAmount = committed > 0 ? committed : nil
         }
         return copy
+    }
+}
+
+/// Android BookingText rules: trimmed, at most 80 characters, blank stored as nil.
+public enum LoadBooking {
+    public static let maxLength = 80
+
+    public static func clean(_ text: String?) -> String? {
+        guard let text else { return nil }
+        let trimmed = String(text.trimmingCharacters(in: .whitespacesAndNewlines).prefix(maxLength))
+        return trimmed.isEmpty ? nil : trimmed
+    }
+
+    /// "08:00-12:00", "08:00" or "" from a parsed appointment window (Android windowValue).
+    public static func windowValue(_ window: TimeWindowText?) -> String {
+        [window?.start, window?.end].compactMap { $0 }.joined(separator: "-")
     }
 }

@@ -65,9 +65,41 @@ final class AppDatabase {
     static let legacyImportKey = "swiftDataImport"
 
     private let queue: DatabaseQueue
+    /// Last committed journal write, for iCloud freshness and the restore warning (GB-138 5.4).
+    private var mutations: JournalMutationObserver?
 
     private init(queue: DatabaseQueue) {
         self.queue = queue
+    }
+
+    /// Any committed change counts: tax payments and deletions included, which leave no row stamp.
+    var lastMutationMillis: Int64 {
+        mutations?.lastCommitMillis ?? 0
+    }
+
+    /// A restore replaces the journal with the file's copy: those writes are not newer local data.
+    func withoutMutationStamp<T>(_ work: () throws -> T) rethrows -> T {
+        mutations?.suspended = true
+        defer {
+            mutations?.suspended = false
+            mutations?.clear()
+        }
+        return try work()
+    }
+
+    /// Internal bookkeeping (alert-sent markers) is not new journal data: no stamp, so it does not
+    /// make iCloud upload again.
+    func bookkeeping<T>(_ work: () throws -> T) rethrows -> T {
+        let wasSuspended = mutations?.suspended ?? false
+        mutations?.suspended = true
+        defer { mutations?.suspended = wasSuspended }
+        return try work()
+    }
+
+    private func installMutationObserver(key: String) {
+        let observer = JournalMutationObserver(defaultsKey: key)
+        queue.add(transactionObserver: observer, extent: .databaseLifetime)
+        mutations = observer
     }
 
     /// Schema tests only (`AppDatabaseSchemaChecks`): wraps a queue that is already migrated.
@@ -83,6 +115,7 @@ final class AppDatabase {
         let queue = try DatabaseQueue(path: url.path, configuration: configuration(passphrase: passphrase))
         let database = AppDatabase(queue: queue)
         try database.migrate()
+        database.installMutationObserver(key: "JournalMutationMillis_" + url.standardizedFileURL.path)
         return database
     }
 
@@ -312,6 +345,9 @@ final class AppDatabase {
         // Camera/Scan: receipt numbers, pickup date, rate confirmation and scan links (Android MIGRATION_50_51).
         migrator.registerMigration(Self.camscanLinksMigration) { db in
             try Self.addCamscanColumns(db)
+        }
+        migrator.registerMigration(Self.loadBookingMigration) { db in
+            try Self.addLoadBookingColumns(db)
         }
         // GB-138 4.3: home state is a US code or nothing (Android does the same).
         migrator.registerMigration(Self.homeStateCodesMigration) { db in
@@ -594,6 +630,15 @@ final class AppDatabase {
         try queue.write { try Self.upsert($0, paycheck) }
     }
 
+    /// Many loads and paychecks in one transaction: one commit, one journal stamp (week refiling).
+    func saveAll(loads: [Load], paychecks: [Paycheck]) throws {
+        guard !loads.isEmpty || !paychecks.isEmpty else { return }
+        try queue.write { db in
+            for load in loads { try Self.upsert(load, db) }
+            for paycheck in paychecks { try Self.upsert(db, paycheck) }
+        }
+    }
+
     func delete(_ paycheck: Paycheck) throws {
         try queue.write { db in
             try db.execute(sql: "DELETE FROM paycheck WHERE id = ?", arguments: [paycheck.id.uuidString])
@@ -856,4 +901,41 @@ final class AppDatabase {
         var taxPayments: [TaxPayment] = []
     }
 
+}
+
+/// Stamps the time of every committed journal write (not the meta table or migrations).
+final class JournalMutationObserver: TransactionObserver {
+    private let defaultsKey: String
+    private var changed = false
+    var suspended = false
+
+    init(defaultsKey: String) {
+        self.defaultsKey = defaultsKey
+    }
+
+    var lastCommitMillis: Int64 {
+        Int64(UserDefaults.standard.double(forKey: defaultsKey))
+    }
+
+    func clear() {
+        UserDefaults.standard.removeObject(forKey: defaultsKey)
+    }
+
+    func observes(eventsOfKind eventKind: DatabaseEventKind) -> Bool {
+        eventKind.tableName != "meta" && !eventKind.tableName.hasPrefix("grdb_")
+    }
+
+    func databaseDidChange(with event: DatabaseEvent) {
+        changed = true
+    }
+
+    func databaseDidCommit(_ db: Database) {
+        defer { changed = false }
+        guard changed, !suspended else { return }
+        UserDefaults.standard.set((Date().timeIntervalSince1970 * 1000).rounded(), forKey: defaultsKey)
+    }
+
+    func databaseDidRollback(_ db: Database) {
+        changed = false
+    }
 }

@@ -26,6 +26,9 @@ struct EditLoadView: View {
     @State private var errorMessage: String?
     @State private var isAddingPenalty = false
     @State private var detent: PresentationDetent
+    @State private var isAskingToDiscard = false
+    /// The load as opened, with the finish time the screen started from; Cancel compares against it.
+    private let originalDraft: LoadDraft
 
     init(load: Load, focus: LoadEditorFocus? = nil) {
         self.load = load
@@ -35,9 +38,28 @@ struct EditLoadView: View {
             draft.isDispute = true
         }
         _draft = State(initialValue: draft)
-        _hasFinishOverride = State(initialValue: focus == .finish || draft.actualFinishDate != nil)
-        _finishDate = State(initialValue: draft.actualFinishDate ?? load.lastDeliveryAt ?? Date())
+        let overridesFinish = focus == .finish || draft.actualFinishDate != nil
+        let finish = draft.actualFinishDate ?? load.lastDeliveryAt ?? Date()
+        _hasFinishOverride = State(initialValue: overridesFinish)
+        _finishDate = State(initialValue: finish)
         _detent = State(initialValue: focus == nil ? .large : .medium)
+        var original = draft
+        original.actualFinishDate = overridesFinish ? finish : nil
+        originalDraft = original
+    }
+
+    /// GB-138 1.10: a changed form asks before Cancel or a swipe-down throws the edits away.
+    private var isDirty: Bool {
+        var current = draft
+        current.actualFinishDate = hasFinishOverride ? Self.wholeMinute(finishDate) : nil
+        var original = originalDraft
+        original.actualFinishDate = original.actualFinishDate.map(Self.wholeMinute)
+        return current != original
+    }
+
+    /// The finish picker shows whole minutes, so seconds left on the suggested time are not an edit.
+    private static func wholeMinute(_ date: Date) -> Date {
+        Date(timeIntervalSinceReferenceDate: (date.timeIntervalSinceReferenceDate / 60).rounded(.down) * 60)
     }
 
     var body: some View {
@@ -83,9 +105,12 @@ struct EditLoadView: View {
                         .disabled(!draft.isValid)
                 }
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("action.cancel") { dismiss() }
+                    Button("action.cancel") {
+                        if isDirty { isAskingToDiscard = true } else { dismiss() }
+                    }
                 }
             }
+            .discardChangesGuard(isDirty: isDirty, isAsking: $isAskingToDiscard) { dismiss() }
             .sheet(item: $editingStop) { target in
                 if draft.stops.indices.contains(target.index) {
                     StopEditorView(stop: $draft.stops[target.index])

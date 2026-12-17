@@ -42,27 +42,67 @@ struct SettingsBackupPage: View {
 struct SettingsWeeksPage: View {
     @Environment(AppState.self) private var appState
     @State private var errorMessage: String?
+    /// A picked day waits for "Recalculate weeks", like Android WeekStartConfirmDialog (GB-138 4.4).
+    @State private var pendingWeekStart: WeekStartDay?
+    @State private var pendingDieselWeekStart: WeekStartDay?
 
     var body: some View {
         @Bindable var settings = appState.settings
         Form {
             Section {
-                Picker("settings.weekStart", selection: $settings.weekStart) {
+                Picker("settings.weekStart", selection: Binding(
+                    get: { settings.weekStart },
+                    set: { day in if day != settings.weekStart { pendingWeekStart = day } }
+                )) {
                     ForEach(WeekStartDay.allCases, id: \.self) { day in
                         Text(SettingsFormat.weekday(day)).tag(day)
                     }
                 }
                 .accessibilityIdentifier("qa.settings.weekStart")
                 .onChange(of: settings.weekStart) { reindexWeeks() }
+                .confirmationDialog(
+                    "settings.weekStart.confirm.title",
+                    isPresented: .isPresented($pendingWeekStart),
+                    titleVisibility: .visible
+                ) {
+                    Button("settings.weekStart.confirm.apply") {
+                        if let day = pendingWeekStart { settings.weekStart = day }
+                        pendingWeekStart = nil
+                    }
+                    Button("action.cancel", role: .cancel) { pendingWeekStart = nil }
+                } message: {
+                    Text("settings.weekStart.confirm.message")
+                }
                 Text("settings.weekStart.hint")
                     .font(.appCaption)
                     .foregroundStyle(Color.forestTextSecondary)
-                Picker("settings.dieselWeekStart", selection: $settings.dieselWeekStart) {
+                Picker("settings.dieselWeekStart", selection: Binding(
+                    get: { settings.dieselWeekStart },
+                    set: { day in if day != settings.dieselWeekStart { pendingDieselWeekStart = day } }
+                )) {
                     ForEach(WeekStartDay.allCases, id: \.self) { day in
                         Text(SettingsFormat.weekday(day)).tag(day)
                     }
                 }
                 .accessibilityIdentifier("qa.settings.dieselWeek")
+                // Diesel weeks feed the journal, widgets and last-week reminders too (GB-138 4.4).
+                .onChange(of: settings.dieselWeekStart) {
+                    reindexWeeks()
+                    appState.scheduleReminders()
+                }
+                .confirmationDialog(
+                    "settings.weekStart.confirm.title",
+                    isPresented: .isPresented($pendingDieselWeekStart),
+                    titleVisibility: .visible
+                ) {
+                    Button("settings.weekStart.confirm.apply") {
+                        if let day = pendingDieselWeekStart { settings.dieselWeekStart = day }
+                        pendingDieselWeekStart = nil
+                    }
+                    Button("action.cancel", role: .cancel) { pendingDieselWeekStart = nil }
+                } message: {
+                    Text("settings.weekStart.confirm.message")
+                }
                 Text("settings.dieselWeekStart.hint")
                     .font(.appCaption)
                     .foregroundStyle(Color.forestTextSecondary)
@@ -400,6 +440,7 @@ struct BackupFileFlow: ViewModifier {
     @State private var exportDocument = BackupJSONDocument()
     @State private var exportName = "TruckoRig_Backup"
     @State private var exportLoadCount = 0
+    @State private var exportIsArchive = false
     @State private var isExporting = false
     @State private var isImporting = false
     @State private var statusMessage: String?
@@ -412,7 +453,7 @@ struct BackupFileFlow: ViewModifier {
             .fileExporter(
                 isPresented: $isExporting,
                 document: exportDocument,
-                contentType: .json,
+                contentType: exportIsArchive ? .zip : .json,
                 defaultFilename: exportName
             ) { result in
                 switch result {
@@ -427,7 +468,7 @@ struct BackupFileFlow: ViewModifier {
             }
             .fileImporter(
                 isPresented: $isImporting,
-                allowedContentTypes: [.json, .plainText, .text, .data]
+                allowedContentTypes: [.json, .zip, .plainText, .text, .data]
             ) { result in
                 switch result {
                 case .success(let url):
@@ -489,18 +530,22 @@ struct BackupFileFlow: ViewModifier {
     private func exportBackup() {
         let database = appState.persistence.database
         let settings = appState.settings
+        // Photos and scans go along in a .zip that Android opens too (GB-138 5.1).
+        let media = MediaStore(scope: appState.persistence.scope)
         Task {
             do {
                 let file = try await Task.detached(priority: .userInitiated) {
                     try BackupService.exportFile(
                         from: database,
                         settings: settings,
-                        identity: BackupIdentityStore.standard()
+                        identity: BackupIdentityStore.standard(),
+                        media: media
                     )
                 }.value
                 exportDocument = BackupJSONDocument(data: file.data)
                 exportLoadCount = file.loadCount
-                exportName = file.fileName.hasSuffix(".json") ? String(file.fileName.dropLast(5)) : file.fileName
+                exportIsArchive = file.isArchive
+                exportName = (file.fileName as NSString).deletingPathExtension
                 isExporting = true
             } catch let error as BackupService.Failure {
                 errorMessage = BackupService.userMessage(for: error)

@@ -50,6 +50,7 @@ final class SaveLoadUITests: XCTestCase {
         let enabled = NSPredicate(format: "isEnabled == true")
         wait(for: [XCTNSPredicateExpectation(predicate: enabled, object: save)], timeout: 8)
         save.tap()
+        UITestDriver.confirmIncompleteLoadIfAsked(app)
 
         // The journal row is one combined accessibility element ("… · #UITESTLOAD1, $3.75/mi, …"),
         // so the trip ID is part of its label rather than its own static text.
