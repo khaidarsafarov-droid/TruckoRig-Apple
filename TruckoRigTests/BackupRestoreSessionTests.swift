@@ -65,6 +65,8 @@ final class BackupRestoreSessionTests: XCTestCase {
         let session = BackupRestoreSession(directory: folder)
 
         session.stage(data: file.data, database: destination)
+        XCTAssertEqual(session.phase, .reading)
+        await session.stagingTask?.value
         XCTAssertEqual(session.phase, .prompting(.replace))
         XCTAssertEqual(session.loadCount, 1)
         XCTAssertEqual(session.paycheckCount, 1)
@@ -72,12 +74,24 @@ final class BackupRestoreSessionTests: XCTestCase {
         XCTAssertTrue(session.stagedFileExists)
         XCTAssertEqual(try destination.fetchGraph().loads.map(\.tripId), ["T-KEEP"])
 
+        // GB-138 5.15: the read runs in the background; dismissing meanwhile drops its result.
+        session.stage(data: file.data, database: destination)
+        let pending = session.stagingTask
+        session.dismiss()
+        await pending?.value
+        XCTAssertEqual(session.phase, .idle)
+        XCTAssertFalse(session.stagedFileExists)
+
+        session.stage(data: file.data, database: destination)
+        await session.stagingTask?.value
         session.dismiss()
         XCTAssertEqual(session.phase, .idle)
         XCTAssertFalse(session.stagedFileExists)
         XCTAssertEqual(try destination.fetchGraph().loads.map(\.tripId), ["T-KEEP"])
 
         session.stage(data: file.data, database: destination)
+        XCTAssertEqual(session.phase, .reading)
+        await session.stagingTask?.value
         let mediaRoot = folder.appendingPathComponent("media", isDirectory: true)
         let context = BackupRestoreSession.Context(
             database: destination,
