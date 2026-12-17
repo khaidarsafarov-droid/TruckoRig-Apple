@@ -270,18 +270,18 @@ final class ShareLoadClassifierTests: XCTestCase {
         Trip ID: T-111AAA111
         Total Rate: 1800.00
         Total Loaded Miles: 500 mi
+        Pu-time: 08/10 08:00 EDT
         Pu-address: SWF2, Garner, NC
-        08/10 08:00 EDT
+        Del-time: 08/11 14:00 EDT
         Del-address: TOL3, Perrysburg, OH
-        08/11 14:00 EDT
 
         Trip ID: T-222BBB222
         Total Rate: 2100.00
         Total Loaded Miles: 620 mi
+        Pu-time: 08/14 09:00 EDT
         Pu-address: TOL3, Perrysburg, OH
-        08/14 09:00 EDT
+        Del-time: 08/15 16:00 EDT
         Del-address: ATL2, Atlanta, GA
-        08/15 16:00 EDT
         """
         let verdict = ShareLoadClassifier.classify(text: relay, reference: reference)
         guard case .accepted(let loads) = verdict else {
