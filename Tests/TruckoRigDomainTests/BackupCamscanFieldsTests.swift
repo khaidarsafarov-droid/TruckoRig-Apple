@@ -62,4 +62,26 @@ final class BackupCamscanFieldsTests: XCTestCase {
         let json = androidJSON.replacingOccurrences(of: "2026-12-01", with: "tomorrow")
         XCTAssertNil(try BackupDataCodec.decode(json).loads.first?.pickupDate)
     }
+
+    /// GB-138 1.12: Android Room 52 booking keys, same names and rules (trimmed, 80 chars, blank = absent).
+    func testBookingFieldsRoundTripWithAndroidKeys() throws {
+        let json = """
+        {"schemaVersion":2,"version":2,"exportedAt":1,"loads":[{"id":"L1","tripId":"T1","date":"2026-07-20",
+        "totalRate":100.0,"totalMiles":10.0,"pointA":"","pointB":"","puCount":0,"delCount":0,"weekNumber":1,
+        "year":2026,"rawMessage":"","parsedAt":0,"updatedAt":0,"broker":"  CH Robinson ",
+        "pickupWindow":"08:00-12:00","deliveryWindow":"   "}],"paychecks":[],"diesel":[]}
+        """
+        let load = try XCTUnwrap(try BackupDataCodec.decode(json).loads.first)
+        XCTAssertEqual(load.broker, "CH Robinson")
+        XCTAssertEqual(load.pickupWindow, "08:00-12:00")
+        XCTAssertNil(load.deliveryWindow)
+        let again = BackupDataCodec.encode(BackupData(exportedAt: 1, loads: [load]))
+        XCTAssertTrue(again.contains(#""rateConFileName""#) == false)
+        XCTAssertTrue(again.contains(#""broker":"CH Robinson","pickupWindow":"08:00-12:00""#))
+        XCTAssertFalse(again.contains("deliveryWindow"))
+        XCTAssertEqual(LoadBooking.clean(String(repeating: "x", count: 100))?.count, LoadBooking.maxLength)
+        XCTAssertEqual(
+            LoadBooking.windowValue(TimeWindowText(date: nil, start: "08:00", end: "16:00")), "08:00-16:00"
+        )
+    }
 }

@@ -54,6 +54,21 @@ struct RelayTextInputView: View {
             }
 
             HStack(spacing: Spacing.tight) {
+                // One tap from a copied Rate Con to a filled form (GB-138 1.9). The system paste
+                // button needs no paste permission prompt and greys out when the clipboard has no text.
+                PasteButton(payloadType: String.self) { strings in
+                    guard let pasted = strings.first?.trimmed, !pasted.isEmpty else { return }
+                    Task { @MainActor in
+                        text = pasted
+                        isFocused = false
+                        onParse()
+                    }
+                }
+                .tint(Color.brandGold)
+                .buttonBorderShape(.capsule)
+                .labelStyle(.titleAndIcon)
+                .accessibilityIdentifier("qa.relay.pasteButton")
+
                 SoftButton(title: "relay.paste.parse", systemImage: "wand.and.stars") {
                     isFocused = false
                     onParse()

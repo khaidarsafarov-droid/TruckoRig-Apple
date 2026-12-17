@@ -1,6 +1,13 @@
 import XCTest
 
 enum UITestDriver {
+    /// Add Load asks before saving a load without addresses or miles (GB-138 1.5).
+    static func confirmIncompleteLoadIfAsked(_ app: XCUIApplication) {
+        let anyway = app.buttons.matching(
+            NSPredicate(format: "label IN %@", ["Save anyway", "Всё равно сохранить"])
+        ).firstMatch
+        if anyway.waitForExistence(timeout: 4) { anyway.tap() }
+    }
     static func launch(_ test: XCTestCase, onboarding: Bool = false) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments = [UITestLaunch.argument, "YES"]

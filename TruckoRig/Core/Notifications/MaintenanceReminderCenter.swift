@@ -12,13 +12,21 @@ import UserNotifications
 enum MaintenanceReminderCenter {
 
     static func sync(_ appState: AppState, now: Date = Date()) async {
-        let decision = decide(appState, now: now)
+        let smartRequest = request(appState, now: now)
+        let decision = SmartNotificationEngine.evaluate(smartRequest)
         let center = UNUserNotificationCenter.current()
-        center.removePendingNotificationRequests(withIdentifiers: decision.cancelIdentifiers)
+        // A last-week reminder already handed to the system stays pending until the driver logs the
+        // week (or turns the reminder off), so reopening the app does not cancel it (GB-138 7.3).
+        center.removePendingNotificationRequests(
+            withIdentifiers: SmartNotificationEngine.cancelIdentifiers(decision: decision, request: smartRequest)
+        )
         guard !decision.notifications.isEmpty else {
             if let last = decision.lastRunAt {
                 appState.settings.smartNotificationLastRun = last
             }
+            // Maintenance alerts are planned on their own and must not depend on last-week
+            // reminders being due (GB-138 7.2).
+            await MaintenanceAlertPoster.post(appState, now: now)
             return
         }
         guard await authorized(center) else { return }
@@ -56,11 +64,15 @@ enum MaintenanceReminderCenter {
     }
 
     static func decide(_ appState: AppState, now: Date = Date()) -> SmartNotificationDecision {
+        SmartNotificationEngine.evaluate(request(appState, now: now))
+    }
+
+    static func request(_ appState: AppState, now: Date = Date()) -> SmartNotificationRequest {
         let settings = appState.settings
         let week = settings.truckingWeek
         let previous = week.previousWeek(now: now)
         let weekKey = "\(previous.year)-W\(previous.weekNumber)"
-        return SmartNotificationEngine.evaluate(SmartNotificationRequest(
+        return SmartNotificationRequest(
             now: now,
             calendar: week.calendar,
             lastRunAt: settings.smartNotificationLastRun,
@@ -79,7 +91,7 @@ enum MaintenanceReminderCenter {
             maintenanceDue: [],
             russian: prefersRussian(settings.language),
             french: prefersFrench(settings.language)
-        ))
+        )
     }
 
     /// iOS diesel rows have no week number, so the purchase date is tested against the same
@@ -133,10 +145,11 @@ enum MaintenanceReminderCenter {
         let millis = Int64(now.timeIntervalSince1970 * 1000)
         for id in ids {
             guard var task = appState.catalog.maintenance.first(where: { $0.id == id }) else { continue }
+            // An alert-sent marker is bookkeeping, not an edit: updatedAt and the journal stamp stay,
+            // so it does not trigger an iCloud upload (GB-138 5.4).
             task.notifiedAt = millis
-            task.updatedAt = millis
             do {
-                try appState.persistence.database.save(task)
+                try appState.persistence.database.bookkeeping { try appState.persistence.database.save(task) }
             } catch {
                 appState.noteJournalFailure(error)
             }
@@ -147,13 +160,12 @@ enum MaintenanceReminderCenter {
     /// Drops the "already alerted" stamp when a mileage interval is no longer due.
     static func clearNotified(_ ids: [String], in appState: AppState, now: Date = Date()) {
         guard !ids.isEmpty else { return }
-        let millis = Int64(now.timeIntervalSince1970 * 1000)
+        _ = now
         for id in ids {
             guard var task = appState.catalog.maintenance.first(where: { $0.id == id }) else { continue }
             task.notifiedAt = nil
-            task.updatedAt = millis
             do {
-                try appState.persistence.database.save(task)
+                try appState.persistence.database.bookkeeping { try appState.persistence.database.save(task) }
             } catch {
                 appState.noteJournalFailure(error)
             }
@@ -189,8 +201,15 @@ enum MaintenanceReminderCenter {
         }
         if action == MaintenanceAlertPoster.snoozeAction {
             snooze(taskID: taskID, in: appState)
+            // The Snooze button runs in the background: plan tomorrow's alert now instead of
+            // waiting for the next app launch (GB-138 7.5).
+            Task { await MaintenanceAlertPoster.post(appState) }
             return
         }
         markNotified([taskID], in: appState)
+        if action == UNNotificationDefaultActionIdentifier {
+            // A plain tap opens the maintenance list (GB-138 7.5).
+            appState.openMaintenance(doneTaskID: nil)
+        }
     }
 }

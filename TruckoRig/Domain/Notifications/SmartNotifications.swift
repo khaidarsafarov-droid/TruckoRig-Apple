@@ -244,6 +244,25 @@ public struct SmartNotificationRequest: Sendable {
 public enum SmartNotificationEngine {
     public static let period: TimeInterval = 24 * 60 * 60
 
+    /// Pending requests to remove before this run schedules. Once a last-week reminder was handed to
+    /// the system (alreadyNotifiedMissingWeek), it stays pending until that week is logged or the
+    /// reminder is turned off; otherwise the next app open would cancel it before it fires.
+    public static func cancelIdentifiers(
+        decision: SmartNotificationDecision,
+        request: SmartNotificationRequest
+    ) -> [String] {
+        var ids = decision.cancelIdentifiers
+        guard request.alreadyNotifiedMissingWeek, request.allowMissingWeek else { return ids }
+        let rescheduled = Set(decision.notifications.map(\.identifier))
+        if !request.hasPaycheckForLastWeek && !rescheduled.contains(SmartNotificationCopy.paycheckIdentifier) {
+            ids.removeAll { $0 == SmartNotificationCopy.paycheckIdentifier }
+        }
+        if request.dieselEntriesLastWeek <= 0 && !rescheduled.contains(SmartNotificationCopy.dieselIdentifier) {
+            ids.removeAll { $0 == SmartNotificationCopy.dieselIdentifier }
+        }
+        return ids
+    }
+
     public static func evaluate(_ request: SmartNotificationRequest) -> SmartNotificationDecision {
         let anchor = request.lastRunAt ?? request.now
         let next = anchor.addingTimeInterval(period)
