@@ -34,7 +34,9 @@ final class LoadAlarmPlannerTests: XCTestCase {
         let zone = try XCTUnwrap(TimeZone(identifier: "America/New_York"))
         let stop = now.addingTimeInterval(7200)
         XCTAssertEqual(
-            LoadAlarmPlanner.pickupInstant(firstPickupStop: stop, pickupDate: "2026-12-20", loadDate: nil, timeZone: zone),
+            LoadAlarmPlanner.pickupInstant(
+                firstPickupStop: stop, pickupDate: "2026-12-20", loadDate: nil, timeZone: zone
+            ),
             stop
         )
         let day = try XCTUnwrap(
@@ -45,6 +47,8 @@ final class LoadAlarmPlannerTests: XCTestCase {
         calendar.timeZone = zone
         let parts = calendar.dateComponents([.year, .month, .day, .hour], from: day)
         XCTAssertEqual([parts.year, parts.month, parts.day, parts.hour], [2026, 12, 20, 0])
-        XCTAssertNil(LoadAlarmPlanner.pickupInstant(firstPickupStop: nil, pickupDate: nil, loadDate: "bad", timeZone: zone))
+        XCTAssertNil(
+            LoadAlarmPlanner.pickupInstant(firstPickupStop: nil, pickupDate: nil, loadDate: "bad", timeZone: zone)
+        )
     }
 }
