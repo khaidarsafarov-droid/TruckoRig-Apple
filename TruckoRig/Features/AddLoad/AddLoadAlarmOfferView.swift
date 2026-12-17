@@ -124,7 +124,8 @@ struct AddLoadAlarmOfferView: View {
 
     private var defaultCustomDate: Date {
         let twoHours = LoadAlarmPlanner.trigger(pickup: prompt.offer.pickup, preset: .twoHours)
-        return max(twoHours, Date().addingTimeInterval(5 * 60))
+        let candidate = max(twoHours, Date().addingTimeInterval(5 * 60))
+        return min(candidate, prompt.offer.pickup.addingTimeInterval(-60))
     }
 
     private func presetLabel(_ preset: LoadAlarmPlanner.Preset, at: Date) -> Text {
