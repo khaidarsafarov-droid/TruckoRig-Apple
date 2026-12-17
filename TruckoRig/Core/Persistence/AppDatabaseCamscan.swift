@@ -11,6 +11,14 @@ import GRDB
 /// - `scan.linkedEntityType`, `scan.linkedEntityId` and an index on the pair.
 extension AppDatabase {
     static let camscanLinksMigration = "v14_camscan_links"
+    /// Booking details on a load (Android Room MIGRATION_51_52, GB-138 1.12): nullable text only.
+    static let loadBookingMigration = "v15_load_booking"
+
+    static func addLoadBookingColumns(_ db: Database) throws {
+        try addColumnIfMissing(db, table: "load", column: "broker", type: .text)
+        try addColumnIfMissing(db, table: "load", column: "pickupWindow", type: .text)
+        try addColumnIfMissing(db, table: "load", column: "deliveryWindow", type: .text)
+    }
 
     /// Idempotent: a column that is already there is skipped, so a half-applied or re-run step is safe.
     static func addCamscanColumns(_ db: Database) throws {

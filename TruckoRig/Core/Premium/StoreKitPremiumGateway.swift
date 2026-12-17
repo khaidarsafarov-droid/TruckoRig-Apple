@@ -48,6 +48,8 @@ struct PremiumEntitlement: Equatable, Sendable {
     var facts: SubscriptionPeriodFacts
     var displayPrice: String?
     var plan: PremiumPlan? = nil
+    /// StoreKit renewal info. Unknown (on-device entitlement only) counts as renewing.
+    var willAutoRenew: Bool = true
 }
 
 enum PremiumPurchaseOutcome: Equatable {
@@ -122,20 +124,23 @@ final class StoreKitPremiumGateway: PremiumGateway {
     }
 
     func currentEntitlement() async throws -> PremiumEntitlement? {
-        // Offline the product list can fail; the signed entitlements below still answer.
-        let products = (try? await products()) ?? [:]
+        // Offline the product list can fail or hang; the signed entitlements below still answer,
+        // so the list gets a short deadline (GB-138 6.1).
+        let products = await products(deadline: 5)
         // Statuses are per subscription group, so any product in the group returns both plans.
         if let subscription = products.values.compactMap(\.subscription).first,
            let statuses = try? await subscription.status {
             let mapped: [PremiumEntitlement] = statuses.compactMap { status in
                 guard let transaction = try? status.transaction.payloadValue,
                       let renewal = try? status.renewalInfo.payloadValue else { return nil }
-                return Self.entitlement(
+                var entitlement = Self.entitlement(
                     state: status.state,
                     transaction: transaction,
                     renewalDate: renewal.renewalDate,
                     products: products
                 )
+                entitlement.willAutoRenew = renewal.willAutoRenew
+                return entitlement
             }
             if let trial = mapped.first(where: { $0.isActive && $0.facts.introductoryFreeTrial }) {
                 return trial
@@ -207,6 +212,20 @@ final class StoreKitPremiumGateway: PremiumGateway {
             continuation.onTermination = { _ in
                 task.cancel()
             }
+        }
+    }
+
+    /// The product list, or empty when StoreKit fails or does not answer within the deadline.
+    private func products(deadline seconds: Double) async -> [PremiumPlan: Product] {
+        await withTaskGroup(of: [PremiumPlan: Product]?.self) { group in
+            group.addTask { try? await self.products() }
+            group.addTask {
+                try? await Task.sleep(nanoseconds: UInt64(seconds * 1_000_000_000))
+                return nil
+            }
+            let first = await group.next() ?? nil
+            group.cancelAll()
+            return first ?? [:]
         }
     }
 

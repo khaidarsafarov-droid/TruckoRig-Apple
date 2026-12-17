@@ -135,6 +135,10 @@ public struct BackupLoad: Equatable, Sendable {
     public var pickupDate: String?
     /// Camera/Scan (Android `Load.rateConFileName`): saved rate confirmation, bare file name.
     public var rateConFileName: String?
+    /// Android Load.broker / pickupWindow / deliveryWindow (Room 52, GB-138 1.12). Nil = not entered.
+    public var broker: String?
+    public var pickupWindow: String?
+    public var deliveryWindow: String?
 
     public init(
         id: String = "",
@@ -173,7 +177,10 @@ public struct BackupLoad: Equatable, Sendable {
         originalRateCents: Int64? = nil,
         originalMiles: Double? = nil,
         pickupDate: String? = nil,
-        rateConFileName: String? = nil
+        rateConFileName: String? = nil,
+        broker: String? = nil,
+        pickupWindow: String? = nil,
+        deliveryWindow: String? = nil
     ) {
         self.id = id
         self.tripId = tripId
@@ -212,5 +219,8 @@ public struct BackupLoad: Equatable, Sendable {
         self.originalMiles = originalMiles
         self.pickupDate = pickupDate
         self.rateConFileName = rateConFileName
+        self.broker = broker
+        self.pickupWindow = pickupWindow
+        self.deliveryWindow = deliveryWindow
     }
 }

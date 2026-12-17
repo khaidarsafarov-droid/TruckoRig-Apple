@@ -22,6 +22,26 @@ struct LoadExtraFields: View {
                 Text(Formatters.miles(draft.drivenMiles, system: system))
             }
         }
+        // Broker and appointment times (GB-138 1.12, same fields as Android Add/Edit).
+        Section {
+            SoftTextField(title: "load.booking.broker", text: $draft.broker, autocapitalization: .words)
+            HStack(spacing: Spacing.tight) {
+                SoftTextField(
+                    title: "load.booking.pickupTime",
+                    text: $draft.pickupWindow,
+                    placeholder: "load.booking.windowHint",
+                    keyboard: .numbersAndPunctuation,
+                    autocapitalization: .never
+                )
+                SoftTextField(
+                    title: "load.booking.deliveryTime",
+                    text: $draft.deliveryWindow,
+                    placeholder: "load.booking.windowHint",
+                    keyboard: .numbersAndPunctuation,
+                    autocapitalization: .never
+                )
+            }
+        }
     }
 
     private var equipmentBinding: Binding<String> {

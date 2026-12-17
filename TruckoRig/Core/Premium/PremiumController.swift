@@ -56,6 +56,8 @@ final class PremiumController {
     private(set) var revision = 0
     /// Plan of the active subscription, when StoreKit said which one.
     private(set) var activePlan: PremiumPlan?
+    /// False once the driver turned auto-renew off in the App Store (Android isAutoRenewing, GB-138 6.4).
+    private(set) var autoRenews = true
     /// Last time StoreKit answered. In memory only: a new launch always asks again.
     private(set) var lastCheck: Date?
 
@@ -220,16 +222,35 @@ final class PremiumController {
     }
 
     func refresh() async {
-        let loaded = (try? await gateway.loadCatalog()) ?? catalog
+        // Catalog and entitlement are asked together, and the catalog gets a short deadline so an
+        // offline launch is not stuck waiting for the product list (GB-138 6.1).
+        async let entitlementRead = gateway.currentEntitlement()
+        async let catalogRead = loadCatalogWithDeadline()
         do {
-            let entitlement = try await gateway.currentEntitlement()
+            let entitlement = try await entitlementRead
+            let loaded = await catalogRead ?? catalog
             await apply(entitlement: entitlement, catalog: loaded, now: now())
         } catch {
+            if let loaded = await catalogRead { catalog = loaded }
             // The store did not answer. Keep the last confirmed entitlement.
             subscriptionActive = store.cachedEntitled()
             didRefresh = true
             lastCheck = now()
             revision += 1
+        }
+    }
+
+    /// Product list with a deadline so offline refresh can finish from on-device entitlements.
+    private func loadCatalogWithDeadline(seconds: Double = 5) async -> PremiumCatalog? {
+        await withTaskGroup(of: PremiumCatalog?.self) { group in
+            group.addTask { try? await self.gateway.loadCatalog() }
+            group.addTask {
+                try? await Task.sleep(nanoseconds: UInt64(seconds * 1_000_000_000))
+                return nil
+            }
+            let first = await group.next() ?? nil
+            group.cancelAll()
+            return first ?? nil
         }
     }
 
@@ -261,6 +282,7 @@ final class PremiumController {
             subscriptionActive = true
             store.setCachedEntitled(true)
             activePlan = entitlement.plan
+            autoRenews = entitlement.willAutoRenew
             markOfferHandled()
             let trialEnd = StoreKitTrialEnd.date(from: entitlement.facts)
             if let trialEnd, now < trialEnd {
@@ -273,6 +295,7 @@ final class PremiumController {
             subscriptionActive = false
             store.setCachedEntitled(false)
             activePlan = nil
+            autoRenews = true
             await cancelPendingReminder()
             store.clearActiveTrial()
         }

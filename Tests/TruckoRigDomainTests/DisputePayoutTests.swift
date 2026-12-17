@@ -76,4 +76,24 @@ final class DisputePayoutTests: XCTestCase {
         XCTAssertEqual(settled.totalRate, 2500, accuracy: 0.001)
         XCTAssertFalse(settled.disputeAmountApplied)
     }
+
+    /// GB-138 2.1: changing a settled claim swaps the old amount for the new one.
+    func testChangingAnAppliedClaimSwapsTheAmount() {
+        let previous = snapshot(rate: 2700, completed: true, apply: true, applied: true, amount: 200, updated: 10)
+        let incoming = snapshot(rate: 2700, completed: true, apply: true, applied: true, amount: 350, updated: 20)
+        let settled = DisputePayout.applyEdit(previous: previous, incoming: incoming)
+
+        XCTAssertEqual(settled.totalRate, 2850, accuracy: 0.001)
+        XCTAssertTrue(settled.disputeAmountApplied)
+    }
+
+    /// GB-138 2.1: turning "Add to load" off on a settled claim takes it back out.
+    func testTurningAddToLoadOffRemovesTheAppliedClaim() {
+        let previous = snapshot(rate: 2700, completed: true, apply: true, applied: true, amount: 200, updated: 10)
+        let incoming = snapshot(rate: 2700, completed: true, apply: false, applied: true, amount: 200, updated: 20)
+        let settled = DisputePayout.applyEdit(previous: previous, incoming: incoming)
+
+        XCTAssertEqual(settled.totalRate, 2500, accuracy: 0.001)
+        XCTAssertFalse(settled.disputeAmountApplied)
+    }
 }

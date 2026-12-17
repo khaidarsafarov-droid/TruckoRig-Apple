@@ -25,6 +25,16 @@ final class LoadPickupDateTests: XCTestCase {
         XCTAssertEqual(LoadPickupDate.alarmDay(pickupDate: "2026-02-30", loadDate: "2026-12-16"), "2026-12-16")
     }
 
+    /// GB-138 7.4: no 00:00 fallback and no phantom alarm for a pickup that already started.
+    func testNotificationInstantNeedsAnExactFutureTime() {
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        XCTAssertNil(LoadPickupDate.notificationInstant(firstPickupAt: nil, now: now))
+        XCTAssertNil(LoadPickupDate.notificationInstant(firstPickupAt: now.addingTimeInterval(-600), now: now))
+        XCTAssertNil(LoadPickupDate.notificationInstant(firstPickupAt: now.addingTimeInterval(30), now: now))
+        let later = now.addingTimeInterval(3 * 3600)
+        XCTAssertEqual(LoadPickupDate.notificationInstant(firstPickupAt: later, now: now), later)
+    }
+
     func testAlarmInstant() throws {
         let time = Date(timeIntervalSince1970: 1_800_000_000)
         XCTAssertEqual(LoadPickupDate.alarmInstant(firstPickupAt: time, pickupDate: "2026-12-14", now: today), time)

@@ -104,7 +104,8 @@ struct AnalyticsView: View {
             message: { Text("analytics.share.failed") }
         )
         .navigationBarBackButtonHidden(true)
-        .toolbar(.hidden, for: .navigationBar)
+        // As a sidebar root on iPad the bar stays so portrait keeps the sidebar button (GB-138 8.3).
+        .toolbar(horizontalSizeClass == .regular && !showsBackButton ? .automatic : .hidden, for: .navigationBar)
         // A hidden bar switches the edge-swipe back gesture off; keep it for the pushed screen.
         .background(SwipeBackEnabler(isActive: showsBackButton))
     }
