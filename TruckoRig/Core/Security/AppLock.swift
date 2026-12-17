@@ -57,8 +57,9 @@ final class AppLock {
         if context.canEvaluatePolicy(.deviceOwnerAuthentication, error: &error) {
             return false
         }
-        if error?.code == LAError.passcodeNotSet.rawValue { return true }
-        return !Self.isAvailable
+        // Only a passcode that was really turned off clears the lock. Any other policy error (a
+        // temporary lockout, a system restriction) keeps the screen locked (GB-138 4.1).
+        return error?.code == LAError.passcodeNotSet.rawValue
     }
 
     /// Turning the lock off must not leave the screen locked.

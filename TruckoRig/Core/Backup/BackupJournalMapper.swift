@@ -36,7 +36,8 @@ enum BackupJournalMapper {
         settings: AppSettings,
         identity: BackupIdentityStore,
         accountId: String,
-        exportedAt: Int64
+        exportedAt: Int64,
+        includePhotos: Bool = false
     ) -> BackupData {
         var book = identity.load()
         var usedStops = Set<Int>()
@@ -99,7 +100,24 @@ enum BackupJournalMapper {
             taxProfile: graph.taxSettings.map(BackupTaxProfile.init(settings:)),
             taxPayments: graph.taxPayments.map(BackupTaxPayment.init(payment:)),
             rateMapPrefs: BackupRateMapPrefs(prefs: settings.rateMapPrefs),
-            scans: graph.scans.map { exportScan($0, loadIds: loadIds, links: linkTables) }
+            scans: graph.scans.map { exportScan($0, loadIds: loadIds, links: linkTables) },
+            // Photo rows only travel in a .zip, next to their files (GB-138 5.1); plain JSON stays as before.
+            photos: includePhotos ? graph.photos.map { exportPhoto($0, loadIds: loadIds) } : nil
+        )
+    }
+
+    private static func exportPhoto(_ photo: Photo, loadIds: [UUID: String]) -> BackupPhoto {
+        BackupPhoto(
+            id: photo.id.uuidString,
+            fileName: photo.fileName,
+            filePath: photo.filePath ?? PhotoCapture.relativePath(fileName: photo.fileName),
+            latitude: photo.latitude ?? 0,
+            longitude: photo.longitude ?? 0,
+            city: photo.city,
+            state: photo.state,
+            zipCode: photo.zipCode,
+            timestamp: millis(photo.timestamp),
+            loadId: (photo.loadId ?? photo.load?.id).flatMap { loadIds[$0] }
         )
     }
 
@@ -259,6 +277,78 @@ enum BackupJournalMapper {
             changed += 1
         }
         return changed
+    }
+
+    // MARK: - Media from a .zip (GB-138 5.1 / 5.5)
+
+    /// Copies media/photos/<id> and media/scans/<id> from an Android "backup with media" into the
+    /// phone's photo and scan folders under each row's file name. A file already on the phone is
+    /// kept. One unreadable entry is skipped, not fatal. Returns the number of files written.
+    @discardableResult
+    static func importArchiveMedia(_ archive: Data, backup: BackupData, media: MediaStore) -> Int {
+        var targets: [String: (fileName: String, kind: MediaStore.Kind)] = [:]
+        for row in backup.photos ?? [] where !row.id.isEmpty && !row.fileName.isEmpty {
+            targets[BackupZipArchive.photoPrefix + row.id] = (row.fileName, .photo)
+        }
+        for row in backup.scans ?? [] where !row.id.isEmpty && !row.fileName.isEmpty {
+            targets[BackupZipArchive.scanPrefix + row.id] = (row.fileName, .scan)
+        }
+        guard !targets.isEmpty else { return 0 }
+        var written = 0
+        do {
+            try BackupZipArchive.forEach(in: archive, named: Set(targets.keys)) { name, bytes in
+                guard let target = targets[name], !bytes.isEmpty,
+                      media.existingFile(fileName: target.fileName, filePath: nil, kind: target.kind) == nil
+                else { return }
+                if (try? media.write(bytes, fileName: target.fileName, kind: target.kind)) != nil {
+                    written += 1
+                }
+            }
+        } catch {
+            AppLog.media.notice("Backup restore: media in the archive could not be read")
+        }
+        return written
+    }
+
+    /// Photo rows from photos[] whose file is on the phone (from the .zip or already there).
+    /// GPS, place and time come from the row; the photo is linked to its restored load.
+    @discardableResult
+    static func restorePhotos(
+        _ backup: BackupData,
+        plan: BackupJournalPlan,
+        database: AppDatabase,
+        media: MediaStore
+    ) throws -> Int {
+        guard let rows = backup.photos, !rows.isEmpty else { return 0 }
+        let loadIds = Set(plan.loads.map(\.id.uuidString))
+        let loadTable = plan.identityBook.loadUUIDByAndroid.filter { loadIds.contains($0.value) }
+        let existing = try database.fetchGraph().photos
+        var knownIds = Set(existing.map(\.id))
+        var knownNames = Set(existing.map(\.fileName))
+        var added = 0
+        for row in rows where !row.fileName.isEmpty {
+            let id = UUID(uuidString: row.id) ?? BackupIdentity.deterministicUUID("photo-\(row.id)")
+            guard !knownIds.contains(id), !knownNames.contains(row.fileName),
+                  media.existingFile(fileName: row.fileName, filePath: nil, kind: .photo) != nil
+            else { continue }
+            let photo = Photo(
+                id: id,
+                fileName: row.fileName,
+                filePath: PhotoCapture.relativePath(fileName: row.fileName),
+                latitude: row.latitude == 0 && row.longitude == 0 ? nil : row.latitude,
+                longitude: row.latitude == 0 && row.longitude == 0 ? nil : row.longitude,
+                city: row.city,
+                state: row.state,
+                zipCode: row.zipCode,
+                timestamp: instant(row.timestamp) ?? Date(timeIntervalSince1970: 0)
+            )
+            photo.loadId = row.loadId.flatMap { loadTable[$0] }.flatMap(UUID.init(uuidString:))
+            try database.save(photo)
+            knownIds.insert(id)
+            knownNames.insert(row.fileName)
+            added += 1
+        }
+        return added
     }
 
     // MARK: - Misc expenses

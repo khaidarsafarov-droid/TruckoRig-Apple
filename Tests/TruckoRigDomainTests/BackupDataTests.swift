@@ -646,6 +646,21 @@ final class BackupFileFormatTests: XCTestCase {
         XCTAssertNil(decoded.perDiemOverrides)
     }
 
+    func testPhotoRowsRoundTripAndStayOptional() throws {
+        let photo = BackupPhoto(
+            id: "p1", fileName: "IMG_1.jpg", filePath: "/data/photos/IMG_1.jpg",
+            latitude: 40.5, longitude: -75.25, city: "Allentown", state: "PA", zipCode: "18101",
+            timestamp: 1_800_000_000_000, loadId: "7"
+        )
+        let json = BackupDataCodec.encode(BackupData(exportedAt: 1, photos: [photo]))
+        XCTAssertEqual(try BackupDataCodec.decode(json).photos, [photo])
+        let android = try BackupDataCodec.decode(
+            #"{"version":1,"loads":[],"photos":[{"id":"p2","fileName":"b.jpg","timestamp":5}]}"#
+        )
+        XCTAssertEqual(android.photos, [BackupPhoto(id: "p2", fileName: "b.jpg", timestamp: 5)])
+        XCTAssertNil(try BackupDataCodec.decode(BackupDataCodec.encode(BackupData(exportedAt: 1))).photos)
+    }
+
     func testTrialStartRoundTripsAndStaysOptional() throws {
         let backup = BackupData(exportedAt: 1, trialStartedAt: 1_800_000_000_000)
         let json = BackupDataCodec.encode(backup)
