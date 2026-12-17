@@ -209,14 +209,16 @@ final class ICloudDriveStore {
     private func mediaFileURL(accountId: String, relativePath: String) -> URL? {
         guard let root = mediaRoot(accountId: accountId) else { return nil }
         let parts = relativePath.split(separator: "/").map(String.init)
+        // Receipts (diesel, expenses, maintenance) live beside photos and scans; a receipt path used
+        // to fail here and abort the whole media upload (GB-138 5.3).
+        let kinds = [
+            ICloudMediaPolicy.photoDirectory: ICloudMediaPolicy.Kind.photo,
+            ICloudMediaPolicy.scanDirectory: ICloudMediaPolicy.Kind.scan,
+            ICloudMediaPolicy.receiptDirectory: ICloudMediaPolicy.Kind.receipt,
+        ]
         guard parts.count == 2,
-              parts[0] == ICloudMediaPolicy.photoDirectory || parts[0] == ICloudMediaPolicy.scanDirectory,
-              ICloudMediaPolicy.canonicalRelativePath(
-                kind: parts[0] == ICloudMediaPolicy.photoDirectory
-                    ? ICloudMediaPolicy.Kind.photo
-                    : ICloudMediaPolicy.Kind.scan,
-                fileName: parts[1]
-              ) == relativePath
+              let kind = kinds[parts[0]],
+              ICloudMediaPolicy.canonicalRelativePath(kind: kind, fileName: parts[1]) == relativePath
         else { return nil }
         let url = root.appendingPathComponent(parts[0], isDirectory: true).appendingPathComponent(parts[1])
         let rootPath = root.standardizedFileURL.path

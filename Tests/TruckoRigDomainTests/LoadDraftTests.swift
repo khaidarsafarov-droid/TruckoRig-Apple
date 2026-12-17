@@ -32,6 +32,51 @@ final class LoadDraftTests: XCTestCase {
         XCTAssertEqual(draft.validationErrors, [.missingTripId])
     }
 
+    /// GB-138 1.4: Add Load accepts a blank Trip ID and generates M-yyyyMMdd-XXXXXX.
+    func testBlankTripIdIsAllowedOnAddAndGenerated() {
+        var draft = draft()
+        draft.tripId = " "
+        XCTAssertTrue(draft.validationErrorsAllowingBlankTrip.isEmpty)
+        let zone = TimeZone(identifier: "America/New_York") ?? .current
+        let id = TripID.generateManual(date: makeDate(2025, 8, 4, 12, 0), timeZone: zone, suffix: "ABC234")
+        XCTAssertEqual(id, "M-20250804-ABC234")
+        let random = TripID.generateManual(date: makeDate(2025, 8, 4, 12, 0), timeZone: zone)
+        XCTAssertTrue(random.hasPrefix("M-20250804-"))
+        XCTAssertEqual(random.count, "M-20250804-".count + 6)
+    }
+
+    /// GB-138 1.5: no addresses, no delivery or no miles asks before saving.
+    func testIncompleteDraftIsFlagged() {
+        XCTAssertFalse(draft().isIncomplete)
+        var noStops = draft()
+        noStops.stops = []
+        XCTAssertTrue(noStops.isIncomplete)
+        var noMiles = draft()
+        noMiles.totalMiles = 0
+        XCTAssertTrue(noMiles.isIncomplete)
+    }
+
+    /// GB-138 1.4: a revised rate con keeps the saved finish date and settled dispute.
+    func testRevisedRateConKeepsDisputeAndFinish() {
+        var existing = draft()
+        existing.actualFinishDate = makeDate(2025, 8, 6)
+        existing.isDispute = true
+        existing.disputeCompleted = true
+        existing.disputeAmount = 100
+        existing.disputeApplyToLoad = true
+        existing.disputeAmountApplied = true
+        existing.totalRate = 2600
+        var revised = draft()
+        revised.totalRate = 2800
+        revised.totalMiles = 900
+        let merged = LoadDraft.mergingRevised(revised, into: existing)
+        XCTAssertEqual(merged.totalRate, 2900, accuracy: 0.001)
+        XCTAssertEqual(merged.totalMiles, 900, accuracy: 0.001)
+        XCTAssertEqual(merged.actualFinishDate, makeDate(2025, 8, 6))
+        XCTAssertTrue(merged.disputeAmountApplied)
+        XCTAssertEqual(merged.disputeAmount, 100)
+    }
+
     func testZeroRateIsRejected() {
         var draft = draft()
         draft.totalRate = 0

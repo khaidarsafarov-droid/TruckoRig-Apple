@@ -374,4 +374,119 @@ final class BackupRestoreTests: XCTestCase {
         XCTAssertNil(BackupJournalMapper.scheduledInstant("tomorrow morning", loadDate: noon))
         XCTAssertNotNil(BackupJournalMapper.scheduledInstant("2026-07-06 08:00", loadDate: noon))
     }
+
+    // MARK: - Android backup with media (.zip, GB-138 5.1 / 5.5)
+
+    @MainActor
+    func testAndroidZipRestoresPhotoAndScanFilesAndRows() throws {
+        let source = try AppDatabase.ephemeral()
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: "backup-zip-\(UUID().uuidString)"))
+        let settings = AppSettings(scope: .local, defaults: defaults)
+        let identity = BackupIdentityStore(defaults: defaults)
+        let load = Load(
+            tripId: "T-ZIP", date: Date(timeIntervalSince1970: 1_700_000_000), totalRate: 100, totalMiles: 10
+        )
+        try source.save(load)
+        let file = try BackupService.exportFile(from: source, settings: settings, identity: identity)
+        var backup = try BackupDataCodec.decode(String(decoding: file.data, as: UTF8.self))
+        let loadId = try XCTUnwrap(backup.loads.first?.id)
+        backup.photos = [
+            BackupPhoto(
+                id: "p1", fileName: "IMG_1.jpg", filePath: "/data/user/0/app/files/photos/IMG_1.jpg",
+                latitude: 40.5, longitude: -75.25, city: "Allentown", state: "PA",
+                timestamp: 1_700_000_500_000, loadId: loadId
+            ),
+            BackupPhoto(id: "p2", fileName: "missing.jpg"),
+        ]
+        backup.scans = [BackupScan(id: "s1", fileName: "scan_1.pdf", pageCount: 2, loadId: loadId)]
+        let zip = BackupZipArchive.write([
+            .init(name: BackupZipArchive.jsonEntry, data: Data(BackupDataCodec.encode(backup).utf8)),
+            .init(name: BackupZipArchive.photoPrefix + "p1", data: Data("jpeg".utf8)),
+            .init(name: BackupZipArchive.scanPrefix + "s1", data: Data("%PDF".utf8)),
+        ])
+        let preview = try BackupService.preview(data: zip)
+
+        let destination = try AppDatabase.ephemeral()
+        let mediaRoot = FileManager.default.temporaryDirectory
+            .appendingPathComponent("backup-zip-\(UUID().uuidString)", isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: mediaRoot) }
+        let media = MediaStore(scope: .local, root: mediaRoot)
+        _ = try BackupService.restoreBackupJSON(
+            preview.json,
+            into: destination,
+            settings: settings,
+            identity: BackupIdentityStore(defaults: defaults),
+            media: media,
+            allowUnboundAccount: true,
+            mediaArchive: zip
+        )
+        let graph = try destination.fetchGraph()
+        let restoredLoad = try XCTUnwrap(graph.loads.first)
+        XCTAssertEqual(graph.photos.map(\.fileName), ["IMG_1.jpg"])
+        XCTAssertEqual(graph.photos.first?.loadId, restoredLoad.id)
+        XCTAssertEqual(graph.photos.first?.city, "Allentown")
+        XCTAssertEqual(graph.photos.first?.latitude, 40.5)
+        XCTAssertEqual(graph.scans.map(\.fileName), ["scan_1.pdf"])
+        let photoURL = try XCTUnwrap(media.existingFile(fileName: "IMG_1.jpg", filePath: nil, kind: .photo))
+        XCTAssertEqual(try Data(contentsOf: photoURL), Data("jpeg".utf8))
+        XCTAssertNotNil(media.existingFile(fileName: "scan_1.pdf", filePath: nil, kind: .scan))
+    }
+
+    @MainActor
+    func testExportWithMediaWritesAnArchiveThatRestoresPhotos() throws {
+        let source = try AppDatabase.ephemeral()
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: "backup-zip-out-\(UUID().uuidString)"))
+        let settings = AppSettings(scope: .local, defaults: defaults)
+        let identity = BackupIdentityStore(defaults: defaults)
+        let temp = FileManager.default.temporaryDirectory
+        let sourceRoot = temp.appendingPathComponent("zip-out-\(UUID().uuidString)", isDirectory: true)
+        let destinationRoot = temp.appendingPathComponent("zip-in-\(UUID().uuidString)", isDirectory: true)
+        defer {
+            try? FileManager.default.removeItem(at: sourceRoot)
+            try? FileManager.default.removeItem(at: destinationRoot)
+        }
+        let sourceMedia = MediaStore(scope: .local, root: sourceRoot)
+        let load = Load(
+            tripId: "T-OUT", date: Date(timeIntervalSince1970: 1_700_000_000), totalRate: 100, totalMiles: 10
+        )
+        try source.save(load)
+        _ = try sourceMedia.write(Data("jpeg-bytes".utf8), fileName: "IMG_OUT.jpg", kind: .photo)
+        let photo = Photo(
+            fileName: "IMG_OUT.jpg", latitude: 41, longitude: -76, city: "Scranton", state: "PA",
+            timestamp: Date(timeIntervalSince1970: 1_700_000_100)
+        )
+        photo.loadId = load.id
+        try source.save(photo)
+
+        let file = try BackupService.exportFile(
+            from: source, settings: settings, identity: identity, media: sourceMedia
+        )
+        XCTAssertTrue(file.isArchive)
+        XCTAssertTrue(file.fileName.hasSuffix(".zip"))
+        let names = try BackupZipArchive.entryNames(in: file.data)
+        XCTAssertTrue(names.contains(BackupZipArchive.jsonEntry))
+        XCTAssertTrue(names.contains(BackupZipArchive.photoPrefix + photo.id.uuidString))
+        let plain = try BackupService.exportFile(from: source, settings: settings, identity: identity)
+        XCTAssertFalse(plain.isArchive)
+        XCTAssertFalse(String(decoding: plain.data, as: UTF8.self).contains("\"photos\""))
+
+        let preview = try BackupService.preview(data: file.data)
+        let destination = try AppDatabase.ephemeral()
+        let destinationMedia = MediaStore(scope: .local, root: destinationRoot)
+        _ = try BackupService.restoreBackupJSON(
+            preview.json,
+            into: destination,
+            settings: settings,
+            identity: BackupIdentityStore(defaults: defaults),
+            media: destinationMedia,
+            allowUnboundAccount: true,
+            mediaArchive: file.data
+        )
+        let graph = try destination.fetchGraph()
+        XCTAssertEqual(graph.photos.map(\.id), [photo.id])
+        XCTAssertEqual(graph.photos.first?.loadId, graph.loads.first?.id)
+        XCTAssertEqual(graph.photos.first?.city, "Scranton")
+        let url = try XCTUnwrap(destinationMedia.existingFile(fileName: "IMG_OUT.jpg", filePath: nil, kind: .photo))
+        XCTAssertEqual(try Data(contentsOf: url), Data("jpeg-bytes".utf8))
+    }
 }
