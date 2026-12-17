@@ -57,6 +57,8 @@ struct PaywallView: View {
     var onClose: () -> Void
     /// Receives the chosen plan. Falls back to `onSubscribe` (monthly) when not set.
     var onSubscribePlan: ((PremiumPlan) -> Void)? = nil
+    /// Plan picked before the sheet opened (onboarding plan cards). Nil uses the default.
+    var initialPlan: PremiumPlan? = nil
 
     @State private var observedKeyboard: CGFloat = 0
     @State private var chosenPlan: PremiumPlan?
@@ -69,7 +71,7 @@ struct PaywallView: View {
 
     /// The year is preselected when the App Store offers it, otherwise the month.
     private var plan: PremiumPlan {
-        if let chosenPlan, chosenPlan == .monthly || offersAnnual { return chosenPlan }
+        if let picked = chosenPlan ?? initialPlan, picked == .monthly || offersAnnual { return picked }
         return offersAnnual ? .annual : .monthly
     }
 
@@ -318,7 +320,7 @@ struct PaywallView: View {
 }
 
 /// One plan in the picker. Gold edge when selected. Yearly also shows the per-month equivalent.
-private struct PaywallPlanCard: View {
+struct PaywallPlanCard: View {
     var title: LocalizedStringKey
     var price: LocalizedStringKey?
     var equivalent: LocalizedStringKey?

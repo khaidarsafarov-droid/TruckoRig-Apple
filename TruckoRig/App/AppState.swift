@@ -327,8 +327,30 @@ final class AppState {
 
     @ObservationIgnored private var reminderTask: Task<Void, Never>?
 
+    /// Links and files opened before onboarding finishes. They wait so no picker or route
+    /// cover shows on top of the first-run screens (GB-138 3.9).
+    @ObservationIgnored private var deferredInboundURLs: [URL] = []
+
+    func openWhenOnboarded(_ url: URL) {
+        guard settings.onboardingComplete else {
+            deferredInboundURLs.append(url)
+            return
+        }
+        open(url)
+    }
+
+    /// Called once onboarding completes: opens what waited and pulls the share inbox.
+    func releaseDeferredInbound() {
+        let waiting = deferredInboundURLs
+        deferredInboundURLs = []
+        importSharedLoads()
+        for url in waiting { open(url) }
+    }
+
     /// Pulls share-sheet loads into the journal. Safe to call when the App Group is missing.
+    /// Waits until onboarding is done; the share inbox keeps the loads until then.
     func importSharedLoads() {
+        guard settings.onboardingComplete else { return }
         // The share inbox is emptied after an import. Into a journal that saves nothing, that
         // would lose the shared loads, so they wait until the real journal opens.
         guard !persistence.isEphemeral else { return }
