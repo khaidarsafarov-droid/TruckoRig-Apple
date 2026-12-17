@@ -49,6 +49,7 @@
 		DA2162316E2389A1ECB42C5E /* MaintenanceAlertPoster.swift */ = {isa = PBXBuildFile; fileRef = A5D2073737BEC105B66CD0D5 /* MaintenanceAlertPoster.swift */; };
 		876D32D16C300C963E91750E /* MaintenanceReminderCenter.swift */ = {isa = PBXBuildFile; fileRef = 849BAB73D902DDB025E8E1EC /* MaintenanceReminderCenter.swift */; };
 		241F2516253F5004BB467025 /* PickupAlarmCenter.swift */ = {isa = PBXBuildFile; fileRef = 80FFABA1248383F8138ABA6C /* PickupAlarmCenter.swift */; };
+		53ECDC5BE6272E55C0310345 /* PickupAlarmStore.swift */ = {isa = PBXBuildFile; fileRef = 6C83415B3DD080ECAFAE47D1 /* PickupAlarmStore.swift */; };
 		512D6791792E4032E227341D /* AccountScopedContainer.swift */ = {isa = PBXBuildFile; fileRef = 4A3A1F5229805A58D1D55633 /* AccountScopedContainer.swift */; };
 		696D4F7AFAA9FE8036E89F54 /* AccountSnapshot.swift */ = {isa = PBXBuildFile; fileRef = 231D79631C3AA436E4E1B0F4 /* AccountSnapshot.swift */; };
 		5874DDD389F3358E74105040 /* AppDatabase.swift */ = {isa = PBXBuildFile; fileRef = B9BA8ECB9F6D426DF392A6B0 /* AppDatabase.swift */; };
@@ -212,6 +213,7 @@
 		A8C2A8577BDC4BDA7AA7022C /* MoneyCents.swift */ = {isa = PBXBuildFile; fileRef = 52D8E9B550BD5E2EF23FDB29 /* MoneyCents.swift */; };
 		2A5BC3A4152C6ADFEB9819D5 /* HomeMotivation.swift */ = {isa = PBXBuildFile; fileRef = 2EEE84D2085B196DD9903BD1 /* HomeMotivation.swift */; };
 		7609DA16BAF5A2C04274DCA6 /* GoalNudgePlan.swift */ = {isa = PBXBuildFile; fileRef = CEAD9387DDF70EBF06679CAF /* GoalNudgePlan.swift */; };
+		50DF519892CF6F294853CB57 /* LoadAlarmPlanner.swift */ = {isa = PBXBuildFile; fileRef = 82A30ED2AA48CAD6129DDC17 /* LoadAlarmPlanner.swift */; };
 		C5CCF373B74947F4C092AAE4 /* MaintenanceReminderSchedule.swift */ = {isa = PBXBuildFile; fileRef = 4C8C0075CAFBD5B9B72E24B2 /* MaintenanceReminderSchedule.swift */; };
 		3F3B3D9D6EF3DF775CF9EFDC /* NotificationTapRoute.swift */ = {isa = PBXBuildFile; fileRef = 51753491744EA20CE2ABDE2C /* NotificationTapRoute.swift */; };
 		318CE7356EDF251CE6E5B537 /* SmartNotifications.swift */ = {isa = PBXBuildFile; fileRef = D294B5BDFE5F0D55521FDF82 /* SmartNotifications.swift */; };
@@ -307,6 +309,7 @@
 		C1B6ED0423C2D778FE6AA316 /* TelegramRules.swift */ = {isa = PBXBuildFile; fileRef = 47227EDBF85F0CF4CBE27DA1 /* TelegramRules.swift */; };
 		7CB1D16384BC1C97AD73E4C2 /* MeasurementUnits.swift */ = {isa = PBXBuildFile; fileRef = 95D3018275DEA547F3A5389A /* MeasurementUnits.swift */; };
 		41337E43A160A90A9FD098A5 /* AboutView.swift */ = {isa = PBXBuildFile; fileRef = A416561E153F0B243AB7601D /* AboutView.swift */; };
+		480B0FEAE02DA3EBE8B0A503 /* AddLoadAlarmOfferView.swift */ = {isa = PBXBuildFile; fileRef = C00E93591441010783875CF6 /* AddLoadAlarmOfferView.swift */; };
 		78B4F2FBB9371868A4306A97 /* AddLoadView.swift */ = {isa = PBXBuildFile; fileRef = A1D9BAE2B452EE01F7DB96E6 /* AddLoadView.swift */; };
 		C2F9C74AC31F4EB6834C1C5A /* AddLoadViewModel.swift */ = {isa = PBXBuildFile; fileRef = 2696B59F74FCB1C606B87648 /* AddLoadViewModel.swift */; };
 		0C77237E461D0391B7714DA3 /* LoadDocumentNotices.swift */ = {isa = PBXBuildFile; fileRef = AF7877F1FC004A77BE216AE4 /* LoadDocumentNotices.swift */; };
@@ -552,6 +555,7 @@
 		D90776AC54B989617062B664 /* MoneyCents.swift */ = {isa = PBXBuildFile; fileRef = 52D8E9B550BD5E2EF23FDB29 /* MoneyCents.swift */; };
 		1E17F8209CA47E42FE355A00 /* HomeMotivation.swift */ = {isa = PBXBuildFile; fileRef = 2EEE84D2085B196DD9903BD1 /* HomeMotivation.swift */; };
 		F772E938D3F30829051EF416 /* GoalNudgePlan.swift */ = {isa = PBXBuildFile; fileRef = CEAD9387DDF70EBF06679CAF /* GoalNudgePlan.swift */; };
+		56406D97F54CE91C873EAE5E /* LoadAlarmPlanner.swift */ = {isa = PBXBuildFile; fileRef = 82A30ED2AA48CAD6129DDC17 /* LoadAlarmPlanner.swift */; };
 		B51754DED1FF3FDBCD844C84 /* MaintenanceReminderSchedule.swift */ = {isa = PBXBuildFile; fileRef = 4C8C0075CAFBD5B9B72E24B2 /* MaintenanceReminderSchedule.swift */; };
 		E8D31BCFE76157016BB09562 /* NotificationTapRoute.swift */ = {isa = PBXBuildFile; fileRef = 51753491744EA20CE2ABDE2C /* NotificationTapRoute.swift */; };
 		B61B80AFBAFDB30EDA14DBEE /* SmartNotifications.swift */ = {isa = PBXBuildFile; fileRef = D294B5BDFE5F0D55521FDF82 /* SmartNotifications.swift */; };
@@ -814,6 +818,7 @@
 		A5D2073737BEC105B66CD0D5 /* MaintenanceAlertPoster.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MaintenanceAlertPoster.swift"; sourceTree = "<group>"; };
 		849BAB73D902DDB025E8E1EC /* MaintenanceReminderCenter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MaintenanceReminderCenter.swift"; sourceTree = "<group>"; };
 		80FFABA1248383F8138ABA6C /* PickupAlarmCenter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PickupAlarmCenter.swift"; sourceTree = "<group>"; };
+		6C83415B3DD080ECAFAE47D1 /* PickupAlarmStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PickupAlarmStore.swift"; sourceTree = "<group>"; };
 		4A3A1F5229805A58D1D55633 /* AccountScopedContainer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AccountScopedContainer.swift"; sourceTree = "<group>"; };
 		231D79631C3AA436E4E1B0F4 /* AccountSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AccountSnapshot.swift"; sourceTree = "<group>"; };
 		B9BA8ECB9F6D426DF392A6B0 /* AppDatabase.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppDatabase.swift"; sourceTree = "<group>"; };
@@ -977,6 +982,7 @@
 		52D8E9B550BD5E2EF23FDB29 /* MoneyCents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MoneyCents.swift"; sourceTree = "<group>"; };
 		2EEE84D2085B196DD9903BD1 /* HomeMotivation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "HomeMotivation.swift"; sourceTree = "<group>"; };
 		CEAD9387DDF70EBF06679CAF /* GoalNudgePlan.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GoalNudgePlan.swift"; sourceTree = "<group>"; };
+		82A30ED2AA48CAD6129DDC17 /* LoadAlarmPlanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "LoadAlarmPlanner.swift"; sourceTree = "<group>"; };
 		4C8C0075CAFBD5B9B72E24B2 /* MaintenanceReminderSchedule.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MaintenanceReminderSchedule.swift"; sourceTree = "<group>"; };
 		51753491744EA20CE2ABDE2C /* NotificationTapRoute.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "NotificationTapRoute.swift"; sourceTree = "<group>"; };
 		D294B5BDFE5F0D55521FDF82 /* SmartNotifications.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SmartNotifications.swift"; sourceTree = "<group>"; };
@@ -1072,6 +1078,7 @@
 		47227EDBF85F0CF4CBE27DA1 /* TelegramRules.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TelegramRules.swift"; sourceTree = "<group>"; };
 		95D3018275DEA547F3A5389A /* MeasurementUnits.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MeasurementUnits.swift"; sourceTree = "<group>"; };
 		A416561E153F0B243AB7601D /* AboutView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AboutView.swift"; sourceTree = "<group>"; };
+		C00E93591441010783875CF6 /* AddLoadAlarmOfferView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AddLoadAlarmOfferView.swift"; sourceTree = "<group>"; };
 		A1D9BAE2B452EE01F7DB96E6 /* AddLoadView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AddLoadView.swift"; sourceTree = "<group>"; };
 		2696B59F74FCB1C606B87648 /* AddLoadViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AddLoadViewModel.swift"; sourceTree = "<group>"; };
 		AF7877F1FC004A77BE216AE4 /* LoadDocumentNotices.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "LoadDocumentNotices.swift"; sourceTree = "<group>"; };
@@ -1488,6 +1495,7 @@
 				A5D2073737BEC105B66CD0D5 /* MaintenanceAlertPoster.swift */,
 				849BAB73D902DDB025E8E1EC /* MaintenanceReminderCenter.swift */,
 				80FFABA1248383F8138ABA6C /* PickupAlarmCenter.swift */,
+				6C83415B3DD080ECAFAE47D1 /* PickupAlarmStore.swift */,
 			);
 			path = "Notifications";
 			sourceTree = "<group>";
@@ -1846,6 +1854,7 @@
 			isa = PBXGroup;
 			children = (
 				CEAD9387DDF70EBF06679CAF /* GoalNudgePlan.swift */,
+				82A30ED2AA48CAD6129DDC17 /* LoadAlarmPlanner.swift */,
 				4C8C0075CAFBD5B9B72E24B2 /* MaintenanceReminderSchedule.swift */,
 				51753491744EA20CE2ABDE2C /* NotificationTapRoute.swift */,
 				D294B5BDFE5F0D55521FDF82 /* SmartNotifications.swift */,
@@ -2071,6 +2080,7 @@
 		E0A5674516140F51C92186A7 /* AddLoad */ = {
 			isa = PBXGroup;
 			children = (
+				C00E93591441010783875CF6 /* AddLoadAlarmOfferView.swift */,
 				A1D9BAE2B452EE01F7DB96E6 /* AddLoadView.swift */,
 				2696B59F74FCB1C606B87648 /* AddLoadViewModel.swift */,
 				AF7877F1FC004A77BE216AE4 /* LoadDocumentNotices.swift */,
@@ -2772,6 +2782,7 @@
 				DA2162316E2389A1ECB42C5E /* MaintenanceAlertPoster.swift */,
 				876D32D16C300C963E91750E /* MaintenanceReminderCenter.swift */,
 				241F2516253F5004BB467025 /* PickupAlarmCenter.swift */,
+				53ECDC5BE6272E55C0310345 /* PickupAlarmStore.swift */,
 				512D6791792E4032E227341D /* AccountScopedContainer.swift */,
 				696D4F7AFAA9FE8036E89F54 /* AccountSnapshot.swift */,
 				5874DDD389F3358E74105040 /* AppDatabase.swift */,
@@ -2935,6 +2946,7 @@
 				A8C2A8577BDC4BDA7AA7022C /* MoneyCents.swift */,
 				2A5BC3A4152C6ADFEB9819D5 /* HomeMotivation.swift */,
 				7609DA16BAF5A2C04274DCA6 /* GoalNudgePlan.swift */,
+				50DF519892CF6F294853CB57 /* LoadAlarmPlanner.swift */,
 				C5CCF373B74947F4C092AAE4 /* MaintenanceReminderSchedule.swift */,
 				3F3B3D9D6EF3DF775CF9EFDC /* NotificationTapRoute.swift */,
 				318CE7356EDF251CE6E5B537 /* SmartNotifications.swift */,
@@ -3030,6 +3042,7 @@
 				C1B6ED0423C2D778FE6AA316 /* TelegramRules.swift */,
 				7CB1D16384BC1C97AD73E4C2 /* MeasurementUnits.swift */,
 				41337E43A160A90A9FD098A5 /* AboutView.swift */,
+				480B0FEAE02DA3EBE8B0A503 /* AddLoadAlarmOfferView.swift */,
 				78B4F2FBB9371868A4306A97 /* AddLoadView.swift */,
 				C2F9C74AC31F4EB6834C1C5A /* AddLoadViewModel.swift */,
 				0C77237E461D0391B7714DA3 /* LoadDocumentNotices.swift */,
@@ -3264,6 +3277,7 @@
 				D90776AC54B989617062B664 /* MoneyCents.swift */,
 				1E17F8209CA47E42FE355A00 /* HomeMotivation.swift */,
 				F772E938D3F30829051EF416 /* GoalNudgePlan.swift */,
+				56406D97F54CE91C873EAE5E /* LoadAlarmPlanner.swift */,
 				B51754DED1FF3FDBCD844C84 /* MaintenanceReminderSchedule.swift */,
 				E8D31BCFE76157016BB09562 /* NotificationTapRoute.swift */,
 				B61B80AFBAFDB30EDA14DBEE /* SmartNotifications.swift */,

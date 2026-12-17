@@ -17,10 +17,13 @@ enum PickupAlarmCenter {
         let center = UNUserNotificationCenter.current()
         let identifier = identifier(for: load.id)
         center.removePendingNotificationRequests(withIdentifiers: [identifier])
-        // Only an exact pickup time still ahead (GB-138 7.4): no 00:00 fallback, no past pickups.
+        // Only an alarm the driver chose after saving the load (area 1 parity 10), and only while
+        // that time is still ahead and the load is not cancelled. Saving never sets one silently.
         guard !load.isCancelled,
-              let when = LoadPickupDate.notificationInstant(firstPickupAt: load.firstPickupAt)
+              let chosen = PickupAlarmStore.get(loadID: load.id),
+              chosen.triggerAt.timeIntervalSinceNow > 1
         else { return }
+        let when = chosen.triggerAt
         if UITestLaunch.suppressesSystemPrompts { return }
         let zone = pickupZone(of: load)
         Task {
@@ -28,13 +31,14 @@ enum PickupAlarmCenter {
             await registerCategory()
             let content = UNMutableNotificationContent()
             content.title = String(localized: "load.alarm.pickup.title")
-            content.body = bodyText(tripId: load.tripId, pickup: when, zoneAbbreviation: zone)
+            // The text and Snooze name the pickup itself, not the chosen alarm time (which is earlier).
+            content.body = bodyText(tripId: load.tripId, pickup: chosen.pickup, zoneAbbreviation: zone)
             content.sound = .default
             content.categoryIdentifier = categoryID
             content.userInfo = [
                 "loadID": load.id.uuidString,
                 "tripId": load.tripId,
-                pickupKey: when.timeIntervalSince1970,
+                pickupKey: chosen.pickup.timeIntervalSince1970,
                 zoneKey: zone ?? "",
             ]
             // Time Sensitive needs the paid capability; the sideload build falls back to active.
@@ -51,7 +55,14 @@ enum PickupAlarmCenter {
         }
     }
 
+    /// Arms the alarm the driver picked in the offer dialog.
+    static func choose(for load: Load, triggerAt: Date, pickup: Date) {
+        PickupAlarmStore.put(PickupAlarmStore.Entry(triggerAt: triggerAt, pickup: pickup), loadID: load.id)
+        schedule(for: load)
+    }
+
     static func cancel(loadID: UUID) {
+        PickupAlarmStore.remove(loadID: loadID)
         UNUserNotificationCenter.current().removePendingNotificationRequests(
             withIdentifiers: [identifier(for: loadID)]
         )
@@ -67,6 +78,14 @@ enum PickupAlarmCenter {
         if UITestLaunch.suppressesSystemPrompts { return }
         let tripId = userInfo["tripId"] as? String ?? ""
         let zone = (userInfo[zoneKey] as? String).flatMap { $0.isEmpty ? nil : $0 }
+        // Keep the chosen alarm in step, so a later edit or document attach re-arms the snoozed time.
+        if let loadID = identifier.split(separator: "-", maxSplits: 1).last.flatMap({ UUID(uuidString: String($0)) }),
+           let chosen = PickupAlarmStore.get(loadID: loadID) {
+            PickupAlarmStore.put(
+                PickupAlarmStore.Entry(triggerAt: now.addingTimeInterval(snoozeInterval), pickup: chosen.pickup),
+                loadID: loadID
+            )
+        }
         Task {
             let center = UNUserNotificationCenter.current()
             guard await authorized(center) else { return }
