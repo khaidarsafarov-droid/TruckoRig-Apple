@@ -90,6 +90,7 @@ struct LoadRepository {
             actualFinishDate: draft.actualFinishDate
         )
         applyDispute(to: load, draft: draft, previousRate: draft.totalRate, previousApplied: false, now: now)
+        applyBooking(to: load, draft: draft)
         load.stops = draft.normalizedStops.map(Stop.init(draft:))
         load.refreshDerivedFields(week: week)
 
@@ -144,6 +145,7 @@ struct LoadRepository {
         load.actualFinishDate = draft.actualFinishDate
         load.equipmentType = draft.equipmentType
         load.deadheadMiles = draft.deadheadMiles
+        applyBooking(to: load, draft: draft)
         load.isDispute = draft.isDispute
         load.disputeResponseDate = draft.disputeResponseDate
         applyDispute(
@@ -282,5 +284,12 @@ struct LoadRepository {
             }
         }
         saves.saved([.loads, .photos, .scans])
+    }
+
+    /// Broker and appointment times from the form (GB-138 1.12), cleaned like Android BookingText.
+    private func applyBooking(to load: Load, draft: LoadDraft) {
+        load.broker = LoadBooking.clean(draft.broker)
+        load.pickupWindow = LoadBooking.clean(draft.pickupWindow)
+        load.deliveryWindow = LoadBooking.clean(draft.deliveryWindow)
     }
 }

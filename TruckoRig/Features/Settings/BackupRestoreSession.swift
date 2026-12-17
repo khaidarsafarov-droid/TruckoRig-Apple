@@ -44,10 +44,14 @@ final class BackupRestoreSession {
 
     private var preview: BackupService.Preview?
     private let stagedURL: URL
+    /// The picked Android .zip, kept until the restore so its photos and scans can be unpacked.
+    private let stagedArchiveURL: URL
 
     init(directory: URL? = nil) {
         let folder = directory ?? FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
-        stagedURL = folder.appendingPathComponent("pending-restore-\(UUID().uuidString).json")
+        let token = UUID().uuidString
+        stagedURL = folder.appendingPathComponent("pending-restore-\(token).json")
+        stagedArchiveURL = folder.appendingPathComponent("pending-restore-\(token).zip")
     }
 
     var stagedFileExists: Bool {
@@ -69,6 +73,10 @@ final class BackupRestoreSession {
         do {
             let preview = try BackupService.preview(data: data)
             try Data(preview.json.utf8).write(to: stagedURL, options: .atomic)
+            try? FileManager.default.removeItem(at: stagedArchiveURL)
+            if BackupZipArchive.isZip(data) {
+                try data.write(to: stagedArchiveURL, options: .atomic)
+            }
             self.preview = preview
             loadCount = preview.loadCount
             paycheckCount = preview.paycheckCount
@@ -95,11 +103,15 @@ final class BackupRestoreSession {
         let allowUnbound = preview.unbound
         let allowForeign = preview.accountMismatch
         let url = stagedURL
+        let archiveURL = stagedArchiveURL
         phase = .running
         restoreTask = Task { @MainActor in
             defer { self.restoreTask = nil }
             do {
                 let json = try String(contentsOf: url, encoding: .utf8)
+                let archive = FileManager.default.fileExists(atPath: archiveURL.path)
+                    ? try Data(contentsOf: archiveURL, options: .alwaysMapped)
+                    : nil
                 let report = try BackupService.restoreBackupJSON(
                     json,
                     into: context.database,
@@ -107,7 +119,8 @@ final class BackupRestoreSession {
                     identity: context.identity,
                     media: context.media,
                     allowUnboundAccount: allowUnbound,
-                    allowForeignAccount: allowForeign
+                    allowForeignAccount: allowForeign,
+                    mediaArchive: archive
                 )
                 self.finish(removing: url)
                 context.onReport(report)
@@ -163,6 +176,7 @@ final class BackupRestoreSession {
         dieselCount = 0
         phase = .idle
         try? FileManager.default.removeItem(at: url)
+        try? FileManager.default.removeItem(at: stagedArchiveURL)
     }
 
     private static func message(for error: Error) -> String {

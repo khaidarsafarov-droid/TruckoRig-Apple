@@ -41,6 +41,8 @@ struct SettingsPremiumSection: View {
     /// The first App Store answer took longer than `PremiumPriceLine.loadingTimeout`.
     @State private var priceTimedOut = false
     @State private var retryingPrice = false
+    /// Restore found the subscription: a short confirmation (GB-138 6.3).
+    @State private var restoreSucceeded = false
 
     var body: some View {
         let premium = appState.premium
@@ -53,7 +55,7 @@ struct SettingsPremiumSection: View {
                     .font(.appBody)
                     .foregroundStyle(Color.heroText)
                 #if !SIDELOAD
-                Text("settings.premium.renews")
+                Text(premium.autoRenews ? "settings.premium.renews" : "settings.premium.lapses")
                     .font(.appCaption)
                     .foregroundStyle(Color.heroTextMuted)
                 if premium.shouldShowBanner {
@@ -95,13 +97,24 @@ struct SettingsPremiumSection: View {
                 }
                 .buttonStyle(GoldButtonStyle())
                 Button {
-                    Task { await premium.restore() }
+                    Task {
+                        await premium.restore()
+                        restoreSucceeded = premium.subscriptionActive
+                    }
                 } label: {
-                    Text("premium.restore")
-                        .font(.appBodyMedium)
-                        .frame(maxWidth: .infinity)
+                    HStack(spacing: 8) {
+                        if premium.isPurchasing {
+                            ProgressView()
+                                .tint(Color.heroText)
+                        }
+                        Text("premium.restore")
+                            .font(.appBodyMedium)
+                    }
+                    .frame(maxWidth: .infinity)
                 }
                 .foregroundStyle(Color.heroText)
+                .disabled(premium.isPurchasing)
+                .accessibilityIdentifier("qa.settings.premium.restore")
             }
         }
         .padding(16)
@@ -113,6 +126,19 @@ struct SettingsPremiumSection: View {
         .sheet(isPresented: $showPaywall) {
             PremiumPaywallSheet(onClose: { showPaywall = false })
                 .environment(appState)
+        }
+        // Restore from Settings reports its result here; the paywall sheet shows its own (GB-138 6.3).
+        .alert(
+            "error.title",
+            isPresented: Binding(
+                get: { !showPaywall && premium.purchaseError != nil },
+                set: { if !$0 { premium.clearPurchaseError() } }
+            ),
+            actions: { Button("action.ok") { premium.clearPurchaseError() } },
+            message: { Text(premium.purchaseError ?? "") }
+        )
+        .alert("premium.restore.success", isPresented: $restoreSucceeded) {
+            Button("action.ok") {}
         }
         .task {
             guard !premium.didRefresh, premium.displayPrice == nil else { return }

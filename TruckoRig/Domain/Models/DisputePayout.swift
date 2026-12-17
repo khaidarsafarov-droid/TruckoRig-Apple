@@ -74,8 +74,18 @@ public enum DisputePayout {
             return copy
         }
         if previous.disputeAmountApplied {
+            // The rate already carries the old claim. A changed amount, or "Add to load" turned off,
+            // takes the old claim back out first (GB-138 2.1).
+            let previousAmount = previous.disputeAmount ?? 0
+            let nextAmount = next.disputeAmount ?? 0
             var copy = next
-            copy.disputeAmountApplied = true
+            if next.disputeApplyToLoad && nextAmount > 0 {
+                copy.totalRate = max(0, next.totalRate - previousAmount) + nextAmount
+                copy.disputeAmountApplied = true
+            } else {
+                copy.totalRate = max(0, next.totalRate - previousAmount)
+                copy.disputeAmountApplied = false
+            }
             return copy
         }
         let amount = next.disputeAmount ?? 0

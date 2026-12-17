@@ -68,6 +68,9 @@ public enum BackupDataCodec {
         if let scans = backup.scans {
             fields.append(("scans", array(scans.map(encodeScan))))
         }
+        if let photos = backup.photos {
+            fields.append(("photos", array(photos.map(encodePhoto))))
+        }
         return object(fields)
     }
 
@@ -138,7 +141,8 @@ public enum BackupDataCodec {
             taxProfile: taxProfile(root["taxProfile"]),
             taxPayments: taxPayments(root["taxPayments"]),
             rateMapPrefs: rateMapPrefs(root["rateMapPrefs"]),
-            scans: try optionalArray(root["scans"], encode: scan)
+            scans: try optionalArray(root["scans"], encode: scan),
+            photos: try optionalArray(root["photos"], encode: photo)
         )
     }
 
@@ -258,6 +262,14 @@ public enum BackupDataCodec {
         if let pickupDate = nonEmpty(load.pickupDate) { fields.append(("pickupDate", BackupJSON.escape(pickupDate))) }
         if let rateCon = nonEmpty(load.rateConFileName) {
             fields.append(("rateConFileName", BackupJSON.escape(rateCon)))
+        }
+        // Booking keys (Android Room 52) follow rateConFileName, as in Android Load; only when set.
+        if let broker = LoadBooking.clean(load.broker) { fields.append(("broker", BackupJSON.escape(broker))) }
+        if let window = LoadBooking.clean(load.pickupWindow) {
+            fields.append(("pickupWindow", BackupJSON.escape(window)))
+        }
+        if let window = LoadBooking.clean(load.deliveryWindow) {
+            fields.append(("deliveryWindow", BackupJSON.escape(window)))
         }
         return object(fields)
     }
@@ -598,7 +610,10 @@ public enum BackupDataCodec {
             originalRateCents: try cents(row["originalRate"]),
             originalMiles: double(row["originalMiles"]),
             pickupDate: string(row["pickupDate"]).flatMap { FinanceDate(iso: String($0.prefix(10)))?.iso },
-            rateConFileName: string(row["rateConFileName"])
+            rateConFileName: string(row["rateConFileName"]),
+            broker: LoadBooking.clean(string(row["broker"])),
+            pickupWindow: LoadBooking.clean(string(row["pickupWindow"])),
+            deliveryWindow: LoadBooking.clean(string(row["deliveryWindow"]))
         )
     }
 
@@ -720,6 +735,39 @@ public enum BackupDataCodec {
             category: string(row["category"]) ?? "OTHER",
             linkedEntityType: string(row["linkedEntityType"]),
             linkedEntityId: string(row["linkedEntityId"])
+        )
+    }
+
+    private static func encodePhoto(_ photo: BackupPhoto) -> String {
+        var fields: [(String, String)] = [
+            ("id", BackupJSON.escape(photo.id)),
+            ("fileName", BackupJSON.escape(photo.fileName)),
+            ("filePath", BackupJSON.escape(photo.filePath)),
+            ("latitude", String(photo.latitude)),
+            ("longitude", String(photo.longitude)),
+            ("city", BackupJSON.escape(photo.city)),
+            ("state", BackupJSON.escape(photo.state)),
+            ("zipCode", BackupJSON.escape(photo.zipCode)),
+            ("timestamp", String(photo.timestamp)),
+        ]
+        if let loadId = photo.loadId { fields.append(("loadId", BackupJSON.escape(loadId))) }
+        return object(fields)
+    }
+
+    /// Android BackupPhoto defaults: blank strings, 0 coordinates, no load.
+    private static func photo(_ value: Any) throws -> BackupPhoto {
+        let row = try dictionary(value)
+        return BackupPhoto(
+            id: string(row["id"]) ?? "",
+            fileName: string(row["fileName"]) ?? "",
+            filePath: string(row["filePath"]) ?? "",
+            latitude: double(row["latitude"]) ?? 0,
+            longitude: double(row["longitude"]) ?? 0,
+            city: string(row["city"]) ?? "",
+            state: string(row["state"]) ?? "",
+            zipCode: string(row["zipCode"]) ?? "",
+            timestamp: int64(row["timestamp"]) ?? 0,
+            loadId: string(row["loadId"])
         )
     }
 

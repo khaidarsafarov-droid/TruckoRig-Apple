@@ -84,6 +84,13 @@ struct PaywallView: View {
 
     private var planPrice: String? { plan == .annual ? annualPriceText : priceText }
     private var planFreeMonth: Bool { plan == .annual ? annualIncludesFreeMonth : includesFreeMonth }
+
+    /// Neutral while the App Store price loads, so the header never promises a trial (or a paid
+    /// headline) that flips once StoreKit answers (GB-138 6.5).
+    private var headlineKey: LocalizedStringKey {
+        if isLoading && priceText == nil { return "premium.title" }
+        return planFreeMonth ? PaywallHeadline.key(for: entry) : "premium.short.headline"
+    }
     private var planTrialLength: StoreTrialLength? { plan == .annual ? annualTrialLength : trialLength }
 
     private var resolvedTrial: StoreTrialLength {
@@ -189,7 +196,7 @@ struct PaywallView: View {
                 .accessibilityLabel(Text("premium.back"))
                 .accessibilityIdentifier("qa.paywall.close")
             }
-            Text(planFreeMonth ? PaywallHeadline.key(for: entry) : "premium.short.headline")
+            Text(headlineKey)
                 .font(.appTitle)
                 .foregroundStyle(Color.heroText)
                 .fixedSize(horizontal: false, vertical: true)

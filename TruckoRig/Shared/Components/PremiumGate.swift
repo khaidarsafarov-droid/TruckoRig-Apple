@@ -13,12 +13,14 @@ struct PremiumGateModifier: ViewModifier {
     var blurred = false
 
     func body(content: Content) -> some View {
-        if !appState.premium.didRefresh {
+        // A paying driver offline opens the screen from the cached entitlement right away instead
+        // of waiting on a spinner for the App Store to answer (GB-138 6.1).
+        if appState.premium.isActive {
+            content
+        } else if !appState.premium.didRefresh {
             ProgressView()
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .forestBackground()
-        } else if appState.premium.isActive {
-            content
         } else if blurred, appState.catalog.loads.contains(where: { !$0.isCancelled }) {
             PremiumBlurredTeaser(entry: entry) { content }
         } else {
