@@ -174,7 +174,8 @@ struct JournalView: View {
                     .padding(16)
             }
             .forestBackground()
-            .toolbar(.hidden, for: .navigationBar)
+            // iPad keeps the bar so portrait still has the system sidebar button (GB-138 8.3).
+            .toolbar(horizontalSizeClass == .regular ? .automatic : .hidden, for: .navigationBar)
         }
     }
 
@@ -391,7 +392,22 @@ struct JournalView: View {
         }
         // Inline iPad split: the bar carries the selected load's title and edit/delete menu.
         .navigationTitle(showsInlineSplit ? (selectedLoad?.tripId ?? "") : "")
-        .toolbar(showsInlineSplit && selectedLoad != nil ? .automatic : .hidden, for: .navigationBar)
+        // On iPad the bar stays visible so portrait keeps the system sidebar button (GB-138 8.3).
+        .toolbar(horizontalSizeClass == .regular ? .automatic : .hidden, for: .navigationBar)
+        .toolbar {
+            // The floating add button hides over the detail pane; the bar carries it instead (GB-138 8.2).
+            if showsInlineSplit && selectedLoad != nil {
+                ToolbarItem(placement: .primaryAction) {
+                    Button {
+                        isAddingLoad = true
+                    } label: {
+                        Label("journal.addLoad", systemImage: "plus")
+                    }
+                    .tint(Color.forestPrimary)
+                    .accessibilityIdentifier("qa.journal.addLoad.toolbar")
+                }
+            }
+        }
         .onAppear {
             connectivity.start()
             revealSharedLoad(using: proxy)

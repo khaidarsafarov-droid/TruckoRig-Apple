@@ -38,6 +38,8 @@ public struct BackupData: Equatable, Sendable {
     public var rateMapPrefs: BackupRateMapPrefs?
     /// Saved documents (Android `scans`). `nil` = the file predates the key; the phone's scans stay.
     public var scans: [BackupScan]?
+    /// Photo rows (Android photos). Their bytes are only in a .zip backup. nil = not carried.
+    public var photos: [BackupPhoto]?
 
     public init(
         schemaVersion: Int = 0,
@@ -60,7 +62,8 @@ public struct BackupData: Equatable, Sendable {
         taxProfile: BackupTaxProfile? = nil,
         taxPayments: [BackupTaxPayment]? = nil,
         rateMapPrefs: BackupRateMapPrefs? = nil,
-        scans: [BackupScan]? = nil
+        scans: [BackupScan]? = nil,
+        photos: [BackupPhoto]? = nil
     ) {
         self.schemaVersion = schemaVersion
         self.version = version
@@ -83,6 +86,7 @@ public struct BackupData: Equatable, Sendable {
         self.taxPayments = taxPayments
         self.rateMapPrefs = rateMapPrefs
         self.scans = scans
+        self.photos = photos
     }
 }
 
