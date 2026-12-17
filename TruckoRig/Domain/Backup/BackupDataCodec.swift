@@ -717,6 +717,7 @@ public enum BackupDataCodec {
         fields.append(("category", BackupJSON.escape(scan.category)))
         if let type = scan.linkedEntityType { fields.append(("linkedEntityType", BackupJSON.escape(type))) }
         if let id = scan.linkedEntityId { fields.append(("linkedEntityId", BackupJSON.escape(id))) }
+        if let tag = LoadDocTag.fromStored(scan.docTag) { fields.append(("docTag", BackupJSON.escape(tag.rawValue))) }
         return object(fields)
     }
 
@@ -734,7 +735,8 @@ public enum BackupDataCodec {
             loadId: string(row["loadId"]),
             category: string(row["category"]) ?? "OTHER",
             linkedEntityType: string(row["linkedEntityType"]),
-            linkedEntityId: string(row["linkedEntityId"])
+            linkedEntityId: string(row["linkedEntityId"]),
+            docTag: LoadDocTag.fromStored(string(row["docTag"]))?.rawValue
         )
     }
 

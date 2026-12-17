@@ -20,6 +20,8 @@ final class Photo: Identifiable {
     var caption: String?
     /// Persisted foreign key. `load` is filled in when the catalog is assembled.
     var loadId: UUID?
+    /// GB-138 2.7 LoadDocTag raw value; nil is untagged.
+    var docTag: String?
 
     var load: Load? {
         didSet { loadId = load?.id }
