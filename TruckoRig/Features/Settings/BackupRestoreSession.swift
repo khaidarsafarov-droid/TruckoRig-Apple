@@ -20,6 +20,8 @@ final class BackupRestoreSession {
 
     enum Phase: Equatable {
         case idle
+        /// The picked file is being read and checked off the main thread (GB-138 5.15).
+        case reading
         case prompting(Prompt)
         case running
     }
@@ -43,6 +45,10 @@ final class BackupRestoreSession {
 
     /// Kept so a test can wait for a restore that outlived the screen.
     private(set) var restoreTask: Task<Void, Never>?
+    /// Kept so a test can wait for the background read of a picked file.
+    private(set) var stagingTask: Task<Void, Never>?
+    /// Bumped whenever a read starts or the session is reset, so a stale read is dropped.
+    private var stagingGeneration = 0
 
     private var preview: BackupService.Preview?
     private let stagedURL: URL
@@ -61,32 +67,64 @@ final class BackupRestoreSession {
     }
 
     /// Copies the picked file into the cache and shows the preview. Does not write the journal.
+    /// Reading and parsing run off the main thread, so a large backup does not freeze the screen.
     func stage(url: URL, database: AppDatabase) {
-        if case .running = phase { return }
-        do {
-            try stage(data: BackupService.read(url: url), database: database)
-        } catch {
-            fail(error)
-        }
+        beginReading(database: database) { try BackupService.read(url: url) }
     }
 
     func stage(data: Data, database: AppDatabase) {
+        beginReading(database: database) { data }
+    }
+
+    private func beginReading(database: AppDatabase, load: @escaping @Sendable () throws -> Data) {
         if case .running = phase { return }
-        do {
-            let preview = try BackupService.preview(data: data)
-            try Data(preview.json.utf8).write(to: stagedURL, options: .atomic)
-            try? FileManager.default.removeItem(at: stagedArchiveURL)
-            if BackupZipArchive.isZip(data) {
-                try data.write(to: stagedArchiveURL, options: .atomic)
+        if case .reading = phase { return }
+        stagingGeneration += 1
+        let generation = stagingGeneration
+        let staged = stagedURL
+        let stagedArchive = stagedArchiveURL
+        phase = .reading
+        stagingTask = Task { @MainActor in
+            defer { if generation == self.stagingGeneration { self.stagingTask = nil } }
+            let outcome = await Task.detached(priority: .userInitiated) {
+                Self.prepare(load: load, staged: staged, stagedArchive: stagedArchive)
+            }.value
+            guard generation == self.stagingGeneration else { return }
+            switch outcome {
+            case .success(let preview):
+                do {
+                    self.preview = preview
+                    loadCount = preview.loadCount
+                    paycheckCount = preview.paycheckCount
+                    dieselCount = preview.dieselCount
+                    fileExportedAt = preview.exportedAt
+                    phase = .prompting(try openingPrompt(preview, database: database))
+                } catch {
+                    fail(error)
+                }
+            case .failure(let error):
+                fail(error)
             }
-            self.preview = preview
-            loadCount = preview.loadCount
-            paycheckCount = preview.paycheckCount
-            dieselCount = preview.dieselCount
-            fileExportedAt = preview.exportedAt
-            phase = .prompting(try openingPrompt(preview, database: database))
+        }
+    }
+
+    /// Reads, checks and copies the picked file. Runs on a background thread.
+    private nonisolated static func prepare(
+        load: @Sendable () throws -> Data,
+        staged: URL,
+        stagedArchive: URL
+    ) -> Result<BackupService.Preview, Error> {
+        do {
+            let data = try load()
+            let preview = try BackupService.preview(data: data)
+            try Data(preview.json.utf8).write(to: staged, options: .atomic)
+            try? FileManager.default.removeItem(at: stagedArchive)
+            if BackupZipArchive.isZip(data) {
+                try data.write(to: stagedArchive, options: .atomic)
+            }
+            return .success(preview)
         } catch {
-            fail(error)
+            return .failure(error)
         }
     }
 
@@ -140,6 +178,7 @@ final class BackupRestoreSession {
     /// Closes the preview. A restore that already started keeps the staged file until it finishes.
     func dismiss() {
         if case .running = phase { return }
+        stagingGeneration += 1
         finish(removing: stagedURL)
     }
 
@@ -173,6 +212,7 @@ final class BackupRestoreSession {
     }
 
     private func finish(removing url: URL) {
+        stagingGeneration += 1
         preview = nil
         loadCount = 0
         paycheckCount = 0

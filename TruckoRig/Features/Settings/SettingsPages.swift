@@ -571,6 +571,12 @@ struct BackupFileFlow: ViewModifier {
                 .tint(Color.brandGold)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background(Color.forestBackground.opacity(0.72))
+        } else if case .reading = appState.fileRestore.phase {
+            ProgressView()
+                .controlSize(.large)
+                .tint(Color.brandGold)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(Color.forestBackground.opacity(0.72))
         }
     }
 
