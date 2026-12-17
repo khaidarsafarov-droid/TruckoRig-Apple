@@ -289,9 +289,11 @@ final class StoreKitPremiumGateway: PremiumGateway {
     ) -> PremiumEntitlement {
         let plan = PremiumPlan(productID: transaction.productID)
         let entitled: Bool
+        // Apple grants access while subscribed or in the grace period only. Billing retry has no
+        // access (Android treats an on-hold subscription the same way); a refunded one is revoked.
         switch state {
-        case .subscribed, .inGracePeriod, .inBillingRetryPeriod:
-            entitled = true
+        case .subscribed, .inGracePeriod:
+            entitled = transaction.revocationDate == nil
         default:
             entitled = false
         }

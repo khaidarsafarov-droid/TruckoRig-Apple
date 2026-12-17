@@ -277,6 +277,8 @@ enum BackupJournalMapper {
                 scan.linkedEntityType = row.linkedEntityType
                 scan.linkedEntityId = linkId
             }
+            // iCloud media rows arrive without recognized text; the file's text fills only a blank one.
+            if (scan.ocrText ?? "").isEmpty, !row.ocrText.isEmpty { scan.ocrText = row.ocrText }
             try database.save(scan)
             changed += 1
         }
@@ -332,7 +334,15 @@ enum BackupJournalMapper {
         var added = 0
         for row in rows where !row.fileName.isEmpty {
             let id = UUID(uuidString: row.id) ?? BackupIdentity.deterministicUUID("photo-\(row.id)")
-            // A photo already on this phone keeps its row unchanged, as on Android.
+            let loadId = row.loadId.flatMap { loadTable[$0] }.flatMap(UUID.init(uuidString:))
+            // A photo already on this phone keeps its row; the file fills only a blank tag or load link.
+            if let local = existing.first(where: { $0.id == id || $0.fileName == row.fileName }) {
+                if fillBlanks(local, docTag: row.docTag, loadId: loadId) {
+                    try database.save(local)
+                    added += 1
+                }
+                continue
+            }
             guard !knownIds.contains(id), !knownNames.contains(row.fileName),
                   media.existingFile(fileName: row.fileName, filePath: nil, kind: .photo) != nil
             else { continue }
@@ -347,7 +357,7 @@ enum BackupJournalMapper {
                 zipCode: row.zipCode,
                 timestamp: instant(row.timestamp) ?? Date(timeIntervalSince1970: 0)
             )
-            photo.loadId = row.loadId.flatMap { loadTable[$0] }.flatMap(UUID.init(uuidString:))
+            photo.loadId = loadId
             photo.docTag = row.docTag
             try database.save(photo)
             knownIds.insert(id)
@@ -355,6 +365,19 @@ enum BackupJournalMapper {
             added += 1
         }
         return added
+    }
+
+    private static func fillBlanks(_ photo: Photo, docTag: String?, loadId: UUID?) -> Bool {
+        var changed = false
+        if photo.docTag == nil, let docTag {
+            photo.docTag = docTag
+            changed = true
+        }
+        if photo.loadId == nil, let loadId {
+            photo.loadId = loadId
+            changed = true
+        }
+        return changed
     }
 
     // MARK: - Misc expenses
@@ -977,6 +1000,8 @@ enum BackupJournalMapper {
             quietHoursEnabled: settings.quietHoursEnabled,
             quietHoursStart: settings.quietStartMinutes,
             quietHoursEnd: settings.quietEndMinutes,
+            quietHoursStartMinutes: settings.quietStartMinutes,
+            quietHoursEndMinutes: settings.quietEndMinutes,
             notifyMissingWeek: settings.notifyMissingWeek,
             notifyMaintenance: settings.notifyMaintenance,
             lastEquipmentType: extra.lastEquipmentType,
@@ -1047,9 +1072,11 @@ enum BackupJournalMapper {
             }
         }
         if let quiet = incoming.quietHoursEnabled { settings.quietHoursEnabled = quiet }
-        // Backups carry minutes (Android and new iOS); 0...23 from older builds are whole hours.
-        if let start = incoming.quietHoursStart { settings.quietStartMinutes = QuietHours.fromLegacyStorage(start) }
-        if let end = incoming.quietHoursEnd { settings.quietEndMinutes = QuietHours.fromLegacyStorage(end) }
+        // quietHoursStart/End: 0...23 from older builds are whole hours. The *Minutes keys are exact.
+        let start = QuietHours.fromBackup(minutes: incoming.quietHoursStartMinutes, legacy: incoming.quietHoursStart)
+        if let start { settings.quietStartMinutes = start }
+        let end = QuietHours.fromBackup(minutes: incoming.quietHoursEndMinutes, legacy: incoming.quietHoursEnd)
+        if let end { settings.quietEndMinutes = end }
         if let notify = incoming.notifyMissingWeek { settings.notifyMissingWeek = notify }
         if let notify = incoming.notifyMaintenance { settings.notifyMaintenance = notify }
         if let rpm = incoming.rpmMinProfit { settings.rpmMinProfit = rpm }

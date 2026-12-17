@@ -59,6 +59,8 @@ public enum ICloudMediaPolicy {
         public var title: String?
         public var pageCount: Int
         public var category: String
+        /// LoadDocTag raw value. Absent in older manifests. Scan record links come from backup.json.
+        public var docTag: String?
 
         public init(
             recordId: String,
@@ -80,7 +82,8 @@ public enum ICloudMediaPolicy {
             ocrText: String? = nil,
             title: String? = nil,
             pageCount: Int = 0,
-            category: String = ""
+            category: String = "",
+            docTag: String? = nil
         ) {
             self.recordId = recordId
             self.kind = kind
@@ -102,6 +105,7 @@ public enum ICloudMediaPolicy {
             self.title = title
             self.pageCount = pageCount
             self.category = category
+            self.docTag = docTag
         }
     }
 
@@ -388,6 +392,7 @@ public enum ICloudMediaPolicy {
         copy.caption = blankToNil(item.caption.map(redactBackupText))
         copy.title = blankToNil(item.title.map(redactBackupText))
         copy.category = redactBackupText(item.category)
+        copy.docTag = blankToNil(item.docTag.map(redactBackupText))
         return copy
     }
 
@@ -418,6 +423,7 @@ public enum ICloudMediaPolicy {
             && local.title == remote.title
             && local.pageCount == remote.pageCount
             && local.category == remote.category
+            && local.docTag == remote.docTag
     }
 
     private static func signature(_ items: [Item]) -> [String] {
@@ -448,6 +454,7 @@ public enum ICloudMediaPolicy {
             item.title ?? "",
             String(item.pageCount),
             item.category,
+            item.docTag ?? "",
         ]
         return parts.joined(separator: "\u{1f}")
     }
@@ -494,6 +501,7 @@ public enum ICloudMediaPolicy {
         if let caption = item.caption { row["caption"] = caption }
         if let ocrText = item.ocrText { row["ocrText"] = ocrText }
         if let title = item.title { row["title"] = title }
+        if let docTag = item.docTag { row["docTag"] = docTag }
         return row
     }
 
@@ -518,7 +526,8 @@ public enum ICloudMediaPolicy {
             ocrText: string(row["ocrText"]),
             title: string(row["title"]),
             pageCount: int(row["pageCount"]) ?? 0,
-            category: string(row["category"]) ?? ""
+            category: string(row["category"]) ?? "",
+            docTag: string(row["docTag"])
         )
     }
 

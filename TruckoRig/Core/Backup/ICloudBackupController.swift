@@ -285,6 +285,15 @@ final class ICloudBackupController {
         }
         let report = try restore(confirmed: true)
         let media = await restoreMediaBody()
+        if let remote, let database, let settings {
+            BackupService.reapplyMediaMetadata(
+                remote.json,
+                into: database,
+                settings: settings,
+                identity: BackupIdentityStore.standard(accountId: accountId),
+                media: makeMediaStore()
+            )
+        }
         return ICloudRestoreOutcome(journal: report, media: media.payload, applied: media.applied)
     }
 

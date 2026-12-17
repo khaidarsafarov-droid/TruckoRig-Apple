@@ -496,6 +496,8 @@ public enum BackupDataCodec {
         boolField("quietHoursEnabled", settings.quietHoursEnabled)
         intField("quietHoursStart", settings.quietHoursStart)
         intField("quietHoursEnd", settings.quietHoursEnd)
+        intField("quietHoursStartMinutes", settings.quietHoursStartMinutes)
+        intField("quietHoursEndMinutes", settings.quietHoursEndMinutes)
         boolField("notifyMissingWeek", settings.notifyMissingWeek)
         boolField("notifyMaintenance", settings.notifyMaintenance)
         if let lastEquipmentType = settings.lastEquipmentType {
@@ -915,6 +917,8 @@ public enum BackupDataCodec {
             quietHoursEnabled: boolValue(row["quietHoursEnabled"]),
             quietHoursStart: int(row["quietHoursStart"]),
             quietHoursEnd: int(row["quietHoursEnd"]),
+            quietHoursStartMinutes: int(row["quietHoursStartMinutes"]),
+            quietHoursEndMinutes: int(row["quietHoursEndMinutes"]),
             notifyMissingWeek: boolValue(row["notifyMissingWeek"]),
             notifyMaintenance: boolValue(row["notifyMaintenance"]),
             lastEquipmentType: string(row["lastEquipmentType"]),

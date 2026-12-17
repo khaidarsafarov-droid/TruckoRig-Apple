@@ -714,21 +714,44 @@ struct LibraryPagePicker: UIViewControllerRepresentable {
                 onFinish()
                 return
             }
-            var images: [UIImage] = []
+            let picked = PickedImages(count: chosen.count)
             let group = DispatchGroup()
-            for result in chosen {
+            for (index, result) in chosen.enumerated() {
                 group.enter()
                 result.itemProvider.loadObject(ofClass: UIImage.self) { object, _ in
                     if let image = object as? UIImage {
-                        images.append(image)
+                        picked.set(image, at: index)
                     }
                     group.leave()
                 }
             }
             group.notify(queue: .main) {
-                self.onImages(images)
+                self.onImages(picked.inOrder)
                 self.onFinish()
             }
+        }
+    }
+
+    /// Item providers call back on their own queues: one slot per pick, under a lock, keeps the
+    /// pages in the order the driver chose them.
+    private final class PickedImages: @unchecked Sendable {
+        private let lock = NSLock()
+        private var slots: [UIImage?]
+
+        init(count: Int) {
+            slots = Array(repeating: nil, count: count)
+        }
+
+        func set(_ image: UIImage, at index: Int) {
+            lock.lock()
+            defer { lock.unlock() }
+            slots[index] = image
+        }
+
+        var inOrder: [UIImage] {
+            lock.lock()
+            defer { lock.unlock() }
+            return slots.compactMap { $0 }
         }
     }
 }

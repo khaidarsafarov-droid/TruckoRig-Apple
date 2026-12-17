@@ -289,6 +289,79 @@ final class ICloudMediaBackupTests: XCTestCase {
         return false
     }
 
+    /// Carbon review: the iCloud media upsert used to blank the tag, links and text that backup.json
+    /// had just restored on the same rows.
+    func testMediaApplyKeepsTagLinksAndTextOfRowsAlreadyRestored() throws {
+        let database = try AppDatabase.ephemeral()
+        let local = remember(MediaStore(scope: .local, root: try makeRoot()))
+        let load = Load(
+            tripId: "T-TAG", date: Date(timeIntervalSince1970: 1_700_000_000), totalRate: 100, totalMiles: 10
+        )
+        try database.save(load)
+        let scan = Scan(
+            fileName: "scan_tag.pdf",
+            ocrText: "BOL 4471",
+            linkedEntityType: "expense",
+            linkedEntityId: "33333333-3333-3333-3333-333333333333"
+        )
+        scan.loadId = load.id
+        scan.docTag = LoadDocTag.bol.rawValue
+        try database.save(scan)
+        let photo = Photo(fileName: "IMG_TAG.jpg")
+        photo.loadId = load.id
+        photo.docTag = LoadDocTag.lumper.rawValue
+        try database.save(photo)
+        let fresh = Photo(fileName: "IMG_NEW.jpg")
+
+        let payload = ICloudMediaRestorePayload(
+            files: [
+                ICloudMediaPolicy.Item(
+                    recordId: scan.id.uuidString, kind: ICloudMediaPolicy.Kind.scan,
+                    fileName: scan.fileName, relativePath: "scans/scan_tag.pdf", pageCount: 1
+                ),
+                ICloudMediaPolicy.Item(
+                    recordId: photo.id.uuidString, kind: ICloudMediaPolicy.Kind.photo,
+                    fileName: photo.fileName, relativePath: "photos/IMG_TAG.jpg"
+                ),
+                ICloudMediaPolicy.Item(
+                    recordId: fresh.id.uuidString, kind: ICloudMediaPolicy.Kind.photo,
+                    fileName: fresh.fileName, relativePath: "photos/IMG_NEW.jpg", docTag: "SCALE"
+                ),
+            ],
+            bytes: [
+                "scans/scan_tag.pdf": Data("%PDF".utf8),
+                "photos/IMG_TAG.jpg": Data("jpeg".utf8),
+                "photos/IMG_NEW.jpg": Data("jpeg2".utf8),
+            ],
+            unavailable: [],
+            unsupported: false,
+            manifestNotReady: false
+        )
+        let applied = ICloudMediaLibrary.apply(payload, to: database, media: local, loads: [])
+        XCTAssertEqual(applied.restored, 3)
+
+        let graph = try database.fetchGraph()
+        let restoredScan = try XCTUnwrap(graph.scans.first { $0.id == scan.id })
+        XCTAssertEqual(restoredScan.docTag, LoadDocTag.bol.rawValue)
+        XCTAssertEqual(restoredScan.ocrText, "BOL 4471")
+        XCTAssertEqual(restoredScan.linkedEntityType, "expense")
+        XCTAssertEqual(restoredScan.linkedEntityId, "33333333-3333-3333-3333-333333333333")
+        XCTAssertEqual(restoredScan.loadId, load.id)
+        let restoredPhoto = try XCTUnwrap(graph.photos.first { $0.id == photo.id })
+        XCTAssertEqual(restoredPhoto.docTag, LoadDocTag.lumper.rawValue)
+        XCTAssertEqual(restoredPhoto.loadId, load.id)
+        XCTAssertEqual(graph.photos.first { $0.id == fresh.id }?.docTag, LoadDocTag.scale.rawValue)
+    }
+
+    func testManifestKeepsTheDocumentTag() throws {
+        let item = ICloudMediaPolicy.Item(
+            recordId: "44444444-4444-4444-4444-444444444444", kind: ICloudMediaPolicy.Kind.photo,
+            fileName: "IMG_T.jpg", contentHash: "h", byteCount: 4, modifiedAt: 1, docTag: "RATE_CON"
+        )
+        let json = ICloudMediaPolicy.encode(ICloudMediaPolicy.Manifest(accountId: "a", updatedAt: 1, items: [item]))
+        XCTAssertEqual(try ICloudMediaPolicy.decode(json).items.first?.docTag, "RATE_CON")
+    }
+
     private func makeRoot() throws -> URL {
         let root = FileManager.default.temporaryDirectory
             .appendingPathComponent("icloud-media-\(UUID().uuidString)", isDirectory: true)

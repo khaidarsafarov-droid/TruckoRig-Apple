@@ -635,6 +635,7 @@ final class AppState {
         highlightedLoadIDs = []
         pendingPresentation = nil
         settings.resetToDefaults()
+        lock.clear()
         reloadJournal()
     }
 

@@ -243,11 +243,15 @@ final class AppSettings {
             defaults.removeObject(forKey: key)
         }
         weeklyGoal = 0
+        themeMode = .system
         language = .system
         weekStart = .sunday
         dieselWeekStart = .sunday
         reduceMotion = false
+        soundEnabled = true
+        vibrationEnabled = true
         oledDark = false
+        appLockEnabled = false
         rpmMinProfit = RPMThresholds.default.minProfit
         rpmTargetProfit = RPMThresholds.default.targetProfit
         notifyMissingWeek = true
