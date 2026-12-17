@@ -340,6 +340,35 @@ struct SidebarView: View {
 
         var id: Self { self }
 
+        /// Sidebar groups, matching the Android tablet sidebar sections.
+        enum Group: CaseIterable, Identifiable {
+            case main, finance, tools, app
+
+            var id: Self { self }
+
+            var title: LocalizedStringKey {
+                switch self {
+                case .main: return "screen.sidebar.main"
+                case .finance: return "screen.sidebar.finance"
+                case .tools: return "screen.sidebar.tools"
+                case .app: return "screen.sidebar.app"
+                }
+            }
+
+            var items: [SidebarItem] {
+                SidebarItem.allCases.filter { $0.group == self }
+            }
+        }
+
+        var group: Group {
+            switch self {
+            case .journal, .goal, .analytics, .map: return .main
+            case .paycheck, .diesel, .expenses, .tax: return .finance
+            case .camera, .scanner, .gallery, .maintenance: return .tools
+            case .profile, .settings, .feedback, .about: return .app
+            }
+        }
+
         var title: LocalizedStringKey {
             switch self {
             case .journal: return "tab.journal"
@@ -386,9 +415,13 @@ struct SidebarView: View {
     var body: some View {
         NavigationSplitView {
             List(selection: $selection) {
-                ForEach(SidebarItem.allCases) { item in
-                    Label(item.title, systemImage: item.systemImage)
-                        .tag(item)
+                ForEach(SidebarItem.Group.allCases) { group in
+                    Section(group.title) {
+                        ForEach(group.items) { item in
+                            Label(item.title, systemImage: item.systemImage)
+                                .tag(item)
+                        }
+                    }
                 }
             }
             .navigationTitle("app.name")
@@ -440,7 +473,10 @@ private struct SidebarReadable: ViewModifier {
         switch item {
         case .journal, .analytics, .diesel, .maintenance, .map, .gallery:
             content
-        case .goal, .paycheck, .expenses, .tax, .profile, .settings, .about,
+        case .goal:
+            // Two-column dashboard: wider than a form, still capped on a 13-inch iPad.
+            content.padReadable(maxWidth: PadLayout.dashboardMaxWidth)
+        case .paycheck, .expenses, .tax, .profile, .settings, .about,
              .camera, .scanner, .feedback:
             content.padReadable()
         }

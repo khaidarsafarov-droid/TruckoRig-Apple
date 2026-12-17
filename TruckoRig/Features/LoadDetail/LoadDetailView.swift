@@ -57,7 +57,7 @@ struct LoadDetailView: View {
             }
             .padding(Spacing.standard)
             // iPad pushes the load full width from the sidebar journal; keep the phone column.
-            .padReadable(maxWidth: 960)
+            .padReadable(maxWidth: 800)
         }
         .forestBackground()
         .navigationTitle(load.tripId)
@@ -409,15 +409,12 @@ struct LoadDetailView: View {
                 NavigationLink {
                     CameraView(load: load)
                 } label: {
-                    Label("screen.camera", systemImage: "camera")
-                        .font(.appCaptionMedium)
+                    mediaButtonLabel("screen.camera", systemImage: "camera")
                 }
-                Spacer()
                 NavigationLink {
                     ScannerView(load: load)
                 } label: {
-                    Label("screen.scanner", systemImage: "doc.viewfinder")
-                        .font(.appCaptionMedium)
+                    mediaButtonLabel("screen.scanner", systemImage: "doc.viewfinder")
                 }
                 Spacer()
                 // A PDF or photo from Files (broker rate con, lumper receipt): GB-138 2.7.
@@ -429,6 +426,7 @@ struct LoadDetailView: View {
                 .disabled(isAttachingFiles)
                 .accessibilityIdentifier("qa.load.importFile")
             }
+            .buttonStyle(.plain)
             .padding(.top, 4)
             if isAttachingFiles { ProgressView() }
 
@@ -479,6 +477,19 @@ struct LoadDetailView: View {
         } else {
             errorMessage = String(localized: "load.media.attachFailed")
         }
+    }
+
+    /// Camera and scanner are big, glove-friendly buttons, like on Android.
+    private func mediaButtonLabel(_ title: LocalizedStringKey, systemImage: String) -> some View {
+        Label(title, systemImage: systemImage)
+            .font(.appBodyMedium)
+            .foregroundStyle(Color.brandGold)
+            .frame(maxWidth: .infinity, minHeight: 52)
+            .background(
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .strokeBorder(Color.brandGold.opacity(0.6), lineWidth: 1)
+            )
+            .contentShape(Rectangle())
     }
 
     private func sourceCard(_ rawMessage: String) -> some View {

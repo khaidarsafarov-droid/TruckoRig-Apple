@@ -11433,6 +11433,122 @@
         }
       }
     },
+    "screen.sidebar.main": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Main"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Главное"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Principal"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Principal"
+          }
+        }
+      }
+    },
+    "screen.sidebar.finance": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finance"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Финансы"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finanzas"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finances"
+          }
+        }
+      }
+    },
+    "screen.sidebar.tools": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tools"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Инструменты"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Herramientas"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Outils"
+          }
+        }
+      }
+    },
+    "screen.sidebar.app": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Приложение"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App"
+          }
+        }
+      }
+    },
     "settings.appearance": {
       "extractionState": "manual",
       "localizations": {
@@ -40468,10 +40584,10 @@
     "home.banner.offline": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Offline. Your journal stays on this phone and syncs when you're back online." } },
-        "es": { "stringUnit": { "state": "translated", "value": "Sin conexión. Tu diario se guarda en este teléfono y se sincroniza cuando vuelva la conexión." } },
-        "ru": { "stringUnit": { "state": "translated", "value": "Нет сети. Журнал хранится на этом телефоне и синхронизируется, когда связь вернётся." } },
-        "fr": { "stringUnit": { "state": "translated", "value": "Hors ligne. Votre journal reste sur ce téléphone et se synchronise au retour de la connexion." } }
+        "en": { "stringUnit": { "state": "translated", "value": "Offline. Your journal stays on this device and syncs when you're back online." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Sin conexión. Tu diario se guarda en este dispositivo y se sincroniza cuando vuelva la conexión." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Нет сети. Журнал хранится на этом устройстве и синхронизируется, когда связь вернётся." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Hors ligne. Votre journal reste sur cet appareil et se synchronise au retour de la connexion." } }
       }
     },
     "home.banner.syncing": {

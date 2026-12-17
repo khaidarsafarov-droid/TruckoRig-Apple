@@ -53,7 +53,12 @@ struct JournalView: View {
 
     private var showsSplit: Bool { horizontalSizeClass == .regular && !suppressesJournalSplit }
     /// iPad sidebar: list and load side by side in the sidebar's detail column (no nested split).
-    private var showsInlineSplit: Bool { horizontalSizeClass == .regular && suppressesJournalSplit }
+    /// The list beside the detail only when the detail column is wide enough; a portrait iPad pushes the load.
+    private var showsInlineSplit: Bool {
+        horizontalSizeClass == .regular && suppressesJournalSplit
+            && journalWidth >= PadLayout.listDetailMinWidth
+    }
+    @State private var journalWidth: CGFloat = PadLayout.listDetailMinWidth
 
     private var selectedLoad: Load? {
         guard let selectedLoadID else { return nil }
@@ -93,6 +98,12 @@ struct JournalView: View {
     }
 
     var body: some View {
+        journalLayout
+            .readsContainerWidth($journalWidth)
+    }
+
+    @ViewBuilder
+    private var journalLayout: some View {
         if showsSplit {
             NavigationSplitView {
                 journalList
@@ -875,6 +886,14 @@ struct JournalView: View {
         return Group {
             if showsSplit || showsInlineSplit {
                 Button { selectedLoadID = load.id } label: { card }
+                    .overlay {
+                        // The load open in the detail pane gets a gold frame.
+                        if selectedLoadID == load.id {
+                            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                                .strokeBorder(Color.brandGold, lineWidth: 1.5)
+                        }
+                    }
+                    .accessibilityAddTraits(selectedLoadID == load.id ? .isSelected : [])
             } else {
                 // Button, not NavigationLink: List draws its own disclosure chevron next to a link,
                 // which doubled the chevron already drawn inside the card.

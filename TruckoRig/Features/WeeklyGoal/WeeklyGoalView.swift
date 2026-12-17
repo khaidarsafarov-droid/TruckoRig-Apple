@@ -14,6 +14,12 @@ struct WeeklyGoalView: View {
     @AppStorage(GoalPlanKeys.offDays) private var offDaysRaw = ""
     @State private var expandedDay: Date?
     @Environment(\.horizontalSizeClass) private var sizeClass
+    @State private var contentWidth: CGFloat = 0
+
+    /// Two columns only when the window really has room, not just a regular size class.
+    private var usesColumns: Bool {
+        sizeClass == .regular && contentWidth >= PadLayout.twoColumnMinWidth
+    }
     @State private var showPaywall = false
 
     /// Active store subscription, including its introductory free trial (`PremiumController.isActive`).
@@ -42,7 +48,7 @@ struct WeeklyGoalView: View {
         let progress = progress
 
         ScrollView {
-            if sizeClass == .regular {
+            if usesColumns {
                 // iPad: goal and helpers on the left, the day plan and week numbers on the right.
                 VStack(spacing: Spacing.section) {
                     weekSwitcher
