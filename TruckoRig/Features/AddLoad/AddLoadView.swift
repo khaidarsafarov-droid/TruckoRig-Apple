@@ -275,18 +275,19 @@ struct AddLoadView: View {
     private func updateExisting() {
         let repository = appState.loadRepository()
         if viewModel.updateExisting(using: repository) {
-            finishSaved(repository)
+            finishSaved(repository, offerAlarm: false)
         }
     }
 
     private func save() {
         let repository = appState.loadRepository()
         if viewModel.save(using: repository) {
-            finishSaved(repository)
+            // Only a newly saved load offers an alarm; updating an existing trip does not (like Android).
+            finishSaved(repository, offerAlarm: true)
         }
     }
 
-    private func finishSaved(_ repository: LoadRepository) {
+    private func finishSaved(_ repository: LoadRepository, offerAlarm: Bool) {
         if let source, let load = viewModel.savedLoad {
             let fileName = LoadSourceAttachment.attach(source, to: load, appState: appState)
             // The pickup day printed on the rate con drives the pickup alarm (Android does the same).
@@ -296,7 +297,7 @@ struct AddLoadView: View {
             }
         }
         // Area 1 parity 10: a new load with a pickup still ahead asks which alarm to set, like Android.
-        if let load = viewModel.savedLoad, !load.isCancelled {
+        if offerAlarm, let load = viewModel.savedLoad, !load.isCancelled {
             let stops = (load.stops ?? []).filter { $0.type == .pickup }.compactMap(\.scheduledTime).min()
             let pickup = LoadAlarmPlanner.pickupInstant(
                 firstPickupStop: stops ?? load.firstPickupAt,
