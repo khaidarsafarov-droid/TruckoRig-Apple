@@ -246,4 +246,61 @@ final class LoadDraftTests: XCTestCase {
             rawMessage: "Trip ID: T-111HLM7BD\nTotal Rate: 2111.72"
         )
     }
+
+    func testMergingRevisedPreservesExistingBookingEquipmentAndDeadhead() {
+        var existing = untouchedLoad()
+        existing.broker = "TQL"
+        existing.pickupWindow = "08:00-12:00"
+        existing.deliveryWindow = "14:00-18:00"
+        existing.equipmentType = "REEFER"
+        existing.deadheadMiles = 45
+
+        var revised = LoadDraft(
+            tripId: existing.tripId,
+            date: existing.date,
+            totalRate: 2300,
+            totalMiles: 720,
+            stops: existing.stops,
+            equipmentType: nil,
+            deadheadMiles: 0
+        )
+        revised.broker = ""
+        revised.pickupWindow = "   "
+        revised.deliveryWindow = ""
+
+        let merged = LoadDraft.mergingRevised(revised, into: existing)
+        XCTAssertEqual(merged.broker, "TQL")
+        XCTAssertEqual(merged.pickupWindow, "08:00-12:00")
+        XCTAssertEqual(merged.deliveryWindow, "14:00-18:00")
+        XCTAssertEqual(merged.equipmentType, "REEFER")
+        XCTAssertEqual(merged.deadheadMiles, 45)
+
+        var revisedWithValues = revised
+        revisedWithValues.broker = "CH Robinson"
+        revisedWithValues.pickupWindow = "09:00"
+        revisedWithValues.deliveryWindow = "16:00"
+        revisedWithValues.equipmentType = "FLATBED"
+        revisedWithValues.deadheadMiles = 30
+        let overridden = LoadDraft.mergingRevised(revisedWithValues, into: existing)
+        XCTAssertEqual(overridden.broker, "CH Robinson")
+        XCTAssertEqual(overridden.pickupWindow, "09:00")
+        XCTAssertEqual(overridden.deliveryWindow, "16:00")
+        XCTAssertEqual(overridden.equipmentType, "FLATBED")
+        XCTAssertEqual(overridden.deadheadMiles, 30)
+    }
+
+    func testStopDraftRebuiltAddressReplacesStaleFullAddress() {
+        XCTAssertEqual(
+            StopDraft.rebuiltAddress(city: "Dallas", state: "TX", zip: "75201"),
+            "Dallas, TX 75201"
+        )
+        XCTAssertEqual(
+            StopDraft.rebuiltAddress(city: "Dallas", state: "TX", zip: ""),
+            "Dallas, TX"
+        )
+        XCTAssertEqual(
+            StopDraft.rebuiltAddress(city: "", state: "", zip: "75201"),
+            "75201"
+        )
+    }
 }

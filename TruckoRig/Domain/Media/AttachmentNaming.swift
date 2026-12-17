@@ -46,4 +46,19 @@ public enum AttachmentNaming {
         let time = MediaClock.format(timestamp, pattern: "HHmmss", timeZone: timeZone)
         return "\(base)_\(time).\(resolvedExtension)"
     }
+
+    /// Disambiguates a file name when another file already exists at that path, preventing
+    /// same-second batch imports or rapid captures from overwriting one another.
+    public static func uniqueFileName(_ fileName: String, exists: (String) -> Bool) -> String {
+        if !exists(fileName) { return fileName }
+        let ns = fileName as NSString
+        let ext = ns.pathExtension
+        let stem = ext.isEmpty ? fileName : ns.deletingPathExtension
+        let suffix = ext.isEmpty ? "" : ".\(ext)"
+        for index in 2...999 {
+            let candidate = "\(stem)_\(index)\(suffix)"
+            if !exists(candidate) { return candidate }
+        }
+        return "\(stem)_\(UUID().uuidString.prefix(8))\(suffix)"
+    }
 }

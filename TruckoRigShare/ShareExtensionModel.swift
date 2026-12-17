@@ -154,9 +154,6 @@ final class ShareExtensionModel {
             }.value
             if stored {
                 storedAny = true
-                if let bytes, let root = ShareImportContainer.rootURL() {
-                    InboundOnceStore.mark(ShareFileHash.sha256Hex(data: bytes), root: root)
-                }
             }
         }
         guard storedAny else {

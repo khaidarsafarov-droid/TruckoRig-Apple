@@ -42,8 +42,8 @@ public enum ShareLoadClassifier {
 
         let parsed = InboundLoadParser.parseAll(trimmed, fileName: fileName, reference: reference)
         if parsed.count >= 2 {
-            let many = parsed.prefix(maxLoads).compactMap { load in
-                fields(from: load, document: signals, score: score, text: trimmed)
+            let many = parsed.prefix(maxLoads).enumerated().compactMap { index, load in
+                fields(from: load, index: index, document: signals, score: score, text: trimmed)
             }
             if !many.isEmpty {
                 return .accepted(many)
@@ -194,24 +194,35 @@ public enum ShareLoadClassifier {
         )
     }
 
-    private static func fields(from load: ParsedLoad, document: Signals, score: Int, text: String) -> ShareLoadFields? {
+    private static func fields(
+        from load: ParsedLoad,
+        index: Int,
+        document: Signals,
+        score: Int,
+        text: String
+    ) -> ShareLoadFields? {
         let origin = plausible(load.pointA) ? load.pointA : ""
         let destination = plausible(load.pointB) ? load.pointB : ""
         guard load.totalRate > 0, !origin.isEmpty || !destination.isEmpty else { return nil }
         var trip = cleanedTrip(load.tripId) ?? ""
         var synthesized = false
         if trip.isEmpty {
-            trip = "S-" + String(fnv(text + "\n" + load.tripId).prefix(8)).uppercased()
+            let rateCents = Int64((load.totalRate * 100).rounded())
+            let hashInput = "\(text)\n#\(index)|\(origin)|\(destination)|\(rateCents)"
+            trip = "S-" + String(fnv(hashInput).prefix(8)).uppercased()
             synthesized = true
         }
+        let loadPickup = load.firstPickupAt ?? load.date
+        let pickupDate = loadPickup ?? document.pickupDate
+        let deliveryDate = load.lastDeliveryAt ?? (loadPickup == nil ? document.deliveryDate : nil)
         let signals = Signals(
             tripId: trip,
             synthesizedTrip: synthesized,
             broker: document.broker,
             origin: origin,
             destination: destination,
-            pickupDate: document.pickupDate,
-            deliveryDate: document.deliveryDate,
+            pickupDate: pickupDate,
+            deliveryDate: deliveryDate,
             rate: load.totalRate,
             miles: load.totalMiles
         )
@@ -220,8 +231,8 @@ public enum ShareLoadClassifier {
             broker: document.broker,
             origin: origin,
             destination: destination,
-            pickupDate: document.pickupDate,
-            deliveryDate: document.deliveryDate,
+            pickupDate: pickupDate,
+            deliveryDate: deliveryDate,
             rate: load.totalRate,
             miles: load.totalMiles,
             missing: missing(signals),

@@ -27,9 +27,15 @@ struct MiscExpenseEditor: View {
     @State private var isSaving = false
     @State private var confirmDelete = false
 
-    init(expense: MiscExpense?, photo: UIImage? = nil, onDelete: ((MiscExpense) -> Void)? = nil) {
+    init(
+        expense: MiscExpense?,
+        photo: UIImage? = nil,
+        onDelete: ((MiscExpense) -> Void)? = nil,
+        onAdded: ((MiscExpense) -> Void)? = nil
+    ) {
         self.expense = expense
         self.onDelete = onDelete
+        self.onAdded = onAdded
         _amountText = State(initialValue: expense.map { MoneyCents(cents: $0.amountCents).formatPlain() } ?? "")
         _category = State(initialValue: expense?.category ?? .other)
         _descriptionText = State(initialValue: expense?.expenseDescription ?? "")

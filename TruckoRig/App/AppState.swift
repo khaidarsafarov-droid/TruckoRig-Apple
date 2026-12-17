@@ -18,6 +18,7 @@ struct OpenedInboundFile: Identifiable, Equatable {
 struct InboundPresentedRoute: Identifiable {
     let id = UUID()
     var kind: Kind
+    var contentHash: String? = nil
 
     enum Kind {
         case addLoad(text: String)
@@ -462,10 +463,21 @@ final class AppState {
     func fileOpenedDocument(_ file: OpenedInboundFile, as kind: InboundFileKind) {
         guard let destination = InboundFileCatalog.destination(kind, file.format) else { return }
         let bytes = (try? Data(contentsOf: file.fileURL)) ?? Data()
-        if let root = onceRoot() { InboundOnceStore.mark(file.contentHash, root: root) }
-        present(destination, bytes: bytes, text: file.text, fileName: file.fileName)
+        present(
+            destination,
+            bytes: bytes,
+            text: file.text,
+            fileName: file.fileName,
+            contentHash: file.contentHash
+        )
         try? FileManager.default.removeItem(at: file.fileURL)
         pendingOpenedFile = nil
+    }
+
+    /// Marks an inbound file hash as imported only after the driver actually saves it.
+    func markInboundDone(_ hash: String?) {
+        guard let hash, !hash.isEmpty, let root = onceRoot() else { return }
+        InboundOnceStore.mark(hash, root: root)
     }
 
     func discardOpenedDocument() {
@@ -510,19 +522,21 @@ final class AppState {
         let format = InboundFileFormats.detect(fileName: name, header: Data(bytes.prefix(16)))
         try? inbox.removeTyped(record.id)
         guard let destination = InboundFileCatalog.destination(record.kind, format) else { return }
-        present(destination, bytes: bytes, text: record.sourceText, fileName: name)
+        let hash = bytes.isEmpty ? nil : ShareFileHash.sha256Hex(data: bytes)
+        present(destination, bytes: bytes, text: record.sourceText, fileName: name, contentHash: hash)
     }
 
     private func present(
         _ destination: InboundFileDestination,
         bytes: Data,
         text: String,
-        fileName: String
+        fileName: String,
+        contentHash: String? = nil
     ) {
         let store = MediaStore(scope: persistence.scope)
         switch destination {
         case .addLoad:
-            pendingRoute = InboundPresentedRoute(kind: .addLoad(text: text))
+            pendingRoute = InboundPresentedRoute(kind: .addLoad(text: text), contentHash: contentHash)
         case .dieselSpreadsheet:
             if let rows = try? DieselWorkbook.rows(from: bytes),
                let parsed = try? DieselSpreadsheetParser.parse(
@@ -546,10 +560,11 @@ final class AppState {
                 )
                 let existing = catalog.diesel.filter { kept.contains($0.id.uuidString) }
                 pendingRoute = InboundPresentedRoute(
-                    kind: .dieselSheet(DieselImportDraft(spreadsheet: parsed, existing: existing))
+                    kind: .dieselSheet(DieselImportDraft(spreadsheet: parsed, existing: existing)),
+                    contentHash: contentHash
                 )
             } else {
-                present(.dieselReceipt, bytes: bytes, text: text, fileName: fileName)
+                present(.dieselReceipt, bytes: bytes, text: text, fileName: fileName, contentHash: contentHash)
                 return
             }
         case .dieselReceipt, .dieselDEF:
@@ -561,21 +576,27 @@ final class AppState {
                 vendor: parsed?.vendor
             )
             pendingRoute = InboundPresentedRoute(
-                kind: .addDiesel(location: location, receipt: receipt, text: text.isEmpty ? nil : text)
+                kind: .addDiesel(location: location, receipt: receipt, text: text.isEmpty ? nil : text),
+                contentHash: contentHash
             )
         case .addPaycheck:
             let source = try? store.writeReceipt(data: bytes, fileName: receiptName(fileName))
-            pendingRoute = InboundPresentedRoute(kind: .addPaycheck(text: text, source: source))
+            pendingRoute = InboundPresentedRoute(
+                kind: .addPaycheck(text: text, source: source),
+                contentHash: contentHash
+            )
         case .expenses:
             if let image = UIImage(data: bytes) {
-                pendingRoute = InboundPresentedRoute(kind: .expense(image))
+                pendingRoute = InboundPresentedRoute(kind: .expense(image), contentHash: contentHash)
             }
         case .galleryTruck, .galleryOther:
             let category: ScanDocumentCategory = destination == .galleryTruck ? .truck : .other
             let media = mediaRepository(store: store)
-            try? InboundFileCommit.saveGallery(
+            if (try? InboundFileCommit.saveGallery(
                 bytes: bytes, fileName: fileName, text: text, category: category, media: media
-            )
+            )) != nil {
+                markInboundDone(contentHash)
+            }
             pendingRoute = InboundPresentedRoute(kind: .gallery)
         }
         selectedTab = .journal

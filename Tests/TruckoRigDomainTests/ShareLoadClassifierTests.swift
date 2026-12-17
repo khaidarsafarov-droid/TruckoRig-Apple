@@ -249,6 +249,24 @@ final class ShareLoadClassifierTests: XCTestCase {
         XCTAssertNil(inbox.fileURL(for: stored))
     }
 
+    func testMultiLoadDocumentWithoutPrintedTripIDsGetsDistinctIDsAndPerLoadDates() {
+        let multi = [
+            "Pickup\tDelivery\tPickup Date\tDelivery Date\tMiles\tRate",
+            "Dallas, TX\tAtlanta, GA\t2026-08-10\t2026-08-11\t780\t$2,100.00",
+            "Atlanta, GA\tMiami, FL\t2026-08-14\t2026-08-15\t660\t$1,850.00",
+        ].join(separator: "\n")
+        let verdict = ShareLoadClassifier.classify(text: multi, reference: reference)
+        guard case .accepted(let loads) = verdict else {
+            return XCTFail("expected accepted multi-load verdict, got \(verdict)")
+        }
+        XCTAssertEqual(loads.count, 2)
+        XCTAssertNotEqual(loads[0].tripId, loads[1].tripId)
+        XCTAssertTrue(loads[0].tripId.hasPrefix("S-"))
+        XCTAssertTrue(loads[1].tripId.hasPrefix("S-"))
+        XCTAssertEqual(day(loads[0].pickupDate), "2026-08-10")
+        XCTAssertEqual(day(loads[1].pickupDate), "2026-08-14")
+    }
+
     private func expectRejection(_ text: String, fileName: String? = nil) {
         let verdict = ShareLoadClassifier.classify(text: text, fileName: fileName, reference: reference)
         guard case .rejected = verdict else {

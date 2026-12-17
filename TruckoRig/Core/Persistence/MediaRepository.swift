@@ -22,10 +22,10 @@ struct MediaRepository {
 
     @discardableResult
     func savePhoto(fields: StoredPhotoFields, jpeg: Data, load: Load?) throws -> Photo {
-        _ = try store.write(jpeg, fileName: fields.fileName, kind: .photo)
+        let (_, storedName) = try store.writeUnique(jpeg, fileName: fields.fileName, kind: .photo)
         let photo = Photo(
-            fileName: fields.fileName,
-            filePath: fields.filePath,
+            fileName: storedName,
+            filePath: PhotoCapture.relativePath(fileName: storedName),
             latitude: fields.latitude,
             longitude: fields.longitude,
             city: fields.city,
@@ -49,10 +49,10 @@ struct MediaRepository {
 
     @discardableResult
     func saveScan(fields: StoredScanFields, pdf: Data, load: Load?) throws -> Scan {
-        _ = try store.write(pdf, fileName: fields.fileName, kind: .scan)
+        let (_, storedName) = try store.writeUnique(pdf, fileName: fields.fileName, kind: .scan)
         let scan = Scan(
-            fileName: fields.fileName,
-            filePath: fields.filePath,
+            fileName: storedName,
+            filePath: ScanCapture.relativePath(fileName: storedName),
             ocrText: fields.ocrText,
             timestamp: MediaClock.date(fromEpochMillis: fields.timestampMillis),
             fileSizeBytes: fields.fileSizeBytes,

@@ -6,6 +6,7 @@ struct StopEditorView: View {
     @Binding var stop: StopDraft
     @Environment(\.dismiss) private var dismiss
 
+    @State private var draft: StopDraft
     @State private var hasSchedule: Bool
     @State private var scheduledTime: Date
     @FocusState private var focus: StopField?
@@ -16,6 +17,7 @@ struct StopEditorView: View {
 
     init(stop: Binding<StopDraft>) {
         _stop = stop
+        _draft = State(initialValue: stop.wrappedValue)
         _hasSchedule = State(initialValue: stop.wrappedValue.scheduledTime != nil)
         _scheduledTime = State(initialValue: stop.wrappedValue.scheduledTime ?? Date())
     }
@@ -24,7 +26,7 @@ struct StopEditorView: View {
         NavigationStack {
             FocusedForm(focus: $focus) {
                 Section {
-                    Picker("stop.type", selection: $stop.type) {
+                    Picker("stop.type", selection: $draft.type) {
                         Text("stop.type.pickup").tag(StopType.pickup)
                         Text("stop.type.delivery").tag(StopType.delivery)
                     }
@@ -36,14 +38,14 @@ struct StopEditorView: View {
                         .textInputAutocapitalization(.characters)
                         .focused($focus, equals: .facility)
                         .id(StopField.facility)
-                    TextField("stop.city", text: $stop.city)
+                    TextField("stop.city", text: $draft.city)
                         .focused($focus, equals: .city)
                         .id(StopField.city)
                     TextField("stop.state", text: stateBinding)
                         .textInputAutocapitalization(.characters)
                         .focused($focus, equals: .state)
                         .id(StopField.state)
-                    TextField("stop.zip", text: $stop.zip)
+                    TextField("stop.zip", text: $draft.zip)
                         .keyboardType(.numbersAndPunctuation)
                         .focused($focus, equals: .zip)
                         .id(StopField.zip)
@@ -64,7 +66,7 @@ struct StopEditorView: View {
                         .accessibilityIdentifier(KeyboardField.stopNote)
                 }
             }
-            .navigationTitle(stop.type == .pickup ? "stop.type.pickup" : "stop.type.delivery")
+            .navigationTitle(draft.type == .pickup ? "stop.type.pickup" : "stop.type.delivery")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
@@ -81,23 +83,34 @@ struct StopEditorView: View {
     }
 
     private func apply() {
-        stop.state = USStates.normalize(stop.state)
-        stop.scheduledTime = hasSchedule ? scheduledTime : nil
+        var updated = draft
+        updated.state = USStates.normalize(updated.state)
+        updated.scheduledTime = hasSchedule ? scheduledTime : nil
         // The raw Relay text no longer describes the appointment once it is edited by hand.
-        if hasSchedule { stop.scheduledTimeRaw = "" }
-        if stop.fullAddress.isEmpty { stop.fullAddress = stop.cityState }
+        if hasSchedule { updated.scheduledTimeRaw = "" }
+        let locationChanged = updated.city != stop.city
+            || updated.state != stop.state
+            || updated.zip != stop.zip
+        if locationChanged || updated.fullAddress.isEmpty {
+            updated.fullAddress = StopDraft.rebuiltAddress(
+                city: updated.city,
+                state: updated.state,
+                zip: updated.zip
+            )
+        }
+        stop = updated
     }
 
     private var facilityBinding: Binding<String> {
-        Binding(get: { stop.facility ?? "" }, set: { stop.facility = $0.nonEmpty })
+        Binding(get: { draft.facility ?? "" }, set: { draft.facility = $0.nonEmpty })
     }
 
     private var stateBinding: Binding<String> {
-        Binding(get: { stop.state }, set: { stop.state = String($0.prefix(20)) })
+        Binding(get: { draft.state }, set: { draft.state = String($0.prefix(20)) })
     }
 
     private var noteBinding: Binding<String> {
-        Binding(get: { stop.note ?? "" }, set: { stop.note = $0.nonEmpty })
+        Binding(get: { draft.note ?? "" }, set: { draft.note = $0.nonEmpty })
     }
 }
 

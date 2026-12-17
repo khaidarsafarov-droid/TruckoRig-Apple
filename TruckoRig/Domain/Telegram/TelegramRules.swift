@@ -434,4 +434,24 @@ public enum TelegramFingerprint {
         let payload = (salt?.isEmpty == false) ? rawText + "|" + (salt ?? "") : rawText
         return TelegramSHA256.hex(payload)
     }
+
+    /// Deduplication key for `/dedup`. Manual fills without extracted receipt text get a unique
+    /// key so two manual fills are never treated as duplicates. Text-backed fills also fold in the
+    /// business day, gallons and total cost so distinct fills with similar text stay separate.
+    public static func dieselDedupKey(
+        id: UUID,
+        rawText: String?,
+        salt: String?,
+        date: Date,
+        totalCost: Double,
+        gallons: Double
+    ) -> String {
+        let trimmed = rawText?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        guard !trimmed.isEmpty else { return "unique:\(id.uuidString)" }
+        let day = FinanceDate.of(date: date).iso
+        let cents = Int64((totalCost * 100).rounded())
+        let milliGallons = Int64((gallons * 1000).rounded())
+        let payload = "\(trimmed)|\(salt ?? "")|\(day)|\(cents)|\(milliGallons)"
+        return TelegramSHA256.hex(payload)
+    }
 }

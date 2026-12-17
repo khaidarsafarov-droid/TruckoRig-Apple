@@ -147,6 +147,14 @@ public struct LoadDraft: Equatable, Sendable {
             // The saved rate already carries the settled dispute; the revised one does not yet.
             merged.totalRate = revised.totalRate + amount
         }
+        if LoadBooking.clean(merged.broker) == nil { merged.broker = existing.broker }
+        if LoadBooking.clean(merged.pickupWindow) == nil { merged.pickupWindow = existing.pickupWindow }
+        if LoadBooking.clean(merged.deliveryWindow) == nil { merged.deliveryWindow = existing.deliveryWindow }
+        let revisedEquipment = merged.equipmentType?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        if revisedEquipment.isEmpty { merged.equipmentType = existing.equipmentType }
+        if merged.deadheadMiles <= 0, existing.deadheadMiles > 0 {
+            merged.deadheadMiles = existing.deadheadMiles
+        }
         if merged.rawMessage == nil { merged.rawMessage = existing.rawMessage }
         return merged
     }

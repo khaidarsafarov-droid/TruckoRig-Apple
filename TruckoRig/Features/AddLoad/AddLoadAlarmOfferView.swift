@@ -78,10 +78,11 @@ struct AddLoadAlarmOfferView: View {
 
     @ViewBuilder
     private var customPicker: some View {
+        let now = Date()
         DatePicker(
             "load.alarm.offer.customTitle",
             selection: $customDate,
-            in: Date()...prompt.offer.pickup,
+            in: now...max(now, prompt.offer.pickup),
             displayedComponents: [.date, .hourAndMinute]
         )
         .datePickerStyle(.compact)

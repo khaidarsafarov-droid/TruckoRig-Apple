@@ -278,4 +278,18 @@ final class MediaCaptureTests: XCTestCase {
         )
         XCTAssertEqual(orphans, ["gone.pdf"])
     }
+
+    func testAttachmentNamingUniqueFileNameDisambiguatesCollisions() {
+        var existing: Set<String> = []
+        let first = AttachmentNaming.uniqueFileName("T-1_2026-07-21_143052.jpg") { existing.contains($0) }
+        XCTAssertEqual(first, "T-1_2026-07-21_143052.jpg")
+        existing.insert(first)
+
+        let second = AttachmentNaming.uniqueFileName("T-1_2026-07-21_143052.jpg") { existing.contains($0) }
+        XCTAssertEqual(second, "T-1_2026-07-21_143052_2.jpg")
+        existing.insert(second)
+
+        let third = AttachmentNaming.uniqueFileName("T-1_2026-07-21_143052.jpg") { existing.contains($0) }
+        XCTAssertEqual(third, "T-1_2026-07-21_143052_3.jpg")
+    }
 }

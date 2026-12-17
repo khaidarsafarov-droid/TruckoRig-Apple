@@ -716,7 +716,14 @@ final class TelegramEngine {
         var dieselRemoved = 0
         var seenFuel: Set<String> = []
         for fill in (try? database.fetchGraph().diesel) ?? [] {
-            let key = TelegramFingerprint.diesel(fill.rawText ?? "", salt: fill.sourceFileName)
+            let key = TelegramFingerprint.dieselDedupKey(
+                id: fill.id,
+                rawText: fill.rawText,
+                salt: fill.sourceFileName,
+                date: fill.date,
+                totalCost: fill.totalCost,
+                gallons: fill.gallons
+            )
             if seenFuel.contains(key) {
                 try? database.delete(fill)
                 dieselRemoved += 1

@@ -140,19 +140,21 @@ struct TaxTrackerView: View {
         .premiumGated("premium.locked.tax", entry: .tax, teaser: dieselTeaser, blurred: true)
         .navigationTitle("screen.tax")
         .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                Button {
-                    openSendSheet()
-                } label: {
-                    if isExporting {
-                        ProgressView()
-                            .tint(Color.brandGold)
-                    } else {
-                        Label("tax.send", systemImage: "square.and.arrow.up")
+            if appState.premium.isActive {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        openSendSheet()
+                    } label: {
+                        if isExporting {
+                            ProgressView()
+                                .tint(Color.brandGold)
+                        } else {
+                            Label("tax.send", systemImage: "square.and.arrow.up")
+                        }
                     }
+                    .disabled(isExporting)
+                    .accessibilityLabel("tax.send")
                 }
-                .disabled(isExporting)
-                .accessibilityLabel("tax.send")
             }
         }
         .sheet(isPresented: $isChoosingExport) {
@@ -630,6 +632,7 @@ struct TaxTrackerView: View {
     }
 
     private func openSendSheet() {
+        guard appState.premium.isActive else { return }
         sendAll = true
         sendLoads = true
         sendDiesel = true

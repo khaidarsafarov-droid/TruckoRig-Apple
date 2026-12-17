@@ -259,6 +259,13 @@ final class DieselSpreadsheetParserTests: XCTestCase {
         XCTAssertEqual(calendar.component(.hour, from: date), 12)
     }
 
+    func testSlashAndDotYearFirstDatesDoNotFallBackToTwoDigitUSYear() {
+        XCTAssertEqual(DieselSpreadsheetParser.parseDateCell("2026/08/17"), "2026-08-17")
+        XCTAssertEqual(DieselSpreadsheetParser.parseDateCell("2026.08.17"), "2026-08-17")
+        XCTAssertEqual(DieselSpreadsheetParser.parseDateCell("2026-08-17"), "2026-08-17")
+        XCTAssertEqual(DieselSpreadsheetParser.parseDateCell("08/17/2026"), "2026-08-17")
+    }
+
     private func primex(
         _ serial: String,
         _ location: String,
