@@ -270,17 +270,17 @@ final class ShareLoadClassifierTests: XCTestCase {
         Trip ID: T-111AAA111
         Total Rate: 1800.00
         Total Loaded Miles: 500 mi
-        Pu-time: 08/10 08:00 EDT
+        Pu-time: 03/10 08:00 EDT
         Pu-address: SWF2, Garner, NC
-        Del-time: 08/11 14:00 EDT
+        Del-time: 03/11 14:00 EDT
         Del-address: TOL3, Perrysburg, OH
 
         Trip ID: T-222BBB222
         Total Rate: 2100.00
         Total Loaded Miles: 620 mi
-        Pu-time: 08/14 09:00 EDT
+        Pu-time: 03/14 09:00 EDT
         Pu-address: TOL3, Perrysburg, OH
-        Del-time: 08/15 16:00 EDT
+        Del-time: 03/15 16:00 EDT
         Del-address: ATL2, Atlanta, GA
         """
         let verdict = ShareLoadClassifier.classify(text: relay, reference: reference)
@@ -290,10 +290,10 @@ final class ShareLoadClassifierTests: XCTestCase {
         XCTAssertEqual(loads.count, 2)
         XCTAssertEqual(loads[0].tripId, "T-111AAA111")
         XCTAssertEqual(loads[1].tripId, "T-222BBB222")
-        XCTAssertEqual(day(loads[0].pickupDate), "2026-08-10")
-        XCTAssertEqual(day(loads[0].deliveryDate), "2026-08-11")
-        XCTAssertEqual(day(loads[1].pickupDate), "2026-08-14")
-        XCTAssertEqual(day(loads[1].deliveryDate), "2026-08-15")
+        XCTAssertEqual(day(loads[0].pickupDate), "2026-03-10")
+        XCTAssertEqual(day(loads[0].deliveryDate), "2026-03-11")
+        XCTAssertEqual(day(loads[1].pickupDate), "2026-03-14")
+        XCTAssertEqual(day(loads[1].deliveryDate), "2026-03-15")
     }
 
     private func expectRejection(_ text: String, fileName: String? = nil) {
