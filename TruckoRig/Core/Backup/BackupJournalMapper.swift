@@ -487,7 +487,10 @@ enum BackupJournalMapper {
             originalRateCents: load.originalRate.map { MoneyCents.fromDollars($0).cents },
             originalMiles: load.originalMiles,
             pickupDate: LoadPickupDate.valid(load.pickupDate),
-            rateConFileName: blankToNil(load.rateConFileName)
+            rateConFileName: blankToNil(load.rateConFileName),
+            broker: LoadBooking.clean(load.broker),
+            pickupWindow: LoadBooking.clean(load.pickupWindow),
+            deliveryWindow: LoadBooking.clean(load.deliveryWindow)
         )
     }
 
@@ -575,7 +578,10 @@ enum BackupJournalMapper {
             originalRate: load.originalRateCents.map { Double($0) / 100 },
             originalMiles: load.originalMiles,
             pickupDate: LoadPickupDate.valid(load.pickupDate),
-            rateConFileName: blankToNil(load.rateConFileName)
+            rateConFileName: blankToNil(load.rateConFileName),
+            broker: LoadBooking.clean(load.broker),
+            pickupWindow: LoadBooking.clean(load.pickupWindow),
+            deliveryWindow: LoadBooking.clean(load.deliveryWindow)
         )
         imported.stops = load.stops.map { importStop($0, loadID: id, loadDate: date, book: &book) }
         // Stop appointments carry instants again. Only the PU/DEL caches are filled here: the

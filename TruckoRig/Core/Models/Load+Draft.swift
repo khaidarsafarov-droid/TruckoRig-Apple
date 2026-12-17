@@ -20,5 +20,8 @@ extension LoadDraft {
             deadheadMiles: load.deadheadMiles,
             rawMessage: load.rawMessage
         )
+        broker = load.broker ?? ""
+        pickupWindow = load.pickupWindow ?? ""
+        deliveryWindow = load.deliveryWindow ?? ""
     }
 }

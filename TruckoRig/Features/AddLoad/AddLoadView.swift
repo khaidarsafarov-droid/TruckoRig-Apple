@@ -17,6 +17,9 @@ struct AddLoadView: View {
     @State private var documentMessage: String?
     @State private var source: LoadSourceFile?
     @State private var isReadingDocument = false
+    @State private var isAskingToDiscard = false
+    /// Second-look warnings for the pasted or read text (RPM, revised, stop order, broker, windows).
+    @State private var review: LoadReview?
     /// The draft date when it came from a pickup-only document; the notice hides once the driver changes it.
     @State private var pickupOnlyDate: Date?
     /// "Save an incomplete load?" before a load without addresses or miles is saved (GB-138 1.5).
@@ -60,6 +63,10 @@ struct AddLoadView: View {
                         )
                     }
 
+                    if let review, LoadReviewSection.shows(review) {
+                        LoadReviewSection(review: review)
+                    }
+
                     LoadFormFields(draft: $model.draft, missing: viewModel.missingFields)
                     LoadExtraFields(draft: $model.draft, system: appState.settings.measurementSystem)
 
@@ -88,6 +95,7 @@ struct AddLoadView: View {
                         }
                     }
                 }
+                .task(id: reviewKey) { await refreshReview() }
                 .onChange(of: relayFocused) { _, focused in
                     guard focused else { return }
                     KeyboardAvoidance.scroll(proxy, to: KeyboardField.relayPaste, anchor: .center)
@@ -116,9 +124,13 @@ struct AddLoadView: View {
                         .accessibilityIdentifier("addLoad.save")
                 }
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("action.cancel") { dismiss() }
+                    Button("action.cancel") {
+                        if isDirty { isAskingToDiscard = true } else { dismiss() }
+                    }
+                    .accessibilityIdentifier("addLoad.cancel")
                 }
             }
+            .discardChangesGuard(isDirty: isDirty, isAsking: $isAskingToDiscard) { dismiss() }
             .sheet(item: $editingStop) { target in
                 if model.draft.stops.indices.contains(target.index) {
                     StopEditorView(stop: $model.draft.stops[target.index])
@@ -192,6 +204,51 @@ struct AddLoadView: View {
         pickupOnlyDate = business.pickupOnly ? business.date : nil
         documentMessage = String(localized: "load.document.imported")
     }
+
+    private var reviewText: String {
+        let pasted = viewModel.relayText.trimmed
+        return pasted.isEmpty ? (source?.text ?? "") : pasted
+    }
+
+    private var reviewKey: String {
+        let draft = viewModel.draft
+        let parts = [draft.tripId, "\(draft.totalRate)", "\(draft.totalMiles)", draft.pointA, draft.pointB]
+        return "\(reviewText.hashValue)|" + parts.joined(separator: "|")
+    }
+
+    /// GB-138 1.3 / parity 13: the Android review flags, worked out off the main thread.
+    private func refreshReview() async {
+        let text = reviewText
+        guard !text.trimmed.isEmpty else {
+            review = nil
+            return
+        }
+        let draft = viewModel.draft
+        let fields = LoadFields(
+            tripId: draft.tripId, rate: draft.totalRate, miles: draft.totalMiles,
+            pointA: draft.pointA, pointB: draft.pointB, date: draft.date
+        )
+        let result = await Task.detached(priority: .utility) {
+            LoadReviewAnalyzer.analyze(text, fields: fields)
+        }.value
+        guard !Task.isCancelled else { return }
+        review = result
+        // Android BookingText.fromReview: what the text names fills only fields the driver left blank.
+        if viewModel.draft.broker.trimmed.isEmpty, let broker = result.broker {
+            viewModel.draft.broker = broker
+        }
+        if viewModel.draft.pickupWindow.trimmed.isEmpty {
+            viewModel.draft.pickupWindow = LoadBooking.windowValue(result.pickupWindow)
+        }
+        if viewModel.draft.deliveryWindow.trimmed.isEmpty {
+            viewModel.draft.deliveryWindow = LoadBooking.windowValue(result.deliveryWindow)
+        }
+    }
+
+    private var isDirty: Bool {
+        !viewModel.isSaving && (viewModel.isDirty || source != nil)
+    }
+
 
     private func updateExisting() {
         let repository = appState.loadRepository()
@@ -327,6 +384,79 @@ private extension View {
                 .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.brandGold, lineWidth: 1.5))
         } else {
             self
+        }
+    }
+}
+
+/// Swipe-down and Cancel on an edited load form ask before the changes are thrown away
+/// (GB-138 1.10, same as Android rememberFormBack).
+private struct DiscardChangesGuard: ViewModifier {
+    let isDirty: Bool
+    @Binding var isAsking: Bool
+    let onDiscard: () -> Void
+
+    func body(content: Content) -> some View {
+        content
+            .interactiveDismissDisabled(isDirty)
+            .confirmationDialog("load.discard.title", isPresented: $isAsking, titleVisibility: .visible) {
+                Button("load.discard.confirm", role: .destructive, action: onDiscard)
+                Button("load.discard.keep", role: .cancel) {}
+            } message: {
+                Text("load.discard.message")
+            }
+    }
+}
+
+extension View {
+    func discardChangesGuard(isDirty: Bool, isAsking: Binding<Bool>, onDiscard: @escaping () -> Void) -> some View {
+        modifier(DiscardChangesGuard(isDirty: isDirty, isAsking: isAsking, onDiscard: onDiscard))
+    }
+}
+
+/// Warnings worth a second look before saving, same wording as Android add_load_review_*.
+private struct LoadReviewSection: View {
+    let review: LoadReview
+
+    private static let order: [ReviewFlag] = [.rpmLow, .rpmHigh, .revised, .pickupAfterDelivery, .stopOrder]
+
+    static func shows(_ review: LoadReview) -> Bool {
+        !review.flags.isEmpty || review.broker != nil
+            || review.pickupWindow?.summary != nil || review.deliveryWindow?.summary != nil
+    }
+
+    var body: some View {
+        Section("load.review.title") {
+            ForEach(Self.order.filter { review.flags.contains($0) }, id: \.self) { flag in
+                Label(Self.message(flag), systemImage: "exclamationmark.triangle")
+                    .font(.appCaption)
+                    .foregroundStyle(Color.brandGold)
+            }
+            if let broker = review.broker {
+                Text("load.review.broker \(broker)")
+                    .font(.appCaption)
+                    .foregroundStyle(Color.forestTextSecondary)
+            }
+            if let window = review.pickupWindow?.summary {
+                Text("load.review.pickupWindow \(window)")
+                    .font(.appCaption)
+                    .foregroundStyle(Color.forestTextSecondary)
+            }
+            if let window = review.deliveryWindow?.summary {
+                Text("load.review.deliveryWindow \(window)")
+                    .font(.appCaption)
+                    .foregroundStyle(Color.forestTextSecondary)
+            }
+        }
+        .accessibilityIdentifier("qa.addLoad.review")
+    }
+
+    private static func message(_ flag: ReviewFlag) -> LocalizedStringKey {
+        switch flag {
+        case .rpmLow: return "load.review.flag.rpmLow"
+        case .rpmHigh: return "load.review.flag.rpmHigh"
+        case .revised: return "load.review.flag.revised"
+        case .pickupAfterDelivery: return "load.review.flag.pickupAfterDelivery"
+        case .stopOrder: return "load.review.flag.stopOrder"
         }
     }
 }

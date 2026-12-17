@@ -98,4 +98,21 @@ final class CamscanMigrationTests: XCTestCase {
         XCTAssertEqual(read.printedTotalCents, 41_200)
         XCTAssertEqual(read.printedPricePerGallonMills, 4_119)
     }
+
+    /// GB-138 1.12 (Android MIGRATION_51_52): booking columns are added and survive a save and read.
+    func testV15BookingColumnsSurviveSaveAndRead() throws {
+        let (database, probe) = try AppDatabase.ephemeral(stoppingAt: AppDatabase.loadBookingMigration)
+        let columns = try probe.columns(of: "load")
+        for column in ["broker", "pickupWindow", "deliveryWindow"] {
+            XCTAssertTrue(columns.contains(column), column)
+        }
+        let load = Load(tripId: "T-BOOK", date: Date(timeIntervalSince1970: 1_700_000_000), totalRate: 1, totalMiles: 1)
+        load.broker = "TQL"
+        load.pickupWindow = "08:00-12:00"
+        try database.save(load)
+        let read = try XCTUnwrap(try database.load(tripId: "T-BOOK"))
+        XCTAssertEqual(read.broker, "TQL")
+        XCTAssertEqual(read.pickupWindow, "08:00-12:00")
+        XCTAssertNil(read.deliveryWindow)
+    }
 }
