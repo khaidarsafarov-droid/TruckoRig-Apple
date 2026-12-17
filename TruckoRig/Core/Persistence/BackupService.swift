@@ -13,6 +13,8 @@ enum BackupService {
         var data: Data
         var fileName: String
         var loadCount: Int
+        /// A .zip with backup.json plus media/photos and media/scans (Android "backup with media").
+        var isArchive = false
     }
 
     struct Preview: Equatable {
@@ -57,25 +59,65 @@ enum BackupService {
         exportedAt: Int64 = nowMillis(),
         originDevice: String? = nil,
         originPlatform: String? = nil,
-        trialStartedAt: Int64? = nil
+        trialStartedAt: Int64? = nil,
+        media: MediaStore? = nil
     ) throws -> ExportFile {
+        let graph = try database.fetchGraph()
         var backup = BackupJournalMapper.export(
-            graph: try database.fetchGraph(),
+            graph: graph,
             settings: settings,
             identity: identity,
             accountId: accountId,
-            exportedAt: exportedAt
+            exportedAt: exportedAt,
+            includePhotos: media != nil
         )
         backup.originDevice = originDevice
         backup.originPlatform = originPlatform
         backup.trialStartedAt = trialStartedAt
         guard BackupDataCodec.hasExportableContent(backup) else { throw Failure.empty }
+        if let media {
+            let files = mediaEntries(graph: graph, media: media)
+            if !files.isEmpty {
+                var kept = backup
+                let names = Set(files.map(\.name))
+                kept.photos = backup.photos?.filter { names.contains(BackupZipArchive.photoPrefix + $0.id) }
+                let json = BackupDataCodec.encode(kept)
+                let jsonEntry = BackupZipArchive.Entry(name: BackupZipArchive.jsonEntry, data: Data(json.utf8))
+                let stem = BackupSchema.jsonFileName(exportedAt: backup.exportedAt)
+                return ExportFile(
+                    data: BackupZipArchive.write([jsonEntry] + files),
+                    fileName: (stem.hasSuffix(".json") ? String(stem.dropLast(5)) : stem) + ".zip",
+                    loadCount: backup.loads.count,
+                    isArchive: true
+                )
+            }
+            backup.photos = nil
+        }
         let json = BackupDataCodec.encode(backup)
         return ExportFile(
             data: Data(json.utf8),
             fileName: BackupSchema.jsonFileName(exportedAt: backup.exportedAt),
             loadCount: backup.loads.count
         )
+    }
+
+    /// Photo and scan files on the phone, named as Android's BackupArchive expects.
+    /// A row whose file is gone is left out of the archive (its row still travels for scans).
+    private static func mediaEntries(graph: AppDatabase.StoredGraph, media: MediaStore) -> [BackupZipArchive.Entry] {
+        var entries: [BackupZipArchive.Entry] = []
+        for photo in graph.photos {
+            guard let url = media.existingFile(fileName: photo.fileName, filePath: photo.filePath, kind: .photo),
+                  let data = try? Data(contentsOf: url, options: .alwaysMapped), !data.isEmpty
+            else { continue }
+            entries.append(.init(name: BackupZipArchive.photoPrefix + photo.id.uuidString, data: data))
+        }
+        for scan in graph.scans {
+            guard let url = media.existingFile(fileName: scan.fileName, filePath: scan.filePath, kind: .scan),
+                  let data = try? Data(contentsOf: url, options: .alwaysMapped), !data.isEmpty
+            else { continue }
+            entries.append(.init(name: BackupZipArchive.scanPrefix + scan.id.uuidString, data: data))
+        }
+        return entries
     }
 
     /// Warn when local load activity is newer than the file about to replace it.
@@ -86,20 +128,32 @@ enum BackupService {
         )
     }
 
-    static func newestLoadMillis(in database: AppDatabase) throws -> Int64 {
-        let loads = try database.fetchGraph().loads
-        return loads.map { max(millis($0.updatedAt), millis($0.parsedAt)) }.max() ?? 0
+    /// Newest change anywhere in the journal, not only loads: a new paycheck, fill, expense or
+    /// maintenance entry must make iCloud sync upload and the restore warning fire (GB-138 5.4).
+    static func newestJournalMillis(in database: AppDatabase) throws -> Int64 {
+        let graph = try database.fetchGraph()
+        var stamps: [Int64] = graph.loads.map { max(millis($0.updatedAt), millis($0.parsedAt)) }
+        stamps += graph.paychecks.map { millis($0.updatedAt) }
+        stamps += graph.diesel.map { millis($0.updatedAt) }
+        stamps += graph.expenses.map { max(millis($0.updatedAt), millis($0.createdAt)) }
+        stamps += graph.maintenance.map { max($0.updatedAt, $0.createdAt) }
+        stamps += graph.maintenanceArchive.map(\.createdAt)
+        stamps += graph.photos.map { millis($0.timestamp) }
+        stamps += graph.scans.map { millis($0.timestamp) }
+        stamps.append(database.lastMutationMillis)
+        return stamps.max() ?? 0
     }
 
     static func shouldWarnBeforeRestore(in database: AppDatabase, backupExportedAt: Int64) throws -> Bool {
         try shouldWarnBeforeRestore(
-            localNewestMillis: newestLoadMillis(in: database),
+            localNewestMillis: newestJournalMillis(in: database),
             backupExportedAt: backupExportedAt
         )
     }
 
     static func preview(data: Data, activeAccountId: String = BackupAccount.localDev) throws -> Preview {
-        if data.count > BackupSchedule.maxRestoreBytes { throw Failure.tooLarge }
+        // A zip with media is checked by its backup.json size, not the whole archive (GB-138 5.1).
+        if !BackupZipArchive.isZip(data), data.count > BackupSchedule.maxRestoreBytes { throw Failure.tooLarge }
         let json = try jsonText(from: data)
         let backup = try decode(json)
         let account = backup.accountId?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
@@ -129,6 +183,14 @@ enum BackupService {
         do {
             let handle = try FileHandle(forReadingFrom: url)
             defer { try? handle.close() }
+            let head = try handle.read(upToCount: 4) ?? Data()
+            if BackupZipArchive.isZip(head) {
+                // Android "backup with media" (.zip): mapped, so photos do not all sit in memory.
+                data = try Data(contentsOf: url, options: .alwaysMapped)
+                if data.count > maxArchiveBytes { throw Failure.tooLarge }
+                return data
+            }
+            try handle.seek(toOffset: 0)
             data = try handle.read(upToCount: BackupSchedule.maxRestoreBytes + 1) ?? Data()
         } catch let error as Failure {
             throw error
@@ -153,7 +215,8 @@ enum BackupService {
         media: MediaStore,
         activeAccountId: String = BackupAccount.localDev,
         allowUnboundAccount: Bool,
-        allowForeignAccount: Bool = false
+        allowForeignAccount: Bool = false,
+        mediaArchive: Data? = nil
     ) throws -> Report {
         if json.utf8.count > BackupSchedule.maxRestoreBytes { throw Failure.tooLarge }
         let backup = try decode(json)
@@ -165,6 +228,23 @@ enum BackupService {
             throw Failure.wrongAccount
         }
         let plan = BackupJournalMapper.importBackup(backup, settings: settings, identity: identity)
+        return try database.withoutMutationStamp {
+            try applyRestore(
+                backup, plan: plan, database: database, settings: settings, identity: identity, media: media,
+                mediaArchive: mediaArchive
+            )
+        }
+    }
+
+    private static func applyRestore(
+        _ backup: BackupData,
+        plan: BackupJournalPlan,
+        database: AppDatabase,
+        settings: AppSettings,
+        identity: BackupIdentityStore,
+        media: MediaStore,
+        mediaArchive: Data?
+    ) throws -> Report {
         let removed = try database.applyBackupJournal(plan)
         for photo in removed.photos {
             media.delete(fileName: photo.fileName, filePath: photo.filePath, kind: .photo)
@@ -173,11 +253,20 @@ enum BackupService {
             media.delete(fileName: scan.fileName, filePath: scan.filePath, kind: .scan)
         }
         BackupJournalMapper.commitSideEffects(plan, settings: settings, identity: identity)
+        // An Android .zip carries the photo and scan files; they land before their rows (GB-138 5.1).
+        if let mediaArchive {
+            BackupJournalMapper.importArchiveMedia(mediaArchive, backup: backup, media: media)
+        }
         // Scan rows and their links ride on top of the journal; one bad row must not undo the restore.
         do {
             try BackupJournalMapper.restoreScans(backup, plan: plan, database: database, media: media)
         } catch {
             AppLog.media.notice("Backup restore: scan rows were not restored")
+        }
+        do {
+            try BackupJournalMapper.restorePhotos(backup, plan: plan, database: database, media: media)
+        } catch {
+            AppLog.media.notice("Backup restore: photo rows were not restored")
         }
         if let profile = try database.fetchGraph().profile {
             profile.weeklyGoal = settings.weeklyGoal
@@ -214,7 +303,27 @@ enum BackupService {
         }
     }
 
+    /// Largest .zip accepted; backup.json inside still has the 32 MB cap.
+    static let maxArchiveBytes = 2 * 1024 * 1024 * 1024
+
     private static func jsonText(from data: Data) throws -> String {
+        var data = data
+        if BackupZipArchive.isZip(data) {
+            do {
+                guard let json = try BackupZipArchive.entry(
+                    named: BackupZipArchive.jsonEntry,
+                    in: data,
+                    maxBytes: BackupSchedule.maxRestoreBytes
+                ) else { throw Failure.invalidFormat }
+                data = json
+            } catch BackupZipArchive.Failure.tooLarge {
+                throw Failure.tooLarge
+            } catch let error as Failure {
+                throw error
+            } catch {
+                throw Failure.corrupted
+            }
+        }
         do {
             return try BackupRestoreParser.parseToJSON(data)
         } catch let error as BackupParseFailure {

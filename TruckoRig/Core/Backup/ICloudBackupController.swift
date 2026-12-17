@@ -219,7 +219,7 @@ final class ICloudBackupController {
 
     func remoteIsNewer() -> Bool {
         guard let remote, let database else { return false }
-        let newest = (try? BackupService.newestLoadMillis(in: database)) ?? 0
+        let newest = (try? BackupService.newestJournalMillis(in: database)) ?? 0
         if ICloudBackupPolicy.isUnseenRemote(
             remoteExportedAt: remote.exportedAt,
             lastUploadedExportedAt: prefs.lastUploadedExportedAt
@@ -235,7 +235,7 @@ final class ICloudBackupController {
 
     func copyIsOlderThanLocal() -> Bool {
         guard let remote, let database else { return false }
-        let newest = (try? BackupService.newestLoadMillis(in: database)) ?? 0
+        let newest = (try? BackupService.newestJournalMillis(in: database)) ?? 0
         return BackupSyncPolicy.shouldWarnBeforeFileRestore(
             localNewestMillis: newest,
             backupExportedAt: remote.exportedAt
@@ -246,7 +246,7 @@ final class ICloudBackupController {
     @discardableResult
     func restore(confirmed: Bool) throws -> BackupService.Report {
         guard let remote, let database, let settings else { throw Refusal.missing }
-        let newest = try BackupService.newestLoadMillis(in: database)
+        let newest = try BackupService.newestJournalMillis(in: database)
         if let block = ICloudBackupPolicy.applyBlock(
             confirmed: confirmed,
             localNewestMillis: newest,
@@ -563,7 +563,7 @@ final class ICloudBackupController {
     }
 
     private func makeRequest(debounceElapsed: Bool, manual: Bool) -> ICloudSyncRequest {
-        let newest = database.flatMap { try? BackupService.newestLoadMillis(in: $0) } ?? 0
+        let newest = database.flatMap { try? BackupService.newestJournalMillis(in: $0) } ?? 0
         var payload: Data?
         var hasContent = false
         if let database, let settings,

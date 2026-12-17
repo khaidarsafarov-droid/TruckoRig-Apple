@@ -11,33 +11,27 @@ enum PickupAlarmCenter {
         let center = UNUserNotificationCenter.current()
         let identifier = identifier(for: load.id)
         center.removePendingNotificationRequests(withIdentifiers: [identifier])
-        // Parsed pickup time first; else the start of the pickup day (stored pickup date, else the load date).
+        // Only an exact pickup time still ahead (GB-138 7.4): no 00:00 fallback, no past pickups.
         guard !load.isCancelled,
-              let when = LoadPickupDate.alarmInstant(
-                  firstPickupAt: load.firstPickupAt,
-                  pickupDate: load.pickupDate,
-                  loadDate: FinanceDate.of(date: load.date).iso
-              )
+              let when = LoadPickupDate.notificationInstant(firstPickupAt: load.firstPickupAt)
         else { return }
         if UITestLaunch.suppressesSystemPrompts { return }
-        let immediate = when.timeIntervalSinceNow <= 60
         Task {
             guard await authorized(center) else { return }
             let content = UNMutableNotificationContent()
             content.title = String(localized: "load.alarm.pickup.title")
             content.body = String(localized: "load.alarm.pickup.body \(load.tripId)")
             content.sound = .default
+            // Time Sensitive needs the paid capability; the sideload build falls back to active.
+            #if SIDELOAD
+            content.interruptionLevel = .active
+            #else
             content.interruptionLevel = .timeSensitive
-            let trigger: UNNotificationTrigger
-            if immediate {
-                trigger = UNTimeIntervalNotificationTrigger(timeInterval: 1, repeats: false)
-            } else {
-                let components = Calendar.current.dateComponents(
-                    [.year, .month, .day, .hour, .minute],
-                    from: when
-                )
-                trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: false)
-            }
+            #endif
+            // An absolute interval keeps the instant fixed when the phone changes time zone on the road.
+            let interval = when.timeIntervalSinceNow
+            guard interval > 1 else { return }
+            let trigger = UNTimeIntervalNotificationTrigger(timeInterval: interval, repeats: false)
             try? await center.add(UNNotificationRequest(identifier: identifier, content: content, trigger: trigger))
         }
     }

@@ -63,6 +63,11 @@ final class Load: Identifiable, Hashable {
     var pickupDate: String?
     /// Saved rate confirmation file (bare name under `scans/`).
     var rateConFileName: String?
+    /// Booking details (GB-138 1.12, Android Room 52). Nil = not entered.
+    var broker: String?
+    /// Appointment "HH:mm" or window "HH:mm-HH:mm", free text.
+    var pickupWindow: String?
+    var deliveryWindow: String?
 
     var stops: [Stop]?
     var penalties: [Penalty]?
@@ -106,7 +111,10 @@ final class Load: Identifiable, Hashable {
         originalRate: Double? = nil,
         originalMiles: Double? = nil,
         pickupDate: String? = nil,
-        rateConFileName: String? = nil
+        rateConFileName: String? = nil,
+        broker: String? = nil,
+        pickupWindow: String? = nil,
+        deliveryWindow: String? = nil
     ) {
         self.id = id
         self.tripId = TripID.normalize(tripId)
@@ -141,5 +149,8 @@ final class Load: Identifiable, Hashable {
         self.originalMiles = originalMiles
         self.pickupDate = pickupDate
         self.rateConFileName = rateConFileName
+        self.broker = broker
+        self.pickupWindow = pickupWindow
+        self.deliveryWindow = deliveryWindow
     }
 }

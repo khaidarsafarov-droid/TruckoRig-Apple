@@ -6,9 +6,11 @@ struct OnboardingView: View {
 
     @Environment(AppState.self) private var appState
     @Environment(\.openURL) private var openURL
-    @State private var step = 0
-    @State private var givenName = ""
-    @State private var familyName = ""
+    // Scene storage: iOS may end the app while the driver is in Telegram/BotFather; the name and the
+    // wizard step come back instead of starting over (GB-138 3.3).
+    @SceneStorage("OnboardDraftStep") private var step = 0
+    @SceneStorage("OnboardDraftGivenName") private var givenName = ""
+    @SceneStorage("OnboardDraftFamilyName") private var familyName = ""
     @State private var token = ""
     @State private var revealed = false
     @State private var errorMessage: String?
@@ -67,7 +69,11 @@ struct OnboardingView: View {
             .alert(
                 "error.title",
                 isPresented: .isPresented($saveError),
-                actions: { Button("action.ok") {} },
+                actions: {
+                    Button("action.ok") {}
+                    // Never a dead end on step 1 when the profile cannot be written (GB-138 3.2).
+                    Button("onboard.enterWithoutName") { completeOnboarding() }
+                },
                 message: { Text(saveError ?? "") }
             )
         }
@@ -108,6 +114,7 @@ struct OnboardingView: View {
                 }
                 errorMessage = nil
                 step = 1
+                saveNameNow()
             }
             Button("onboard.skip") { finish(name: nil) }
                 .font(.appCaptionMedium)
@@ -116,7 +123,11 @@ struct OnboardingView: View {
     }
 
     private var telegramWizardStep: TelegramOnboardingStep {
-        TelegramOnboardingFlow.step(premiumUnlocked: appState.premium.isActive, tokenSaved: tokenSaved)
+        // A key already in the Keychain skips the BotFather step after a relaunch (GB-138 3.3).
+        TelegramOnboardingFlow.step(
+            premiumUnlocked: appState.premium.isActive,
+            tokenSaved: tokenSaved || appState.telegram.hasToken
+        )
     }
 
     /// Telegram import is Premium: say so before asking for a BotFather key (Android PREMIUM step).
@@ -329,6 +340,26 @@ struct OnboardingView: View {
         tokenSaved = true
     }
 
+    /// Leaves onboarding and clears the restored draft so a later reset starts at the name step.
+    private func completeOnboarding() {
+        step = 0
+        givenName = ""
+        familyName = ""
+        appState.settings.onboardingComplete = true
+    }
+
+    /// Writes the name as soon as the name step is left, like Android, so it survives the trip to
+    /// Telegram. A failure here is retried by finish(name:) (GB-138 3.3).
+    private func saveNameNow() {
+        guard let name = enteredName else { return }
+        let profile = appState.catalog.profile ?? DriverProfile(
+            preferredLanguage: appState.settings.language,
+            weeklyGoal: appState.settings.weeklyGoal
+        )
+        profile.name = name
+        Task { _ = await appState.saveProfileOffMain(profile) }
+    }
+
     private func finish(name: String?) {
         guard !isFinishing else { return }
         isFinishing = true
@@ -344,7 +375,7 @@ struct OnboardingView: View {
             if saved || name == nil {
                 // Skip still enters the journal when the empty profile cannot be written,
                 // so the driver can reach Settings and the store banner.
-                appState.settings.onboardingComplete = true
+                completeOnboarding()
             } else {
                 saveError = String(localized: "onboard.saveFailed")
             }

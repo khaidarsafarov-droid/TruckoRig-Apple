@@ -11,10 +11,11 @@ struct RootView: View {
     @State private var profilePath: [ProfileRoute] = []
 
     var body: some View {
-        screens
+        journalOrStartupFailure
             .safeAreaInset(edge: .top, spacing: 0) {
+                // The full-screen failure carries the ephemeral actions; the banner keeps the key-loss note.
                 StoreStatusBanner(
-                    isEphemeral: appState.persistence.isEphemeral,
+                    isEphemeral: false,
                     recoveredFromKeyLoss: appState.persistence.recoveredFromKeyLoss,
                     onRetry: { appState.retryJournal() },
                     onRecover: { appState.recoverCorruptJournal() }
@@ -454,6 +455,79 @@ extension View {
             switch route {
             case .settings: SettingsView()
             }
+        }
+    }
+}
+
+extension RootView {
+    /// A journal that failed to open runs in memory only. Like Android DatabaseStartupFailed, the
+    /// driver gets a full screen with Try again / Recover instead of an empty journal that silently
+    /// drops everything entered (GB-138 3.4).
+    @ViewBuilder
+    var journalOrStartupFailure: some View {
+        if appState.persistence.isEphemeral {
+            JournalStartupFailedView(
+                onRetry: { appState.retryJournal() },
+                onRecover: { appState.recoverCorruptJournal() }
+            )
+        } else {
+            screens
+        }
+    }
+}
+
+/// Full-screen journal failure: what happened, that nothing was deleted, Try again and Recover.
+struct JournalStartupFailedView: View {
+    var onRetry: () -> Void
+    var onRecover: () -> Void
+    @State private var confirmRecover = false
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: Spacing.standard) {
+                Image(systemName: "exclamationmark.triangle.fill")
+                    .font(.largeTitle)
+                    .foregroundStyle(Color.forestWarning)
+                    .accessibilityHidden(true)
+                Text("error.store.failedTitle")
+                    .font(.appHeadline)
+                    .foregroundStyle(Color.forestText)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text("error.store.ephemeral")
+                    .font(.appBody)
+                    .foregroundStyle(Color.forestTextSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                Button("error.store.retry", action: onRetry)
+                    .buttonStyle(GoldButtonStyle())
+                    .accessibilityIdentifier("qa.store.retry")
+                Button {
+                    confirmRecover = true
+                } label: {
+                    Text("error.store.recover")
+                        .font(.appBodyMedium)
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                }
+                .foregroundStyle(Color.forestText)
+                .overlay(
+                    RoundedRectangle(cornerRadius: Spacing.controlRadius, style: .continuous)
+                        .strokeBorder(Color.forestSeparator, lineWidth: 1)
+                )
+                .accessibilityIdentifier("qa.store.recover")
+            }
+            .padding(Spacing.section)
+            .padReadable(maxWidth: 560)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .forestBackground()
+        .confirmationDialog(
+            "error.store.recover.title",
+            isPresented: $confirmRecover,
+            titleVisibility: .visible
+        ) {
+            Button("error.store.recover", role: .destructive, action: onRecover)
+            Button("action.cancel", role: .cancel) {}
+        } message: {
+            Text("error.store.recover.message")
         }
     }
 }
