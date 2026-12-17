@@ -141,7 +141,13 @@ struct AddLoadAlarmOfferView: View {
                 .font(suggested ? .appBodyMedium : .appBody)
                 .foregroundStyle(suggested ? Color.goldOnGold : Color.forestText)
                 .frame(maxWidth: .infinity, minHeight: 48)
-                .background(suggested ? Color.brandGold : Color.forestSurfaceMuted, in: Capsule())
+                .background {
+                    if suggested {
+                        Capsule().fill(Color.brandGold)
+                    } else {
+                        Capsule().fill(Color.forestSurfaceMuted)
+                    }
+                }
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier(id)
