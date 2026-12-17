@@ -26132,31 +26132,118 @@
         }
       }
     },
-    "load.alarm.pickup.body %@": {
+    "load.alarm.pickup.bodyStart %@ %@": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pickup for %@"
+            "value": "Load %@ — starts %@"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Погрузка по рейсу %@"
+            "value": "Груз %@ — старт %@"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Recogida de %@"
+            "value": "Carga %@ — empieza %@"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Enlèvement pour %@"
+            "value": "Chargement %@ — début %@"
+          }
+        }
+      }
+    },
+    "load.alarm.pickup.bodyNoTrip %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Load starts: %@"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Старт груза: %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La carga empieza: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Début du chargement : %@"
+          }
+        }
+      }
+    },
+    "load.alarm.local": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "local"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "местное"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "local"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "locale"
+          }
+        }
+      }
+    },
+    "load.alarm.snooze15": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Snooze 15 min"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отложить на 15 мин"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Posponer 15 min"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reporter de 15 min"
           }
         }
       }
