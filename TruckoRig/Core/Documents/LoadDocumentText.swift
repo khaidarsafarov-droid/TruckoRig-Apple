@@ -81,20 +81,20 @@ enum ZipArchive {
         return inflate(slice)
     }
 
-    private static func inflate(_ data: Data) -> Data? {
-        var wrapped = Data([0x78, 0x9C])
-        wrapped.append(data)
+    /// Zip method 8 is raw DEFLATE, which is what Apple's COMPRESSION_ZLIB decodes (no zlib header).
+    static func inflate(_ data: Data) -> Data? {
+        guard !data.isEmpty else { return nil }
         var destinationSize = max(data.count * 8, 65_536)
         let limit = 16 * 1024 * 1024
         while destinationSize <= limit {
             let destination = UnsafeMutablePointer<UInt8>.allocate(capacity: destinationSize)
-            let written = wrapped.withUnsafeBytes { raw -> Int in
+            let written = data.withUnsafeBytes { raw -> Int in
                 guard let source = raw.bindMemory(to: UInt8.self).baseAddress else { return 0 }
                 return compression_decode_buffer(
                     destination,
                     destinationSize,
                     source,
-                    wrapped.count,
+                    data.count,
                     nil,
                     COMPRESSION_ZLIB
                 )

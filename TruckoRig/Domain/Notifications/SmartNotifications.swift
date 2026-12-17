@@ -20,6 +20,12 @@ public enum QuietHours {
         (0...23).contains(stored) ? stored * minutesPerHour : normalize(stored)
     }
 
+    /// A backup's quiet-hours bound: the minutes-only key when the file has it, else the legacy key.
+    public static func fromBackup(minutes: Int?, legacy: Int?) -> Int? {
+        if let minutes { return normalize(minutes) }
+        return legacy.map(fromLegacyStorage)
+    }
+
     public static func isActive(nowMinutes: Int, startMinutes: Int, endMinutes: Int, enabled: Bool) -> Bool {
         if !enabled { return false }
         let now = normalize(nowMinutes)

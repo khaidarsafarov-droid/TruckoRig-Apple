@@ -22,6 +22,33 @@ final class QuietHoursMinutesTests: XCTestCase {
         XCTAssertEqual(QuietHours.fromLegacyStorage(-3), 0)
     }
 
+    /// Carbon review: 00:01-00:23 came back as 01:00-23:00 because 1...23 minutes read as hours.
+    func testBackupMinutesKeyWinsOverLegacyHours() {
+        XCTAssertEqual(QuietHours.fromBackup(minutes: 1, legacy: 1), 1)
+        XCTAssertEqual(QuietHours.fromBackup(minutes: 23, legacy: 23), 23)
+        XCTAssertEqual(QuietHours.fromBackup(minutes: 0, legacy: 0), 0)
+        XCTAssertEqual(QuietHours.fromBackup(minutes: 5_000, legacy: nil), 1_439)
+        XCTAssertEqual(QuietHours.fromBackup(minutes: nil, legacy: 22), 1_320)
+        XCTAssertEqual(QuietHours.fromBackup(minutes: nil, legacy: 1_350), 1_350)
+        XCTAssertNil(QuietHours.fromBackup(minutes: nil, legacy: nil))
+    }
+
+    func testBackupCodecRoundTripsQuietMinutesKeys() throws {
+        let settings = BackupAppSettings(
+            quietHoursEnabled: true,
+            quietHoursStart: 1,
+            quietHoursEnd: 23,
+            quietHoursStartMinutes: 1,
+            quietHoursEndMinutes: 23
+        )
+        let json = BackupDataCodec.encode(BackupData(appSettings: settings))
+        let decoded = try XCTUnwrap(try BackupDataCodec.decode(json).appSettings)
+        XCTAssertEqual(decoded.quietHoursStartMinutes, 1)
+        XCTAssertEqual(decoded.quietHoursEndMinutes, 23)
+        let start = QuietHours.fromBackup(minutes: decoded.quietHoursStartMinutes, legacy: decoded.quietHoursStart)
+        XCTAssertEqual(start, 1)
+    }
+
     func testHalfHourWindowWrapsMidnight() {
         func quiet(_ now: Int) -> Bool {
             QuietHours.isActive(nowMinutes: now, startMinutes: 22 * 60 + 30, endMinutes: 6 * 60 + 15, enabled: true)

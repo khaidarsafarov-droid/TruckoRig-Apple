@@ -11,6 +11,10 @@ public struct BackupAppSettings: Equatable, Sendable {
     public var quietHoursEnabled: Bool?
     public var quietHoursStart: Int?
     public var quietHoursEnd: Int?
+    /// Always minutes from midnight (0...1439), never read as hours. Written next to the legacy keys,
+    /// whose 0...23 must stay hours for old files, so 00:01-00:23 survives a restore.
+    public var quietHoursStartMinutes: Int?
+    public var quietHoursEndMinutes: Int?
     public var notifyMissingWeek: Bool?
     public var notifyMaintenance: Bool?
     public var lastEquipmentType: String?
@@ -35,6 +39,8 @@ public struct BackupAppSettings: Equatable, Sendable {
         quietHoursEnabled: Bool? = nil,
         quietHoursStart: Int? = nil,
         quietHoursEnd: Int? = nil,
+        quietHoursStartMinutes: Int? = nil,
+        quietHoursEndMinutes: Int? = nil,
         notifyMissingWeek: Bool? = nil,
         notifyMaintenance: Bool? = nil,
         lastEquipmentType: String? = nil,
@@ -56,6 +62,8 @@ public struct BackupAppSettings: Equatable, Sendable {
         self.quietHoursEnabled = quietHoursEnabled
         self.quietHoursStart = quietHoursStart
         self.quietHoursEnd = quietHoursEnd
+        self.quietHoursStartMinutes = quietHoursStartMinutes
+        self.quietHoursEndMinutes = quietHoursEndMinutes
         self.notifyMissingWeek = notifyMissingWeek
         self.notifyMaintenance = notifyMaintenance
         self.lastEquipmentType = lastEquipmentType

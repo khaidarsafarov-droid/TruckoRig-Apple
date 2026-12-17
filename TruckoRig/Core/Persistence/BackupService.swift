@@ -280,6 +280,29 @@ enum BackupService {
         )
     }
 
+    /// iCloud media lands after the journal, so scan and photo rows it creates miss what restoreScans
+    /// and restorePhotos could not attach yet (tag, load and record links, recognized text). Applies
+    /// them again from the same backup.json. Never fails the restore.
+    @MainActor
+    static func reapplyMediaMetadata(
+        _ json: String,
+        into database: AppDatabase,
+        settings: AppSettings,
+        identity: BackupIdentityStore,
+        media: MediaStore
+    ) {
+        guard let backup = try? decode(json) else { return }
+        let plan = BackupJournalMapper.importBackup(backup, settings: settings, identity: identity)
+        database.withoutMutationStamp {
+            do {
+                try BackupJournalMapper.restoreScans(backup, plan: plan, database: database, media: media)
+                try BackupJournalMapper.restorePhotos(backup, plan: plan, database: database, media: media)
+            } catch {
+                AppLog.media.notice("iCloud restore: media details were not re-applied")
+            }
+        }
+    }
+
     static func userMessage(for error: Failure) -> String {
         switch error {
         case .readFailed:

@@ -41,7 +41,8 @@ enum ICloudMediaLibrary {
                 state: photo.state,
                 zipCode: photo.zipCode,
                 timestampMillis: millis(photo.timestamp),
-                caption: photo.caption
+                caption: photo.caption,
+                docTag: photo.docTag
             ))
             bytes[relative] = data
         }
@@ -63,7 +64,8 @@ enum ICloudMediaLibrary {
                 ocrText: scan.ocrText,
                 title: scan.title,
                 pageCount: scan.pageCount,
-                category: scan.category
+                category: scan.category,
+                docTag: scan.docTag
             ))
             bytes[relative] = data
         }
@@ -116,6 +118,9 @@ enum ICloudMediaLibrary {
 
     /// Writes bytes first, then the row. A load id that is not on this phone is left blank
     /// so the foreign key does not fail. One bad file does not stop the rest.
+    /// A row already on this phone (often just restored from backup.json) keeps its document tag,
+    /// record link, load link and recognized text instead of being blanked by the upsert. The
+    /// manifest's tag fills only a row without one; it carries no recognized text or record link.
     static func apply(
         _ payload: ICloudMediaRestorePayload,
         to database: AppDatabase,
@@ -124,6 +129,9 @@ enum ICloudMediaLibrary {
     ) -> Applied {
         var restored = 0
         var ids: [String] = []
+        let graph = try? database.fetchGraph()
+        let scans = Dictionary((graph?.scans ?? []).map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        let photos = Dictionary((graph?.photos ?? []).map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         for item in payload.files {
             guard let data = payload.bytes[item.relativePath] else { continue }
             let loadId = resolvedLoadId(item, loads: loads)
@@ -136,23 +144,30 @@ enum ICloudMediaLibrary {
                 }
                 if item.kind == ICloudMediaPolicy.Kind.scan {
                     try media.write(data, fileName: item.fileName, kind: .scan)
+                    let id = stableId(item.recordId)
+                    let previous = scans[id]
                     let scan = Scan(
-                        id: stableId(item.recordId),
+                        id: id,
                         fileName: item.fileName,
                         filePath: item.relativePath,
-                        ocrText: item.ocrText,
+                        ocrText: nonBlank(item.ocrText) ?? previous?.ocrText,
                         title: item.title,
                         timestamp: date(item.timestampMillis),
                         fileSizeBytes: Int64(data.count),
                         pageCount: item.pageCount,
-                        category: item.category.isEmpty ? ScanDocumentCategory.other.rawValue : item.category
+                        category: item.category.isEmpty ? ScanDocumentCategory.other.rawValue : item.category,
+                        linkedEntityType: previous?.linkedEntityType,
+                        linkedEntityId: previous?.linkedEntityId
                     )
-                    scan.loadId = loadId
+                    scan.loadId = loadId ?? previous?.loadId
+                    scan.docTag = previous?.docTag ?? LoadDocTag.fromStored(item.docTag)?.rawValue
                     try database.save(scan)
                 } else {
                     try media.write(data, fileName: item.fileName, kind: .photo)
+                    let id = stableId(item.recordId)
+                    let previous = photos[id]
                     let photo = Photo(
-                        id: stableId(item.recordId),
+                        id: id,
                         fileName: item.fileName,
                         filePath: item.relativePath,
                         latitude: item.latitude,
@@ -161,9 +176,10 @@ enum ICloudMediaLibrary {
                         state: item.state,
                         zipCode: item.zipCode,
                         timestamp: date(item.timestampMillis),
-                        caption: item.caption
+                        caption: item.caption ?? previous?.caption
                     )
-                    photo.loadId = loadId
+                    photo.loadId = loadId ?? previous?.loadId
+                    photo.docTag = previous?.docTag ?? LoadDocTag.fromStored(item.docTag)?.rawValue
                     try database.save(photo)
                 }
                 restored += 1
@@ -185,6 +201,11 @@ enum ICloudMediaLibrary {
             if matches.count == 1 { return matches[0].id }
         }
         return nil
+    }
+
+    private static func nonBlank(_ text: String?) -> String? {
+        guard let text, !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
+        return text
     }
 
     private static func stableId(_ recordId: String) -> UUID {
