@@ -32,6 +32,14 @@ struct LoadDetailActionChips: View {
             )
             if !load.isCancelled {
                 activeChips
+            } else if load.isDispute {
+                // An open dispute (e.g. an unpaid TONU) stays editable after a cancel (GB-138 2.3).
+                chip(
+                    disputeTitle,
+                    identifier: "uitest.chip.dispute",
+                    tint: disputeTint,
+                    action: onDispute
+                )
             }
         }
     }

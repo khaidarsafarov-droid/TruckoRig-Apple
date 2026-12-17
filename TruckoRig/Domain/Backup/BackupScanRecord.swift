@@ -61,3 +61,42 @@ public enum BackupScanLinks {
         return table[id]
     }
 }
+
+/// Android BackupPhoto: a photo row whose bytes travel in the .zip as media/photos/<id>
+/// (GB-138 5.5). GPS, place and time come from the row, the JPEG keeps its own EXIF.
+public struct BackupPhoto: Equatable, Sendable {
+    public var id: String
+    public var fileName: String
+    public var filePath: String
+    public var latitude: Double
+    public var longitude: Double
+    public var city: String
+    public var state: String
+    public var zipCode: String
+    public var timestamp: Int64
+    public var loadId: String?
+
+    public init(
+        id: String,
+        fileName: String,
+        filePath: String = "",
+        latitude: Double = 0,
+        longitude: Double = 0,
+        city: String = "",
+        state: String = "",
+        zipCode: String = "",
+        timestamp: Int64 = 0,
+        loadId: String? = nil
+    ) {
+        self.id = id
+        self.fileName = fileName
+        self.filePath = filePath
+        self.latitude = latitude
+        self.longitude = longitude
+        self.city = city
+        self.state = state
+        self.zipCode = zipCode
+        self.timestamp = timestamp
+        self.loadId = loadId
+    }
+}
