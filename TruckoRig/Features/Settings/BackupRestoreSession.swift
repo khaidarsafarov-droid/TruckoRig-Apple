@@ -36,6 +36,8 @@ final class BackupRestoreSession {
     private(set) var loadCount = 0
     private(set) var paycheckCount = 0
     private(set) var dieselCount = 0
+    /// When the staged file was written (epoch ms); 0 when the file doesn't say.
+    private(set) var fileExportedAt: Int64 = 0
     var statusMessage: String?
     var errorMessage: String?
 
@@ -81,6 +83,7 @@ final class BackupRestoreSession {
             loadCount = preview.loadCount
             paycheckCount = preview.paycheckCount
             dieselCount = preview.dieselCount
+            fileExportedAt = preview.exportedAt
             phase = .prompting(try openingPrompt(preview, database: database))
         } catch {
             fail(error)
@@ -174,6 +177,7 @@ final class BackupRestoreSession {
         loadCount = 0
         paycheckCount = 0
         dieselCount = 0
+        fileExportedAt = 0
         phase = .idle
         try? FileManager.default.removeItem(at: url)
         try? FileManager.default.removeItem(at: stagedArchiveURL)
@@ -259,10 +263,15 @@ struct BackupRestoreDialog: View {
         }
     }
 
+    /// What is in the file first, on every prompt (GB-138 5.8), then the warning for this case.
     private var message: String {
+        "\(previewText)\n\n\(warning)"
+    }
+
+    private var warning: String {
         switch prompt {
         case .replace:
-            previewText
+            String(localized: "settings.backup.replaceBody")
         case .unbound:
             String(localized: "settings.backup.unbound")
         case .foreignAccount:
@@ -276,7 +285,10 @@ struct BackupRestoreDialog: View {
         let loads = session.loadCount
         let paychecks = session.paycheckCount
         let fuel = session.dieselCount
-        return String(localized: "settings.backup.preview \(loads) \(paychecks) \(fuel)")
+        let counts = String(localized: "settings.backup.fileCounts \(loads) \(paychecks) \(fuel)")
+        guard session.fileExportedAt > 0 else { return counts }
+        let date = ICloudCopyPresentation.dateText(session.fileExportedAt)
+        return String(localized: "settings.backup.fileSaved \(date)") + "\n" + counts
     }
 
     private func commit() {

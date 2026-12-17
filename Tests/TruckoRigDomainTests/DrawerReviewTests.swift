@@ -88,6 +88,10 @@ final class DrawerReviewTests: XCTestCase {
         XCTAssertFalse(on.isStale(now: last.addingTimeInterval(3600)))
         XCTAssertTrue(on.isStale(now: last.addingTimeInterval(8 * 24 * 3600)))
         XCTAssertFalse(BackupStatusSummary.icloudOff.isStale(now: Date()))
+        // GB-138 5.19: a week-old copy is amber, not green.
+        XCTAssertEqual(on.level(now: last.addingTimeInterval(3600)), .protected)
+        XCTAssertEqual(on.level(now: last.addingTimeInterval(8 * 24 * 3600)), .stale)
+        XCTAssertEqual(BackupStatusSummary.icloudOff.level(now: Date()), .unprotected)
     }
 
     // MARK: Gallery

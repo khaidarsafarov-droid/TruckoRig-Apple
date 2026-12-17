@@ -22,10 +22,11 @@ struct BackupStatusRow: View {
 
     var body: some View {
         let summary = currentSummary
+        let level = summary.level(now: Date())
         HStack(alignment: .top, spacing: 12) {
-            Image(systemName: summary.isProtected ? "checkmark.icloud" : "exclamationmark.icloud")
+            Image(systemName: level == .protected ? "checkmark.icloud" : "exclamationmark.icloud")
                 .font(.title3)
-                .foregroundStyle(summary.isProtected ? Color.forestPrimary : Color.forestError)
+                .foregroundStyle(tint(level, protected: Color.forestPrimary))
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 4) {
                 Text("settings.backupStatus.title")
@@ -33,7 +34,7 @@ struct BackupStatusRow: View {
                     .foregroundStyle(Color.forestText)
                 Text(icloudLine(summary))
                     .font(.appCaption)
-                    .foregroundStyle(summary.isProtected ? Color.forestTextSecondary : Color.forestError)
+                    .foregroundStyle(tint(level, protected: Color.forestTextSecondary))
                     .fixedSize(horizontal: false, vertical: true)
                 Text(fileLine)
                     .font(.appCaption)
@@ -43,6 +44,15 @@ struct BackupStatusRow: View {
         }
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("qa.settings.backupStatus")
+    }
+
+    /// Amber for a week-old copy, red when nothing copies the journal.
+    private func tint(_ level: BackupStatusSummary.Level, protected: Color) -> Color {
+        switch level {
+        case .protected: protected
+        case .stale: Color.forestWarning
+        case .unprotected: Color.forestError
+        }
     }
 
     private var currentSummary: BackupStatusSummary {
