@@ -210,8 +210,16 @@ struct SettingsNotificationsPage: View {
                     Button {
                         if let url = URL(string: UIApplication.openNotificationSettingsURLString) { openURL(url) }
                     } label: {
-                        Text("settings.notify.openSystem")
-                            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                        // 7.17: a full settings row with an icon and a chevron, not a loose text link.
+                        HStack {
+                            Label("settings.notify.openSystem", systemImage: "gear")
+                            Spacer()
+                            Image(systemName: "chevron.right")
+                                .font(.appCaption)
+                                .foregroundStyle(Color.forestTextSecondary)
+                        }
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .contentShape(Rectangle())
                     }
                     .accessibilityIdentifier("qa.settings.notify.openSystem")
                 }
@@ -232,7 +240,10 @@ struct SettingsNotificationsPage: View {
                 Text("goal.nudges.hint")
                     .font(.appCaption)
                     .foregroundStyle(Color.forestTextSecondary)
-                Toggle("settings.quiet.title", isOn: $settings.quietHoursEnabled)
+                Toggle(isOn: $settings.quietHoursEnabled) {
+                    // 7.17: a crescent moon, not the calendar icon.
+                    Label("settings.quiet.title", systemImage: "moon.fill")
+                }
                     .accessibilityIdentifier("qa.settings.quiet")
                 Text("settings.quiet.desc")
                     .font(.appCaption)
