@@ -45,6 +45,8 @@ struct PaywallView: View {
     var annualSavingsPercent: Int? = nil
     /// Yearly price ÷ 12, formatted with the product's price style.
     var annualPerMonthText: String? = nil
+    /// "$9.89" saved a year against monthly, from StoreKit. Nil shows the percent only.
+    var annualSavingsText: String? = nil
     /// StoreKit trial lengths; `nil` uses the 14-day fallback on both plans.
     var trialLength: StoreTrialLength? = nil
     var annualTrialLength: StoreTrialLength? = nil
@@ -57,6 +59,9 @@ struct PaywallView: View {
     var onClose: () -> Void
     /// Receives the chosen plan. Falls back to `onSubscribe` (monthly) when not set.
     var onSubscribePlan: ((PremiumPlan) -> Void)? = nil
+    /// GB-138 6.8: StoreKit sent no price (error or 15 s timeout). The main button becomes Retry.
+    var priceFailed: Bool = false
+    var onRetryPrice: (() -> Void)? = nil
     /// Plan picked before the sheet opened (onboarding plan cards). Nil uses the default.
     var initialPlan: PremiumPlan? = nil
 
@@ -111,13 +116,6 @@ struct PaywallView: View {
                             planPicker
                         }
                         LegalDocumentLinks()
-                        Button(action: onClose) {
-                            Text("premium.back")
-                                .font(.appBody)
-                                .frame(maxWidth: .infinity)
-                        }
-                        .foregroundStyle(Color.forestTextSecondary)
-                        .accessibilityIdentifier("qa.paywall.close")
                     }
                     .padding(16)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -166,6 +164,8 @@ struct PaywallView: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier("paywall.privacy")
                 .preference(key: PaywallRowIDKey.self, value: ["paywall.privacy"])
+            // What Premium gives, visible at once even offline (GB-138 6.6).
+            PaywallBulletList(entry: entry)
         case .short:
             PaywallBulletList(entry: entry)
         }
@@ -173,10 +173,31 @@ struct PaywallView: View {
 
     private var hero: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("premium.title")
-                .font(.appCaptionMedium)
-                .foregroundStyle(Color.heroTextMuted)
-                .accessibilityIdentifier("paywall.product")
+            HStack(alignment: .center, spacing: 8) {
+                Text("premium.title")
+                    .font(.appCaptionMedium)
+                    .foregroundStyle(Color.heroTextMuted)
+                    .accessibilityIdentifier("paywall.product")
+                if let pill = pricePill {
+                    Text(pill)
+                        .font(.appCaptionMedium)
+                        .foregroundStyle(Color.goldOnGold)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 3)
+                        .background(Color.brandGold, in: Capsule())
+                        .accessibilityIdentifier("paywall.pricePill")
+                }
+                Spacer(minLength: 0)
+                // Close at the top, always reachable at large text sizes (GB-138 6.9).
+                Button(action: onClose) {
+                    Image(systemName: "xmark")
+                        .font(.body.weight(.semibold))
+                        .foregroundStyle(Color.heroText)
+                        .frame(width: 44, height: 44)
+                }
+                .accessibilityLabel(Text("premium.back"))
+                .accessibilityIdentifier("qa.paywall.close")
+            }
             Text(headlineKey)
                 .font(.appTitle)
                 .foregroundStyle(Color.heroText)
@@ -197,6 +218,13 @@ struct PaywallView: View {
             HeroGradient()
                 .clipShape(RoundedRectangle(cornerRadius: Spacing.cardLargeRadius, style: .continuous))
         }
+    }
+
+    /// Store price of the chosen plan, with the trial when it has one. Never a hardcoded number.
+    private var pricePill: LocalizedStringKey? {
+        guard let price = planPrice else { return nil }
+        if planFreeMonth { return "premium.pill.trial \(resolvedTrial.days)" }
+        return plan == .annual ? "premium.plan.perYear \(price)" : "premium.plan.perMonth \(price)"
     }
 
     private var subhead: LocalizedStringKey {
@@ -225,7 +253,8 @@ struct PaywallView: View {
             title: "premium.plan.annual",
             price: annualPriceText.map { "premium.plan.perYear \($0)" },
             equivalent: annualPerMonthText.map { "premium.plan.perMonth \($0)" },
-            badge: annualSavingsPercent.map { "premium.plan.save \($0)" },
+            badge: annualBadge,
+            trial: cardTrial(.annual, free: annualIncludesFreeMonth, length: annualTrialLength),
             selected: plan == .annual,
             identifier: "paywall.plan.annual"
         ) { chosenPlan = .annual }
@@ -234,13 +263,39 @@ struct PaywallView: View {
             price: priceText.map { "premium.plan.perMonth \($0)" },
             equivalent: nil,
             badge: nil,
+            trial: cardTrial(.monthly, free: includesFreeMonth, length: trialLength),
             selected: plan == .monthly,
             identifier: "paywall.plan.monthly"
         ) { chosenPlan = .monthly }
     }
 
+    private func cardTrial(_ plan: PremiumPlan, free: Bool, length: StoreTrialLength?) -> LocalizedStringKey? {
+        guard free else { return nil }
+        return "premium.pill.trial \(StoreTrialLength.resolved(length, plan: plan).days)"
+    }
+
+    /// "Save 16% · $9.89" when StoreKit gave both numbers (GB-138 6.14).
+    private var annualBadge: LocalizedStringKey? {
+        guard let percent = annualSavingsPercent else { return nil }
+        if let amount = annualSavingsText { return "premium.plan.saveAmount \(percent) \(amount)" }
+        return "premium.plan.save \(percent)"
+    }
+
     private func footer(inset: CGFloat) -> some View {
         VStack(spacing: 4) {
+            if priceFailed, let onRetryPrice {
+                Text("settings.premium.priceError")
+                    .font(.appCaption)
+                    .foregroundStyle(Color.forestError)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity)
+                Button(action: onRetryPrice) {
+                    Text("settings.premium.retry")
+                }
+                .buttonStyle(GoldButtonStyle())
+                .accessibilityIdentifier("paywall.retryPrice")
+            }
             Button {
                 if let onSubscribePlan {
                     onSubscribePlan(plan)
@@ -251,7 +306,9 @@ struct PaywallView: View {
                 Text(subscribeLabel)
             }
             .buttonStyle(GoldButtonStyle())
-            .disabled(isLoading || isPurchasing)
+            .disabled(isLoading || isPurchasing || (priceFailed && onRetryPrice != nil))
+            .opacity(priceFailed && onRetryPrice != nil ? 0 : 1)
+            .frame(height: priceFailed && onRetryPrice != nil ? 0 : nil)
             .accessibilityIdentifier("paywall.subscribe")
             .background {
                 GeometryReader { geo in
@@ -325,6 +382,8 @@ struct PaywallPlanCard: View {
     var price: LocalizedStringKey?
     var equivalent: LocalizedStringKey?
     var badge: LocalizedStringKey?
+    /// "14 days free" inside the card when this plan has the store trial.
+    var trial: LocalizedStringKey? = nil
     var selected: Bool
     var identifier: String
     var action: () -> Void
@@ -351,6 +410,12 @@ struct PaywallPlanCard: View {
                     Text(equivalent)
                         .font(.appCallout)
                         .foregroundStyle(Color.forestTextSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                if let trial {
+                    Text(trial)
+                        .font(.appCaptionMedium)
+                        .foregroundStyle(Color.brandGold)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 if let badge {

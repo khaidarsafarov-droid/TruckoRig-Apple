@@ -221,27 +221,42 @@ struct PremiumPaywallSheet: View {
     var entry: PaywallEntry = .general
     var initialPlan: PremiumPlan?
     var onClose: () -> Void
+    /// GB-138 6.8: same 15 s limit as Settings, then Retry instead of an endless spinner.
+    @State private var priceTimedOut = false
+    @State private var priceAttempt = 0
 
     var body: some View {
         let premium = appState.premium
+        let noPrice = premium.displayPrice == nil
         PaywallView(
             priceText: premium.displayPrice,
             includesFreeMonth: premium.includesFreeMonth,
-            isLoading: premium.isPurchasing || (premium.displayPrice == nil && !premium.didRefresh),
+            isLoading: premium.isPurchasing || (noPrice && !premium.didRefresh && !priceTimedOut),
             isPurchasing: premium.isPurchasing,
             entry: entry,
             annualPriceText: premium.annualDisplayPrice,
             annualIncludesFreeMonth: premium.includesFreeMonth(for: .annual),
             annualSavingsPercent: premium.annualSavingsPercent,
             annualPerMonthText: premium.annualPerMonthDisplayPrice,
+            annualSavingsText: premium.annualSavingsDisplayPrice,
             trialLength: premium.trialLength(for: .monthly),
             annualTrialLength: premium.trialLength(for: .annual),
             onSubscribe: { Task { await premium.purchase() } },
             onRestore: { Task { await premium.restore() } },
             onClose: onClose,
             onSubscribePlan: { plan in Task { await premium.purchase(plan: plan) } },
+            priceFailed: noPrice && (premium.didRefresh || priceTimedOut),
+            onRetryPrice: {
+                priceTimedOut = false
+                priceAttempt += 1
+                Task { await premium.refresh() }
+            },
             initialPlan: initialPlan
         )
+        .task(id: priceAttempt) {
+            try? await Task.sleep(for: .seconds(15))
+            if !Task.isCancelled, appState.premium.displayPrice == nil { priceTimedOut = true }
+        }
         .onChange(of: premium.subscriptionActive) { _, active in
             if active { onClose() }
         }

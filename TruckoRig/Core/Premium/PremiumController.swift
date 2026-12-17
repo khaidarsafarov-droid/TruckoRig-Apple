@@ -144,6 +144,11 @@ final class PremiumController {
         PremiumPolicy.displayPrice(catalog.annualPerMonthDisplayPrice)
     }
 
+    /// How much the year saves, already formatted by StoreKit. Nil hides it.
+    var annualSavingsDisplayPrice: String? {
+        PremiumPolicy.displayPrice(catalog.annualSavingsDisplayPrice)
+    }
+
     func displayPrice(for plan: PremiumPlan) -> String? {
         catalog.displayPrice(for: plan)
     }

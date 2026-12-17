@@ -5239,6 +5239,35 @@
         "fr": { "stringUnit": { "state": "translated", "value": "Économisez %lld %%" } }
       }
     },
+    "premium.plan.saveAmount %lld %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save %lld%% · %@"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выгода %lld%% · %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ahorra %lld%% · %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Économisez %lld %% · %@"
+          }
+        }
+      }
+    },
     "premium.locked.open": {
       "extractionState": "manual",
       "localizations": {
@@ -10315,6 +10344,35 @@
           "stringUnit": {
             "state": "translated",
             "value": "TruckoRig Premium"
+          }
+        }
+      }
+    },
+    "premium.pill.trial %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld days free"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld дней бесплатно"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld días gratis"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld jours gratuits"
           }
         }
       }
@@ -29313,6 +29371,122 @@
         "fr": { "stringUnit": { "state": "translated", "value": "Sachez chaque dollar qui vous reste." } }
       }
     },
+    "premium.short.headline.telegram": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import loads from your Telegram bot."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Импорт грузов из Telegram-бота."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importa cargas desde tu bot de Telegram."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importez des chargements depuis votre bot Telegram."
+          }
+        }
+      }
+    },
+    "premium.short.headline.tax": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "See your quarterly taxes before they’re due."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Узнайте квартальный налог заранее."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conoce tus impuestos trimestrales antes del plazo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connaissez vos impôts trimestriels avant l’échéance."
+          }
+        }
+      }
+    },
+    "premium.short.headline.scanner": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scan rate cons and BOLs."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сканируйте Rate Con и BOL."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escanea rate cons y BOL."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scannez rate cons et BOL."
+          }
+        }
+      }
+    },
+    "premium.short.headline.map": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "See which lanes pay best."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Смотрите, какие направления платят лучше."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mira qué rutas pagan mejor."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voyez quelles routes paient le mieux."
+          }
+        }
+      }
+    },
     "premium.full.subhead.14": {
       "extractionState": "manual",
       "localizations": {
@@ -29428,6 +29602,64 @@
         "ru": { "stringUnit": { "state": "translated", "value": "Excel, CSV и PDF можно отправить." } },
         "es": { "stringUnit": { "state": "translated", "value": "Excel, CSV y PDF para compartir." } },
         "fr": { "stringUnit": { "state": "translated", "value": "Excel, CSV et PDF à partager." } }
+      }
+    },
+    "premium.bullet.telegram": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loads from your Telegram bot land in the journal."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Грузы из вашего Telegram-бота сразу попадают в журнал."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las cargas de tu bot de Telegram llegan al diario."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les chargements de votre bot Telegram arrivent dans le journal."
+          }
+        }
+      }
+    },
+    "premium.bullet.tax": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quarterly tax estimate and per diem from your loads."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Оценка квартального налога и per diem по вашим грузам."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estimación trimestral de impuestos y per diem según tus cargas."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estimation trimestrielle des impôts et per diem d’après vos chargements."
+          }
+        }
       }
     },
     "premium.period.year": {

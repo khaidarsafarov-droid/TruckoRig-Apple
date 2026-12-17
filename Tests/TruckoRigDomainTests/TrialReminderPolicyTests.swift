@@ -143,6 +143,18 @@ final class TrialReminderPolicyTests: XCTestCase {
         XCTAssertEqual(decision.triggerAt, trigger)
     }
 
+    /// GB-138 6.12: a reinstall inside the 2-day window gets a reminder a minute from now, never in the past.
+    func testInsideTheWindowTheTriggerIsNeverInThePast() {
+        let now = trialEnd.addingTimeInterval(-60 * 60)
+        let decision = TrialReminderPolicy.decide(premiumActive: true, state: state(), now: now)
+        XCTAssertEqual(decision.work, .enqueue)
+        XCTAssertEqual(decision.triggerAt, now.addingTimeInterval(60))
+        var queued = state()
+        queued.scheduledFire = now.addingTimeInterval(60)
+        let later = TrialReminderPolicy.decide(premiumActive: true, state: queued, now: now.addingTimeInterval(600))
+        XCTAssertEqual(later.work, .keep)
+    }
+
     func testPriceComesOnlyFromStoreKit() {
         XCTAssertNil(PremiumPolicy.displayPrice(nil))
         XCTAssertNil(PremiumPolicy.displayPrice("  "))

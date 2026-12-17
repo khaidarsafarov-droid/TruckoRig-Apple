@@ -16,6 +16,9 @@ struct PremiumCatalog: Equatable, Sendable {
     var annualSavingsPercent: Int? = nil
     /// Annual price divided by 12, formatted with that product's `priceFormatStyle`.
     var annualPerMonthDisplayPrice: String? = nil
+    /// Twelve months minus the year, in the annual product's price format (GB-138 6.14).
+    /// Nil when the year saves nothing.
+    var annualSavingsDisplayPrice: String? = nil
 
     var offersAnnual: Bool { PremiumPolicy.displayPrice(annualDisplayPrice) != nil }
 
@@ -119,7 +122,8 @@ final class StoreKitPremiumGateway: PremiumGateway {
             monthlyTrial: monthly.flatMap(Self.trialLength),
             annualTrial: annual.flatMap(Self.trialLength),
             annualSavingsPercent: PremiumPolicy.annualSavingsPercent(monthly: monthly?.price, annual: annual?.price),
-            annualPerMonthDisplayPrice: annual.map(Self.perMonthText)
+            annualPerMonthDisplayPrice: annual.map(Self.perMonthText),
+            annualSavingsDisplayPrice: Self.savingsText(monthly: monthly, annual: annual)
         )
     }
 
@@ -246,6 +250,12 @@ final class StoreKitPremiumGateway: PremiumGateway {
     }
 
     /// Yearly price ÷ 12, in the product's own currency format. Not a second StoreKit price.
+    private static func savingsText(monthly: Product?, annual: Product?) -> String? {
+        guard let monthly, let annual else { return nil }
+        let saved = monthly.price * 12 - annual.price
+        return saved > 0 ? saved.formatted(annual.priceFormatStyle) : nil
+    }
+
     private static func perMonthText(_ product: Product) -> String {
         let perMonth = PaywallPriceMath.monthlyEquivalent(ofAnnual: product.price)
         return perMonth.formatted(product.priceFormatStyle)

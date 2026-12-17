@@ -17,8 +17,9 @@ final class PaywallFeatureListTests: XCTestCase {
         XCTAssertEqual(PaywallHeadline.keyName(for: .export), "premium.short.headline")
         XCTAssertEqual(
             PaywallBullet.ordered(for: .goal).map(\.rawValue),
-            ["week", "rate", "export", "proof"]
+            ["week", "rate", "proof", "telegram", "tax", "export"]
         )
+        XCTAssertEqual(PaywallHeadline.keyName(for: .telegram), "premium.short.headline.telegram")
         XCTAssertEqual(PaywallBullet.ordered(for: .export).first, .export)
 
         for (locale, headline) in Self.fullHeadline {
@@ -115,6 +116,13 @@ final class PaywallFeatureListTests: XCTestCase {
             "paywall.timeline.remind",
             "paywall.timeline.end",
             "paywall.privacy",
+            // GB-138 6.6: the full paywall lists what Premium gives too.
+            "paywall.bullet.rate",
+            "paywall.bullet.week",
+            "paywall.bullet.proof",
+            "paywall.bullet.telegram",
+            "paywall.bullet.tax",
+            "paywall.bullet.export",
         ]
         XCTAssertEqual(rows.ids, expected, "laid-out paywall rows \(rows.ids)")
         XCTAssertGreaterThan(
@@ -153,7 +161,10 @@ final class PaywallFeatureListTests: XCTestCase {
         try? await Task.sleep(nanoseconds: 400_000_000)
         XCTAssertEqual(
             rows.ids,
-            ["paywall.bullet.week", "paywall.bullet.rate", "paywall.bullet.export", "paywall.bullet.proof"]
+            [
+                "paywall.bullet.week", "paywall.bullet.rate", "paywall.bullet.proof",
+                "paywall.bullet.telegram", "paywall.bullet.tax", "paywall.bullet.export",
+            ]
         )
         XCTAssertFalse(rows.ids.contains("paywall.timeline.today"))
         window.isHidden = true
