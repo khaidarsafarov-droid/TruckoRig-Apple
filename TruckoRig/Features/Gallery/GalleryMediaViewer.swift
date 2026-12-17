@@ -96,6 +96,7 @@ struct GalleryLoadGrid: View {
                 onDelete: deleteFromViewer,
                 onMove: moveFromViewer,
                 onCategory: categoryFromViewer,
+                onDocTag: docTagFromViewer,
                 onClose: { viewerIndex = nil }
             )
             .environment(appState)
@@ -289,6 +290,12 @@ struct GalleryLoadGrid: View {
         guard list.indices.contains(index) else { return }
         errorMessage = GalleryMediaActions.setCategory(list[index], category, appState: appState, store: store)
     }
+
+    private func docTagFromViewer(_ index: Int, _ tag: LoadDocTag?) {
+        let list = shown
+        guard list.indices.contains(index) else { return }
+        errorMessage = GalleryMediaActions.setDocTag(list[index], tag, appState: appState, store: store)
+    }
 }
 
 /// Thumbnail with a high-contrast selection mark: gold ring, slight inset, solid gold check that reads on light and dark photos.
@@ -337,6 +344,7 @@ struct GalleryPageViewer: View {
     var onDelete: (Int) -> Void
     var onMove: (Int, Load?) -> Void = { _, _ in }
     var onCategory: (Int, ScanDocumentCategory) -> Void = { _, _ in }
+    var onDocTag: (Int, LoadDocTag?) -> Void = { _, _ in }
     var onClose: () -> Void
 
     @State private var zoomed = false
@@ -417,6 +425,7 @@ struct GalleryPageViewer: View {
                 Label("gallery.move", systemImage: "folder")
             }
             .accessibilityIdentifier("qa.gallery.viewer.move")
+            docTagMenu
             if items[index].kind == .scan {
                 Menu {
                     ForEach(ScanDocumentCategory.allCases, id: \.self) { category in
@@ -440,6 +449,36 @@ struct GalleryPageViewer: View {
         }
         .accessibilityLabel(Text("gallery.more"))
         .accessibilityIdentifier("qa.gallery.viewer.more")
+    }
+
+    /// GB-138 2.7: BOL, rate con, lumper, scale ticket, receipt or other, on photos and scans.
+    private var docTagMenu: some View {
+        let current = LoadDocTag.fromStored(items[index].docTag)
+        return Menu {
+            Button {
+                onDocTag(index, nil)
+            } label: {
+                if current == nil {
+                    Label("load.docTag.none", systemImage: "checkmark")
+                } else {
+                    Text("load.docTag.none")
+                }
+            }
+            ForEach(LoadDocTag.allCases, id: \.self) { tag in
+                Button {
+                    onDocTag(index, tag)
+                } label: {
+                    if current == tag {
+                        Label(tag.shortTitle, systemImage: "checkmark")
+                    } else {
+                        Text(tag.shortTitle)
+                    }
+                }
+            }
+        } label: {
+            Label("load.docTag.menu", systemImage: "tag")
+        }
+        .accessibilityIdentifier("qa.gallery.viewer.docTag")
     }
 
     private func shareCurrent() {
