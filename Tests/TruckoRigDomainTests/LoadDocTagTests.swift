@@ -29,4 +29,24 @@ final class LoadDocTagTests: XCTestCase {
         let lowered = BackupDataCodec.encode(backup)
         XCTAssertEqual(try XCTUnwrap(try BackupDataCodec.decode(lowered).scans).first?.docTag, "LUMPER")
     }
+
+    func testPhotoDocTagRoundTripsAndIsOmittedWhenNil() throws {
+        let backup = BackupData(photos: [
+            BackupPhoto(id: "1", fileName: "a.jpg", docTag: "SCALE"),
+            BackupPhoto(id: "2", fileName: "b.jpg"),
+        ])
+        let json = BackupDataCodec.encode(backup)
+        XCTAssertEqual(json.components(separatedBy: "\"docTag\"").count - 1, 1)
+        let photos = try XCTUnwrap(try BackupDataCodec.decode(json).photos)
+        XCTAssertEqual(photos.map(\.docTag), ["SCALE", nil])
+        XCTAssertEqual(photos.map(\.fileName), ["a.jpg", "b.jpg"])
+    }
+
+    func testUnknownPhotoTagFromANewerFileReadsAsUntagged() throws {
+        let backup = BackupData(photos: [BackupPhoto(id: "1", fileName: "a.jpg", docTag: "receipt")])
+        let json = BackupDataCodec.encode(backup)
+        XCTAssertEqual(try XCTUnwrap(try BackupDataCodec.decode(json).photos).first?.docTag, "RECEIPT")
+        let newer = json.replacingOccurrences(of: "RECEIPT", with: "INVOICE")
+        XCTAssertNil(try XCTUnwrap(try BackupDataCodec.decode(newer).photos).first?.docTag)
+    }
 }

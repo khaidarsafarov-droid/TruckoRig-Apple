@@ -75,6 +75,8 @@ public struct BackupPhoto: Equatable, Sendable {
     public var zipCode: String
     public var timestamp: Int64
     public var loadId: String?
+    /// GB-138 2.7 document tag (`LoadDocTag` raw value). Nil when untagged or unknown.
+    public var docTag: String?
 
     public init(
         id: String,
@@ -86,7 +88,8 @@ public struct BackupPhoto: Equatable, Sendable {
         state: String = "",
         zipCode: String = "",
         timestamp: Int64 = 0,
-        loadId: String? = nil
+        loadId: String? = nil,
+        docTag: String? = nil
     ) {
         self.id = id
         self.fileName = fileName
@@ -98,5 +101,6 @@ public struct BackupPhoto: Equatable, Sendable {
         self.zipCode = zipCode
         self.timestamp = timestamp
         self.loadId = loadId
+        self.docTag = docTag
     }
 }
