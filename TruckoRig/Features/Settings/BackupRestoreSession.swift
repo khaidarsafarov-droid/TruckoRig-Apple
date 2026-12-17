@@ -149,10 +149,16 @@ final class BackupRestoreSession {
         restoreTask = Task { @MainActor in
             defer { self.restoreTask = nil }
             do {
-                let json = try String(contentsOf: url, encoding: .utf8)
-                let archive = FileManager.default.fileExists(atPath: archiveURL.path)
-                    ? try Data(contentsOf: archiveURL, options: .alwaysMapped)
-                    : nil
+                // Reading the staged file and archive stays off the main thread too (GB-138 5.15).
+                let staged = try await Task.detached(priority: .userInitiated) {
+                    let json = try String(contentsOf: url, encoding: .utf8)
+                    let archive = FileManager.default.fileExists(atPath: archiveURL.path)
+                        ? try Data(contentsOf: archiveURL, options: .alwaysMapped)
+                        : nil
+                    return (json: json, archive: archive)
+                }.value
+                let json = staged.json
+                let archive = staged.archive
                 let report = try BackupService.restoreBackupJSON(
                     json,
                     into: context.database,
