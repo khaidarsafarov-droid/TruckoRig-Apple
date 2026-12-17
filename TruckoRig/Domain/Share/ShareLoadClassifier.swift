@@ -212,9 +212,8 @@ public enum ShareLoadClassifier {
             trip = "S-" + String(fnv(hashInput).prefix(8)).uppercased()
             synthesized = true
         }
-        let loadPickup = load.firstPickupAt ?? load.date
-        let pickupDate = loadPickup ?? document.pickupDate
-        let deliveryDate = load.lastDeliveryAt ?? (loadPickup == nil ? document.deliveryDate : nil)
+        let pickupDate = load.firstPickupAt ?? document.pickupDate
+        let deliveryDate = load.lastDeliveryAt ?? (load.firstPickupAt == nil ? document.deliveryDate : nil)
         let signals = Signals(
             tripId: trip,
             synthesizedTrip: synthesized,
