@@ -18,6 +18,8 @@ struct AddLoadView: View {
     @State private var source: LoadSourceFile?
     @State private var isReadingDocument = false
     @State private var isAskingToDiscard = false
+    /// Set after a new load is saved with a pickup still ahead; the form closes once the driver answers.
+    @State private var alarmOffer: LoadAlarmOffer?
     /// Second-look warnings for the pasted or read text (RPM, revised, stop order, broker, windows).
     @State private var review: LoadReview?
     /// The draft date when it came from a pickup-only document; the notice hides once the driver changes it.
@@ -131,6 +133,26 @@ struct AddLoadView: View {
                 }
             }
             .discardChangesGuard(isDirty: isDirty, isAsking: $isAskingToDiscard) { dismiss() }
+            .overlay {
+                if let alarmOffer {
+                    AddLoadAlarmOfferView(
+                        prompt: alarmOffer,
+                        onChoose: { triggerAt in
+                            PickupAlarmCenter.choose(
+                                for: alarmOffer.load,
+                                triggerAt: triggerAt,
+                                pickup: alarmOffer.offer.pickup
+                            )
+                            self.alarmOffer = nil
+                            dismiss()
+                        },
+                        onSkip: {
+                            self.alarmOffer = nil
+                            dismiss()
+                        }
+                    )
+                }
+            }
             .sheet(item: $editingStop) { target in
                 if model.draft.stops.indices.contains(target.index) {
                     StopEditorView(stop: $model.draft.stops[target.index])
@@ -271,6 +293,19 @@ struct AddLoadView: View {
             let pickupDate = LoadPickupDate.fromDocument(source.text)
             if pickupDate != nil || fileName != nil {
                 try? repository.setDocumentFields(load, pickupDate: pickupDate, rateConFileName: fileName)
+            }
+        }
+        // Area 1 parity 10: a new load with a pickup still ahead asks which alarm to set, like Android.
+        if let load = viewModel.savedLoad, !load.isCancelled {
+            let stops = (load.stops ?? []).filter { $0.type == .pickup }.compactMap(\.scheduledTime).min()
+            let pickup = LoadAlarmPlanner.pickupInstant(
+                firstPickupStop: stops ?? load.firstPickupAt,
+                pickupDate: load.pickupDate,
+                loadDate: FinanceDate.of(date: load.date).iso
+            )
+            if let offer = LoadAlarmPlanner.buildOffer(pickup: pickup) {
+                alarmOffer = LoadAlarmOffer(load: load, offer: offer)
+                return
             }
         }
         dismiss()

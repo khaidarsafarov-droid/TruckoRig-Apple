@@ -309,6 +309,7 @@
 		C1B6ED0423C2D778FE6AA316 /* TelegramRules.swift */ = {isa = PBXBuildFile; fileRef = 47227EDBF85F0CF4CBE27DA1 /* TelegramRules.swift */; };
 		7CB1D16384BC1C97AD73E4C2 /* MeasurementUnits.swift */ = {isa = PBXBuildFile; fileRef = 95D3018275DEA547F3A5389A /* MeasurementUnits.swift */; };
 		41337E43A160A90A9FD098A5 /* AboutView.swift */ = {isa = PBXBuildFile; fileRef = A416561E153F0B243AB7601D /* AboutView.swift */; };
+		480B0FEAE02DA3EBE8B0A503 /* AddLoadAlarmOfferView.swift */ = {isa = PBXBuildFile; fileRef = C00E93591441010783875CF6 /* AddLoadAlarmOfferView.swift */; };
 		78B4F2FBB9371868A4306A97 /* AddLoadView.swift */ = {isa = PBXBuildFile; fileRef = A1D9BAE2B452EE01F7DB96E6 /* AddLoadView.swift */; };
 		C2F9C74AC31F4EB6834C1C5A /* AddLoadViewModel.swift */ = {isa = PBXBuildFile; fileRef = 2696B59F74FCB1C606B87648 /* AddLoadViewModel.swift */; };
 		0C77237E461D0391B7714DA3 /* LoadDocumentNotices.swift */ = {isa = PBXBuildFile; fileRef = AF7877F1FC004A77BE216AE4 /* LoadDocumentNotices.swift */; };
@@ -1077,6 +1078,7 @@
 		47227EDBF85F0CF4CBE27DA1 /* TelegramRules.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TelegramRules.swift"; sourceTree = "<group>"; };
 		95D3018275DEA547F3A5389A /* MeasurementUnits.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MeasurementUnits.swift"; sourceTree = "<group>"; };
 		A416561E153F0B243AB7601D /* AboutView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AboutView.swift"; sourceTree = "<group>"; };
+		C00E93591441010783875CF6 /* AddLoadAlarmOfferView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AddLoadAlarmOfferView.swift"; sourceTree = "<group>"; };
 		A1D9BAE2B452EE01F7DB96E6 /* AddLoadView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AddLoadView.swift"; sourceTree = "<group>"; };
 		2696B59F74FCB1C606B87648 /* AddLoadViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AddLoadViewModel.swift"; sourceTree = "<group>"; };
 		AF7877F1FC004A77BE216AE4 /* LoadDocumentNotices.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "LoadDocumentNotices.swift"; sourceTree = "<group>"; };
@@ -2078,6 +2080,7 @@
 		E0A5674516140F51C92186A7 /* AddLoad */ = {
 			isa = PBXGroup;
 			children = (
+				C00E93591441010783875CF6 /* AddLoadAlarmOfferView.swift */,
 				A1D9BAE2B452EE01F7DB96E6 /* AddLoadView.swift */,
 				2696B59F74FCB1C606B87648 /* AddLoadViewModel.swift */,
 				AF7877F1FC004A77BE216AE4 /* LoadDocumentNotices.swift */,
@@ -3039,6 +3042,7 @@
 				C1B6ED0423C2D778FE6AA316 /* TelegramRules.swift */,
 				7CB1D16384BC1C97AD73E4C2 /* MeasurementUnits.swift */,
 				41337E43A160A90A9FD098A5 /* AboutView.swift */,
+				480B0FEAE02DA3EBE8B0A503 /* AddLoadAlarmOfferView.swift */,
 				78B4F2FBB9371868A4306A97 /* AddLoadView.swift */,
 				C2F9C74AC31F4EB6834C1C5A /* AddLoadViewModel.swift */,
 				0C77237E461D0391B7714DA3 /* LoadDocumentNotices.swift */,
