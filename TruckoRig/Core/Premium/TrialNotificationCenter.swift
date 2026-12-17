@@ -130,6 +130,10 @@ final class TrialNotificationDelegate: NSObject, UNUserNotificationCenterDelegat
             onGoal()
             return
         }
+        if response.actionIdentifier == PickupAlarmCenter.snoozeAction {
+            PickupAlarmCenter.snooze(identifier: id, userInfo: response.notification.request.content.userInfo)
+            return
+        }
         guard let route = NotificationTapRoute.route(for: id) else { return }
         switch route {
         case .trial:
