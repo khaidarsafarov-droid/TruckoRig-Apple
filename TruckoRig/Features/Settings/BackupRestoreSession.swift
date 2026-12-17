@@ -87,12 +87,19 @@ final class BackupRestoreSession {
         stagingTask = Task { @MainActor in
             defer { if generation == self.stagingGeneration { self.stagingTask = nil } }
             let outcome = await Task.detached(priority: .userInitiated) {
-                Self.prepare(load: load, staged: staged, stagedArchive: stagedArchive)
+                Self.prepare(load: load)
             }.value
             guard generation == self.stagingGeneration else { return }
             switch outcome {
-            case .success(let preview):
+            case .success(let prepared):
                 do {
+                    // Copied only once the read is still wanted, so a dismiss during the read leaves no staged file.
+                    let preview = prepared.preview
+                    try Data(preview.json.utf8).write(to: staged, options: .atomic)
+                    try? FileManager.default.removeItem(at: stagedArchive)
+                    if BackupZipArchive.isZip(prepared.data) {
+                        try prepared.data.write(to: stagedArchive, options: .atomic)
+                    }
                     self.preview = preview
                     loadCount = preview.loadCount
                     paycheckCount = preview.paycheckCount
@@ -108,21 +115,13 @@ final class BackupRestoreSession {
         }
     }
 
-    /// Reads, checks and copies the picked file. Runs on a background thread.
+    /// Reads and checks the picked file. Runs on a background thread.
     private nonisolated static func prepare(
-        load: @Sendable () throws -> Data,
-        staged: URL,
-        stagedArchive: URL
-    ) -> Result<BackupService.Preview, Error> {
+        load: @Sendable () throws -> Data
+    ) -> Result<(preview: BackupService.Preview, data: Data), Error> {
         do {
             let data = try load()
-            let preview = try BackupService.preview(data: data)
-            try Data(preview.json.utf8).write(to: staged, options: .atomic)
-            try? FileManager.default.removeItem(at: stagedArchive)
-            if BackupZipArchive.isZip(data) {
-                try data.write(to: stagedArchive, options: .atomic)
-            }
-            return .success(preview)
+            return .success((try BackupService.preview(data: data), data))
         } catch {
             return .failure(error)
         }
