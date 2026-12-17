@@ -353,6 +353,10 @@ final class AppDatabase {
         migrator.registerMigration(Self.docTagMigration) { db in
             try Self.addDocTagColumns(db)
         }
+        // GB-138 4.3: home state is a US code or nothing (Android does the same).
+        migrator.registerMigration(Self.homeStateCodesMigration) { db in
+            try Self.normalizeHomeStates(db)
+        }
         return migrator
     }
 

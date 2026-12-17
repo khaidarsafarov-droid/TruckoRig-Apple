@@ -4,6 +4,8 @@ import SwiftUI
 /// Screens Profile pushes onto its navigation stack.
 enum ProfileRoute: Hashable {
     case settings
+    /// Backup row: straight to Data & backups, not the Settings root (GB-138 4.13).
+    case backup
 }
 
 struct ProfileView: View {
@@ -27,6 +29,18 @@ struct ProfileView: View {
         List {
             Section {
                 headerRow
+                if totals.loads == 0 {
+                    Button {
+                        appState.selectedTab = .journal
+                        appState.pendingPresentation = .addLoad
+                    } label: {
+                        Label("profile.addLoad", systemImage: "plus")
+                            .font(.appBodyMedium)
+                            .foregroundStyle(Color.brandGold)
+                            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                    }
+                    .accessibilityIdentifier("qa.profile.addLoad")
+                }
             }
             .listRowBackground(Color.forestCard)
 
@@ -42,12 +56,18 @@ struct ProfileView: View {
             .listRowBackground(Color.forestCard)
 
             Section("profile.account") {
-                Button { showPaywall = !appState.premium.subscriptionActive } label: {
+                // Active: App Store subscription management (GB-138 4.12); otherwise the paywall.
+                Button {
+                    if appState.premium.subscriptionActive {
+                        Task { await appState.premium.manage() }
+                    } else {
+                        showPaywall = true
+                    }
+                } label: {
                     LabeledContent("premium.title", value: premiumStatus)
                 }
-                .disabled(appState.premium.subscriptionActive)
                 .accessibilityIdentifier(premiumIdentifier)
-                NavigationLink(value: ProfileRoute.settings) {
+                NavigationLink(value: ProfileRoute.backup) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("profile.backup")
                         Text(backupStatus)
@@ -66,7 +86,7 @@ struct ProfileView: View {
                 }
                 LabeledContent("profile.truckModel", value: profile?.truckDescription.nonEmpty ?? "—")
                 LabeledContent("profile.licensePlate", value: profile?.licensePlate?.nonEmpty ?? "—")
-                LabeledContent("profile.homeState", value: profile?.homeState?.nonEmpty ?? "—")
+                LabeledContent("profile.homeState", value: homeStateText)
             }
             .listRowBackground(Color.forestCard)
 
@@ -126,6 +146,13 @@ struct ProfileView: View {
         case .unknown:
             return String(localized: "settings.icloud.checking")
         }
+    }
+
+    private var homeStateText: String {
+        guard let code = USStates.homeStateCode(profile?.homeState), let name = USStates.name(code: code) else {
+            return "—"
+        }
+        return "\(code) · \(name)"
     }
 
     private var truckLine: String? {
@@ -231,7 +258,7 @@ struct ProfileEditorView: View {
         _truckModel = State(initialValue: profile?.truckModel ?? "")
         _truckYearText = State(initialValue: profile?.truckYear.map(String.init) ?? "")
         _licensePlate = State(initialValue: profile?.licensePlate ?? "")
-        _homeState = State(initialValue: profile?.homeState ?? "")
+        _homeState = State(initialValue: USStates.homeStateCode(profile?.homeState) ?? "")
         _truckType = State(initialValue: profile?.resolvedTruckType ?? .other)
         _experienceText = State(initialValue: profile?.experienceYears.map(String.init) ?? "")
     }
@@ -252,6 +279,9 @@ struct ProfileEditorView: View {
                         autocapitalization: .words,
                         fieldID: "qa.profile.family"
                     )
+                    if !ProfileInputRules.nameIsValid(given: givenName, family: familyName) {
+                        fieldError("onboard.nameRequired")
+                    }
                 }
                 Section("profile.truck") {
                     Picker("profile.truck.type", selection: $truckType) {
@@ -260,18 +290,32 @@ struct ProfileEditorView: View {
                         }
                     }
                     SoftTextField(title: "profile.experience.field", text: $experienceText, keyboard: .numberPad)
+                    if !ProfileInputRules.experienceIsValid(experienceText) {
+                        fieldError("profile.experience.invalid")
+                    }
                     SoftTextField(title: "profile.truckModel", text: $truckModel, autocapitalization: .words)
                     SoftTextField(title: "profile.truckYear", text: $truckYearText, keyboard: .numberPad)
+                    if !ProfileInputRules.truckYearIsValid(truckYearText) {
+                        fieldError("profile.truckYear.invalid \(String(ProfileInputRules.latestTruckYear()))")
+                    }
                     SoftTextField(title: "profile.licensePlate", text: $licensePlate, autocapitalization: .characters)
-                    SoftTextField(title: "profile.homeState", text: $homeState, autocapitalization: .characters)
+                    // 50 states + DC, stored as the 2-letter code; "Not set" clears it (GB-138 4.3).
+                    Picker("profile.homeState", selection: $homeState) {
+                        Text("profile.homeState.none").tag("")
+                        ForEach(USStates.all, id: \.code) { state in
+                            Text(verbatim: "\(state.code) · \(state.name)").tag(state.code)
+                        }
+                    }
+                    .accessibilityIdentifier("qa.profile.homeState")
                 }
             }
             .navigationTitle("profile.edit")
             .navigationBarTitleDisplayMode(.inline)
-            .keyboardDismissable()
+            .settingsPageChrome()
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("action.save") { save() }
+                        .disabled(!canSave)
                         .accessibilityIdentifier("qa.profile.save")
                 }
                 ToolbarItem(placement: .cancellationAction) {
@@ -281,7 +325,21 @@ struct ProfileEditorView: View {
         }
     }
 
+    /// Soft checks shared with Android (GB-138 4.11): a name, a sane truck year, 0–70 years driving.
+    private var canSave: Bool {
+        ProfileInputRules.nameIsValid(given: givenName, family: familyName)
+            && ProfileInputRules.truckYearIsValid(truckYearText)
+            && ProfileInputRules.experienceIsValid(experienceText)
+    }
+
+    private func fieldError(_ key: LocalizedStringKey) -> some View {
+        Text(key)
+            .font(.appCaption)
+            .foregroundStyle(Color.forestError)
+    }
+
     private func save() {
+        guard canSave else { return }
         let target = profile ?? DriverProfile(
             preferredLanguage: appState.settings.language,
             weeklyGoal: appState.settings.weeklyGoal
@@ -291,7 +349,7 @@ struct ProfileEditorView: View {
         target.truckModel = truckModel.nonEmpty
         target.truckYear = Int(truckYearText.filter(\.isNumber))
         target.licensePlate = licensePlate.nonEmpty
-        target.homeState = homeState.nonEmpty.map(USStates.normalize)
+        target.homeState = USStates.homeStateCode(homeState)
         target.truckType = truckType == .other ? nil : truckType.rawValue
         let years = Int(experienceText.filter(\.isNumber)) ?? 0
         target.experienceYears = years > 0 ? years : nil

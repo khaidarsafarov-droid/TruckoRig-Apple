@@ -56,6 +56,7 @@
 		7A7C760854148D46C8FC68DA /* AppDatabaseDocTag.swift */ = {isa = PBXBuildFile; fileRef = 90066AF8E393D126E4555B3D /* AppDatabaseDocTag.swift */; };
 		D318D6267945286C9DFBFA34 /* AppDatabaseFinance.swift */ = {isa = PBXBuildFile; fileRef = 00ED2BCFFADB4B7CC29C0035 /* AppDatabaseFinance.swift */; };
 		E5E698D2AB0D4C977232EDB3 /* AppDatabaseGraph.swift */ = {isa = PBXBuildFile; fileRef = 51B69AC462D82307A90B1766 /* AppDatabaseGraph.swift */; };
+		CB29707627E62F03B7F38627 /* AppDatabaseHomeState.swift */ = {isa = PBXBuildFile; fileRef = AD827F0D293811B58969E5EA /* AppDatabaseHomeState.swift */; };
 		562A07600C4CE544CD45B07F /* AppDatabaseLoad.swift */ = {isa = PBXBuildFile; fileRef = B71B65B064D9978FBC3D8476 /* AppDatabaseLoad.swift */; };
 		1488C7E94CC8137A32F338C1 /* AppDatabaseMaintenance.swift */ = {isa = PBXBuildFile; fileRef = 7A31F931419FD7D31E0B1D64 /* AppDatabaseMaintenance.swift */; };
 		1AE07171CA65604594585072 /* AppDatabaseMedia.swift */ = {isa = PBXBuildFile; fileRef = F414CFE861B84C6647DBFBFF /* AppDatabaseMedia.swift */; };
@@ -263,6 +264,7 @@
 		98A9B306953DEE428BF337E4 /* PremiumUpsell.swift */ = {isa = PBXBuildFile; fileRef = 9928164FB8849ABE44301FF5 /* PremiumUpsell.swift */; };
 		34A7009B174C390BC92E9C13 /* StoreTrialLength.swift */ = {isa = PBXBuildFile; fileRef = 8C2CC6A4C412FA424764A373 /* StoreTrialLength.swift */; };
 		CA5961FFC39B43FC1EE890DC /* TrialReminderPolicy.swift */ = {isa = PBXBuildFile; fileRef = 2A9F8837588A03E3CD3F76A9 /* TrialReminderPolicy.swift */; };
+		860F51F556D51B2E56C6EE6C /* ProfileInputRules.swift */ = {isa = PBXBuildFile; fileRef = B31017ADB31ED3F8CA3EFE30 /* ProfileInputRules.swift */; };
 		CFB67FE3DE27D7421733E4BC /* RateMapEngine.swift */ = {isa = PBXBuildFile; fileRef = ED585083866AF47262B824CB /* RateMapEngine.swift */; };
 		7D902C1ACF0A94132BAB3C7B /* RateMapPrefs.swift */ = {isa = PBXBuildFile; fileRef = FCC30E5BB528CF174C8F033F /* RateMapPrefs.swift */; };
 		9A186BE72C200226986F26A9 /* ReceiptKindClassifier.swift */ = {isa = PBXBuildFile; fileRef = 36A6A01FAC6EB6FFDDC4977B /* ReceiptKindClassifier.swift */; };
@@ -602,6 +604,7 @@
 		E3DFDDCF29D2B589E2A77DCA /* PremiumUpsell.swift */ = {isa = PBXBuildFile; fileRef = 9928164FB8849ABE44301FF5 /* PremiumUpsell.swift */; };
 		A6D74DBCE6E308212771F70F /* StoreTrialLength.swift */ = {isa = PBXBuildFile; fileRef = 8C2CC6A4C412FA424764A373 /* StoreTrialLength.swift */; };
 		8354DDAE51D81084CD85BDF6 /* TrialReminderPolicy.swift */ = {isa = PBXBuildFile; fileRef = 2A9F8837588A03E3CD3F76A9 /* TrialReminderPolicy.swift */; };
+		8AFE54DF72C9CFB9F1EB90F9 /* ProfileInputRules.swift */ = {isa = PBXBuildFile; fileRef = B31017ADB31ED3F8CA3EFE30 /* ProfileInputRules.swift */; };
 		8A0E3D50630B06CD4132216D /* RateMapEngine.swift */ = {isa = PBXBuildFile; fileRef = ED585083866AF47262B824CB /* RateMapEngine.swift */; };
 		25A51F4F8DF62FDBAD002BDB /* RateMapPrefs.swift */ = {isa = PBXBuildFile; fileRef = FCC30E5BB528CF174C8F033F /* RateMapPrefs.swift */; };
 		3CB376D9D779CBFF72C3DA28 /* ReceiptKindClassifier.swift */ = {isa = PBXBuildFile; fileRef = 36A6A01FAC6EB6FFDDC4977B /* ReceiptKindClassifier.swift */; };
@@ -657,6 +660,7 @@
 		1FF39FFE6F605D84445BFE87 /* PrivacyInfo.xcprivacy */ = {isa = PBXBuildFile; fileRef = 58D5F2CB8D546426F45CC468 /* PrivacyInfo.xcprivacy */; };
 		9CFD6456A72D7BE43AA026EF /* Localizable.xcstrings */ = {isa = PBXBuildFile; fileRef = 1E65A644EB70BB6C3B22229A /* Localizable.xcstrings */; };
 		1F4AF0CBE20799CEFD9746BF /* AddLoadDirtyTests.swift */ = {isa = PBXBuildFile; fileRef = 70200C52EBB13C8E8D5F50A0 /* AddLoadDirtyTests.swift */; };
+		A6D75ACA1D9D7E80A3975B42 /* AppLockGraceTests.swift */ = {isa = PBXBuildFile; fileRef = 8D735D27913312FAE0DE6141 /* AppLockGraceTests.swift */; };
 		1B809AFF29BC27DE742E2771 /* BackupRestoreSessionTests.swift */ = {isa = PBXBuildFile; fileRef = 540633E98D8F26E01F692F7E /* BackupRestoreSessionTests.swift */; };
 		330B6D79605EAB60611D5B1B /* BackupRestoreTests.swift */ = {isa = PBXBuildFile; fileRef = 366E62CEF35F2A92F020456E /* BackupRestoreTests.swift */; };
 		EF6B288E99356431D5062E4D /* BackupZipArchiveTests.swift */ = {isa = PBXBuildFile; fileRef = A31706352FC661F2EC0B7850 /* BackupZipArchiveTests.swift */; };
@@ -667,6 +671,7 @@
 		2E4801860170A42AFFC101B0 /* EncryptedStorageTests.swift */ = {isa = PBXBuildFile; fileRef = 952652FDC1BDB5C490DB198A /* EncryptedStorageTests.swift */; };
 		08DFE1388C9C50EC1E250541 /* ExpensesReportsStoreTests.swift */ = {isa = PBXBuildFile; fileRef = D9543F42CAB9964B8FE65112 /* ExpensesReportsStoreTests.swift */; };
 		47F6D44E7427AC01610001EE /* GoalPercentScreenshotTests.swift */ = {isa = PBXBuildFile; fileRef = E126AD03D5292D7F308814B2 /* GoalPercentScreenshotTests.swift */; };
+		8DC1C21FF896E93002061D5C /* HomeStateMigrationTests.swift */ = {isa = PBXBuildFile; fileRef = 9822D91178672A62E6705304 /* HomeStateMigrationTests.swift */; };
 		1BB577DD4A824CB360EC7467 /* ICloudBackupTests.swift */ = {isa = PBXBuildFile; fileRef = 6511DF39B7B8E45287539E86 /* ICloudBackupTests.swift */; };
 		4642AF0070CC137D07B08CE0 /* ICloudMediaBackupTests.swift */ = {isa = PBXBuildFile; fileRef = 9595EDD8D59EE79E652EAB60 /* ICloudMediaBackupTests.swift */; };
 		1A968F5BDDA3146F80E6548D /* KeyboardAvoidanceTests.swift */ = {isa = PBXBuildFile; fileRef = 95A565CE116AF696569A67FA /* KeyboardAvoidanceTests.swift */; };
@@ -816,6 +821,7 @@
 		90066AF8E393D126E4555B3D /* AppDatabaseDocTag.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppDatabaseDocTag.swift"; sourceTree = "<group>"; };
 		00ED2BCFFADB4B7CC29C0035 /* AppDatabaseFinance.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppDatabaseFinance.swift"; sourceTree = "<group>"; };
 		51B69AC462D82307A90B1766 /* AppDatabaseGraph.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppDatabaseGraph.swift"; sourceTree = "<group>"; };
+		AD827F0D293811B58969E5EA /* AppDatabaseHomeState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppDatabaseHomeState.swift"; sourceTree = "<group>"; };
 		B71B65B064D9978FBC3D8476 /* AppDatabaseLoad.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppDatabaseLoad.swift"; sourceTree = "<group>"; };
 		7A31F931419FD7D31E0B1D64 /* AppDatabaseMaintenance.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppDatabaseMaintenance.swift"; sourceTree = "<group>"; };
 		F414CFE861B84C6647DBFBFF /* AppDatabaseMedia.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppDatabaseMedia.swift"; sourceTree = "<group>"; };
@@ -1023,6 +1029,7 @@
 		9928164FB8849ABE44301FF5 /* PremiumUpsell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PremiumUpsell.swift"; sourceTree = "<group>"; };
 		8C2CC6A4C412FA424764A373 /* StoreTrialLength.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "StoreTrialLength.swift"; sourceTree = "<group>"; };
 		2A9F8837588A03E3CD3F76A9 /* TrialReminderPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TrialReminderPolicy.swift"; sourceTree = "<group>"; };
+		B31017ADB31ED3F8CA3EFE30 /* ProfileInputRules.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ProfileInputRules.swift"; sourceTree = "<group>"; };
 		ED585083866AF47262B824CB /* RateMapEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "RateMapEngine.swift"; sourceTree = "<group>"; };
 		FCC30E5BB528CF174C8F033F /* RateMapPrefs.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "RateMapPrefs.swift"; sourceTree = "<group>"; };
 		36A6A01FAC6EB6FFDDC4977B /* ReceiptKindClassifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ReceiptKindClassifier.swift"; sourceTree = "<group>"; };
@@ -1194,6 +1201,7 @@
 		3AD6F700601A0693E5F90737 /* ShareViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ShareViewController.swift"; sourceTree = "<group>"; };
 		B665D7FFCC99A85205749C7B /* TruckoRigShare.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "TruckoRigShare.entitlements"; sourceTree = "<group>"; };
 		70200C52EBB13C8E8D5F50A0 /* AddLoadDirtyTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AddLoadDirtyTests.swift"; sourceTree = "<group>"; };
+		8D735D27913312FAE0DE6141 /* AppLockGraceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppLockGraceTests.swift"; sourceTree = "<group>"; };
 		540633E98D8F26E01F692F7E /* BackupRestoreSessionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "BackupRestoreSessionTests.swift"; sourceTree = "<group>"; };
 		366E62CEF35F2A92F020456E /* BackupRestoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "BackupRestoreTests.swift"; sourceTree = "<group>"; };
 		A31706352FC661F2EC0B7850 /* BackupZipArchiveTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "BackupZipArchiveTests.swift"; sourceTree = "<group>"; };
@@ -1209,6 +1217,7 @@
 		755527CE9885FC3DCA21BB87 /* text-layer.pdf */ = {isa = PBXFileReference; lastKnownFileType = image.pdf; path = "text-layer.pdf"; sourceTree = "<group>"; };
 		AAF1792221783A8B468B10F2 /* thirty-one-pages.pdf */ = {isa = PBXFileReference; lastKnownFileType = image.pdf; path = "thirty-one-pages.pdf"; sourceTree = "<group>"; };
 		E126AD03D5292D7F308814B2 /* GoalPercentScreenshotTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GoalPercentScreenshotTests.swift"; sourceTree = "<group>"; };
+		9822D91178672A62E6705304 /* HomeStateMigrationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "HomeStateMigrationTests.swift"; sourceTree = "<group>"; };
 		6511DF39B7B8E45287539E86 /* ICloudBackupTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ICloudBackupTests.swift"; sourceTree = "<group>"; };
 		9595EDD8D59EE79E652EAB60 /* ICloudMediaBackupTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ICloudMediaBackupTests.swift"; sourceTree = "<group>"; };
 		95A565CE116AF696569A67FA /* KeyboardAvoidanceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "KeyboardAvoidanceTests.swift"; sourceTree = "<group>"; };
@@ -1493,6 +1502,7 @@
 				90066AF8E393D126E4555B3D /* AppDatabaseDocTag.swift */,
 				00ED2BCFFADB4B7CC29C0035 /* AppDatabaseFinance.swift */,
 				51B69AC462D82307A90B1766 /* AppDatabaseGraph.swift */,
+				AD827F0D293811B58969E5EA /* AppDatabaseHomeState.swift */,
 				B71B65B064D9978FBC3D8476 /* AppDatabaseLoad.swift */,
 				7A31F931419FD7D31E0B1D64 /* AppDatabaseMaintenance.swift */,
 				F414CFE861B84C6647DBFBFF /* AppDatabaseMedia.swift */,
@@ -1618,6 +1628,7 @@
 				CAFE8EED3C3F427590492A24 /* Parsers */,
 				D2E6E8B74BA17D0E48AADE20 /* Paycheck */,
 				D1F7A1FD11835D852F9F8DEE /* Premium */,
+				BC18F070F2DD7AA3B963F525 /* Profile */,
 				89F2EE5209014FF436930B8E /* RateMap */,
 				5C8093349FAB4075D9514D72 /* Receipts */,
 				74FA34D9A89C9140953D0558 /* Reports */,
@@ -1918,6 +1929,14 @@
 				2A9F8837588A03E3CD3F76A9 /* TrialReminderPolicy.swift */,
 			);
 			path = "Premium";
+			sourceTree = "<group>";
+		};
+		BC18F070F2DD7AA3B963F525 /* Profile */ = {
+			isa = PBXGroup;
+			children = (
+				B31017ADB31ED3F8CA3EFE30 /* ProfileInputRules.swift */,
+			);
+			path = "Profile";
 			sourceTree = "<group>";
 		};
 		89F2EE5209014FF436930B8E /* RateMap */ = {
@@ -2396,6 +2415,7 @@
 			children = (
 				3599A9817DF8C0771C5BF21A /* Fixtures */,
 				70200C52EBB13C8E8D5F50A0 /* AddLoadDirtyTests.swift */,
+				8D735D27913312FAE0DE6141 /* AppLockGraceTests.swift */,
 				540633E98D8F26E01F692F7E /* BackupRestoreSessionTests.swift */,
 				366E62CEF35F2A92F020456E /* BackupRestoreTests.swift */,
 				A31706352FC661F2EC0B7850 /* BackupZipArchiveTests.swift */,
@@ -2406,6 +2426,7 @@
 				952652FDC1BDB5C490DB198A /* EncryptedStorageTests.swift */,
 				D9543F42CAB9964B8FE65112 /* ExpensesReportsStoreTests.swift */,
 				E126AD03D5292D7F308814B2 /* GoalPercentScreenshotTests.swift */,
+				9822D91178672A62E6705304 /* HomeStateMigrationTests.swift */,
 				6511DF39B7B8E45287539E86 /* ICloudBackupTests.swift */,
 				9595EDD8D59EE79E652EAB60 /* ICloudMediaBackupTests.swift */,
 				95A565CE116AF696569A67FA /* KeyboardAvoidanceTests.swift */,
@@ -2758,6 +2779,7 @@
 				7A7C760854148D46C8FC68DA /* AppDatabaseDocTag.swift */,
 				D318D6267945286C9DFBFA34 /* AppDatabaseFinance.swift */,
 				E5E698D2AB0D4C977232EDB3 /* AppDatabaseGraph.swift */,
+				CB29707627E62F03B7F38627 /* AppDatabaseHomeState.swift */,
 				562A07600C4CE544CD45B07F /* AppDatabaseLoad.swift */,
 				1488C7E94CC8137A32F338C1 /* AppDatabaseMaintenance.swift */,
 				1AE07171CA65604594585072 /* AppDatabaseMedia.swift */,
@@ -2965,6 +2987,7 @@
 				98A9B306953DEE428BF337E4 /* PremiumUpsell.swift */,
 				34A7009B174C390BC92E9C13 /* StoreTrialLength.swift */,
 				CA5961FFC39B43FC1EE890DC /* TrialReminderPolicy.swift */,
+				860F51F556D51B2E56C6EE6C /* ProfileInputRules.swift */,
 				CFB67FE3DE27D7421733E4BC /* RateMapEngine.swift */,
 				7D902C1ACF0A94132BAB3C7B /* RateMapPrefs.swift */,
 				9A186BE72C200226986F26A9 /* ReceiptKindClassifier.swift */,
@@ -3293,6 +3316,7 @@
 				E3DFDDCF29D2B589E2A77DCA /* PremiumUpsell.swift */,
 				A6D74DBCE6E308212771F70F /* StoreTrialLength.swift */,
 				8354DDAE51D81084CD85BDF6 /* TrialReminderPolicy.swift */,
+				8AFE54DF72C9CFB9F1EB90F9 /* ProfileInputRules.swift */,
 				8A0E3D50630B06CD4132216D /* RateMapEngine.swift */,
 				25A51F4F8DF62FDBAD002BDB /* RateMapPrefs.swift */,
 				3CB376D9D779CBFF72C3DA28 /* ReceiptKindClassifier.swift */,
@@ -3353,6 +3377,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				1F4AF0CBE20799CEFD9746BF /* AddLoadDirtyTests.swift */,
+				A6D75ACA1D9D7E80A3975B42 /* AppLockGraceTests.swift */,
 				1B809AFF29BC27DE742E2771 /* BackupRestoreSessionTests.swift */,
 				330B6D79605EAB60611D5B1B /* BackupRestoreTests.swift */,
 				EF6B288E99356431D5062E4D /* BackupZipArchiveTests.swift */,
@@ -3363,6 +3388,7 @@
 				2E4801860170A42AFFC101B0 /* EncryptedStorageTests.swift */,
 				08DFE1388C9C50EC1E250541 /* ExpensesReportsStoreTests.swift */,
 				47F6D44E7427AC01610001EE /* GoalPercentScreenshotTests.swift */,
+				8DC1C21FF896E93002061D5C /* HomeStateMigrationTests.swift */,
 				1BB577DD4A824CB360EC7467 /* ICloudBackupTests.swift */,
 				4642AF0070CC137D07B08CE0 /* ICloudMediaBackupTests.swift */,
 				1A968F5BDDA3146F80E6548D /* KeyboardAvoidanceTests.swift */,

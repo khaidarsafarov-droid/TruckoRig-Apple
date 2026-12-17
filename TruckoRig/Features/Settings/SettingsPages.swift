@@ -286,10 +286,10 @@ struct SettingsAppearancePage: View {
                             settings.themeMode = mode
                         } label: {
                             Text(mode.titleKey)
-                                .font(.appCaptionMedium)
+                                .font(.appBodyMedium)
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.7)
-                                .frame(maxWidth: .infinity, minHeight: 36)
+                                .frame(maxWidth: .infinity, minHeight: 48)
                                 .padding(.horizontal, 4)
                                 .foregroundStyle(settings.themeMode == mode ? Color.forestOnPrimary : Color.forestText)
                                 .background(
@@ -382,10 +382,10 @@ struct SettingsLanguagePage: View {
                             settings.chooseMeasurementSystem(system)
                         } label: {
                             Text(UnitCopy.settingsUnit(system))
-                                .font(.appCaptionMedium)
+                                .font(.appBodyMedium)
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.7)
-                                .frame(maxWidth: .infinity, minHeight: 36)
+                                .frame(maxWidth: .infinity, minHeight: 48)
                                 .padding(.horizontal, 4)
                                 .foregroundStyle(
                                     settings.measurementSystem == system

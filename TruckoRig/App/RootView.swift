@@ -48,7 +48,15 @@ struct RootView: View {
                 }
             }
             .onOpenURL { url in
-                appState.open(url)
+                appState.openWhenOnboarded(url)
+            }
+            .onChange(of: appState.settings.onboardingComplete) { _, complete in
+                guard complete else { return }
+                appState.releaseDeferredInbound()
+                if let route = QuickActionInbox.shared.pending {
+                    QuickActionInbox.shared.pending = nil
+                    appState.open(WidgetDeepLink.url(for: route))
+                }
             }
             .sheet(item: Binding(
                 get: { appState.pendingOpenedFile },
@@ -109,6 +117,7 @@ struct RootView: View {
             .onChange(of: scenePhase) { _, phase in
                 appState.telegram.noteDriverPresence(phase == .active)
                 if phase == .active {
+                    appState.lock.lockIfGraceExpired(enabled: appState.settings.appLockEnabled)
                     appState.importSharedLoads()
                     appState.scheduleReminders()
                     TelegramBackgroundRegistrar.submit()
@@ -120,7 +129,7 @@ struct RootView: View {
                         appState.settings.appLockEnabled = false
                         appState.lock.clear()
                     } else {
-                        appState.lock.lockIfEnabled(appState.settings.appLockEnabled)
+                        appState.lock.noteBackground(enabled: appState.settings.appLockEnabled)
                     }
                     TelegramBackgroundRegistrar.submit()
                     ICloudBackgroundRegistrar.submit()
@@ -445,6 +454,7 @@ extension View {
         navigationDestination(for: ProfileRoute.self) { route in
             switch route {
             case .settings: SettingsView()
+            case .backup: SettingsBackupPage()
             }
         }
     }

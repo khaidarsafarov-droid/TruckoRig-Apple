@@ -50,6 +50,13 @@ struct AppLockSection: View {
                     unavailable = true
                     return
                 }
+                // GB-138 4.7: the passcode was removed while the app was open, so nothing could
+                // confirm; turning the lock off must still work.
+                if !wanted, !AppLock.isAvailable {
+                    appState.settings.appLockEnabled = false
+                    appState.lock.clear()
+                    return
+                }
                 Task { @MainActor in
                     let reason = String(localized: wanted ? "auth.lock.reason.enable" : "auth.lock.reason.disable")
                     guard await appState.lock.authenticate(reason: reason) else { return }

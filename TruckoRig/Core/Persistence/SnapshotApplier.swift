@@ -163,7 +163,7 @@ enum SnapshotApplier {
                 local.truckModel = remoteProfile.truckModel
                 local.truckYear = remoteProfile.truckYear
                 local.licensePlate = remoteProfile.licensePlate
-                local.homeState = remoteProfile.homeState
+                local.homeState = USStates.homeStateCode(remoteProfile.homeState)
                 local.weeklyGoal = remoteProfile.weeklyGoal
                 local.updatedAt = remoteProfile.updatedAt
                 try database.save(local)
@@ -175,7 +175,7 @@ enum SnapshotApplier {
                     truckModel: remoteProfile.truckModel,
                     truckYear: remoteProfile.truckYear,
                     licensePlate: remoteProfile.licensePlate,
-                    homeState: remoteProfile.homeState,
+                    homeState: USStates.homeStateCode(remoteProfile.homeState),
                     weeklyGoal: remoteProfile.weeklyGoal,
                     updatedAt: remoteProfile.updatedAt
                 ))

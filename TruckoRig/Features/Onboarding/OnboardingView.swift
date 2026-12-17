@@ -16,12 +16,14 @@ struct OnboardingView: View {
     @State private var errorMessage: String?
     @State private var tokenSaved = false
     @State private var showPaywall = false
+    @State private var pickedPlan: PremiumPlan?
     @State private var isFinishing = false
     @State private var saveError: String?
     @FocusState private var focus: String?
 
     private var canContinueName: Bool {
-        !givenName.trimmed.isEmpty && !familyName.trimmed.isEmpty
+        // GB-138 3.6: first OR last name is enough, the same rule as Android DisplayNameRules.isPresent.
+        !givenName.trimmed.isEmpty || !familyName.trimmed.isEmpty
     }
 
     var body: some View {
@@ -31,9 +33,11 @@ struct OnboardingView: View {
                     if step == 0 {
                         nameStep
                     } else {
-                        Text("onboard.telegram.subtitle")
-                            .font(.appBody)
-                            .foregroundStyle(Color.forestTextSecondary)
+                        if telegramWizardStep != .pair {
+                            Text("onboard.telegram.subtitle")
+                                .font(.appBody)
+                                .foregroundStyle(Color.forestTextSecondary)
+                        }
                         switch telegramWizardStep {
                         case .premium: premiumStep
                         case .token: telegramStep
@@ -155,11 +159,7 @@ struct OnboardingView: View {
             .font(.appCaption)
             .foregroundStyle(Color.forestTextSecondary)
             .fixedSize(horizontal: false, vertical: true)
-            if let annual = appState.premium.annualDisplayPrice {
-                Text("premium.plan.perYear \(annual)")
-                    .font(.appCaption)
-                    .foregroundStyle(Color.forestTextSecondary)
-            }
+            premiumPlans
             SoftButton(title: "onboard.telegram.premiumOpen") { showPaywall = true }
             Button("onboard.telegram.later") { finish(name: enteredName) }
                 .font(.appCaptionMedium)
@@ -169,8 +169,49 @@ struct OnboardingView: View {
                 .foregroundStyle(Color.forestTextSecondary)
         }
         .sheet(isPresented: $showPaywall) {
-            PremiumPaywallSheet(entry: .general, onClose: { showPaywall = false })
+            PremiumPaywallSheet(entry: .general, initialPlan: onboardingPlan, onClose: { showPaywall = false })
         }
+    }
+
+    /// Year and month cards as on Android's Premium step, or Retry when StoreKit sent no price.
+    @ViewBuilder private var premiumPlans: some View {
+        let premium = appState.premium
+        if premium.displayPrice == nil, premium.didRefresh {
+            Text("settings.premium.priceError")
+                .font(.appCaption)
+                .foregroundStyle(Color.forestTextSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+            SoftButton(title: "settings.premium.retry", role: .secondary) {
+                Task { await premium.refresh() }
+            }
+            .accessibilityIdentifier("qa.onboard.premium.retry")
+        } else {
+            if let annual = premium.annualDisplayPrice {
+                PaywallPlanCard(
+                    title: "premium.plan.annual",
+                    price: "premium.plan.perYear \(annual)",
+                    equivalent: premium.annualPerMonthDisplayPrice.map { "premium.plan.perMonth \($0)" },
+                    badge: premium.annualSavingsPercent.map { "premium.plan.save \($0)" },
+                    selected: onboardingPlan == .annual,
+                    identifier: "qa.onboard.plan.annual"
+                ) { pickedPlan = .annual }
+            }
+            PaywallPlanCard(
+                title: "premium.plan.monthly",
+                price: premium.displayPrice.map { "premium.plan.perMonth \($0)" },
+                equivalent: nil,
+                badge: nil,
+                selected: onboardingPlan == .monthly,
+                identifier: "qa.onboard.plan.monthly"
+            ) { pickedPlan = .monthly }
+        }
+    }
+
+    /// The year is preselected when StoreKit offers it, like the paywall.
+    private var onboardingPlan: PremiumPlan {
+        let offersAnnual = appState.premium.annualDisplayPrice != nil
+        if let pickedPlan, pickedPlan == .monthly || offersAnnual { return pickedPlan }
+        return offersAnnual ? .annual : .monthly
     }
 
     /// Key saved: the chat still has to be linked with Start before loads arrive (Android PAIR step).
@@ -197,6 +238,14 @@ struct OnboardingView: View {
                     .foregroundStyle(Color.forestTextSecondary)
                 if let url = telegram.openBotURL() {
                     SoftButton(title: "onboard.telegram.openBotStart") { openURL(url) }
+                } else {
+                    // GB-138 3.11: offline or no bot name yet; say so instead of a missing button.
+                    Text("onboard.telegram.offline")
+                        .font(.appCaption)
+                        .foregroundStyle(Color.forestWarning)
+                    SoftButton(title: "settings.premium.retry", role: .secondary) {
+                        Task { await appState.telegram.refreshUsername() }
+                    }
                 }
                 Button("onboard.telegram.pairLater") { finish(name: enteredName) }
                     .font(.appCaptionMedium)
@@ -240,9 +289,19 @@ struct OnboardingView: View {
                 autocapitalization: .never
             )
             .keyboardFocus(KeyboardField.telegramToken, in: focusBinding)
-            Button(revealed ? "settings.telegram.hide" : "settings.telegram.show") { revealed.toggle() }
-                .font(.appCaptionMedium)
-                .foregroundStyle(Color.forestPrimary)
+            HStack(spacing: Spacing.standard) {
+                // GB-138 3.11: paste the BotFather token in one tap.
+                PasteButton(payloadType: String.self) { strings in
+                    guard let pasted = strings.first?.trimmed, !pasted.isEmpty else { return }
+                    Task { @MainActor in token = pasted }
+                }
+                .tint(Color.brandGold)
+                .buttonBorderShape(.capsule)
+                .labelStyle(.titleAndIcon)
+                Button(revealed ? "settings.telegram.hide" : "settings.telegram.show") { revealed.toggle() }
+                    .font(.appCaptionMedium)
+                    .foregroundStyle(Color.forestPrimary)
+            }
             if let errorMessage {
                 Text(errorMessage)
                     .font(.appCaption)
@@ -252,7 +311,7 @@ struct OnboardingView: View {
             SoftButton(title: "onboard.telegram.save") {
                 Task { await saveToken() }
             }
-            .disabled(appState.telegram.busy)
+            .disabled(appState.telegram.busy || token.trimmed.isEmpty)
             Button("onboard.telegram.skip") { finish(name: enteredName) }
                 .font(.appCaptionMedium)
                 .foregroundStyle(Color.forestTextSecondary)

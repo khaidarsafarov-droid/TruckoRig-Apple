@@ -40,6 +40,19 @@ struct SchemaProbe {
         try queue.read { db in try AppDatabase.fetchExpenses(db) }
     }
 
+    /// Raw stored home states, by profile id (GB-138 4.3 migration test).
+    func homeStates() throws -> [String: String?] {
+        try queue.read { db in
+            var result: [String: String?] = [:]
+            for row in try Row.fetchAll(db, sql: "SELECT id, homeState FROM profile") {
+                let id: String = row["id"]
+                let state: String? = row["homeState"]
+                result[id] = .some(state)
+            }
+            return result
+        }
+    }
+
     func rowCount(of table: String) throws -> Int {
         try queue.read { db in try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM \(table)") ?? 0 }
     }

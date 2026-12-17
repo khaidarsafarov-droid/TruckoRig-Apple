@@ -30,9 +30,18 @@ final class SettingsAndLoadUITests: XCTestCase {
             }
             _ = UITestDriver.any(app, "profile.premium.active").waitForExistence(timeout: 12)
         }
-        let backup = app.staticTexts["Backup"].firstMatch
+        // GB-138 4.13: the Backup row opens Data & backups directly.
+        let backup = UITestDriver.any(app, "qa.profile.backup")
         XCTAssertTrue(backup.waitForExistence(timeout: 8), app.debugDescription)
         backup.tap()
+        XCTAssertTrue(app.navigationBars["Backup & sync"].waitForExistence(timeout: 8), app.debugDescription)
+        let backToProfile = app.navigationBars.buttons["BackButton"].firstMatch
+        XCTAssertTrue(backToProfile.waitForExistence(timeout: 4), app.debugDescription)
+        backToProfile.tap()
+        // Settings is reached from its own Profile row.
+        let settingsRow = UITestDriver.any(app, "qa.open.settings")
+        XCTAssertTrue(UITestDriver.reveal(settingsRow, in: app), app.debugDescription)
+        settingsRow.tap()
         XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 8), app.debugDescription)
         // Settings is a hub; each group opens its own page.
         openPage(app, "qa.settings.page.appearance")
@@ -325,6 +334,7 @@ final class ZDeleteAllDataUITests: XCTestCase {
         // The P0 backup status row pushes "Delete all data" down behind the tab bar; bring it up first.
         scrollRowIntoVisibleBand(UITestDriver.any(app, "truckorig.settings.deleteAll"), in: app)
         UITestDriver.tap(app, "truckorig.settings.deleteAll")
+        UITestDriver.tap(app, "qa.deleteAll.continue")
         UITestDriver.tap(app, "qa.deleteAll.confirm")
         let reset = app.navigationBars["What’s your name?"]
         XCTAssertTrue(reset.waitForExistence(timeout: 8), app.debugDescription)

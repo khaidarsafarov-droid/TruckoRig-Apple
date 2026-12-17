@@ -4,7 +4,8 @@ import Observation
 
 /// Optional Face ID / Touch ID / passcode lock (Android «Разблокировка биометрией», G4-02).
 ///
-/// Locks when the app goes to the background and at launch. Uses
+/// Locks at launch and after more than two minutes in the background (GB-138 3.8: a quick switch
+/// to the navigator or a broker call does not ask again; the app switcher still shows the cover). Uses
 /// `.deviceOwnerAuthentication`, so the device passcode always works as a fallback and a
 /// driver can't be locked out by a failed face scan. Audit #77: the lock is only turned on
 /// after a successful check, and turning it off needs one too.
@@ -36,6 +37,23 @@ final class AppLock {
 
     func lockIfEnabled(_ enabled: Bool) {
         if enabled { isLocked = true }
+    }
+
+    /// Same two minutes on Android and iOS.
+    static let gracePeriod: TimeInterval = 120
+    private var backgroundedAt: Date?
+
+    /// The app left the screen unlocked: start the grace period.
+    func noteBackground(enabled: Bool, now: Date = Date()) {
+        guard enabled else { return }
+        if !isLocked, backgroundedAt == nil { backgroundedAt = now }
+    }
+
+    /// Back on screen: lock when the grace period ran out.
+    func lockIfGraceExpired(enabled: Bool, now: Date = Date()) {
+        defer { backgroundedAt = nil }
+        guard enabled, let backgroundedAt else { return }
+        if now.timeIntervalSince(backgroundedAt) >= Self.gracePeriod { isLocked = true }
     }
 
     func unlock(reason: String) async {

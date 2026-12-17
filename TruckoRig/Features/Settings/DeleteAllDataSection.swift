@@ -6,6 +6,7 @@ struct DeleteAllDataSection: View {
     @Environment(AppState.self) private var appState
     var onExportBackup: () -> Void = {}
     @State private var confirming = false
+    @State private var finalStep = false
     @State private var erasing = false
     @State private var errorMessage: String?
 
@@ -31,8 +32,22 @@ struct DeleteAllDataSection: View {
             Text("settings.section.danger")
                 .foregroundStyle(Color.forestError)
         }
-        .confirmationDialog("settings.deleteAll.confirm.title", isPresented: $confirming, titleVisibility: .visible) {
-            Button("settings.backup.export") { exportFirst() }
+        // Step 1 (GB-138 4.5/4.6): the backup is the gold, first choice; going on to delete is secondary.
+        .confirmationDialog(
+            "settings.deleteAll.backupStep.title",
+            isPresented: $confirming,
+            titleVisibility: .visible
+        ) {
+            Button("settings.deleteAll.backupStep.save") { exportFirst() }
+                .accessibilityIdentifier("qa.deleteAll.backupFirst")
+            Button("settings.deleteAll.backupStep.continue") { finalStep = true }
+                .accessibilityIdentifier("qa.deleteAll.continue")
+            Button("action.cancel", role: .cancel) {}
+        } message: {
+            Text("settings.deleteAll.backupStep.message")
+        }
+        // Step 2: the one red button, on its own screen.
+        .alert("settings.deleteAll.confirm.title", isPresented: $finalStep) {
             Button("settings.deleteAll.confirm.button", role: .destructive) { erase() }
                 .accessibilityIdentifier("qa.deleteAll.confirm")
             Button("action.cancel", role: .cancel) {}
@@ -52,14 +67,17 @@ struct DeleteAllDataSection: View {
         onExportBackup()
     }
 
+    /// Runs after the spinner has drawn, so the tap never looks ignored.
     private func erase() {
         erasing = true
-        do {
-            try appState.eraseAllData()
+        Task { @MainActor in
+            await Task.yield()
+            do {
+                try appState.eraseAllData()
+            } catch {
+                errorMessage = String(localized: "settings.deleteAll.error")
+            }
             erasing = false
-        } catch {
-            erasing = false
-            errorMessage = String(localized: "settings.deleteAll.error")
         }
     }
 }

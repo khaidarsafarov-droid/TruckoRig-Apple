@@ -219,6 +219,7 @@ struct SettingsPremiumSection: View {
 struct PremiumPaywallSheet: View {
     @Environment(AppState.self) private var appState
     var entry: PaywallEntry = .general
+    var initialPlan: PremiumPlan?
     var onClose: () -> Void
     /// GB-138 6.8: same 15 s limit as Settings, then Retry instead of an endless spinner.
     @State private var priceTimedOut = false
@@ -249,7 +250,8 @@ struct PremiumPaywallSheet: View {
                 priceTimedOut = false
                 priceAttempt += 1
                 Task { await premium.refresh() }
-            }
+            },
+            initialPlan: initialPlan
         )
         .task(id: priceAttempt) {
             try? await Task.sleep(for: .seconds(15))
