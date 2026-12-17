@@ -109,6 +109,18 @@ struct MediaRepository {
         saves.saved(.scans)
     }
 
+    func updateDocTag(_ photo: Photo, tag: LoadDocTag?) throws {
+        photo.docTag = tag?.rawValue
+        try database.save(photo)
+        saves.saved(.photos)
+    }
+
+    func updateDocTag(_ scan: Scan, tag: LoadDocTag?) throws {
+        scan.docTag = tag?.rawValue
+        try database.save(scan)
+        saves.saved(.scans)
+    }
+
     func delete(_ photo: Photo) throws {
         store.delete(fileName: photo.fileName, filePath: photo.filePath, kind: .photo)
         try database.delete(photo)

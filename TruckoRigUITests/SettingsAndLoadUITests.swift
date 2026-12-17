@@ -168,6 +168,9 @@ final class SettingsAndLoadUITests: XCTestCase {
         XCTAssertTrue(row.waitForExistence(timeout: 6), app.debugDescription)
         UITestDriver.press(app, row)
 
+        // GB-138 2.6: the first Delivered tap marks the load at once; the second opens the time editor.
+        UITestDriver.tap(app, "uitest.chip.finish")
+        XCTAssertTrue(UITestDriver.any(app, "qa.load.notice").waitForExistence(timeout: 6), app.debugDescription)
         for chip in ["uitest.chip.miles", "uitest.chip.deadhead", "uitest.chip.finish", "uitest.chip.dispute"] {
             UITestDriver.tap(app, chip)
             let cancel = app.buttons["Cancel"].firstMatch

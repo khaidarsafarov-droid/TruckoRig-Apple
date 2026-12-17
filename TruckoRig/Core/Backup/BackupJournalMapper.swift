@@ -218,7 +218,8 @@ enum BackupJournalMapper {
             loadId: (scan.loadId ?? scan.load?.id).flatMap { loadIds[$0] },
             category: scan.category,
             linkedEntityType: linkId == nil ? nil : scan.linkedEntityType,
-            linkedEntityId: linkId
+            linkedEntityId: linkId,
+            docTag: scan.docTag
         )
     }
 
@@ -268,6 +269,8 @@ enum BackupJournalMapper {
                 continue
             }
             scan.category = ScanDocumentCategory.fromStored(row.category).rawValue
+            // An older file has no tag; it never clears one set on this phone.
+            if let tag = row.docTag { scan.docTag = tag }
             if let loadId { scan.loadId = loadId }
             if let linkId {
                 scan.linkedEntityType = row.linkedEntityType
