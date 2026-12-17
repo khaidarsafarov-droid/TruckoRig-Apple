@@ -395,8 +395,8 @@ final class SmartNotificationTests: XCTestCase {
 
         var quiet = request(now: now, lastRunAt: nil)
         quiet.quietEnabled = true
-        quiet.quietStartHour = 14
-        quiet.quietEndHour = 18
+        quiet.quietStartMinutes = 14 * 60
+        quiet.quietEndMinutes = 18 * 60
         let shifted = SmartNotificationEngine.evaluate(quiet)
         XCTAssertEqual(shifted.notifications.map(\.fireAt), Array(repeating: makeDate(2026, 7, 29, 18, 0), count: 3))
         XCTAssertFalse(shifted.suppressedByQuietHours)
@@ -558,8 +558,8 @@ final class SmartNotificationTests: XCTestCase {
             calendar: calendar,
             lastRunAt: lastRunAt,
             quietEnabled: false,
-            quietStartHour: 22,
-            quietEndHour: 7,
+            quietStartMinutes: 22 * 60,
+            quietEndMinutes: 7 * 60,
             allowMissingWeek: true,
             allowMaintenance: true,
             hasPaycheckForLastWeek: false,

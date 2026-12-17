@@ -14,8 +14,8 @@ final class MaintenanceReminderScheduleTests: XCTestCase {
             now: now,
             calendar: calendar,
             quietEnabled: false,
-            quietStartHour: 22,
-            quietEndHour: 7,
+            quietStartMinutes: 22 * 60,
+            quietEndMinutes: 7 * 60,
             snoozeUntil: [:],
             notificationsEnabled: true
         )
@@ -37,8 +37,8 @@ final class MaintenanceReminderScheduleTests: XCTestCase {
             now: now,
             calendar: calendar,
             quietEnabled: false,
-            quietStartHour: 22,
-            quietEndHour: 7,
+            quietStartMinutes: 22 * 60,
+            quietEndMinutes: 7 * 60,
             snoozeUntil: [:],
             notificationsEnabled: true
         )
@@ -55,8 +55,8 @@ final class MaintenanceReminderScheduleTests: XCTestCase {
             now: now,
             calendar: calendar,
             quietEnabled: true,
-            quietStartHour: 22,
-            quietEndHour: 7,
+            quietStartMinutes: 22 * 60,
+            quietEndMinutes: 7 * 60,
             snoozeUntil: [task.id: snooze],
             notificationsEnabled: true
         )
@@ -71,8 +71,8 @@ final class MaintenanceReminderScheduleTests: XCTestCase {
             now: now,
             calendar: calendar,
             quietEnabled: true,
-            quietStartHour: 0,
-            quietEndHour: 10,
+            quietStartMinutes: 0 * 60,
+            quietEndMinutes: 10 * 60,
             snoozeUntil: [:],
             notificationsEnabled: true
         )
@@ -86,8 +86,8 @@ final class MaintenanceReminderScheduleTests: XCTestCase {
             now: now,
             calendar: calendar,
             quietEnabled: false,
-            quietStartHour: 22,
-            quietEndHour: 7,
+            quietStartMinutes: 22 * 60,
+            quietEndMinutes: 7 * 60,
             snoozeUntil: [:],
             notificationsEnabled: false
         )

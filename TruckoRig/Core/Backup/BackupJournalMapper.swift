@@ -972,8 +972,8 @@ enum BackupJournalMapper {
             parserAutoUpdate: extra.parserAutoUpdate,
             parserPriceThresholdPercent: extra.parserPriceThresholdPercent,
             quietHoursEnabled: settings.quietHoursEnabled,
-            quietHoursStart: settings.quietStartHour,
-            quietHoursEnd: settings.quietEndHour,
+            quietHoursStart: settings.quietStartMinutes,
+            quietHoursEnd: settings.quietEndMinutes,
             notifyMissingWeek: settings.notifyMissingWeek,
             notifyMaintenance: settings.notifyMaintenance,
             lastEquipmentType: extra.lastEquipmentType,
@@ -1044,8 +1044,9 @@ enum BackupJournalMapper {
             }
         }
         if let quiet = incoming.quietHoursEnabled { settings.quietHoursEnabled = quiet }
-        if let start = incoming.quietHoursStart { settings.quietStartHour = start }
-        if let end = incoming.quietHoursEnd { settings.quietEndHour = end }
+        // Backups carry minutes (Android and new iOS); 0...23 from older builds are whole hours.
+        if let start = incoming.quietHoursStart { settings.quietStartMinutes = QuietHours.fromLegacyStorage(start) }
+        if let end = incoming.quietHoursEnd { settings.quietEndMinutes = QuietHours.fromLegacyStorage(end) }
         if let notify = incoming.notifyMissingWeek { settings.notifyMissingWeek = notify }
         if let notify = incoming.notifyMaintenance { settings.notifyMaintenance = notify }
         if let rpm = incoming.rpmMinProfit { settings.rpmMinProfit = rpm }

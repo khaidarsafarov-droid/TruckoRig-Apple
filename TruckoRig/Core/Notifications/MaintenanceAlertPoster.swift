@@ -32,8 +32,8 @@ enum MaintenanceAlertPoster {
             now: now,
             calendar: week.calendar,
             quietEnabled: settings.quietHoursEnabled,
-            quietStartHour: settings.quietStartHour,
-            quietEndHour: settings.quietEndHour,
+            quietStartMinutes: settings.quietStartMinutes,
+            quietEndMinutes: settings.quietEndMinutes,
             snoozeUntil: MaintenanceSnoozeStore.all(),
             notificationsEnabled: settings.notifyMaintenance
         )
@@ -67,7 +67,8 @@ enum MaintenanceAlertPoster {
             content.title = String(localized: "notify.maintenance.title")
             content.body = String(localized: "notify.maintenance.body \(fire.title)")
             content.sound = UNNotificationSound(named: UNNotificationSoundName(soundName))
-            content.badge = NSNumber(value: fires.count)
+            // One mark when it is actually delivered, not a count weeks early (GB-138 7.10).
+            content.badge = 1
             content.categoryIdentifier = categoryID
             content.threadIdentifier = SmartNotificationCopy.alertsChannel
             content.userInfo = ["taskID": fire.taskID]
@@ -87,7 +88,8 @@ enum MaintenanceAlertPoster {
             MaintenanceReminderCenter.markNotified(mark, in: appState, now: now)
         }
         clearStaleMileageFlags(tasks: tasks, progressByID: progressByID, appState: appState, now: now)
-        try? await center.setBadgeCount(queued.isEmpty ? 0 : fires.count)
+        // The app is open: nothing waits unseen, so the icon is clear until a reminder is delivered.
+        try? await center.setBadgeCount(0)
     }
 
     static var interruptionLevel: UNNotificationInterruptionLevel {
