@@ -13,6 +13,13 @@ public enum LoadYieldCalculator {
         load.actualFinishAt ?? load.lastDeliveryAt
     }
 
+    /// True when the duration is measured, not the one-day fallback: cancelled, finished, or with a
+    /// delivery time. An unfinished load without one must not show "1 day" and a full-rate pace
+    /// (GB-138 2.10, Android LoadYieldCalculator.hasMeasuredDuration).
+    public static func hasMeasuredDuration(of load: LoadSummary) -> Bool {
+        load.isCancelled || load.actualFinishAt != nil || load.lastDeliveryAt != nil
+    }
+
     /// Whole days spent on a load, rounded up, minimum 1.
     public static func activeDurationDays(of load: LoadSummary) -> Double {
         // A cancelled load was never driven: it costs the driver one day, not PU→DEL.

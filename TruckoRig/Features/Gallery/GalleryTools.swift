@@ -62,6 +62,22 @@ enum GalleryMediaActions {
         }
     }
 
+    /// GB-138 2.7: sets or clears the document tag on a photo or scan.
+    static func setDocTag(_ item: GalleryItem, _ tag: LoadDocTag?, appState: AppState, store: MediaStore) -> String? {
+        let repository = appState.mediaRepository(store: store)
+        do {
+            switch item.kind {
+            case .photo:
+                if let photo = photo(item.id, in: appState) { try repository.updateDocTag(photo, tag: tag) }
+            case .scan:
+                if let scan = scan(item.id, in: appState) { try repository.updateDocTag(scan, tag: tag) }
+            }
+            return nil
+        } catch {
+            return error.localizedDescription
+        }
+    }
+
     /// Deletes the file and its row. Returns the error text instead of showing it, so a bulk delete reports once.
     static func delete(_ item: GalleryItem, appState: AppState, store: MediaStore) -> String? {
         let repository = appState.mediaRepository(store: store)

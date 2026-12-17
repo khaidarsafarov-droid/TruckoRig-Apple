@@ -54,6 +54,22 @@ final class LoadYieldCalculatorTests: XCTestCase {
         XCTAssertEqual(LoadYieldCalculator.resolvedDurationDays(of: load), 3, accuracy: 0.001)
     }
 
+    /// GB-138 2.10: an unfinished load without a delivery time has no measured duration or pace.
+    func testMeasuredDurationNeedsAFinishADeliveryTimeOrACancel() {
+        var load = LoadSummary(tripId: "T-1", totalRate: 2500)
+        load.firstPickupAt = Date(timeIntervalSince1970: 1_800_000_000)
+        XCTAssertFalse(LoadYieldCalculator.hasMeasuredDuration(of: load))
+        var delivered = load
+        delivered.lastDeliveryAt = Date(timeIntervalSince1970: 1_800_172_800)
+        XCTAssertTrue(LoadYieldCalculator.hasMeasuredDuration(of: delivered))
+        var finished = load
+        finished.actualFinishAt = Date(timeIntervalSince1970: 1_800_086_400)
+        XCTAssertTrue(LoadYieldCalculator.hasMeasuredDuration(of: finished))
+        var cancelled = load
+        cancelled.isCancelled = true
+        XCTAssertTrue(LoadYieldCalculator.hasMeasuredDuration(of: cancelled))
+    }
+
     func testScheduleWinsOverStoredDuration() {
         var load = LoadSummary.spanning(
             rate: 1000,

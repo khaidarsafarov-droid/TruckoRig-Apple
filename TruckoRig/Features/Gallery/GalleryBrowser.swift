@@ -14,6 +14,8 @@ struct GalleryItem: Identifiable, Hashable {
     let subtitle: String?
     /// Scan document category (BOL, POD, …). Photos leave it empty.
     var category: String? = nil
+    /// GB-138 2.7 LoadDocTag raw value on photos and scans; nil is untagged.
+    var docTag: String? = nil
 
     /// What the Gallery search looks at (same fields on Photos and Scans).
     var searchFields: [String?] {
@@ -32,7 +34,8 @@ struct GalleryItem: Identifiable, Hashable {
                 filePath: photo.filePath,
                 kind: .photo,
                 timestamp: photo.timestamp,
-                subtitle: photo.placeLine.nonEmpty ?? photo.caption
+                subtitle: photo.placeLine.nonEmpty ?? photo.caption,
+                docTag: photo.docTag
             )
         }
     }
@@ -50,7 +53,8 @@ struct GalleryItem: Identifiable, Hashable {
                 kind: .scan,
                 timestamp: scan.timestamp,
                 subtitle: scan.ocrText,
-                category: scan.category
+                category: scan.category,
+                docTag: scan.docTag
             )
         }
     }
@@ -159,9 +163,35 @@ struct GalleryThumbnail: View {
             }
         }
         .frame(width: side, height: side)
+        .overlay(alignment: .bottomLeading) {
+            if let tag = LoadDocTag.fromStored(item.docTag) {
+                Text(tag.shortTitle)
+                    .font(.appCaptionMedium)
+                    .foregroundStyle(Color.goldOnGold)
+                    .lineLimit(1)
+                    .padding(.horizontal, 5)
+                    .padding(.vertical, 1)
+                    .background(Color.brandGold, in: Capsule())
+                    .padding(4)
+            }
+        }
         .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
         .task(id: item.id) {
             image = store.thumbnail(named: item.fileName, filePath: item.filePath, kind: item.kind, maxPixel: side * 2)
+        }
+    }
+}
+
+extension LoadDocTag {
+    /// Menu and badge text.
+    var shortTitle: LocalizedStringKey {
+        switch self {
+        case .bol: "load.docTag.bol"
+        case .rateCon: "load.docTag.rateCon"
+        case .lumper: "load.docTag.lumper"
+        case .scale: "load.docTag.scale"
+        case .receipt: "load.docTag.receipt"
+        case .other: "load.docTag.other"
         }
     }
 }
