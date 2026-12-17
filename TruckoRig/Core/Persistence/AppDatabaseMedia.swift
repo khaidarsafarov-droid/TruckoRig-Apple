@@ -36,17 +36,17 @@ extension AppDatabase {
     static func upsert(_ db: Database, _ photo: Photo) throws {
         try execute(db, """
         INSERT INTO photo (
-            id, loadId, fileName, filePath, latitude, longitude, city, state, zipCode, timestamp, caption
-        ) VALUES (\(marks(11)))
+            id, loadId, fileName, filePath, latitude, longitude, city, state, zipCode, timestamp, caption, docTag
+        ) VALUES (\(marks(12)))
         ON CONFLICT(id) DO UPDATE SET
             loadId = excluded.loadId, fileName = excluded.fileName, filePath = excluded.filePath,
             latitude = excluded.latitude, longitude = excluded.longitude,
             city = excluded.city, state = excluded.state, zipCode = excluded.zipCode,
-            timestamp = excluded.timestamp, caption = excluded.caption
+            timestamp = excluded.timestamp, caption = excluded.caption, docTag = excluded.docTag
         """, [
             photo.id.uuidString, (photo.loadId ?? photo.load?.id)?.uuidString, photo.fileName, photo.filePath,
             photo.latitude, photo.longitude, photo.city, photo.state, photo.zipCode,
-            photo.timestamp.timeIntervalSince1970, photo.caption,
+            photo.timestamp.timeIntervalSince1970, photo.caption, photo.docTag,
         ])
     }
 
@@ -55,18 +55,18 @@ extension AppDatabase {
         try execute(db, """
         INSERT INTO scan (
             id, loadId, fileName, filePath, ocrText, title, timestamp, fileSizeBytes, pageCount, category,
-            linkedEntityType, linkedEntityId
-        ) VALUES (\(marks(12)))
+            linkedEntityType, linkedEntityId, docTag
+        ) VALUES (\(marks(13)))
         ON CONFLICT(id) DO UPDATE SET
             loadId = excluded.loadId, fileName = excluded.fileName, filePath = excluded.filePath,
             ocrText = excluded.ocrText, title = excluded.title, timestamp = excluded.timestamp,
             fileSizeBytes = excluded.fileSizeBytes, pageCount = excluded.pageCount,
             category = excluded.category, linkedEntityType = excluded.linkedEntityType,
-            linkedEntityId = excluded.linkedEntityId
+            linkedEntityId = excluded.linkedEntityId, docTag = excluded.docTag
         """, [
             scan.id.uuidString, (scan.loadId ?? scan.load?.id)?.uuidString, scan.fileName, scan.filePath,
             scan.ocrText, scan.title, scan.timestamp.timeIntervalSince1970, scan.fileSizeBytes,
-            scan.pageCount, scan.category, scan.linkedEntityType, scan.linkedEntityId,
+            scan.pageCount, scan.category, scan.linkedEntityType, scan.linkedEntityId, scan.docTag,
         ])
     }
 
@@ -85,6 +85,7 @@ extension AppDatabase {
             caption: string(row, "caption")
         )
         photo.loadId = uuid(row, "loadId")
+        photo.docTag = LoadDocTag.fromStored(string(row, "docTag"))?.rawValue
         return photo
     }
 
@@ -104,6 +105,7 @@ extension AppDatabase {
             linkedEntityId: string(row, "linkedEntityId")
         )
         scan.loadId = uuid(row, "loadId")
+        scan.docTag = LoadDocTag.fromStored(string(row, "docTag"))?.rawValue
         return scan
     }
 }
