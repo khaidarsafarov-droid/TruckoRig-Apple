@@ -160,7 +160,7 @@ struct PaycheckHeroCard: View {
         .background(Color.forestCard, in: RoundedRectangle(cornerRadius: Spacing.cardLargeRadius, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: Spacing.cardLargeRadius, style: .continuous)
-                .stroke(Color.forestPrimary.opacity(0.6), lineWidth: 1)
+                .stroke(Color.forestSeparator, lineWidth: 1)
         )
         .accessibilityElement(children: .combine)
     }

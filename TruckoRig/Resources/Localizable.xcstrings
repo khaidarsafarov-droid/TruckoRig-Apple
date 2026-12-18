@@ -7913,35 +7913,6 @@
         }
       }
     },
-    "journal.filter.unfinished": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Not delivered"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sin entregar"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Не доставлены"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Non livrés"
-          }
-        }
-      }
-    },
     "journal.noResults.reset": {
       "extractionState": "manual",
       "localizations": {

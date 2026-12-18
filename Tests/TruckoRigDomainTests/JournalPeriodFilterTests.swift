@@ -91,7 +91,6 @@ final class JournalPeriodFilterTests: XCTestCase {
         JournalPeriodFilter.includes(
             date: date,
             activeDispute: dispute,
-            unfinished: false,
             slice: slice,
             selectedDay: selected ?? now,
             week: week,

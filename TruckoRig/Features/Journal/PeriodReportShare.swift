@@ -25,7 +25,7 @@ enum PeriodReportShare {
             return .chosenWeek
         case .thisMonth:
             return .thisMonth
-        case .all, .today, .disputes, .unfinished, .yesterday, .onDate, .dateRange:
+        case .all, .today, .disputes, .yesterday, .onDate, .dateRange:
             return .other
         }
     }

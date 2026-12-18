@@ -337,11 +337,21 @@ final class AppState {
     @ObservationIgnored private var deferredInboundURLs: [URL] = []
 
     func openWhenOnboarded(_ url: URL) {
-        guard settings.onboardingComplete else {
+        guard settings.onboardingComplete, catalog.hasLoadedOnce else {
             deferredInboundURLs.append(url)
             return
         }
         open(url)
+    }
+
+    /// Share inbox and links that arrived while the first journal read was still running.
+    /// Importing against an empty catalog would write a second copy of loads already on disk.
+    func finishLaunchAfterCatalog() {
+        importSharedLoads()
+        guard settings.onboardingComplete else { return }
+        let waiting = deferredInboundURLs
+        deferredInboundURLs = []
+        for url in waiting { open(url) }
     }
 
     /// Called once onboarding completes: opens what waited and pulls the share inbox.
@@ -359,6 +369,8 @@ final class AppState {
         // The share inbox is emptied after an import. Into a journal that saves nothing, that
         // would lose the shared loads, so they wait until the real journal opens.
         guard !persistence.isEphemeral else { return }
+        // The first catalog read is still in flight. The inbox keeps the files until it lands.
+        guard catalog.hasLoadedOnce else { return }
         let outcome = ShareImportProcessor.receive(
             loads: catalog.loads,
             repository: loadRepository(),

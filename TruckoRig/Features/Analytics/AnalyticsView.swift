@@ -488,7 +488,7 @@ private struct SwipeBackEnabler: UIViewControllerRepresentable {
         controller.apply()
     }
 
-    final class Controller: UIViewController, UIGestureRecognizerDelegate {
+    final class Controller: UIViewController {
         var isActive = true
 
         override func viewDidAppear(_ animated: Bool) {
@@ -497,13 +497,11 @@ private struct SwipeBackEnabler: UIViewControllerRepresentable {
         }
 
         func apply() {
-            guard isActive, let recognizer = navigationController?.interactivePopGestureRecognizer else { return }
-            recognizer.delegate = self
-            recognizer.isEnabled = true
-        }
-
-        func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
-            (navigationController?.viewControllers.count ?? 0) > 1
+            guard isActive, let navigationController else { return }
+            StackPopGesture.attach(to: navigationController)
+            // A hidden bar leaves the edge swipe off. The delegate above lives on the
+            // navigation controller, so this screen leaving does not stall the pop.
+            navigationController.interactivePopGestureRecognizer?.isEnabled = true
         }
     }
 }

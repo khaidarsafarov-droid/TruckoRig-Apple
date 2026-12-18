@@ -419,13 +419,17 @@ struct JournalView: View {
                 }
             }
         }
-        .onAppear {
-            connectivity.start()
-            revealSharedLoad(using: proxy)
-        }
-        .onDisappear {
-            commitUndoDelete()
-        }
+        .background(
+            AfterNavigationTransition(
+                onDidAppear: {
+                    connectivity.start()
+                    revealSharedLoad(using: proxy)
+                },
+                onDidDisappear: {
+                    commitUndoDelete()
+                }
+            )
+        )
         .onChange(of: appState.highlightedLoadIDs) { _, _ in
             revealSharedLoad(using: proxy)
         }
@@ -667,8 +671,6 @@ struct JournalView: View {
             return "\(from) – \(to)"
         case .disputes:
             return String(localized: "journal.filter.disputes")
-        case .unfinished:
-            return String(localized: "journal.filter.unfinished")
         case .thisWeek:
             return String(localized: "journal.filter.thisWeek")
         }
@@ -689,7 +691,7 @@ struct JournalView: View {
     }
 
     /// One filter row (contract section 2): This week, Today, Last week, This month, All loads,
-    /// Open disputes, Not delivered, then the calendar button. A chosen day, week or range shows as
+    /// Open disputes, then the calendar button. A chosen day, week or range shows as
     /// an extra gold chip whose x returns to This week.
     private var journalFilter: some View {
         HStack(alignment: .center, spacing: 8) {
@@ -704,7 +706,6 @@ struct JournalView: View {
                     dateChip("journal.filter.thisMonth", .thisMonth, id: "qa.filter.month")
                     dateChip("journal.filter.all", .all, id: "qa.filter.all")
                     dateChip("journal.filter.disputes", .disputes, id: "qa.filter.disputes")
-                    dateChip("journal.filter.unfinished", .unfinished, id: "qa.filter.unfinished")
                 }
             }
             Button {

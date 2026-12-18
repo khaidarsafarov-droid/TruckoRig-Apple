@@ -245,8 +245,10 @@ struct MiscExpenseListView: View {
             .foregroundStyle(selected ? Color.forestOnPrimary : Color.forestText)
             .padding(.horizontal, 12)
             .padding(.vertical, 8)
-            .background(selected ? AnyShapeStyle(Color.forestPrimary) : AnyShapeStyle(Color.forestCard), in: Capsule())
-            .overlay(Capsule().stroke(Color.forestPrimary.opacity(selected ? 0 : 0.35), lineWidth: 1))
+            .background(
+                selected ? AnyShapeStyle(Color.forestPrimary) : AnyShapeStyle(Color.forestSurfaceMuted),
+                in: Capsule()
+            )
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(selected ? .isSelected : [])
@@ -290,18 +292,11 @@ struct MiscExpenseListView: View {
                 Spacer()
                 Button { isAdding = true } label: {
                     Image(systemName: "plus")
-                        .font(.system(size: 24, weight: .semibold))
-                        .foregroundStyle(Color.goldOnGold)
-                        .frame(width: 60, height: 60)
-                        .background(
-                            LinearGradient(
-                                colors: [Color.goldStart, Color.goldEnd],
-                                startPoint: .topLeading,
-                                endPoint: .bottomTrailing
-                            ),
-                            in: Circle()
-                        )
-                        .shadow(color: .black.opacity(0.3), radius: 8, y: 4)
+                        .font(.system(size: 22, weight: .semibold))
+                        .foregroundStyle(Color.forestOnPrimary)
+                        .frame(width: 56, height: 56)
+                        .background(Color.forestPrimary, in: Circle())
+                        .shadow(color: .black.opacity(0.25), radius: 10, y: 4)
                 }
                 .accessibilityLabel("expense.add")
                 .accessibilityIdentifier("expensesAdd")
@@ -436,7 +431,7 @@ struct ExpenseHeroCard: View {
         .background(Color.forestCard, in: RoundedRectangle(cornerRadius: Spacing.cardLargeRadius, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: Spacing.cardLargeRadius, style: .continuous)
-                .stroke(Color.forestPrimary.opacity(0.6), lineWidth: 1)
+                .stroke(Color.forestSeparator, lineWidth: 1)
         )
     }
 }
