@@ -22,6 +22,7 @@ enum NavigationTransition {
             let inTransition = nav.transitionCoordinator != nil
             let apply = {
                 originalSetHidden?(nav, selector, hidden, inTransition ? false : animated)
+                return ()
             }
             if inTransition {
                 UIView.performWithoutAnimation(apply)
