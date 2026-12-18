@@ -1,7 +1,8 @@
 import Foundation
 
-/// A pending Telegram load that looked doubtful (rate per mile out of range, pickup after delivery). Nothing is
-/// saved until the driver taps «Да» or «Править». Port of Android `LoadQualityGate` + `askLoadReview` (#523).
+/// A Telegram load that looked doubtful (rate per mile out of range, pickup after delivery) and was held behind
+/// «Да» / «Править». Recognized loads are now saved immediately, so new reviews are never opened; this type and
+/// `TelegramLoadReview` only finish reviews that were already pending before that change.
 public struct TelegramLoadReviewDraft: Codable, Equatable, Sendable {
     public var raw: String
     public var date: Int64?
@@ -30,8 +31,9 @@ public enum TelegramLoadReview {
 
     public static func isCallback(_ data: String) -> Bool { data == yes || data == edit }
 
-    /// Blocking flags for a single parsed load; empty when it can be saved as is. Batches (several loads in one
-    /// message or file) are saved as before.
+    /// Quality flags of a single parsed load (rate per mile out of range, pickup after delivery), kept for
+    /// diagnostics and old pending reviews. They no longer block a save: a recognized load is saved as is.
+    /// Empty for batches (several loads in one message or file).
     public static func blockingFlags(_ loads: [ParsedLoad], text: String, reference: Date) -> [ReviewFlag] {
         guard loads.count == 1, let load = loads.first else { return [] }
         let review = LoadReviewAnalyzer.analyze(text, fields: LoadFields(load), today: reference)

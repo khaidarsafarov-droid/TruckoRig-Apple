@@ -17,7 +17,7 @@ final class TelegramReceiptExpiredSpamTests: XCTestCase {
         super.tearDown()
     }
 
-    func testSameRateConUpdateIsReviewedOnceAndDoesNotSaveOrExpire() async throws {
+    func testSameRateConUpdateIsSavedOnceAndDoesNotAskOrExpire() async throws {
         let body = try updatesJSON(chat: chat, text: Self.needsReview, updateId: 7)
         let transport = ScriptedTelegramTransport(
             getUpdates: .success(TelegramHTTPResponse(status: 200, body: body))
@@ -31,10 +31,12 @@ final class TelegramReceiptExpiredSpamTests: XCTestCase {
             _ = await harness.engine.runOnce(token: token)
         }
         let texts = messageTexts(transport)
-        XCTAssertEqual(texts.filter { $0.hasPrefix(reviewPrefix(harness.settings)) }.count, 1)
+        // A recognized load is saved right away, without the «Да / Править» review.
+        XCTAssertEqual(texts.filter { $0.hasPrefix(reviewPrefix(harness.settings)) }.count, 0)
         XCTAssertEqual(texts.filter { $0.contains(expiredLine(harness.settings)) }.count, 0)
-        XCTAssertEqual(try harness.database.loads().count, 0)
-        XCTAssertNotNil(harness.prefs.loadReview(String(chat)))
+        XCTAssertEqual(texts.count, 1)
+        XCTAssertEqual(try harness.database.loads().count, 1)
+        XCTAssertNil(harness.prefs.loadReview(String(chat)))
         XCTAssertTrue(harness.prefs.isUpdateHandled(7))
     }
 
@@ -209,7 +211,7 @@ final class TelegramReceiptExpiredSpamTests: XCTestCase {
 
     private static let passes = 5
 
-    /// $300 for 1,000 miles: a rate per mile no broker pays, so the bot asks before saving.
+    /// $300 for 1,000 miles: a rate per mile no broker pays, once held for «Да / Править».
     private static let needsReview = "Load #: 4455667\nPickup: Dallas, TX 75201\nDelivery: Atlanta, GA 30301\n" +
         "Rate: $300.00\nMiles: 1,000"
 

@@ -2,7 +2,8 @@ import Foundation
 import XCTest
 @testable import TruckoRigDomain
 
-/// «Да / Править» before a doubtful Telegram load is saved (Android #523 quality gate).
+/// Doubtful Telegram loads (unusual rate per mile, pickup after delivery) are saved without «Да / Править».
+/// The review helpers stay only to finish reviews opened by older app versions.
 final class TelegramLoadReviewTests: XCTestCase {
     private let reference = Date(timeIntervalSince1970: 1_795_000_000)
     static let lowRateLoad = """
@@ -12,17 +13,40 @@ final class TelegramLoadReviewTests: XCTestCase {
     Rate: $300.00
     Miles: 1,000
     """
+    static let pickupAfterDeliveryLoad = """
+    Load #: 4455668
+    Pickup: Dallas, TX 75201 03/20/2026
+    Delivery: Atlanta, GA 30301 03/18/2026
+    Rate: $2,300.00
+    Miles: 800
+    """
 
     private func loads(_ text: String) -> [ParsedLoad] {
         guard case .saveLoads(let loads) = TelegramIngest.decide(text, reference: reference) else { return [] }
         return loads
     }
 
-    func testLowRatePerMileNeedsAReview() throws {
-        let parsed = loads(Self.lowRateLoad)
+    func testLowRatePerMileIsRecognizedAsASavableLoad() throws {
+        guard case .saveLoads(let parsed) = TelegramIngest.decide(Self.lowRateLoad, reference: reference) else {
+            return XCTFail("low rate per mile load should be recognized and saved")
+        }
         XCTAssertEqual(parsed.count, 1)
+        // The flag is still reported for diagnostics, but the engine no longer holds the load
+        // for a review.
         let flags = TelegramLoadReview.blockingFlags(parsed, text: Self.lowRateLoad, reference: reference)
         XCTAssertEqual(flags, [.rpmLow])
+    }
+
+    func testPickupAfterDeliveryIsRecognizedAsASavableLoad() throws {
+        let decision = TelegramIngest.decide(Self.pickupAfterDeliveryLoad, reference: reference)
+        guard case .saveLoads(let parsed) = decision else {
+            return XCTFail("pickup-after-delivery load should be recognized and saved")
+        }
+        XCTAssertEqual(parsed.count, 1)
+        XCTAssertTrue(
+            TelegramLoadReview.blockingFlags(parsed, text: Self.pickupAfterDeliveryLoad, reference: reference)
+                .contains(.pickupAfterDelivery)
+        )
     }
 
     func testOrdinaryLoadIsSavedWithoutAsking() {
