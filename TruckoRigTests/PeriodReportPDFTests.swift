@@ -42,7 +42,7 @@ final class PeriodReportPDFTests: XCTestCase {
         XCTAssertEqual(PeriodReportShare.homePeriod(for: .lastWeek), .lastWeek)
         XCTAssertEqual(PeriodReportShare.homePeriod(for: .calendarWeek), .chosenWeek)
         XCTAssertEqual(PeriodReportShare.homePeriod(for: .thisMonth), .thisMonth)
-        for filter in [JournalViewModel.Filter.all, .today, .disputes, .unfinished, .yesterday, .onDate, .dateRange] {
+        for filter in [JournalViewModel.Filter.all, .today, .disputes, .yesterday, .onDate, .dateRange] {
             XCTAssertEqual(PeriodReportShare.homePeriod(for: filter), .other)
         }
     }

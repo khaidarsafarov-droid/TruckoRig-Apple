@@ -29,7 +29,6 @@ final class JournalViewModel {
         case all
         case today
         case disputes
-        case unfinished
         case yesterday
         case thisWeek
         case lastWeek
@@ -45,7 +44,6 @@ final class JournalViewModel {
             case .all: return "journal.filter.all"
             case .today: return "journal.filter.today"
             case .disputes: return "journal.filter.disputes"
-            case .unfinished: return "journal.filter.unfinished"
             case .yesterday: return "journal.filter.yesterday"
             case .thisWeek: return "journal.filter.thisWeek"
             case .lastWeek: return "journal.filter.lastWeek"
@@ -62,7 +60,6 @@ final class JournalViewModel {
             case .all: return "journal.filter.all"
             case .today: return "journal.filter.today"
             case .disputes: return "journal.filter.disputes"
-            case .unfinished: return "journal.filter.unfinished"
             case .yesterday: return "journal.filter.yesterday"
             case .thisWeek: return "journal.filter.thisWeek"
             case .lastWeek: return "journal.filter.lastWeek"
@@ -78,7 +75,6 @@ final class JournalViewModel {
             case .all: return .all
             case .today: return .onDate
             case .disputes: return .disputes
-            case .unfinished: return .unfinished
             case .yesterday: return .yesterday
             case .thisWeek: return .thisWeek
             case .lastWeek: return .lastWeek
@@ -129,12 +125,10 @@ final class JournalViewModel {
     }
 
     func matches(_ load: Load, week: TruckingWeek, now: Date = Date()) -> Bool {
-        let unfinished = load.lastDeliveryAt == nil && load.actualFinishDate == nil
         let finish = load.effectiveFinishDate
         guard JournalPeriodFilter.includes(
             date: load.date,
             activeDispute: load.isActiveDispute,
-            unfinished: unfinished,
             slice: filter.slice,
             selectedDay: filter == .today ? now : selectedDay,
             week: week,

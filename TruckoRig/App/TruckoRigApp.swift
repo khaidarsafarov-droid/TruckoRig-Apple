@@ -1,5 +1,12 @@
 import SwiftUI
 
+/// Opens the encrypted journal as soon as the process starts, overlapping the first frame.
+enum LaunchStore {
+    static let task = Task.detached(priority: .userInitiated) {
+        AppState.openLocalStore()
+    }
+}
+
 @main
 struct TruckoRigApp: App {
 
@@ -7,10 +14,12 @@ struct TruckoRigApp: App {
     @State private var appState: AppState?
 
     init() {
+        NavigationTransition.install
         AppLocale.install()
         DiagnosticReporter.start()
         TelegramBackgroundRegistrar.register()
         ICloudBackgroundRegistrar.register()
+        _ = LaunchStore.task
     }
 
     var body: some Scene {
@@ -22,8 +31,7 @@ struct TruckoRigApp: App {
                         .tint(.forestPrimary)
                         .environment(\.locale, locale(for: appState))
                 } else {
-                    Color.clear
-                        .forestBackground()
+                    LaunchPlaceholder()
                 }
             }
             .modifier(AppCabinTheme(
@@ -33,13 +41,16 @@ struct TruckoRigApp: App {
             ))
             .task {
                 guard appState == nil else { return }
-                // Keychain, SQLCipher key derivation and the one-time migration run off the main
-                // thread; the window keeps its plain background until the journal is ready.
-                let persistence = await Task.detached(priority: .userInitiated) {
-                    AppState.openLocalStore()
-                }.value
+                // The shell appears as soon as the file is open. The full journal read used to
+                // block this task, so the driver stared at an empty page for the whole read.
+                let persistence = await LaunchStore.task.value
+                guard !Task.isCancelled, appState == nil else { return }
                 let state = AppState(launching: persistence)
-                await state.prepareJournalAsync()
+                // Detached from this .task: swapping in RootView must not cancel the catalog read.
+                Task { @MainActor in
+                    await state.prepareJournalAsync()
+                    state.finishLaunchAfterCatalog()
+                }
                 appState = state
                 state.bootstrap()
             }
@@ -50,6 +61,25 @@ struct TruckoRigApp: App {
     private func locale(for appState: AppState) -> Locale {
         _ = appState.settings.language
         return AppLocale.locale
+    }
+}
+
+/// Home chrome shown while SQLCipher is still opening. Same bones as the journal's first read,
+/// so the hand-off to the real journal does not flash a second blank page.
+struct LaunchPlaceholder: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("home.brand")
+                .font(.appTitle)
+                .foregroundStyle(Color.forestText)
+                .padding(.top, 8)
+            JournalLoadingSkeleton()
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 16)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .forestBackground()
+        .accessibilityIdentifier("qa.launch.placeholder")
     }
 }
 

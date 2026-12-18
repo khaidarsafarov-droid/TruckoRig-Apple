@@ -185,18 +185,11 @@ struct PaycheckListView: View {
                 Button { adding = PaycheckAddRequest() } label: {
                     Label("paycheck.add.short", systemImage: "plus")
                         .font(.appBodyMedium)
-                        .foregroundStyle(Color.goldOnGold)
+                        .foregroundStyle(Color.forestOnPrimary)
                         .padding(.horizontal, 22)
                         .padding(.vertical, 14)
-                        .background(
-                            LinearGradient(
-                                colors: [Color.goldStart, Color.goldEnd],
-                                startPoint: .leading,
-                                endPoint: .trailing
-                            ),
-                            in: Capsule()
-                        )
-                        .shadow(color: .black.opacity(0.3), radius: 8, y: 4)
+                        .background(Color.forestPrimary, in: Capsule())
+                        .shadow(color: .black.opacity(0.25), radius: 10, y: 4)
                 }
                 .accessibilityLabel("paycheck.add")
                 .accessibilityIdentifier("paycheck.add")

@@ -1,10 +1,9 @@
 import Foundation
 
-/// Journal slices. Names match Android `LoadFilter`, plus the iOS unfinished row.
+/// Journal slices. Names match Android `LoadFilter`.
 public enum JournalSlice: String, CaseIterable, Sendable {
     case all
     case disputes
-    case unfinished
     case yesterday
     case thisWeek
     case lastWeek
@@ -18,7 +17,6 @@ public enum JournalPeriodFilter {
     public static func includes(
         date: Date,
         activeDispute: Bool,
-        unfinished: Bool,
         slice: JournalSlice,
         selectedDay: Date,
         week: TruckingWeek,
@@ -34,8 +32,6 @@ public enum JournalPeriodFilter {
             return true
         case .disputes:
             return activeDispute
-        case .unfinished:
-            return unfinished
         case .yesterday:
             guard let yesterday = calendar.date(byAdding: .day, value: -1, to: now) else { return false }
             return contains(yesterday, from: date, through: end, calendar: calendar)

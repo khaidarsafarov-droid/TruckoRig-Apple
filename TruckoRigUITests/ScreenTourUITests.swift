@@ -54,7 +54,6 @@ final class ScreenTourUITests: XCTestCase {
         tap(app, "qa.filter.month")
         tap(app, "qa.filter.all")
         tap(app, "qa.filter.disputes")
-        tap(app, "qa.filter.unfinished")
         tap(app, "qa.filter.week")
         app.swipeDown()
 
