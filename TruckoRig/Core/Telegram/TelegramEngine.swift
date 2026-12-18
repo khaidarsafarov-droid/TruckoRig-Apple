@@ -378,17 +378,9 @@ final class TelegramEngine {
         let reference = date.map { Date(timeIntervalSince1970: TimeInterval($0)) } ?? Date()
         switch TelegramIngest.decide(text, fileName: fileName, reference: reference) {
         case .saveLoads(let loads):
-            // A doubtful rate per mile or dates: ask «Да / Править» before writing the journal.
-            let flags = TelegramLoadReview.blockingFlags(loads, text: text, reference: reference)
-            if let chatId, !flags.isEmpty, let load = loads.first {
-                let review = TelegramLoadReviewDraft(
-                    raw: text, date: date, fileName: fileName,
-                    draft: TelegramPartialDraft(fields: LoadFields(load), raw: text), flags: flags
-                )
-                prefs.setLoadReview(chatId, review)
-                pendingReviewMarkup = TelegramLoadReview.keyboard(language)
-                return TelegramLoadReview.message(review, language)
-            }
+            // A recognized load is saved right away, even with an unusual rate per mile or pickup after
+            // delivery. The bot no longer holds it behind «Да / Править»; only loads missing required
+            // fields (partial) and the existing-trip replace question still wait for the driver.
             return saveLoads(loads, raw: text, chatId: chatId)
         case .missingFields(let fields):
             let labels = fields.map { TelegramIngest.fieldLabel($0, language) }.joined(separator: ", ")
@@ -446,7 +438,9 @@ final class TelegramEngine {
         return TelegramCopy.text("sync_paycheck_confirm_ask", language, formatted)
     }
 
-    /// «Да» saves the load as read; «Править» asks for the doubtful rate again (or points to the app for dates).
+    /// Old «Да / Править» buttons sent before loads started saving automatically. «Да» saves the held load as
+    /// read; «Править» asks for the doubtful rate again (or points to the app for dates). New loads never
+    /// open a review, so with no held review the tap stays quiet.
     private func loadReview(_ token: String, _ chatId: String, _ data: String) async -> Bool {
         // The receipt-expired line is only for a receipt draft that aged out. A load review that
         // was just saved, or was never opened, is not that draft. Saying so after «Да» repeated

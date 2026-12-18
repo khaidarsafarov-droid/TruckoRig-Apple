@@ -121,18 +121,43 @@ final class TelegramEngineTests: XCTestCase {
         XCTAssertEqual(kept.last?.updateId, 80)
     }
 
-    func testDoubtfulLoadWaitsForYes() async throws {
-        let lowRate = Self.lowRateLoad
+    func testDoubtfulLoadIsSavedImmediatelyWithoutAsking() async throws {
         let transport = ScriptedTelegramTransport(
-            getUpdates: .success(TelegramHTTPResponse(status: 200, body: try updatesJSON(chat: 7, text: lowRate)))
+            getUpdates: .success(TelegramHTTPResponse(
+                status: 200, body: try updatesJSON(chat: 7, text: Self.lowRateLoad)
+            ))
         )
         let harness = try makeHarness(transport: transport)
         harness.prefs.chatId = 7
         _ = await harness.engine.runOnce(token: token)
-        XCTAssertTrue(try harness.database.loads().isEmpty)
-        XCTAssertNotNil(harness.prefs.loadReview("7"))
-        XCTAssertTrue(transport.sentTexts.contains { $0.contains("inline_keyboard") })
+        XCTAssertEqual(try harness.database.loads().count, 1)
+        XCTAssertNil(harness.prefs.loadReview("7"))
+        XCTAssertFalse(transport.sentTexts.contains { $0.contains(TelegramLoadReview.yes) })
+        XCTAssertFalse(transport.sentTexts.contains { $0.contains("inline_keyboard") })
+    }
 
+    func testLoadWithPickupAfterDeliveryIsSavedImmediatelyWithoutAsking() async throws {
+        let transport = ScriptedTelegramTransport(
+            getUpdates: .success(TelegramHTTPResponse(
+                status: 200, body: try updatesJSON(chat: 7, text: Self.pickupAfterDeliveryLoad)
+            ))
+        )
+        let harness = try makeHarness(transport: transport)
+        harness.prefs.chatId = 7
+        _ = await harness.engine.runOnce(token: token)
+        XCTAssertEqual(try harness.database.loads().count, 1)
+        XCTAssertNil(harness.prefs.loadReview("7"))
+        XCTAssertFalse(transport.sentTexts.contains { $0.contains("inline_keyboard") })
+    }
+
+    /// A «Да» button from a review opened before the update still saves the load it was holding.
+    func testOldYesButtonStillSavesAPendingReview() async throws {
+        let transport = ScriptedTelegramTransport(
+            getUpdates: .success(TelegramHTTPResponse(status: 200, body: #"{"ok":true,"result":[]}"#))
+        )
+        let harness = try makeHarness(transport: transport)
+        harness.prefs.chatId = 7
+        seedPendingReview(harness.prefs)
         transport.getUpdates = .success(TelegramHTTPResponse(
             status: 200, body: try callbackJSON(chat: 7, data: TelegramLoadReview.yes, updateId: 9)
         ))
@@ -141,14 +166,14 @@ final class TelegramEngineTests: XCTestCase {
         XCTAssertNil(harness.prefs.loadReview("7"))
     }
 
-    func testEditAsksForTheRateAgain() async throws {
-        let lowRate = Self.lowRateLoad
+    /// A «Править» button from a review opened before the update still asks for the rate again.
+    func testOldEditButtonStillAsksForTheRateAgain() async throws {
         let transport = ScriptedTelegramTransport(
-            getUpdates: .success(TelegramHTTPResponse(status: 200, body: try updatesJSON(chat: 7, text: lowRate)))
+            getUpdates: .success(TelegramHTTPResponse(status: 200, body: #"{"ok":true,"result":[]}"#))
         )
         let harness = try makeHarness(transport: transport)
         harness.prefs.chatId = 7
-        _ = await harness.engine.runOnce(token: token)
+        seedPendingReview(harness.prefs)
         transport.getUpdates = .success(TelegramHTTPResponse(
             status: 200, body: try callbackJSON(chat: 7, data: TelegramLoadReview.edit, updateId: 9)
         ))
@@ -158,9 +183,25 @@ final class TelegramEngineTests: XCTestCase {
         XCTAssertEqual(harness.prefs.partialLoad("7")?.missingKeys, ["rate"])
     }
 
+    private func seedPendingReview(_ prefs: TelegramPrefs) {
+        var fields = LoadFields()
+        fields.tripId = "4455667"
+        fields.rate = 300
+        fields.miles = 1000
+        fields.pointA = "Dallas, TX"
+        fields.pointB = "Atlanta, GA"
+        let draft = TelegramPartialDraft(fields: fields, raw: Self.lowRateLoad)
+        prefs.setLoadReview("7", TelegramLoadReviewDraft(
+            raw: Self.lowRateLoad, date: nil, fileName: nil, draft: draft, flags: [.rpmLow]
+        ))
+    }
+
     /// $300 for 1,000 miles: a rate per mile no broker pays.
     private static let lowRateLoad = "Load #: 4455667\nPickup: Dallas, TX 75201\nDelivery: Atlanta, GA 30301\n" +
         "Rate: $300.00\nMiles: 1,000"
+    /// Normal rate, but the pickup is after the delivery.
+    private static let pickupAfterDeliveryLoad = "Load #: 4455668\nPickup: Dallas, TX 75201 03/20/2026\n" +
+        "Delivery: Atlanta, GA 30301 03/18/2026\nRate: $2,300.00\nMiles: 800"
 
     private let token = "123456789:AAHabcdefghijklmnopqrstuvwxyz0123456789"
 
