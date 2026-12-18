@@ -249,6 +249,53 @@ final class ShareLoadClassifierTests: XCTestCase {
         XCTAssertNil(inbox.fileURL(for: stored))
     }
 
+    func testMultiLoadDocumentWithoutPrintedTripIDsGetsDistinctIDsAndPerLoadDates() {
+        let multi = [
+            "Pickup\tDelivery\tPickup Date\tDelivery Date\tMiles\tRate",
+            "Dallas, TX\tAtlanta, GA\t2026-08-10\t2026-08-11\t780\t$2,100.00",
+            "Atlanta, GA\tMiami, FL\t2026-08-14\t2026-08-15\t660\t$1,850.00",
+        ].joined(separator: "\n")
+        let verdict = ShareLoadClassifier.classify(text: multi, reference: reference)
+        guard case .accepted(let loads) = verdict else {
+            return XCTFail("expected accepted multi-load verdict, got \(verdict)")
+        }
+        XCTAssertEqual(loads.count, 2)
+        XCTAssertNotEqual(loads[0].tripId, loads[1].tripId)
+        XCTAssertTrue(loads[0].tripId.hasPrefix("S-"))
+        XCTAssertTrue(loads[1].tripId.hasPrefix("S-"))
+    }
+
+    func testMultiLoadRelayDocumentUsesPerLoadStopDates() {
+        let relay = """
+        Trip ID: T-111AAA111
+        Total Rate: 1800.00
+        Total Loaded Miles: 500 mi
+        Pu-time: 03/10 08:00 EDT
+        Pu-address: SWF2, Garner, NC
+        Del-time: 03/11 14:00 EDT
+        Del-address: TOL3, Perrysburg, OH
+
+        Trip ID: T-222BBB222
+        Total Rate: 2100.00
+        Total Loaded Miles: 620 mi
+        Pu-time: 03/14 09:00 EDT
+        Pu-address: TOL3, Perrysburg, OH
+        Del-time: 03/15 16:00 EDT
+        Del-address: ATL2, Atlanta, GA
+        """
+        let verdict = ShareLoadClassifier.classify(text: relay, reference: reference)
+        guard case .accepted(let loads) = verdict else {
+            return XCTFail("expected accepted relay multi-load verdict, got \(verdict)")
+        }
+        XCTAssertEqual(loads.count, 2)
+        XCTAssertEqual(loads[0].tripId, "T-111AAA111")
+        XCTAssertEqual(loads[1].tripId, "T-222BBB222")
+        XCTAssertEqual(day(loads[0].pickupDate), "2026-03-10")
+        XCTAssertEqual(day(loads[0].deliveryDate), "2026-03-11")
+        XCTAssertEqual(day(loads[1].pickupDate), "2026-03-14")
+        XCTAssertEqual(day(loads[1].deliveryDate), "2026-03-15")
+    }
+
     private func expectRejection(_ text: String, fileName: String? = nil) {
         let verdict = ShareLoadClassifier.classify(text: text, fileName: fileName, reference: reference)
         guard case .rejected = verdict else {

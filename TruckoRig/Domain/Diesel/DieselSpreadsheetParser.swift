@@ -519,12 +519,15 @@ public enum DieselSpreadsheetParser {
         let scalars = Array(text)
         guard scalars.count >= 10 else { return nil }
         for index in 0...(scalars.count - 10) {
+            if index > 0, scalars[index - 1].isNumber { continue }
+            if index + 10 < scalars.count, scalars[index + 10].isNumber { continue }
             let slice = scalars[index..<(index + 10)]
             let year = slice.prefix(4)
             let month = slice.dropFirst(5).prefix(2)
             let day = slice.suffix(2)
-            guard slice[slice.index(slice.startIndex, offsetBy: 4)] == "-",
-                  slice[slice.index(slice.startIndex, offsetBy: 7)] == "-",
+            let sep1 = slice[slice.index(slice.startIndex, offsetBy: 4)]
+            let sep2 = slice[slice.index(slice.startIndex, offsetBy: 7)]
+            guard (sep1 == "-" || sep1 == "/" || sep1 == "."), sep1 == sep2,
                   year.allSatisfy(\.isNumber), month.allSatisfy(\.isNumber), day.allSatisfy(\.isNumber),
                   let y = Int(String(year)), let m = Int(String(month)), let d = Int(String(day)),
                   (1...12).contains(m), (1...31).contains(d) else { continue }
@@ -537,7 +540,10 @@ public enum DieselSpreadsheetParser {
         let scalars = Array(text)
         var index = 0
         while index < scalars.count {
-            guard scalars[index].isNumber else { index += 1; continue }
+            guard scalars[index].isNumber, index == 0 || !scalars[index - 1].isNumber else {
+                index += 1
+                continue
+            }
             var cursor = index
             var groups: [Int] = []
             while groups.count < 3, cursor < scalars.count, scalars[cursor].isNumber {

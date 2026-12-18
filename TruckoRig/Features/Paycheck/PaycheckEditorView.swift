@@ -9,6 +9,7 @@ import VisionKit
 struct PaycheckEditorView: View {
 
     let paycheck: Paycheck?
+    var onSaved: (() -> Void)? = nil
 
     @Environment(AppState.self) private var appState
     @Environment(\.dismiss) private var dismiss
@@ -39,8 +40,15 @@ struct PaycheckEditorView: View {
         Binding(get: { focus }, set: { focus = $0 })
     }
 
-    init(paycheck: Paycheck?, textSeed: String? = nil, sourceSeed: String? = nil, dateSeed: Date? = nil) {
+    init(
+        paycheck: Paycheck?,
+        textSeed: String? = nil,
+        sourceSeed: String? = nil,
+        dateSeed: Date? = nil,
+        onSaved: (() -> Void)? = nil
+    ) {
         self.paycheck = paycheck
+        self.onSaved = onSaved
         let parsed = paycheck == nil ? textSeed.flatMap { PaycheckTextParser.parse($0, fileName: sourceSeed) } : nil
         let seed = parsed.map(PaycheckStatementFields.init)
         _amount = State(initialValue: paycheck?.amount ?? seed?.net ?? 0)
@@ -229,6 +237,7 @@ struct PaycheckEditorView: View {
                 try repository.addPaycheck(input, replacing: replacing)
             }
             duplicates = []
+            onSaved?()
             dismiss()
         } catch {
             errorMessage = error.localizedDescription

@@ -79,6 +79,40 @@ struct MediaStore {
         return url
     }
 
+    /// Writes `data` without overwriting an existing file of the same name. When a collision
+    /// occurs (for example, same-second batch imports), disambiguates the name via
+    /// `AttachmentNaming.uniqueFileName` and returns the actual file name stored.
+    func writeUnique(_ data: Data, fileName: String, kind: Kind) throws -> (url: URL, fileName: String) {
+        guard !data.isEmpty, let baseName = MediaPathRules.fileName(fileName) else {
+            throw MediaStoreError.encodingFailed
+        }
+        let dir = directory(for: kind)
+        let exclusiveOptions: Data.WritingOptions = [
+            .withoutOverwriting,
+            .completeFileProtectionUntilFirstUserAuthentication,
+        ]
+        for _ in 0..<16 {
+            let candidate = AttachmentNaming.uniqueFileName(baseName) { name in
+                FileManager.default.fileExists(atPath: dir.appendingPathComponent(name).path)
+            }
+            let target = dir.appendingPathComponent(candidate)
+            do {
+                try data.write(to: target, options: exclusiveOptions)
+                return (target, candidate)
+            } catch let error as CocoaError where error.code == .fileWriteFileExists {
+                continue
+            }
+        }
+        let ns = baseName as NSString
+        let ext = ns.pathExtension
+        let stem = ext.isEmpty ? baseName : ns.deletingPathExtension
+        let fallback = ext.isEmpty
+            ? "\(stem)_\(UUID().uuidString.prefix(8))"
+            : "\(stem)_\(UUID().uuidString.prefix(8)).\(ext)"
+        let url = try write(data, fileName: fallback, kind: kind)
+        return (url, fallback)
+    }
+
     /// Data Protection encrypts the file after the first unlock, including while a background
     /// iCloud upload runs. The file stays in the device backup: Apple's backup guidance says a
     /// document the driver cannot download again must survive a restore. Backup exclusion is

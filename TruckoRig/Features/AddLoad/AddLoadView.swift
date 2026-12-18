@@ -10,6 +10,7 @@ struct AddLoadView: View {
     var initialText: String? = nil
     /// A scan the Scanner already saved ("Create load from scan"): its text is parsed and the row is linked.
     var scannedSource: LoadSourceFile? = nil
+    var onSaved: (() -> Void)? = nil
     @State private var viewModel = AddLoadViewModel()
     @State private var editingStop: StopEditTarget?
     @State private var relayFocused = false
@@ -288,6 +289,7 @@ struct AddLoadView: View {
     }
 
     private func finishSaved(_ repository: LoadRepository, offerAlarm: Bool) {
+        onSaved?()
         if let source, let load = viewModel.savedLoad {
             let fileName = LoadSourceAttachment.attach(source, to: load, appState: appState)
             // The pickup day printed on the rate con drives the pickup alarm (Android does the same).

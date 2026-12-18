@@ -85,6 +85,16 @@ public struct StopDraft: Equatable, Hashable, Sendable, Identifiable {
         return line
     }
 
+    /// Rebuilds the stored fullAddress from edited city, state and ZIP so stale parsed addresses
+    /// never linger after the driver edits a stop's location.
+    public static func rebuiltAddress(city: String, state: String, zip: String) -> String {
+        let base = placeLine(city: city, state: state, fullAddress: "")
+        let zipTrim = zip.trimmingCharacters(in: .whitespacesAndNewlines)
+        if zipTrim.isEmpty { return base }
+        if base.isEmpty { return zipTrim }
+        return "\(base) \(zipTrim)"
+    }
+
     private static func cityAlreadyShows(_ state: String, in city: String) -> Bool {
         let upperCity = city.uppercased()
         let upperState = state.uppercased()

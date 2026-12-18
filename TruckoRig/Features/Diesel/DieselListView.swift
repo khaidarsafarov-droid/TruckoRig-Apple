@@ -342,6 +342,7 @@ struct DieselEditorView: View {
 
     let fill: Diesel?
     var onFinished: (() -> Void)? = nil
+    var onSaved: (() -> Void)? = nil
 
     @Environment(AppState.self) private var appState
     @Environment(\.dismiss) private var dismiss
@@ -371,10 +372,12 @@ struct DieselEditorView: View {
         locationSeed: String = "",
         receiptSeed: String? = nil,
         textSeed: String? = nil,
-        onFinished: (() -> Void)? = nil
+        onFinished: (() -> Void)? = nil,
+        onSaved: (() -> Void)? = nil
     ) {
         self.fill = fill
         self.onFinished = onFinished
+        self.onSaved = onSaved
         let parsed = textSeed.flatMap { DieselTextParser.parse($0) }
         _gallons = State(initialValue: fill?.gallons ?? parsed?.gallons ?? 0)
         _totalCost = State(initialValue: fill?.totalCost ?? parsed?.totalAmount ?? 0)
@@ -580,6 +583,7 @@ struct DieselEditorView: View {
                     sourceFileName: sourceFileName
                 )
             }
+            onSaved?()
             close()
         } catch {
             errorMessage = error.localizedDescription
