@@ -12,6 +12,7 @@ struct OpenedInboundFile: Identifiable, Equatable {
     var format: InboundFileFormat
     var contentHash: String
     var suggested: InboundFileKind?
+    var verdict: SmartFileVerdict = SmartFileVerdict(kind: nil, confidence: .low)
 }
 
 /// A chosen type opens the screen Android already uses for that journal.
@@ -21,11 +22,12 @@ struct InboundPresentedRoute: Identifiable {
     var contentHash: String? = nil
 
     enum Kind {
-        case addLoad(text: String)
+        case addLoad(text: String, source: LoadSourceFile?)
         case dieselSheet(DieselImportDraft)
         case addDiesel(location: String, receipt: String?, text: String?)
         case addPaycheck(text: String, source: String?)
-        case expense(UIImage)
+        case expense(image: UIImage?, pdf: Data?, text: String)
+        case maintenance(seed: MaintenanceScanSeed, image: UIImage?, pdf: Data?, text: String)
         case gallery
     }
 }
@@ -90,11 +92,33 @@ final class AppState {
     /// Set by a ТО alert's "Done": the maintenance screen opens this reminder's Done form once.
     var pendingMaintenanceDoneTaskID: String?
 
-    /// A file opened from Files, Mail, or Telegram that was not a load.
+    /// A file opened from Files, Mail, or Telegram, waiting on the preview screen.
     var pendingOpenedFile: OpenedInboundFile?
 
-    /// Screen opened after the driver picks a type.
+    /// Low-confidence Auto-fill asks which journal to use.
+    var pendingTypePicker: OpenedInboundFile?
+
+    /// Screen opened after the driver taps Auto-fill.
     var pendingRoute: InboundPresentedRoute?
+
+    /// Auto-fill hit the monthly free limit. The staged file stays for 24 hours.
+    var pendingSmartImportPaywall = false
+
+    /// Detected type shown on the destination form banner.
+    var smartImportBannerKind: InboundFileKind?
+
+    /// Gallery file held until the driver taps Save.
+    var pendingGalleryBytes: Data?
+    var pendingGalleryName: String?
+    var pendingGalleryText: String?
+    var pendingGalleryCategory: ScanDocumentCategory?
+
+    /// Last Auto-fill payload so Change can open another journal without reading disk again.
+    var smartImportBytes: Data?
+    var smartImportText: String?
+    var smartImportFileName: String?
+    var smartImportFormat: InboundFileFormat?
+    var smartImportHash: String?
 
     /// Zip, exe, and other files the journals do not read.
     var showUnsupportedFile = false
@@ -279,6 +303,7 @@ final class AppState {
         ShareImportNotifier.shared.start()
         importSharedLoads()
         premium.start()
+        SmartImportCoordinator.publishPremium(self)
         if !persistence.isEphemeral {
             telegram.launch()
             TelegramBackgroundRegistrar.submit()
@@ -378,23 +403,18 @@ final class AppState {
         guard !persistence.isEphemeral else { return }
         // The first catalog read is still in flight. The inbox keeps the files until it lands.
         guard catalog.hasLoadedOnce else { return }
-        let outcome = ShareImportProcessor.receive(
-            loads: catalog.loads,
-            repository: loadRepository(),
-            media: mediaRepository(),
-            highlight: { [weak self] ids in self?.highlightedLoadIDs = ids },
-            showJournal: { [weak self] in self?.selectedTab = .journal }
-        )
-        if outcome.failed {
-            shareImportFailure = String(localized: "share.import.kept")
-        }
-        presentTypedHandoff()
+        SmartImportCoordinator.consumeShareInbox(into: self)
+        SmartImportCoordinator.publishPremium(self)
     }
 
     /// Widget and home-screen links. A file URL is an Open In document.
     func open(_ url: URL) {
         if url.isFileURL {
             stageOpenedDocument(url)
+            return
+        }
+        if url.scheme?.lowercased() == "truckorig", url.host?.lowercased() == "share" {
+            importSharedLoads()
             return
         }
         guard let route = WidgetDeepLink.route(from: url) else { return }
@@ -423,74 +443,19 @@ final class AppState {
         }
     }
 
-    /// Copies an Open In file into the sandbox, then the same inbox the share sheet uses.
+    /// Copies an Open In file into the sandbox and opens the preview. Nothing is saved yet.
     func stageOpenedDocument(_ url: URL) {
-        guard InboundFileGate.acceptsOpen(pathExtension: url.pathExtension) else { return }
-        let scoped = url.startAccessingSecurityScopedResource()
-        defer { if scoped { url.stopAccessingSecurityScopedResource() } }
-        let ext = url.pathExtension.isEmpty ? "bin" : url.pathExtension
-        let copy = FileManager.default.temporaryDirectory
-            .appendingPathComponent("inbound-\(UUID().uuidString).\(ext)")
-        do {
-            if FileManager.default.fileExists(atPath: copy.path) {
-                try FileManager.default.removeItem(at: copy)
-            }
-            try FileManager.default.copyItem(at: url, to: copy)
-        } catch {
-            return
-        }
-        let text = (try? LoadDocumentText.read(url: copy)) ?? ""
-        let name = url.lastPathComponent
-        let bytes = (try? Data(contentsOf: copy)) ?? Data()
-        let hash = bytes.isEmpty ? name : ShareFileHash.sha256Hex(data: bytes)
-        if let root = onceRoot(), InboundOnceStore.isDone(hash, root: root) {
-            try? FileManager.default.removeItem(at: copy)
-            return
-        }
-        if pendingOpenedFile?.contentHash == hash {
-            try? FileManager.default.removeItem(at: copy)
-            return
-        }
-        let format = InboundFileFormats.detect(fileName: name, header: Data(bytes.prefix(16)))
-        let sheet = format == .xlsx && InboundTypeDetection.spreadsheetParsed(bytes, fileName: name)
-        let suggested = InboundTypeDetection.preselect(
-            text: text, fileName: name, format: format, spreadsheetParsed: sheet
-        )
-        if InboundFileCatalog.isUnsupported(format) {
-            showUnsupportedFile = true
-            if let root = onceRoot() { InboundOnceStore.mark(hash, root: root) }
-            try? FileManager.default.removeItem(at: copy)
-            return
-        }
-        switch InboundFileGate.decide(text: text, fileName: name, hasFile: !bytes.isEmpty) {
-        case .importLoads:
-            if let root = onceRoot() { InboundOnceStore.mark(hash, root: root) }
-            enqueueOpenedLoad(text: text, bytes: bytes, fileName: name)
-            try? FileManager.default.removeItem(at: copy)
-            importSharedLoads()
-        case .chooseType:
-            pendingOpenedFile = OpenedInboundFile(
-                fileURL: copy, text: text, fileName: name, format: format,
-                contentHash: hash, suggested: suggested
-            )
-        case .unreadable:
-            try? FileManager.default.removeItem(at: copy)
-        }
+        SmartImportCoordinator.stageOpenedDocument(url, into: self)
+    }
+
+    /// Auto-fill from the preview. Quota is counted here, not when the preview opens.
+    func autoFillOpenedDocument(_ file: OpenedInboundFile) {
+        SmartImportCoordinator.autoFill(file, into: self)
     }
 
     /// Opens the journal screen for the type the driver picked. The file is not saved twice.
     func fileOpenedDocument(_ file: OpenedInboundFile, as kind: InboundFileKind) {
-        guard let destination = InboundFileCatalog.destination(kind, file.format) else { return }
-        let bytes = (try? Data(contentsOf: file.fileURL)) ?? Data()
-        present(
-            destination,
-            bytes: bytes,
-            text: file.text,
-            fileName: file.fileName,
-            contentHash: file.contentHash
-        )
-        try? FileManager.default.removeItem(at: file.fileURL)
-        pendingOpenedFile = nil
+        SmartImportCoordinator.openDestination(file, as: kind, into: self)
     }
 
     /// Marks an inbound file hash as imported only after the driver actually saves it.
@@ -500,49 +465,41 @@ final class AppState {
     }
 
     func discardOpenedDocument() {
-        if let file = pendingOpenedFile {
-            try? FileManager.default.removeItem(at: file.fileURL)
-        }
-        pendingOpenedFile = nil
+        SmartImportCoordinator.discard(self)
     }
 
-    private func enqueueOpenedLoad(text: String, bytes: Data, fileName: String) {
-        guard case .importLoads(let fields) = InboundFileGate.decide(
-            text: text, fileName: fileName, hasFile: !bytes.isEmpty
-        ), let root = ShareImportContainer.rootURL() else {
-            pendingRoute = InboundPresentedRoute(kind: .addLoad(text: text))
-            return
-        }
-        let inbox = ShareImportInbox(root: root)
-        let hash = bytes.isEmpty ? nil : ShareFileHash.sha256Hex(data: bytes)
-        for item in fields {
-            let record = ShareImportRecord(
-                sourceText: text,
-                fileSHA256: hash,
-                originalFileName: fileName,
-                pageCount: 1,
-                load: item
-            )
-            _ = try? inbox.enqueue(record, bytes: bytes.isEmpty ? nil : bytes)
-        }
+    func resumeSmartImportAfterPremium() {
+        pendingSmartImportPaywall = false
+        SmartImportCoordinator.resumePendingIfNeeded(into: self)
+    }
+
+    /// Used by `SmartImportCoordinator` after Auto-fill. Internal so the preview never writes.
+    func presentSmartImport(
+        _ destination: InboundFileDestination,
+        bytes: Data,
+        text: String,
+        fileName: String,
+        contentHash: String? = nil,
+        detected: InboundFileKind? = nil
+    ) {
+        smartImportBannerKind = detected
+        smartImportBytes = bytes
+        smartImportText = text
+        smartImportFileName = fileName
+        smartImportFormat = InboundFileFormats.detect(fileName: fileName, header: Data(bytes.prefix(16)))
+        smartImportHash = contentHash
+        present(
+            destination,
+            bytes: bytes,
+            text: text,
+            fileName: fileName,
+            contentHash: contentHash
+        )
     }
 
     private func onceRoot() -> URL? {
         if let root = ShareImportContainer.rootURL() { return root }
         return FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
-    }
-
-    private func presentTypedHandoff() {
-        guard let root = ShareImportContainer.rootURL() else { return }
-        let inbox = ShareImportInbox(root: root)
-        guard let record = (try? inbox.pendingTyped())?.first else { return }
-        let bytes = (try? inbox.fileData(for: record)) ?? Data()
-        let name = record.originalFileName ?? "shared"
-        let format = InboundFileFormats.detect(fileName: name, header: Data(bytes.prefix(16)))
-        try? inbox.removeTyped(record.id)
-        guard let destination = InboundFileCatalog.destination(record.kind, format) else { return }
-        let hash = bytes.isEmpty ? nil : ShareFileHash.sha256Hex(data: bytes)
-        present(destination, bytes: bytes, text: record.sourceText, fileName: name, contentHash: hash)
     }
 
     private func present(
@@ -555,7 +512,16 @@ final class AppState {
         let store = MediaStore(scope: persistence.scope)
         switch destination {
         case .addLoad:
-            pendingRoute = InboundPresentedRoute(kind: .addLoad(text: text), contentHash: contentHash)
+            let ext = (fileName as NSString).pathExtension
+            let source = bytes.isEmpty ? nil : LoadSourceFile(
+                data: bytes,
+                fileExtension: ext.isEmpty ? "bin" : ext,
+                text: text
+            )
+            pendingRoute = InboundPresentedRoute(
+                kind: .addLoad(text: text, source: source),
+                contentHash: contentHash
+            )
         case .dieselSpreadsheet:
             if let rows = try? DieselWorkbook.rows(from: bytes),
                let parsed = try? DieselSpreadsheetParser.parse(
@@ -605,18 +571,30 @@ final class AppState {
                 contentHash: contentHash
             )
         case .expenses:
-            if let image = UIImage(data: bytes) {
-                pendingRoute = InboundPresentedRoute(kind: .expense(image), contentHash: contentHash)
-            }
+            let image = UIImage(data: bytes) ?? SmartImportPDF.firstPageImage(data: bytes)
+            let pdf = bytes.starts(with: Data("%PDF".utf8)) ? bytes : nil
+            pendingRoute = InboundPresentedRoute(
+                kind: .expense(image: image, pdf: pdf, text: text),
+                contentHash: contentHash
+            )
+        case .maintenance:
+            let image = UIImage(data: bytes) ?? SmartImportPDF.firstPageImage(data: bytes)
+            let pdf = bytes.starts(with: Data("%PDF".utf8)) ? bytes : nil
+            pendingRoute = InboundPresentedRoute(
+                kind: .maintenance(
+                    seed: MaintenanceScanSeed.from(text),
+                    image: image,
+                    pdf: pdf,
+                    text: text
+                ),
+                contentHash: contentHash
+            )
         case .galleryTruck, .galleryOther:
-            let category: ScanDocumentCategory = destination == .galleryTruck ? .truck : .other
-            let media = mediaRepository(store: store)
-            if (try? InboundFileCommit.saveGallery(
-                bytes: bytes, fileName: fileName, text: text, category: category, media: media
-            )) != nil {
-                markInboundDone(contentHash)
-            }
-            pendingRoute = InboundPresentedRoute(kind: .gallery)
+            pendingGalleryBytes = bytes
+            pendingGalleryName = fileName
+            pendingGalleryText = text
+            pendingGalleryCategory = destination == .galleryTruck ? .truck : .other
+            pendingRoute = InboundPresentedRoute(kind: .gallery, contentHash: contentHash)
         }
         selectedTab = .journal
     }

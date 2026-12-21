@@ -28,6 +28,7 @@ final class PaywallPitchTests: XCTestCase {
         XCTAssertEqual(PaywallPresentation.forEntry(.goal), .short)
         XCTAssertEqual(PaywallPresentation.forEntry(.export), .short)
         XCTAssertEqual(PaywallPresentation.forEntry(.scanner), .short)
+        XCTAssertEqual(PaywallPresentation.forEntry(.smartFileImport), .short)
     }
 
     func testShortBulletsLeadWithTheLockedTool() {

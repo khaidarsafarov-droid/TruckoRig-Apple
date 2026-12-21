@@ -274,6 +274,7 @@ final class PremiumController {
         lastCheck = now
         subscriptionActive = true
         revision += 1
+        SmartFileQuota.publishPremium(true, defaults: SmartFileQuota.appGroupDefaults() ?? .standard)
         return
         #else
         self.catalog = catalog
@@ -305,6 +306,10 @@ final class PremiumController {
             store.clearActiveTrial()
         }
         revision += 1
+        SmartFileQuota.publishPremium(
+            isActive,
+            defaults: SmartFileQuota.appGroupDefaults() ?? .standard
+        )
         await syncReminder(now: now)
         #endif
     }

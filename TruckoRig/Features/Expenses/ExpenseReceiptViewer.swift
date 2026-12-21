@@ -21,7 +21,7 @@ struct ExpenseReceiptViewer: View {
         NavigationStack {
             GeometryReader { proxy in
                 Group {
-                    if let image = UIImage(contentsOfFile: item.url.path) {
+                    if let image = receiptImage(item.url) {
                         Image(uiImage: image)
                             .resizable()
                             .scaledToFit()
@@ -83,5 +83,12 @@ struct ExpenseReceiptViewer: View {
             offset = .zero
             lastOffset = .zero
         }
+    }
+
+    private func receiptImage(_ url: URL) -> UIImage? {
+        if url.pathExtension.lowercased() == "pdf" {
+            return ScanPDFWriter.firstPageImage(at: url)
+        }
+        return UIImage(contentsOfFile: url.path)
     }
 }

@@ -103,6 +103,7 @@
 		8368DBE50EE19026F2DC356A /* ShareImportContainer.swift */ = {isa = PBXBuildFile; fileRef = 77751DF97729886AF394E479 /* ShareImportContainer.swift */; };
 		1E2BE675B8D55D39CC3B626D /* ShareImportNotifier.swift */ = {isa = PBXBuildFile; fileRef = 26F794B847AE3E40D39B3D7F /* ShareImportNotifier.swift */; };
 		FD43822A564DC3A6EB0DAEB4 /* ShareImportProcessor.swift */ = {isa = PBXBuildFile; fileRef = 14806E1FFEA591527AF91817 /* ShareImportProcessor.swift */; };
+		C88510C9929276100CCF10A5 /* SmartImportCoordinator.swift */ = {isa = PBXBuildFile; fileRef = 2DA124E83DBC33989498436F /* SmartImportCoordinator.swift */; };
 		1216EA9D36493382C783AD8E /* TelegramCoordinator.swift */ = {isa = PBXBuildFile; fileRef = 8784ACE30EA852569B2ADE44 /* TelegramCoordinator.swift */; };
 		FAEF4181B59A72898FA3F6C1 /* TelegramEngine.swift */ = {isa = PBXBuildFile; fileRef = 321E9E5B2E00BDDF9BEC1AAF /* TelegramEngine.swift */; };
 		A06757D7240654164EB1C12B /* TelegramLogo.swift */ = {isa = PBXBuildFile; fileRef = C8E68BA41B4EF48AA3877621 /* TelegramLogo.swift */; };
@@ -291,6 +292,8 @@
 		30A65540B8E65A1466209385 /* ShareFileRules.swift */ = {isa = PBXBuildFile; fileRef = 8980FF096619F13700D4F489 /* ShareFileRules.swift */; };
 		6A46C72B9A00A56A6ECB8DF2 /* ShareLoadClassifier.swift */ = {isa = PBXBuildFile; fileRef = FCFC2A5F4205705CFBA2EF58 /* ShareLoadClassifier.swift */; };
 		F5AF5F849FDEE2F129D64364 /* ShareLoadModels.swift */ = {isa = PBXBuildFile; fileRef = CC3E3672744CA2A690DF4B44 /* ShareLoadModels.swift */; };
+		28E9BB7641A898175ADF1D05 /* SmartFileClassifier.swift */ = {isa = PBXBuildFile; fileRef = 5A37BE57670A53F6132009BB /* SmartFileClassifier.swift */; };
+		B4F925409BA13E38A9D4D0C6 /* SmartFileQuota.swift */ = {isa = PBXBuildFile; fileRef = 5D031658496081B0BF136F57 /* SmartFileQuota.swift */; };
 		A8483E84E2EF19961412F4E3 /* StoreListings.swift */ = {isa = PBXBuildFile; fileRef = 125B12A3162822FFB136282E /* StoreListings.swift */; };
 		87EB4E74F31E439EBE46A010 /* AccountantWorkbook.swift */ = {isa = PBXBuildFile; fileRef = 5841FEE2A9A66DA71AA9E2D4 /* AccountantWorkbook.swift */; };
 		F9E988CFF92D90B96CE01EF6 /* AccountantWorkbookTax.swift */ = {isa = PBXBuildFile; fileRef = 3FFD8E0FA14377FBF3FB5366 /* AccountantWorkbookTax.swift */; };
@@ -391,8 +394,10 @@
 		150FABD3E294431C3483B594 /* SettingsPages.swift */ = {isa = PBXBuildFile; fileRef = 2F11EF60A2C1526F9704328D /* SettingsPages.swift */; };
 		C1AFBE27692193C5FEF14A69 /* SettingsView.swift */ = {isa = PBXBuildFile; fileRef = B569DDAA030C4217F07077AF /* SettingsView.swift */; };
 		4CDF01DE94B9F44F70777678 /* TelegramSettingsSection.swift */ = {isa = PBXBuildFile; fileRef = 82764F490E37BC1688993580 /* TelegramSettingsSection.swift */; };
+		734653EBEF9B847B3DAE634A /* DocumentPreviewScreen.swift */ = {isa = PBXBuildFile; fileRef = CBA83A47804DDE77ECEF25D5 /* DocumentPreviewScreen.swift */; };
 		4C5672BE7803732580F97294 /* InboundRouteScreen.swift */ = {isa = PBXBuildFile; fileRef = E36E6FDFF514990D02629977 /* InboundRouteScreen.swift */; };
 		5DF6DF7BCC5A26C3D1243652 /* InboundTypePicker.swift */ = {isa = PBXBuildFile; fileRef = 0F19B095226F52AD6AA21B32 /* InboundTypePicker.swift */; };
+		27BFE5AA56543836DFE20B66 /* SmartImportBanner.swift */ = {isa = PBXBuildFile; fileRef = E16864F6AFBB57969E46AF85 /* SmartImportBanner.swift */; };
 		2C34C702BCFDEFDBF991A27E /* AppState+Tax.swift */ = {isa = PBXBuildFile; fileRef = 0C7F08D1AB48C8B1362E35C6 /* AppState+Tax.swift */; };
 		E18A221CA5E349918701771E /* TaxProfileSheet.swift */ = {isa = PBXBuildFile; fileRef = A213000887355F44EC7BFF1C /* TaxProfileSheet.swift */; };
 		CC1E498B1A51E9B5C7F92AAD /* TaxQuarterlyViews.swift */ = {isa = PBXBuildFile; fileRef = CA5F692C54D44C8E9B402072 /* TaxQuarterlyViews.swift */; };
@@ -634,6 +639,8 @@
 		A4C3AB85F1E92009CA40DE6E /* ShareFileRules.swift */ = {isa = PBXBuildFile; fileRef = 8980FF096619F13700D4F489 /* ShareFileRules.swift */; };
 		A524FA06355FBBEA5F925065 /* ShareLoadClassifier.swift */ = {isa = PBXBuildFile; fileRef = FCFC2A5F4205705CFBA2EF58 /* ShareLoadClassifier.swift */; };
 		50E14DA852AD019CF5C1FD4A /* ShareLoadModels.swift */ = {isa = PBXBuildFile; fileRef = CC3E3672744CA2A690DF4B44 /* ShareLoadModels.swift */; };
+		6A9BECD7067E21573E53F8C2 /* SmartFileClassifier.swift */ = {isa = PBXBuildFile; fileRef = 5A37BE57670A53F6132009BB /* SmartFileClassifier.swift */; };
+		D2F136CF69EE9923705B3D42 /* SmartFileQuota.swift */ = {isa = PBXBuildFile; fileRef = 5D031658496081B0BF136F57 /* SmartFileQuota.swift */; };
 		599D0ECF27F2F3E9C91A1B29 /* StoreListings.swift */ = {isa = PBXBuildFile; fileRef = 125B12A3162822FFB136282E /* StoreListings.swift */; };
 		B3934BAE61EA107BF030B1CE /* AccountantWorkbook.swift */ = {isa = PBXBuildFile; fileRef = 5841FEE2A9A66DA71AA9E2D4 /* AccountantWorkbook.swift */; };
 		B20B21D5A9E5D7ADF5822E98 /* AccountantWorkbookTax.swift */ = {isa = PBXBuildFile; fileRef = 3FFD8E0FA14377FBF3FB5366 /* AccountantWorkbookTax.swift */; };
@@ -882,6 +889,7 @@
 		77751DF97729886AF394E479 /* ShareImportContainer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ShareImportContainer.swift"; sourceTree = "<group>"; };
 		26F794B847AE3E40D39B3D7F /* ShareImportNotifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ShareImportNotifier.swift"; sourceTree = "<group>"; };
 		14806E1FFEA591527AF91817 /* ShareImportProcessor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ShareImportProcessor.swift"; sourceTree = "<group>"; };
+		2DA124E83DBC33989498436F /* SmartImportCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SmartImportCoordinator.swift"; sourceTree = "<group>"; };
 		8784ACE30EA852569B2ADE44 /* TelegramCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TelegramCoordinator.swift"; sourceTree = "<group>"; };
 		321E9E5B2E00BDDF9BEC1AAF /* TelegramEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TelegramEngine.swift"; sourceTree = "<group>"; };
 		C8E68BA41B4EF48AA3877621 /* TelegramLogo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TelegramLogo.swift"; sourceTree = "<group>"; };
@@ -1070,6 +1078,8 @@
 		8980FF096619F13700D4F489 /* ShareFileRules.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ShareFileRules.swift"; sourceTree = "<group>"; };
 		FCFC2A5F4205705CFBA2EF58 /* ShareLoadClassifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ShareLoadClassifier.swift"; sourceTree = "<group>"; };
 		CC3E3672744CA2A690DF4B44 /* ShareLoadModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ShareLoadModels.swift"; sourceTree = "<group>"; };
+		5A37BE57670A53F6132009BB /* SmartFileClassifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SmartFileClassifier.swift"; sourceTree = "<group>"; };
+		5D031658496081B0BF136F57 /* SmartFileQuota.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SmartFileQuota.swift"; sourceTree = "<group>"; };
 		125B12A3162822FFB136282E /* StoreListings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "StoreListings.swift"; sourceTree = "<group>"; };
 		5841FEE2A9A66DA71AA9E2D4 /* AccountantWorkbook.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AccountantWorkbook.swift"; sourceTree = "<group>"; };
 		3FFD8E0FA14377FBF3FB5366 /* AccountantWorkbookTax.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AccountantWorkbookTax.swift"; sourceTree = "<group>"; };
@@ -1170,8 +1180,10 @@
 		2F11EF60A2C1526F9704328D /* SettingsPages.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SettingsPages.swift"; sourceTree = "<group>"; };
 		B569DDAA030C4217F07077AF /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SettingsView.swift"; sourceTree = "<group>"; };
 		82764F490E37BC1688993580 /* TelegramSettingsSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TelegramSettingsSection.swift"; sourceTree = "<group>"; };
+		CBA83A47804DDE77ECEF25D5 /* DocumentPreviewScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DocumentPreviewScreen.swift"; sourceTree = "<group>"; };
 		E36E6FDFF514990D02629977 /* InboundRouteScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "InboundRouteScreen.swift"; sourceTree = "<group>"; };
 		0F19B095226F52AD6AA21B32 /* InboundTypePicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "InboundTypePicker.swift"; sourceTree = "<group>"; };
+		E16864F6AFBB57969E46AF85 /* SmartImportBanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SmartImportBanner.swift"; sourceTree = "<group>"; };
 		0C7F08D1AB48C8B1362E35C6 /* AppState+Tax.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppState+Tax.swift"; sourceTree = "<group>"; };
 		A213000887355F44EC7BFF1C /* TaxProfileSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TaxProfileSheet.swift"; sourceTree = "<group>"; };
 		CA5F692C54D44C8E9B402072 /* TaxQuarterlyViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TaxQuarterlyViews.swift"; sourceTree = "<group>"; };
@@ -1612,6 +1624,7 @@
 				77751DF97729886AF394E479 /* ShareImportContainer.swift */,
 				26F794B847AE3E40D39B3D7F /* ShareImportNotifier.swift */,
 				14806E1FFEA591527AF91817 /* ShareImportProcessor.swift */,
+				2DA124E83DBC33989498436F /* SmartImportCoordinator.swift */,
 			);
 			path = "Share";
 			sourceTree = "<group>";
@@ -2039,6 +2052,8 @@
 				8980FF096619F13700D4F489 /* ShareFileRules.swift */,
 				FCFC2A5F4205705CFBA2EF58 /* ShareLoadClassifier.swift */,
 				CC3E3672744CA2A690DF4B44 /* ShareLoadModels.swift */,
+				5A37BE57670A53F6132009BB /* SmartFileClassifier.swift */,
+				5D031658496081B0BF136F57 /* SmartFileQuota.swift */,
 				125B12A3162822FFB136282E /* StoreListings.swift */,
 			);
 			path = "Share";
@@ -2338,8 +2353,10 @@
 		88FB0DAB1009231FA94FB353 /* Share */ = {
 			isa = PBXGroup;
 			children = (
+				CBA83A47804DDE77ECEF25D5 /* DocumentPreviewScreen.swift */,
 				E36E6FDFF514990D02629977 /* InboundRouteScreen.swift */,
 				0F19B095226F52AD6AA21B32 /* InboundTypePicker.swift */,
+				E16864F6AFBB57969E46AF85 /* SmartImportBanner.swift */,
 			);
 			path = "Share";
 			sourceTree = "<group>";
@@ -2888,6 +2905,7 @@
 				8368DBE50EE19026F2DC356A /* ShareImportContainer.swift */,
 				1E2BE675B8D55D39CC3B626D /* ShareImportNotifier.swift */,
 				FD43822A564DC3A6EB0DAEB4 /* ShareImportProcessor.swift */,
+				C88510C9929276100CCF10A5 /* SmartImportCoordinator.swift */,
 				1216EA9D36493382C783AD8E /* TelegramCoordinator.swift */,
 				FAEF4181B59A72898FA3F6C1 /* TelegramEngine.swift */,
 				A06757D7240654164EB1C12B /* TelegramLogo.swift */,
@@ -3076,6 +3094,8 @@
 				30A65540B8E65A1466209385 /* ShareFileRules.swift */,
 				6A46C72B9A00A56A6ECB8DF2 /* ShareLoadClassifier.swift */,
 				F5AF5F849FDEE2F129D64364 /* ShareLoadModels.swift */,
+				28E9BB7641A898175ADF1D05 /* SmartFileClassifier.swift */,
+				B4F925409BA13E38A9D4D0C6 /* SmartFileQuota.swift */,
 				A8483E84E2EF19961412F4E3 /* StoreListings.swift */,
 				87EB4E74F31E439EBE46A010 /* AccountantWorkbook.swift */,
 				F9E988CFF92D90B96CE01EF6 /* AccountantWorkbookTax.swift */,
@@ -3176,8 +3196,10 @@
 				150FABD3E294431C3483B594 /* SettingsPages.swift */,
 				C1AFBE27692193C5FEF14A69 /* SettingsView.swift */,
 				4CDF01DE94B9F44F70777678 /* TelegramSettingsSection.swift */,
+				734653EBEF9B847B3DAE634A /* DocumentPreviewScreen.swift */,
 				4C5672BE7803732580F97294 /* InboundRouteScreen.swift */,
 				5DF6DF7BCC5A26C3D1243652 /* InboundTypePicker.swift */,
+				27BFE5AA56543836DFE20B66 /* SmartImportBanner.swift */,
 				2C34C702BCFDEFDBF991A27E /* AppState+Tax.swift */,
 				E18A221CA5E349918701771E /* TaxProfileSheet.swift */,
 				CC1E498B1A51E9B5C7F92AAD /* TaxQuarterlyViews.swift */,
@@ -3408,6 +3430,8 @@
 				A4C3AB85F1E92009CA40DE6E /* ShareFileRules.swift */,
 				A524FA06355FBBEA5F925065 /* ShareLoadClassifier.swift */,
 				50E14DA852AD019CF5C1FD4A /* ShareLoadModels.swift */,
+				6A9BECD7067E21573E53F8C2 /* SmartFileClassifier.swift */,
+				D2F136CF69EE9923705B3D42 /* SmartFileQuota.swift */,
 				599D0ECF27F2F3E9C91A1B29 /* StoreListings.swift */,
 				B3934BAE61EA107BF030B1CE /* AccountantWorkbook.swift */,
 				B20B21D5A9E5D7ADF5822E98 /* AccountantWorkbookTax.swift */,

@@ -1,6 +1,6 @@
 import Foundation
 
-/// Picker rows in the same order as Android `ShareImportType` (MyFinance PR #590).
+/// Picker rows in the same order as Android `ShareImportType`.
 public enum InboundFileKind: String, Codable, CaseIterable, Equatable, Sendable {
     case load
     case diesel
@@ -8,27 +8,12 @@ public enum InboundFileKind: String, Codable, CaseIterable, Equatable, Sendable 
     case paycheck
     case rateConfirmation
     case expenses
+    case maintenance
     case truck
     case other
 
-    /// A share filed under the retired `maintenance` type before the receipt reader was removed
-    /// is read back as `other`, so a waiting record still opens. It lands in the gallery.
-    public init(from decoder: Decoder) throws {
-        let raw = try decoder.singleValueContainer().decode(String.self)
-        if raw == "maintenance" {
-            self = .other
-        } else if let kind = InboundFileKind(rawValue: raw) {
-            self = kind
-        } else {
-            throw DecodingError.dataCorrupted(.init(
-                codingPath: decoder.codingPath,
-                debugDescription: "Unknown file kind \(raw)"
-            ))
-        }
-    }
-
     public static let pickerOrder: [InboundFileKind] = [
-        .load, .diesel, .def, .paycheck, .rateConfirmation, .expenses, .truck, .other,
+        .load, .diesel, .def, .paycheck, .rateConfirmation, .expenses, .maintenance, .truck, .other,
     ]
 
     public var titleKey: String {
@@ -39,6 +24,7 @@ public enum InboundFileKind: String, Codable, CaseIterable, Equatable, Sendable 
         case .paycheck: return "share.kind.paycheck"
         case .rateConfirmation: return "share.kind.rateConfirmation"
         case .expenses: return "share.kind.expenses"
+        case .maintenance: return "share.kind.maintenance"
         case .truck: return "share.kind.truck"
         case .other: return "share.kind.other"
         }
@@ -64,6 +50,7 @@ public enum InboundFileDestination: String, Equatable, Sendable {
     case dieselDEF
     case addPaycheck
     case expenses
+    case maintenance
     case galleryTruck
     case galleryOther
 }
@@ -100,6 +87,8 @@ public enum InboundFileCatalog {
             return .addPaycheck
         case .expenses:
             return .expenses
+        case .maintenance:
+            return .maintenance
         case .truck:
             return .galleryTruck
         case .other:
@@ -165,8 +154,8 @@ public enum InboundFileCatalog {
             return receiptFormats
         case .rateConfirmation:
             return rateFormats
-        case .expenses:
-            return photoFormats
+        case .expenses, .maintenance:
+            return receiptPhotoFormats
         case .truck, .other:
             return galleryFormats
         }
@@ -174,7 +163,7 @@ public enum InboundFileCatalog {
 
     private static let documentFormats: Set<InboundFileFormat> = [.xlsx, .csv, .pdf, .image, .text]
     private static let rateFormats: Set<InboundFileFormat> = [.pdf, .image, .text]
-    private static let photoFormats: Set<InboundFileFormat> = [.image]
+    private static let receiptPhotoFormats: Set<InboundFileFormat> = [.pdf, .image]
     private static let receiptFormats: Set<InboundFileFormat> = [.csv, .pdf, .image, .text]
     private static let galleryFormats: Set<InboundFileFormat> = [.pdf, .image]
 }
@@ -184,7 +173,9 @@ public enum InboundFileFormats {
     public static func detect(fileName: String?, header: Data = Data()) -> InboundFileFormat {
         let ext = (fileName as NSString?)?.pathExtension.lowercased() ?? ""
         if ext == "pdf" || header.starts(with: Data("%PDF".utf8)) { return .pdf }
-        if imageExtensions.contains(ext) || isJPEG(header) || isPNG(header) { return .image }
+        if imageExtensions.contains(ext) || isJPEG(header) || isPNG(header) || isWebP(header) {
+            return .image
+        }
         if ext == "xlsx" || (isZip(header) && (ext == "xls" || ext == "xlsx")) { return .xlsx }
         if ext == "xls", !isZip(header) { return .xls }
         if ext == "csv" { return .csv }
@@ -204,6 +195,12 @@ public enum InboundFileFormats {
 
     private static func isPNG(_ header: Data) -> Bool {
         header.count >= 2 && header.starts(with: Data([0x89, 0x50]))
+    }
+
+    private static func isWebP(_ header: Data) -> Bool {
+        guard header.count >= 12 else { return false }
+        return header.starts(with: Data("RIFF".utf8))
+            && header.subdata(in: 8..<12) == Data("WEBP".utf8)
     }
 }
 
@@ -259,7 +256,7 @@ public enum InboundFileGate {
     ]
 
     public static let openExtensions: Set<String> = [
-        "pdf", "xlsx", "xls", "csv", "txt", "text", "jpg", "jpeg", "png", "heic",
+        "pdf", "xlsx", "xls", "csv", "txt", "text", "jpg", "jpeg", "png", "heic", "heif", "webp",
     ]
 
     public static func acceptsOpen(pathExtension: String) -> Bool {
@@ -328,8 +325,13 @@ public enum InboundTypeDetection {
         format: InboundFileFormat,
         spreadsheetParsed: Bool = false
     ) -> InboundFileKind? {
-        let guessed = guess(text: text, fileName: fileName, spreadsheetParsed: spreadsheetParsed)
-        guard let guessed, InboundFileCatalog.accepts(guessed, format) else { return nil }
+        let verdict = SmartFileClassifier.classify(
+            text: text,
+            fileName: fileName,
+            format: format,
+            spreadsheetParsed: spreadsheetParsed
+        )
+        guard let guessed = verdict.kind, InboundFileCatalog.accepts(guessed, format) else { return nil }
         return guessed
     }
 

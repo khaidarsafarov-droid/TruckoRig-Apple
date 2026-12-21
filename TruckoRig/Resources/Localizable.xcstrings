@@ -28457,33 +28457,6 @@
         "fr": { "stringUnit": { "state": "translated", "value": "Préparation du rapport…" } }
       }
     },
-    "share.added": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Load added" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Viaje añadido" } },
-        "fr": { "stringUnit": { "state": "translated", "value": "Voyage ajouté" } },
-        "ru": { "stringUnit": { "state": "translated", "value": "Груз добавлен" } }
-      }
-    },
-    "share.added.many": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Loads added" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Viajes añadidos" } },
-        "fr": { "stringUnit": { "state": "translated", "value": "Voyages ajoutés" } },
-        "ru": { "stringUnit": { "state": "translated", "value": "Грузы добавлены" } }
-      }
-    },
-    "share.added.partial": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Load added. A few fields are blank — you can fill them in on the Journal." } },
-        "es": { "stringUnit": { "state": "translated", "value": "Viaje añadido. Faltan algunos datos: puedes completarlos en el diario." } },
-        "fr": { "stringUnit": { "state": "translated", "value": "Voyage ajouté. Quelques champs sont vides — vous pouvez les remplir dans le journal." } },
-        "ru": { "stringUnit": { "state": "translated", "value": "Груз добавлен. Несколько полей пустые — их можно заполнить в журнале." } }
-      }
-    },
     "share.badge.new": {
       "extractionState": "manual",
       "localizations": {
@@ -28529,15 +28502,6 @@
         "es": { "stringUnit": { "state": "translated", "value": "Listo" } },
         "fr": { "stringUnit": { "state": "translated", "value": "OK" } },
         "ru": { "stringUnit": { "state": "translated", "value": "Готово" } }
-      }
-    },
-    "share.duplicate": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "This load is already in TruckoRig. Nothing new was added." } },
-        "es": { "stringUnit": { "state": "translated", "value": "Este viaje ya está en TruckoRig. No se añadió nada nuevo." } },
-        "fr": { "stringUnit": { "state": "translated", "value": "Ce voyage est déjà dans TruckoRig. Rien de nouveau n'a été ajouté." } },
-        "ru": { "stringUnit": { "state": "translated", "value": "Этот груз уже есть в TruckoRig. Ничего нового не добавлено." } }
       }
     },
     "share.failed": {
@@ -28621,15 +28585,6 @@
         "ru": { "stringUnit": { "state": "translated", "value": "TruckoRig открывает книгу Excel (.xlsx или .xls), CSV или PDF. Ничего не добавлено." } }
       }
     },
-    "share.filed": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Added to the section you chose." } },
-        "es": { "stringUnit": { "state": "translated", "value": "Añadido a la sección que elegiste." } },
-        "fr": { "stringUnit": { "state": "translated", "value": "Ajouté à la section que vous avez choisie." } },
-        "ru": { "stringUnit": { "state": "translated", "value": "Добавлено в выбранный раздел." } }
-      }
-    },
     "share.kind.load": {
       "extractionState": "manual",
       "localizations": {
@@ -28684,15 +28639,6 @@
         "ru": { "stringUnit": { "state": "translated", "value": "Разные расходы" } }
       }
     },
-    "share.import.kept": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "The shared document could not be saved. It is still waiting and will be tried again." } },
-        "es": { "stringUnit": { "state": "translated", "value": "No se pudo guardar el documento compartido. Sigue en espera y se intentará de nuevo." } },
-        "ru": { "stringUnit": { "state": "translated", "value": "Не удалось сохранить документ. Он остался во входящих и будет повторён." } },
-        "fr": { "stringUnit": { "state": "translated", "value": "Le document partagé n'a pas pu être enregistré. Il reste en attente et sera réessayé." } }
-      }
-    },
     "share.kind.truck": {
       "extractionState": "manual",
       "localizations": {
@@ -28709,6 +28655,141 @@
         "es": { "stringUnit": { "state": "translated", "value": "Otro" } },
         "fr": { "stringUnit": { "state": "translated", "value": "Autre" } },
         "ru": { "stringUnit": { "state": "translated", "value": "Другое" } }
+      }
+    },
+    "share.kind.maintenance": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Maintenance" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Mantenimiento" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Entretien" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "ТО" } }
+      }
+    },
+    "share.smart.autofill": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Auto-fill" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Autocompletar" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Remplir auto" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Автозаполнить" } }
+      }
+    },
+    "share.smart.detected": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Detected:" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Detectado:" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Détecté :" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Распознано:" } }
+      }
+    },
+    "share.smart.change": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Change" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Cambiar" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Modifier" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Изменить" } }
+      }
+    },
+    "share.smart.remaining %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%lld free Auto-fills left this month" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Autocompletados gratis que quedan este mes: %lld" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Remplissages auto gratuits restants ce mois-ci : %lld" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Осталось бесплатных автозаполнений в этом месяце: %lld" } }
+      }
+    },
+    "share.smart.looksLike %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Looks like %@" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Parece %@" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "On dirait %@" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Похоже на %@" } }
+      }
+    },
+    "share.preview.back": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Back" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Atrás" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Retour" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Назад" } }
+      }
+    },
+    "share.preview.pdfError": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "This PDF is damaged or password-protected, so it cannot be previewed." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Este PDF está dañado o protegido con contraseña, así que no se puede previsualizar." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Ce PDF est endommagé ou protégé par mot de passe, il ne peut donc pas être prévisualisé." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Этот PDF повреждён или защищён паролем, поэтому его нельзя показать." } }
+      }
+    },
+    "share.preview.saveOther": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Save to Other" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Guardar en Otro" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Enregistrer dans Autre" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Сохранить в Другое" } }
+      }
+    },
+    "share.preview.pages %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%lld pages" } },
+        "es": { "stringUnit": { "state": "translated", "value": "%lld páginas" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "%lld pages" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "%lld стр." } }
+      }
+    },
+    "share.preview.unreadable": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "This file could not be previewed." } },
+        "es": { "stringUnit": { "state": "translated", "value": "No se pudo previsualizar este archivo." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Ce fichier n'a pas pu être prévisualisé." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Этот файл нельзя показать." } }
+      }
+    },
+    "share.preview.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Preview" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Vista previa" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Aperçu" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Просмотр" } }
+      }
+    },
+    "share.smart.paywall": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Smart Auto-fill needs Premium after 3 free uses this month." } },
+        "es": { "stringUnit": { "state": "translated", "value": "El autocompletado inteligente necesita Premium después de 3 usos gratis este mes." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Le remplissage auto intelligent nécessite Premium après 3 utilisations gratuites ce mois-ci." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Умное автозаполнение после 3 бесплатных попыток в этом месяце доступно в Premium." } }
+      }
+    },
+    "share.smart.handedOff": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Opening TruckoRig to finish Auto-fill. Nothing is saved until you tap Save." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Abriendo TruckoRig para terminar el autocompletado. No se guarda nada hasta que pulses Guardar." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Ouverture de TruckoRig pour terminer le remplissage auto. Rien n'est enregistré tant que vous n'appuyez pas sur Enregistrer." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Открываем TruckoRig, чтобы закончить автозаполнение. Ничего не сохранится, пока вы не нажмёте «Сохранить»." } }
+      }
+    },
+    "share.smart.galleryHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Save this file to the gallery. Cancel keeps nothing." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Guarda este archivo en la galería. Cancelar no guarda nada." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Enregistrez ce fichier dans la galerie. Annuler ne conserve rien." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Сохраните этот файл в галерею. Отмена ничего не сохраняет." } }
       }
     },
     "share.title": {
@@ -29949,6 +30030,15 @@
             "value": "Voyez quelles routes paient le mieux."
           }
         }
+      }
+    },
+    "premium.short.headline.smartFileImport": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Auto-fill forms from the files you open." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Autocompleta formularios con los archivos que abres." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Remplissez les formulaires à partir des fichiers ouverts." } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Автозаполняйте формы из открытых файлов." } }
       }
     },
     "premium.full.subhead.14": {

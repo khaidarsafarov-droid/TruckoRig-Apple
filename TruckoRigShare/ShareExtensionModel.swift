@@ -1,16 +1,18 @@
 import Foundation
 import Observation
+import PDFKit
+import UIKit
 
-/// Runs classification in the extension, then either writes the inbox or adds nothing.
+/// Preview-first share: show the file, then Auto-fill or Cancel. Nothing is saved here.
 @MainActor
 @Observable
 final class ShareExtensionModel {
     enum Phase: Equatable {
         case checking
-        case added(partial: Bool, many: Bool)
-        case duplicate
+        case preview
         case chooseType
-        case filed
+        case paywall
+        case handedOff
         case unsupported
         case unavailable
         case failed
@@ -19,11 +21,19 @@ final class ShareExtensionModel {
     var phase: Phase = .checking
     var selectedKind: InboundFileKind?
     var fileFormats: [InboundFileFormat] = []
+    var previewText = ""
+    var previewName = ""
+    var previewFormat: InboundFileFormat = .other
+    var previewImage: UIImage?
+    var verdict = SmartFileVerdict(kind: nil, confidence: .low)
+    var remainingFree: Int?
+    var pdfPages: Int?
 
     private var context: NSExtensionContext?
     private var didFinish = false
     private var didStart = false
-    private var waiting: [SharePiece] = []
+    private var piece: SharePiece?
+    private var bytes = Data()
 
     func start(context: NSExtensionContext?) {
         guard !didStart else { return }
@@ -36,6 +46,11 @@ final class ShareExtensionModel {
         guard !didFinish else { return }
         didFinish = true
         context?.completeRequest(returningItems: [])
+    }
+
+    func cancel() {
+        pendingStore()?.clear()
+        finish()
     }
 
     func openHost() {
@@ -52,69 +67,28 @@ final class ShareExtensionModel {
         }
     }
 
-    private func run() async {
-        guard let root = ShareImportContainer.rootURL() else {
-            phase = .unavailable
-            return
-        }
-        let pieces = await SharePayloadReader.pieces(from: context)
-        guard !pieces.isEmpty else {
-            phase = .failed
-            return
-        }
-
-        let inbox = ShareImportInbox(root: root)
-        var saved = ShareImportIndexStore.load(from: root)
-        if let pending = try? inbox.pending() {
-            saved.append(contentsOf: pending.map(\.fingerprint))
-        }
-        var batch: [ShareImportFingerprint] = []
-        var tally = Tally()
-        for piece in pieces {
-            await accept(piece, inbox: inbox, saved: saved, batch: &batch, tally: &tally)
-        }
-        if tally.added == 0, pieces.count > 1 {
-            let joined = pieces.map(\.text).filter { !$0.isEmpty }.joined(separator: "\n\n")
-            let carrier = pieces.first { $0.fileBytes != nil } ?? pieces[0]
-            let combined = SharePiece(
-                text: joined,
-                fileBytes: carrier.fileBytes,
-                fileName: carrier.fileName,
-                pageCount: carrier.pageCount
-            )
-            await accept(combined, inbox: inbox, saved: saved, batch: &batch, tally: &tally)
-        }
-
-        if tally.added > 0 {
-            ShareImportNotifier.shared.post()
-            phase = .added(partial: tally.partial, many: tally.added > 1)
-            try? await Task.sleep(nanoseconds: 900_000_000)
+    func autoFill() {
+        let defaults = SmartFileQuota.appGroupDefaults() ?? .standard
+        let premium = SmartFileQuota.premiumActive(defaults: defaults)
+        remainingFree = premium ? nil : SmartFileQuota.remaining(defaults: defaults, premiumActive: false)
+        if !SmartFileQuota.canAutoFill(defaults: defaults, premiumActive: premium) {
+            markAwaitingPremium()
+            phase = .paywall
             openHost()
             return
         }
-        if !waiting.isEmpty {
-            let formats = waiting.map { Self.format(of: $0) }
-            fileFormats = formats
-            let first = waiting[0]
-            let sheet = waiting.contains { Self.dieselSheet($0) }
-            let guess = InboundTypeDetection.preselect(
-                text: first.text,
-                fileName: first.fileName,
-                format: Self.format(of: first),
-                spreadsheetParsed: sheet
-            )
-            selectedKind = InboundFileCatalog.selection(
-                InboundFileCatalog.rows(for: formats),
-                preselect: guess
-            )
+        _ = SmartFileQuota.consume(defaults: defaults, premiumActive: premium)
+        if verdict.confidence == .low || verdict.kind == nil {
+            fileFormats = [previewFormat]
+            selectedKind = verdict.kind
             phase = .chooseType
             return
         }
-        if tally.unsupported > 0 {
-            phase = .unsupported
+        guard let kind = verdict.kind else {
+            phase = .chooseType
             return
         }
-        phase = tally.duplicates > 0 ? .duplicate : .failed
+        Task { await handOff(kind) }
     }
 
     func select(_ kind: InboundFileKind) {
@@ -124,53 +98,109 @@ final class ShareExtensionModel {
     }
 
     func confirm() async {
-        guard phase == .chooseType, let kind = selectedKind,
-              let root = ShareImportContainer.rootURL() else {
+        guard phase == .chooseType, let kind = selectedKind else {
+            phase = .failed
+            return
+        }
+        await handOff(kind)
+    }
+
+    private func run() async {
+        guard ShareImportContainer.rootURL() != nil else {
             phase = .unavailable
             return
         }
-        let formats = waiting.map { Self.format(of: $0) }
-        guard let kept = InboundFileCatalog.kept(kind, formats: formats) else {
+        let pieces = await SharePayloadReader.pieces(from: context)
+        guard let first = pieces.first else {
             phase = .failed
             return
         }
-        let chosen = kept.indexes.compactMap { waiting.indices.contains($0) ? waiting[$0] : nil }
-        guard !chosen.isEmpty else {
-            phase = .failed
+        piece = first
+        bytes = first.fileBytes ?? Data(first.text.utf8)
+        previewText = first.text
+        previewName = first.fileName ?? "shared"
+        previewFormat = Self.format(of: first)
+        if InboundFileCatalog.isUnsupported(previewFormat), first.fileBytes != nil {
+            phase = .unsupported
+            return
+        }
+        if previewFormat == .pdf {
+            pdfPages = PDFDocument(data: bytes)?.pageCount
+            previewImage = PDFDocument(data: bytes)?.page(at: 0).map {
+                $0.thumbnail(of: CGSize(width: 600, height: 800), for: .mediaBox)
+            }
+        } else if previewFormat == .image {
+            previewImage = UIImage(data: bytes)
+        }
+        let sheet = previewFormat == .xlsx
+            && InboundTypeDetection.spreadsheetParsed(bytes, fileName: previewName)
+        verdict = SmartFileClassifier.classify(
+            text: previewText,
+            fileName: previewName,
+            format: previewFormat,
+            spreadsheetParsed: sheet
+        )
+        persistPending(awaitingPremium: false)
+        let defaults = SmartFileQuota.appGroupDefaults() ?? .standard
+        let premium = SmartFileQuota.premiumActive(defaults: defaults)
+        remainingFree = premium ? nil : SmartFileQuota.remaining(defaults: defaults, premiumActive: false)
+        phase = .preview
+    }
+
+    private func handOff(_ kind: InboundFileKind) async {
+        guard let root = ShareImportContainer.rootURL() else {
+            phase = .unavailable
             return
         }
         let inbox = ShareImportInbox(root: root)
-        var storedAny = false
-        for piece in chosen {
-            let record = ShareTypedRecord(
-                kind: kind,
-                sourceText: piece.text,
-                originalFileName: piece.fileName,
-                pageCount: piece.pageCount
-            )
-            let bytes = piece.fileBytes
-            let stored = await Task.detached(priority: .userInitiated) {
-                (try? inbox.enqueueTyped(record, bytes: bytes)) != nil
-            }.value
-            if stored {
-                storedAny = true
-            }
-        }
-        guard storedAny else {
+        let record = ShareTypedRecord(
+            kind: kind,
+            sourceText: previewText,
+            originalFileName: previewName,
+            pageCount: pdfPages ?? 1
+        )
+        let payload = bytes
+        let stored = await Task.detached(priority: .userInitiated) {
+            (try? inbox.enqueueTyped(record, bytes: payload.isEmpty ? nil : payload)) != nil
+        }.value
+        guard stored else {
             phase = .failed
             return
         }
-        waiting = []
         ShareImportNotifier.shared.post()
-        phase = .filed
-        try? await Task.sleep(nanoseconds: 900_000_000)
+        phase = .handedOff
+        try? await Task.sleep(nanoseconds: 400_000_000)
         openHost()
     }
 
-    private static func dieselSheet(_ piece: SharePiece) -> Bool {
-        guard format(of: piece) == .xlsx, let bytes = piece.fileBytes else { return false }
-        let name = piece.fileName ?? "fuel.xlsx"
-        return InboundTypeDetection.spreadsheetParsed(bytes, fileName: name)
+    private func persistPending(awaitingPremium: Bool) {
+        guard let store = pendingStore() else { return }
+        let ext = (previewName as NSString).pathExtension
+        let pending = SmartFilePending(
+            fileName: previewName,
+            storedFileName: "pending.\(ext.isEmpty ? "bin" : ext)",
+            text: previewText,
+            format: previewFormat,
+            contentHash: bytes.isEmpty ? previewName : ShareFileHash.sha256Hex(data: bytes),
+            suggested: verdict.kind,
+            confidence: verdict.confidence,
+            awaitingPremium: awaitingPremium
+        )
+        try? store.save(pending, bytes: bytes)
+    }
+
+    private func markAwaitingPremium() {
+        persistPending(awaitingPremium: true)
+        SmartFileQuota.appGroupDefaults()?.set(true, forKey: SmartFileQuota.pendingResumeKey)
+    }
+
+    private func pendingStore() -> SmartFilePendingStore? {
+        guard let base = FileManager.default.containerURL(
+            forSecurityApplicationGroupIdentifier: ShareImportLocation.appGroupIdentifier
+        ) else { return nil }
+        return SmartFilePendingStore(
+            root: base.appendingPathComponent(SmartFilePendingStore.folderName, isDirectory: true)
+        )
     }
 
     private static func format(of piece: SharePiece) -> InboundFileFormat {
@@ -181,73 +211,4 @@ final class ShareExtensionModel {
         }
         return detected
     }
-
-    private struct Tally {
-        var added = 0
-        var duplicates = 0
-        var partial = false
-        var unsupported = 0
-    }
-
-    private func accept(
-        _ piece: SharePiece,
-        inbox: ShareImportInbox,
-        saved: [ShareImportFingerprint],
-        batch: inout [ShareImportFingerprint],
-        tally: inout Tally
-    ) async {
-        if let bytes = piece.fileBytes, let root = ShareImportContainer.rootURL() {
-            let key = ShareFileHash.sha256Hex(data: bytes)
-            if InboundOnceStore.isDone(key, root: root) {
-                tally.duplicates += 1
-                return
-            }
-        }
-        let text = piece.text.trimmingCharacters(in: .whitespacesAndNewlines)
-        let format = Self.format(of: piece)
-        if text.isEmpty {
-            if piece.fileBytes == nil { return }
-            if format == .other { tally.unsupported += 1 } else { waiting.append(piece) }
-            return
-        }
-        switch ShareLoadClassifier.classify(text: text, fileName: piece.fileName) {
-        case .rejected:
-            if format == .other { tally.unsupported += 1 } else { waiting.append(piece) }
-        case .accepted(let loads):
-            let hash = await Self.fileHash(piece.fileBytes)
-            for fields in loads {
-                let fingerprint = ShareImportFingerprint(tripId: fields.tripId, broker: fields.broker, fileSHA256: hash)
-                if ShareImportDeduper.isDuplicate(fingerprint, saved: saved, batch: batch) {
-                    tally.duplicates += 1
-                    continue
-                }
-                let record = ShareImportRecord(
-                    sourceText: text,
-                    fileSHA256: hash,
-                    originalFileName: piece.fileName,
-                    pageCount: piece.pageCount,
-                    load: fields
-                )
-                let bytes = piece.fileBytes
-                let stored = await Task.detached(priority: .userInitiated) {
-                    (try? inbox.enqueue(record, bytes: bytes)) != nil
-                }.value
-                guard stored else { continue }
-                if let bytes = piece.fileBytes, let root = ShareImportContainer.rootURL() {
-                    InboundOnceStore.mark(ShareFileHash.sha256Hex(data: bytes), root: root)
-                }
-                batch.append(fingerprint)
-                tally.added += 1
-                if !fields.missing.isEmpty { tally.partial = true }
-            }
-        }
-    }
-
-    private static func fileHash(_ bytes: Data?) async -> String? {
-        guard let bytes else { return nil }
-        return await Task.detached(priority: .userInitiated) {
-            ShareFileHash.sha256Hex(data: bytes)
-        }.value
-    }
-
 }

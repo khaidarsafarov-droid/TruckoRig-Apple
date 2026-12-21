@@ -1,90 +1,160 @@
 import SwiftUI
+import UIKit
 
-/// Compact Midnight & Gold sheet shown inside the system share panel.
+/// Compact Midnight & Gold sheet: preview first, then Auto-fill or Cancel.
 struct ShareExtensionScreen: View {
     @Bindable var model: ShareExtensionModel
 
     var body: some View {
         ScrollView {
-        VStack(alignment: .leading, spacing: 18) {
-            HStack(spacing: 10) {
-                Image(systemName: "truck.box.fill")
-                    .font(.title2.weight(.semibold))
-                    .foregroundStyle(Color.brandGoldInk)
-                Text("share.title")
-                    .font(.title2.weight(.semibold))
-                    .foregroundStyle(Color.heroText)
-                Spacer(minLength: 0)
-            }
+            VStack(alignment: .leading, spacing: 18) {
+                HStack(spacing: 10) {
+                    Image(systemName: "truck.box.fill")
+                        .font(.title2.weight(.semibold))
+                        .foregroundStyle(Color.brandGoldInk)
+                    Text("share.title")
+                        .font(.title2.weight(.semibold))
+                        .foregroundStyle(Color.heroText)
+                    Spacer(minLength: 0)
+                }
 
-            Group {
-                if model.phase == .checking {
-                    HStack(spacing: 12) {
-                        ProgressView()
-                            .tint(Color.brandGoldInk)
-                        Text("share.checking")
-                            .font(.body)
-                            .foregroundStyle(Color.heroText)
-                    }
-                } else if model.phase == .chooseType {
-                    typePicker
-                } else if model.phase == .unsupported {
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text("share.unsupported.title")
-                            .font(.body.weight(.semibold))
-                            .foregroundStyle(Color.heroText)
-                        Text("share.unsupported.body")
+                Group {
+                    if model.phase == .checking {
+                        HStack(spacing: 12) {
+                            ProgressView()
+                                .tint(Color.brandGoldInk)
+                            Text("share.checking")
+                                .font(.body)
+                                .foregroundStyle(Color.heroText)
+                        }
+                    } else if model.phase == .preview {
+                        preview
+                    } else if model.phase == .chooseType {
+                        typePicker
+                    } else if model.phase == .unsupported {
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text("share.unsupported.title")
+                                .font(.body.weight(.semibold))
+                                .foregroundStyle(Color.heroText)
+                            Text("share.unsupported.body")
+                                .font(.body)
+                                .foregroundStyle(Color.heroText)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    } else {
+                        Text(message)
                             .font(.body)
                             .foregroundStyle(Color.heroText)
                             .fixedSize(horizontal: false, vertical: true)
                     }
-                } else {
-                    Text(message)
-                        .font(.body)
-                        .foregroundStyle(Color.heroText)
-                        .fixedSize(horizontal: false, vertical: true)
                 }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(16)
-            .background(Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(16)
+                .background(Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
 
-            if model.phase != .checking && model.phase != .chooseType {
-                VStack(spacing: 10) {
-                    if showsOpen {
-                        Button(action: model.openHost) {
-                            Text("share.open")
+                if model.phase != .checking && model.phase != .chooseType && model.phase != .preview {
+                    VStack(spacing: 10) {
+                        if showsOpen {
+                            Button(action: model.openHost) {
+                                Text("share.open")
+                                    .font(.body.weight(.semibold))
+                                    .frame(maxWidth: .infinity)
+                                    .padding(.vertical, 12)
+                            }
+                            .buttonStyle(.plain)
+                            .foregroundStyle(Color.goldOnGold)
+                            .background(
+                                LinearGradient(
+                                    colors: [Color.goldStart, Color.goldEnd],
+                                    startPoint: .leading,
+                                    endPoint: .trailing
+                                ),
+                                in: RoundedRectangle(cornerRadius: 14, style: .continuous)
+                            )
+                        }
+                        Button(action: model.finish) {
+                            Text("share.done")
                                 .font(.body.weight(.semibold))
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 12)
                         }
                         .buttonStyle(.plain)
-                        .foregroundStyle(Color.goldOnGold)
-                        .background(
-                            LinearGradient(
-                                colors: [Color.goldStart, Color.goldEnd],
-                                startPoint: .leading,
-                                endPoint: .trailing
-                            ),
-                            in: RoundedRectangle(cornerRadius: 14, style: .continuous)
-                        )
+                        .foregroundStyle(Color.heroText)
                     }
-                    Button(action: model.finish) {
-                        Text("share.done")
-                            .font(.body.weight(.semibold))
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 12)
-                    }
-                    .buttonStyle(.plain)
-                    .foregroundStyle(Color.heroText)
                 }
             }
-        }
-        .padding(20)
+            .padding(20)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(Color(hex: "0D0F1E"))
         .preferredColorScheme(.dark)
+    }
+
+    private var preview: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text(model.previewName)
+                .font(.body.weight(.semibold))
+                .foregroundStyle(Color.heroText)
+            if let pages = model.pdfPages {
+                Text("share.preview.pages \(pages)")
+                    .font(.caption)
+                    .foregroundStyle(Color.heroText.opacity(0.8))
+            }
+            if InboundFileCatalog.showsXlsHint(model.previewFormat) {
+                Text("share.choose.xls")
+                    .font(.callout)
+                    .foregroundStyle(Color.heroText.opacity(0.8))
+            }
+            if let image = model.previewImage {
+                Image(uiImage: image)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(maxHeight: 220)
+                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+            } else if !model.previewText.isEmpty {
+                Text(String(model.previewText.prefix(1200)))
+                    .font(.callout)
+                    .foregroundStyle(Color.heroText)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if model.verdict.showsCategoryPill, let kind = model.verdict.kind {
+                Text(LocalizedStringKey(kind.titleKey))
+                    .font(.caption.weight(.semibold))
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 6)
+                    .background(Color.white.opacity(0.16), in: Capsule())
+                    .foregroundStyle(Color.heroText)
+            }
+            if let remaining = model.remainingFree {
+                Text("share.smart.remaining \(remaining)")
+                    .font(.caption)
+                    .foregroundStyle(Color.heroText.opacity(0.8))
+            }
+            Button(action: model.autoFill) {
+                Text("share.smart.autofill")
+                    .font(.body.weight(.semibold))
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 12)
+            }
+            .buttonStyle(.plain)
+            .foregroundStyle(Color.goldOnGold)
+            .background(
+                LinearGradient(
+                    colors: [Color.goldStart, Color.goldEnd],
+                    startPoint: .leading,
+                    endPoint: .trailing
+                ),
+                in: RoundedRectangle(cornerRadius: 14, style: .continuous)
+            )
+            Button(action: model.cancel) {
+                Text("share.preview.back")
+                    .font(.body.weight(.semibold))
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 8)
+            }
+            .buttonStyle(.plain)
+            .foregroundStyle(Color.heroText)
+        }
     }
 
     private var typePicker: some View {
@@ -92,15 +162,10 @@ struct ShareExtensionScreen: View {
             Text("share.choose.title")
                 .font(.body.weight(.semibold))
                 .foregroundStyle(Color.heroText)
-            Text("share.choose.body")
-                .font(.callout)
-                .foregroundStyle(Color.heroText.opacity(0.8))
-                .fixedSize(horizontal: false, vertical: true)
-            if InboundFileCatalog.showsXlsHint(model.fileFormats) {
-                Text("share.choose.xls")
+            if let kind = model.verdict.kind {
+                Text("share.smart.looksLike \(looksLikeTitle(kind))")
                     .font(.callout)
                     .foregroundStyle(Color.heroText.opacity(0.8))
-                    .fixedSize(horizontal: false, vertical: true)
             }
             ForEach(InboundFileCatalog.rows(for: model.fileFormats), id: \.kind) { row in
                 Button {
@@ -137,12 +202,8 @@ struct ShareExtensionScreen: View {
             .buttonStyle(.plain)
             .disabled(model.selectedKind == nil)
             .foregroundStyle(Color.goldOnGold)
-            .background(
-                Color.white.opacity(model.selectedKind == nil ? 0.08 : 0.16),
-                in: RoundedRectangle(cornerRadius: 12, style: .continuous)
-            )
-            Button(action: model.finish) {
-                Text("share.done")
+            Button(action: model.cancel) {
+                Text("share.preview.back")
                     .font(.body.weight(.semibold))
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 8)
@@ -152,15 +213,15 @@ struct ShareExtensionScreen: View {
         }
     }
 
+    private func looksLikeTitle(_ kind: InboundFileKind) -> String {
+        String(localized: String.LocalizationValue(kind.titleKey))
+    }
+
     private var showsOpen: Bool {
         switch model.phase {
-        case .added:
+        case .handedOff, .paywall:
             return true
-        case .duplicate, .filed:
-            return true
-        case .checking, .chooseType, .unsupported, .unavailable:
-            return false
-        case .failed:
+        case .checking, .preview, .chooseType, .unsupported, .unavailable, .failed:
             return false
         }
     }
@@ -169,15 +230,14 @@ struct ShareExtensionScreen: View {
         switch model.phase {
         case .checking:
             return "share.checking"
-        case .added(let partial, let many):
-            if many { return "share.added.many" }
-            return partial ? "share.added.partial" : "share.added"
-        case .duplicate:
-            return "share.duplicate"
+        case .preview:
+            return "share.preview.title"
         case .chooseType:
             return "share.choose.title"
-        case .filed:
-            return "share.filed"
+        case .paywall:
+            return "share.smart.paywall"
+        case .handedOff:
+            return "share.smart.handedOff"
         case .unsupported:
             return "share.unsupported.body"
         case .unavailable:

@@ -527,6 +527,9 @@ struct ExpenseReceiptThumb: View {
     }
 
     static func thumbnail(_ url: URL, maxPixel: CGFloat) -> UIImage? {
+        if url.pathExtension.lowercased() == "pdf" {
+            return ScanPDFWriter.firstPageImage(at: url)
+        }
         guard let source = CGImageSourceCreateWithURL(url as CFURL, nil) else { return nil }
         let options: [CFString: Any] = [
             kCGImageSourceCreateThumbnailFromImageAlways: true,

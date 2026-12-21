@@ -382,8 +382,11 @@ struct FinanceRepository {
     private func writePhotos(_ photos: [Data], store: MediaStore) throws -> [String] {
         var paths: [String] = []
         do {
-            for jpeg in photos {
-                paths.append(try store.writeReceipt(data: jpeg, fileName: "maintenance_\(UUID().uuidString).jpg"))
+            for file in photos {
+                let ext = file.starts(with: Data("%PDF".utf8)) ? "pdf" : "jpg"
+                paths.append(
+                    try store.writeReceipt(data: file, fileName: "maintenance_\(UUID().uuidString).\(ext)")
+                )
             }
         } catch {
             for path in paths { store.deleteReceipt(relativePath: path) }
