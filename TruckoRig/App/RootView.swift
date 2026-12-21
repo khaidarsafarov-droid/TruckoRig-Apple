@@ -14,7 +14,7 @@ struct RootView: View {
         journalOrStartupFailure
             .cabinSheetDepth()
             .overlay {
-                if let win = appState.cabinWin {
+                if let win = appState.cabinWin, !UITestLaunch.isEnabled {
                     CabinCelebrationOverlay(win: win) {
                         appState.cabinWin = nil
                     }

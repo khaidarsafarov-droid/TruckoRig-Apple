@@ -38,7 +38,7 @@ struct CabinPillPicker<Value: Hashable>: View {
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
                         .foregroundStyle(selection == option.value ? Color.forestOnPrimary : Color.forestText)
-                        .frame(maxWidth: .infinity, minHeight: 36)
+                        .frame(maxWidth: .infinity, minHeight: 44)
                         .padding(.horizontal, 6)
                         .background {
                             if selection == option.value {
@@ -47,6 +47,7 @@ struct CabinPillPicker<Value: Hashable>: View {
                                     .matchedGeometryEffect(id: "cabin.pill", in: pill)
                             }
                         }
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.cabinPress)
                 .accessibilityAddTraits(selection == option.value ? .isSelected : [])
