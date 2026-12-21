@@ -53,7 +53,8 @@ CONFIG_FILES = [
     "Config/Signing.xcconfig",
     "Config/Signing.local.xcconfig.example",
 ]
-MARKETING_VERSION = "1.6.5"
+MARKETING_VERSION = "1.6.9"
+CURRENT_PROJECT_VERSION = "11"
 DEPLOYMENT_TARGET = "17.0"
 
 # App sources the widget extension also compiles. Kept deliberately small: the widget only needs
@@ -774,7 +775,7 @@ def target_configurations(key: str) -> dict[str, dict[str, str]]:
             "ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME": "AccentColor",
             "CODE_SIGN_ENTITLEMENTS": f"{APP_DIR}/Resources/TruckoRig.entitlements",
             "CODE_SIGN_STYLE": "Automatic",
-            "CURRENT_PROJECT_VERSION": "1",
+            "CURRENT_PROJECT_VERSION": CURRENT_PROJECT_VERSION,
             "ENABLE_PREVIEWS": "YES",
             "GENERATE_INFOPLIST_FILE": "YES",
             "INFOPLIST_FILE": f"{APP_DIR}/Resources/Info.plist",
@@ -798,7 +799,7 @@ def target_configurations(key: str) -> dict[str, dict[str, str]]:
     elif key == "uitests":
         settings = {
             "CODE_SIGN_STYLE": "Automatic",
-            "CURRENT_PROJECT_VERSION": "1",
+            "CURRENT_PROJECT_VERSION": CURRENT_PROJECT_VERSION,
             "GENERATE_INFOPLIST_FILE": "YES",
             "MARKETING_VERSION": MARKETING_VERSION,
             "PRODUCT_BUNDLE_IDENTIFIER": UITESTS_BUNDLE_ID,
@@ -810,7 +811,7 @@ def target_configurations(key: str) -> dict[str, dict[str, str]]:
         settings = {
             "CODE_SIGN_ENTITLEMENTS": f"{SHARE_DIR}/TruckoRigShare.entitlements",
             "CODE_SIGN_STYLE": "Automatic",
-            "CURRENT_PROJECT_VERSION": "1",
+            "CURRENT_PROJECT_VERSION": CURRENT_PROJECT_VERSION,
             "ENABLE_PREVIEWS": "YES",
             "GENERATE_INFOPLIST_FILE": "YES",
             "INFOPLIST_FILE": f"{SHARE_DIR}/Info.plist",
@@ -828,7 +829,7 @@ def target_configurations(key: str) -> dict[str, dict[str, str]]:
         settings = {
             "CODE_SIGN_ENTITLEMENTS": f"{WIDGET_DIR}/TruckoRigWidget.entitlements",
             "CODE_SIGN_STYLE": "Automatic",
-            "CURRENT_PROJECT_VERSION": "1",
+            "CURRENT_PROJECT_VERSION": CURRENT_PROJECT_VERSION,
             "ENABLE_PREVIEWS": "YES",
             "GENERATE_INFOPLIST_FILE": "YES",
             "INFOPLIST_FILE": f"{WIDGET_DIR}/Info.plist",
@@ -846,7 +847,7 @@ def target_configurations(key: str) -> dict[str, dict[str, str]]:
         settings = {
             "BUNDLE_LOADER": '"$(TEST_HOST)"',
             "CODE_SIGN_STYLE": "Automatic",
-            "CURRENT_PROJECT_VERSION": "1",
+            "CURRENT_PROJECT_VERSION": CURRENT_PROJECT_VERSION,
             "GENERATE_INFOPLIST_FILE": "YES",
             "LD_RUNPATH_SEARCH_PATHS": '"$(inherited) @executable_path/Frameworks @loader_path/Frameworks"',
             "MARKETING_VERSION": MARKETING_VERSION,
