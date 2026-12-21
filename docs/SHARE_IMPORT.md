@@ -1,6 +1,6 @@
 # Share sheet import
 
-TruckoRig appears in the iOS share sheet and in Open In for PDF, Excel, and CSV. Recognition runs on the phone. Nothing is uploaded. A recognized load is imported. Anything else asks which section to file it in.
+TruckoRig appears in the iOS share sheet and in Open In for PDF, images, Excel, CSV, and text. Recognition runs on the phone. Nothing is uploaded. The file opens on a preview first. Auto-fill pre-fills the matching journal; nothing is saved until the driver taps Save.
 
 ## What was researched
 

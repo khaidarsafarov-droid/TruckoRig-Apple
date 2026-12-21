@@ -9,7 +9,8 @@ final class InboundFileRoutingTests: XCTestCase {
             .def: [.csv, .pdf, .image, .text],
             .paycheck: [.xlsx, .csv, .pdf, .image, .text],
             .rateConfirmation: [.pdf, .image, .text],
-            .expenses: [.image],
+            .expenses: [.pdf, .image],
+            .maintenance: [.pdf, .image],
             .truck: [.pdf, .image],
             .other: [.pdf, .image],
         ]
@@ -83,7 +84,7 @@ final class InboundFileRoutingTests: XCTestCase {
     }
 
     func testPickerEnablesATypeWhenAnyFileCanUseIt() {
-        XCTAssertEqual(InboundFileKind.pickerOrder.count, 8)
+        XCTAssertEqual(InboundFileKind.pickerOrder.count, 9)
         let mixed = InboundFileCatalog.rows(for: [.xlsx, .image])
         XCTAssertEqual(mixed.map(\.kind), InboundFileKind.pickerOrder)
         XCTAssertEqual(mixed.first { $0.kind == .expenses }?.enabled, true)
@@ -106,7 +107,10 @@ final class InboundFileRoutingTests: XCTestCase {
         let diesel = InboundFileCatalog.kept(.diesel, formats: [.xlsx, .pdf])
         XCTAssertEqual(diesel?.destination, .dieselSpreadsheet)
         XCTAssertEqual(diesel?.indexes, [0])
-        XCTAssertNil(InboundFileCatalog.kept(.expenses, formats: [.xlsx, .pdf]))
+        XCTAssertEqual(
+            InboundFileCatalog.kept(.expenses, formats: [.xlsx, .pdf])?.destination,
+            .expenses
+        )
         let photo = InboundFileCatalog.kept(.expenses, formats: [.image])
         XCTAssertEqual(photo?.destination, .expenses)
         XCTAssertEqual(photo?.indexes, [0])
@@ -153,12 +157,13 @@ final class InboundFileRoutingTests: XCTestCase {
             ),
             .rateConfirmation
         )
-        XCTAssertNil(
+        XCTAssertEqual(
             InboundTypeDetection.preselect(
                 text: "oil change invoice",
                 fileName: "shop.jpg",
                 format: .image
-            )
+            ),
+            .maintenance
         )
         XCTAssertEqual(
             InboundTypeDetection.preselect(
@@ -186,11 +191,16 @@ final class InboundFileRoutingTests: XCTestCase {
         XCTAssertNil(InboundFileGate.refusalCopy(for: decision))
     }
 
-    func testRetiredMaintenanceKindStillDecodesAsOther() throws {
+    func testMaintenanceKindDecodesAndStaysInThePicker() throws {
         let decoder = JSONDecoder()
-        XCTAssertEqual(try decoder.decode([InboundFileKind].self, from: Data(#"["maintenance"]"#.utf8)), [.other])
+        XCTAssertEqual(
+            try decoder.decode([InboundFileKind].self, from: Data(#"["maintenance"]"#.utf8)),
+            [.maintenance]
+        )
         XCTAssertEqual(try decoder.decode([InboundFileKind].self, from: Data(#"["diesel"]"#.utf8)), [.diesel])
         XCTAssertThrowsError(try decoder.decode([InboundFileKind].self, from: Data(#"["nope"]"#.utf8)))
-        XCTAssertFalse(InboundFileKind.pickerOrder.map(\.rawValue).contains("maintenance"))
+        XCTAssertTrue(InboundFileKind.pickerOrder.map(\.rawValue).contains("maintenance"))
+        XCTAssertEqual(InboundFileCatalog.destination(.maintenance, .pdf), .maintenance)
+        XCTAssertEqual(InboundFileCatalog.destination(.expenses, .pdf), .expenses)
     }
 }

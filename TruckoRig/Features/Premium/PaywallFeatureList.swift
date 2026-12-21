@@ -21,6 +21,7 @@ enum PaywallHeadline {
             case .tax: return "premium.short.headline.tax"
             case .scanner, .camera: return "premium.short.headline.scanner"
             case .map: return "premium.short.headline.map"
+            case .smartFileImport: return "premium.short.headline.smartFileImport"
             case .general, .goal, .export, .analytics: return "premium.short.headline"
             }
         }

@@ -12,7 +12,7 @@ final class SecurityRulesTests: XCTestCase {
         XCTAssertEqual(ShareFileRules.storedExtension(pathExtension: "", header: pdf), "pdf")
         XCTAssertNil(ShareFileRules.storedExtension(pathExtension: "pdf", header: jpeg))
         XCTAssertNil(ShareFileRules.storedExtension(pathExtension: "exe", header: pdf))
-        XCTAssertNil(ShareFileRules.storedExtension(pathExtension: "txt", header: Data("hello".utf8)))
+        XCTAssertEqual(ShareFileRules.storedExtension(pathExtension: "txt", header: Data("hello".utf8)), "txt")
         let xlsx = Data([0x50, 0x4B, 0x03, 0x04, 0x14, 0x00])
         let xls = Data([0xD0, 0xCF, 0x11, 0xE0, 0xA1, 0xB1])
         XCTAssertEqual(ShareFileRules.storedExtension(pathExtension: "xlsx", header: xlsx), "xlsx")

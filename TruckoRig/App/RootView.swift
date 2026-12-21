@@ -61,16 +61,54 @@ struct RootView: View {
             .sheet(item: Binding(
                 get: { appState.pendingOpenedFile },
                 set: { opened in
-                    if opened == nil { appState.discardOpenedDocument() }
+                    if opened == nil {
+                        let keepGoing = appState.pendingTypePicker != nil
+                            || appState.pendingRoute != nil
+                            || appState.pendingSmartImportPaywall
+                        if keepGoing {
+                            appState.pendingOpenedFile = nil
+                        } else {
+                            appState.discardOpenedDocument()
+                        }
+                    }
+                }
+            )) { file in
+                DocumentPreviewScreen(
+                    file: file,
+                    remainingFree: SmartImportCoordinator.remainingFreeFills(appState),
+                    onAutoFill: { appState.autoFillOpenedDocument(file) },
+                    onCancel: { appState.discardOpenedDocument() },
+                    onSaveToOther: { SmartImportCoordinator.saveToOther(file, into: appState) },
+                    onChangeCategory: { appState.pendingTypePicker = file }
+                )
+                .environment(appState)
+            }
+            .sheet(item: Binding(
+                get: { appState.pendingTypePicker },
+                set: { opened in
+                    if opened == nil { appState.pendingTypePicker = nil }
                 }
             )) { file in
                 InboundTypePicker(
                     fileName: file.fileName,
                     format: file.format,
-                    suggested: file.suggested
+                    suggested: file.suggested,
+                    looksLike: file.suggested
                 ) { kind in
                     appState.fileOpenedDocument(file, as: kind)
                 }
+            }
+            .sheet(isPresented: Binding(
+                get: { appState.pendingSmartImportPaywall },
+                set: { appState.pendingSmartImportPaywall = $0 }
+            )) {
+                PremiumPaywallSheet(entry: .smartFileImport) {
+                    appState.pendingSmartImportPaywall = false
+                    if appState.premium.isActive {
+                        appState.resumeSmartImportAfterPremium()
+                    }
+                }
+                .environment(appState)
             }
             .sheet(item: Binding(
                 get: { appState.pendingRoute },
