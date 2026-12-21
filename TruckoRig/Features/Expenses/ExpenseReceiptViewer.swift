@@ -39,6 +39,7 @@ struct ExpenseReceiptViewer: View {
                 .frame(width: proxy.size.width, height: proxy.size.height)
             }
             .background(Color.black.ignoresSafeArea())
+            .cabinDragDismiss(enabled: scale <= 1.01) { dismiss() }
             .navigationTitle("expense.receipt")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

@@ -77,12 +77,11 @@ struct QuarterlyPlanCard: View {
     }
 
     private var modePicker: some View {
-        Picker("tax.profile.quarterly", selection: Binding(get: { plan.mode }, set: onMode)) {
-            ForEach(QuarterlyMode.allCases, id: \.self) { mode in
-                Text(TaxPlanText.mode(mode)).tag(mode)
-            }
-        }
-        .pickerStyle(.segmented)
+        CabinPillPicker(
+            selection: Binding(get: { plan.mode }, set: onMode),
+            options: QuarterlyMode.allCases.map { CabinPillOption($0, title: TaxPlanText.mode($0)) },
+            accessibilityName: "tax.profile.quarterly"
+        )
     }
 
     @ViewBuilder
@@ -202,12 +201,11 @@ struct RecordPaymentSheet: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: Spacing.tight) {
                     Text("tax.payment.quarter").font(.appHeadline)
-                    Picker("tax.payment.quarter", selection: $quarter) {
-                        ForEach(1...4, id: \.self) { value in
-                            Text(verbatim: "Q\(value)").tag(value)
-                        }
-                    }
-                    .pickerStyle(.segmented)
+                    CabinPillPicker(
+                        selection: $quarter,
+                        options: (1...4).map { CabinPillOption($0, verbatim: "Q\($0)") },
+                        accessibilityName: "tax.payment.quarter"
+                    )
                     field("tax.payment.amount", text: $amount)
                         .keyboardType(.decimalPad)
                         .accessibilityIdentifier("taxPaymentAmount")

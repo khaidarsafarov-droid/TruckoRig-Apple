@@ -68,12 +68,15 @@ struct LoadCalendarSheet: View {
             ScrollView {
                 VStack(spacing: Spacing.standard) {
                     if onSelectRange != nil {
-                        Picker("journal.calendar.title", selection: $mode) {
-                            Text("journal.calendar.mode.day").tag(Mode.day)
-                            Text("journal.calendar.mode.week").tag(Mode.week)
-                            Text("journal.calendar.mode.range").tag(Mode.range)
-                        }
-                        .pickerStyle(.segmented)
+                        CabinPillPicker(
+                            selection: $mode,
+                            options: [
+                                CabinPillOption(Mode.day, title: "journal.calendar.mode.day"),
+                                CabinPillOption(Mode.week, title: "journal.calendar.mode.week"),
+                                CabinPillOption(Mode.range, title: "journal.calendar.mode.range"),
+                            ],
+                            accessibilityName: "journal.calendar.title"
+                        )
                         .accessibilityIdentifier("qa.calendar.mode")
                     }
                     if mode == .range {

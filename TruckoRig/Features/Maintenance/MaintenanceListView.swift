@@ -69,6 +69,8 @@ struct MaintenanceListView: View {
             .padding(Spacing.standard)
         }
         .forestBackground()
+        .cabinEntranceScope()
+        .cabinResultsReveal(id: filter)
         .navigationTitle("screen.maintenance")
         .toolbar { toolbarContent }
         .onAppear(perform: openPendingDone)
@@ -268,8 +270,9 @@ struct MaintenanceListView: View {
                     presetChips
                 }
             } else {
-                ForEach(items, id: \.task.id) { item in
+                ForEach(Array(items.enumerated()), id: \.element.task.id) { index, item in
                     reminderCard(item)
+                        .cabinStagger(index: index, id: item.task.id)
                 }
             }
         }
@@ -476,8 +479,9 @@ struct MaintenanceListView: View {
                         .foregroundStyle(Color.forestTextSecondary)
                         .padding(.vertical, Spacing.tight)
                 }
-                ForEach(shown, id: \.ids) { visit in
+                ForEach(Array(shown.enumerated()), id: \.element.ids) { index, visit in
                     visitRow(visit)
+                        .cabinStagger(index: index, id: visit.ids)
                 }
             }
         }

@@ -79,12 +79,13 @@ struct PaycheckPeriodBar: View {
 
     var body: some View {
         VStack(spacing: Spacing.tight) {
-            Picker("paycheck.period", selection: $period) {
-                ForEach(PaycheckPeriod.allCases, id: \.self) { item in
-                    Text(PaycheckFormat.label(item)).tag(item)
-                }
-            }
-            .pickerStyle(.segmented)
+            CabinPillPicker(
+                selection: $period,
+                options: PaycheckPeriod.allCases.map {
+                    CabinPillOption($0, title: PaycheckFormat.label($0))
+                },
+                accessibilityName: "paycheck.period"
+            )
             .onChange(of: period) { offset = 0 }
 
             if period != .all {

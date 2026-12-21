@@ -56,7 +56,9 @@ struct AnalyticsView: View {
                     MyNumbersEmptyCard(onAddLoad: { addingLoad = true }, onAddFuel: { addingFuel = true })
                 } else {
                     MyNumbersHeroCard(page: page, system: system)
+                        .cabinStagger(index: 0, id: "hero")
                     MyNumbersKpiGrid(page: page, system: system)
+                        .cabinStagger(index: 1, id: "kpi")
                     if horizontalSizeClass == .regular && contentWidth >= PadLayout.twoColumnMinWidth {
                         LazyVGrid(
                             columns: [GridItem(.flexible(), spacing: 16), GridItem(.flexible(), spacing: 16)],
@@ -75,6 +77,7 @@ struct AnalyticsView: View {
         }
         .readsContainerWidth($contentWidth)
         .forestBackground()
+        .cabinEntranceScope()
         .premiumGated("premium.locked.analytics", entry: .analytics, blurred: true)
         .onAppear {
             let parts = appState.catalog.profile?.givenAndFamilyName
@@ -116,6 +119,7 @@ struct AnalyticsView: View {
     @ViewBuilder
     private func cards(_ page: MyNumbersPage) -> some View {
         MyNumbersPaychecksCard(totals: page.totals, onOpen: { showsPaychecks = true })
+            .cabinStagger(index: 2, id: "paychecks")
         MyNumbersChartCard(page: page, mode: $chartMode) { index in
             let bucket = page.buckets[index]
             drill = MyNumbersBucketLoads(
@@ -123,8 +127,11 @@ struct AnalyticsView: View {
                 loads: loads(in: bucket.window)
             )
         }
+        .cabinStagger(index: 3, id: "chart")
         MyNumbersRoutesCard(routes: routes(page), system: system, sort: $routeSort)
+            .cabinStagger(index: 4, id: "routes")
         MyNumbersWeekdayCard(weekdays: page.weekdays, mode: $weekdayMode)
+            .cabinStagger(index: 5, id: "weekdays")
     }
 
     private func routes(_ page: MyNumbersPage) -> [RouteStat] {

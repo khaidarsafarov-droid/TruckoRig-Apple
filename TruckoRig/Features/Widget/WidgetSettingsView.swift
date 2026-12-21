@@ -27,24 +27,22 @@ struct WidgetSettingsView: View {
             }
 
             Section {
-                Picker("widget.configure.size", selection: $appearance.size) {
-                    ForEach(WidgetAppearance.Size.allCases) { size in
-                        Text(size.title).tag(size)
-                    }
-                }
+                CabinPillPicker(
+                    selection: $appearance.size,
+                    options: WidgetAppearance.Size.allCases.map { CabinPillOption($0, verbatim: $0.title) },
+                    accessibilityName: "widget.configure.size"
+                )
                 Text(appearance.size.hint)
                     .font(.appCaption)
                     .foregroundStyle(Color.forestTextSecondary)
             }
 
             Section("widget.configure.theme") {
-                Picker("widget.configure.theme", selection: $appearance.theme) {
-                    ForEach(WidgetAppearance.Theme.allCases) { theme in
-                        Text(theme.title).tag(theme)
-                    }
-                }
-                .pickerStyle(.segmented)
-                .labelsHidden()
+                CabinPillPicker(
+                    selection: $appearance.theme,
+                    options: WidgetAppearance.Theme.allCases.map { CabinPillOption($0, verbatim: $0.title) },
+                    accessibilityName: "widget.configure.theme"
+                )
             }
 
             Section("widget.configure.metrics") {

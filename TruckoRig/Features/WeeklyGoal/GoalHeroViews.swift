@@ -182,12 +182,15 @@ struct GoalBasisHeader: View {
     let basis: GoalHeroBasis
 
     var body: some View {
-        Picker("goal.basis", selection: basis.mode) {
-            Text("goal.basis.gross").tag(GoalViewMode.gross)
-            Text("goal.basis.afterDiesel").tag(GoalViewMode.afterDiesel)
-            Text("goal.basis.afterAllCosts").tag(GoalViewMode.afterAllCosts)
-        }
-        .pickerStyle(.segmented)
+        CabinPillPicker(
+            selection: basis.mode,
+            options: [
+                CabinPillOption(GoalViewMode.gross, title: "goal.basis.gross"),
+                CabinPillOption(GoalViewMode.afterDiesel, title: "goal.basis.afterDiesel"),
+                CabinPillOption(GoalViewMode.afterAllCosts, title: "goal.basis.afterAllCosts"),
+            ],
+            accessibilityName: "goal.basis"
+        )
         .frame(minHeight: 48)
         Text(earnedLabel)
             .font(.appCaption)

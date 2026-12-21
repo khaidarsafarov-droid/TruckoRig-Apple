@@ -151,7 +151,7 @@ struct PaycheckListView: View {
             ShareSheet(items: [file.url])
         }
         .sheet(item: $preview) { item in
-            PaycheckQuickLook(url: item.url)
+            PaycheckQuickLookSheet(url: item.url)
         }
         .confirmationDialog(
             "paycheck.delete.title",
@@ -293,6 +293,18 @@ struct PaycheckWeekLoads: Equatable {
 struct PaycheckPreview: Identifiable {
     let url: URL
     var id: String { url.path }
+}
+
+/// Full-screen settlement preview. Swipe down follows the finger and springs back if cancelled.
+struct PaycheckQuickLookSheet: View {
+    let url: URL
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        PaycheckQuickLook(url: url)
+            .ignoresSafeArea()
+            .cabinDragDismiss { dismiss() }
+    }
 }
 
 /// Opens a saved settlement photo or PDF.

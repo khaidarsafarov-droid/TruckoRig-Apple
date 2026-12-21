@@ -80,7 +80,7 @@ struct JournalAddLoadButton: View {
                 .background(Color.forestPrimary, in: Capsule())
                 .shadow(color: .black.opacity(0.25), radius: 10, y: 4)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.cabinPress)
         .accessibilityIdentifier("journal.addLoad")
         .accessibilityLabel("journal.addLoad")
         .animation(.easeInOut(duration: 0.2), value: collapsed)

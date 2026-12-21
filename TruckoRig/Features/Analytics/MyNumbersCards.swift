@@ -240,11 +240,14 @@ struct MyNumbersChartCard: View {
                     .font(.appHeadline)
                     .foregroundStyle(Color.forestText)
                 Spacer()
-                Picker("analytics.chart.mode", selection: $mode) {
-                    Text("analytics.chart.gross").tag(MyNumbersChartMode.gross)
-                    Text("analytics.chart.net").tag(MyNumbersChartMode.net)
-                }
-                .pickerStyle(.segmented)
+                CabinPillPicker(
+                    selection: $mode,
+                    options: [
+                        CabinPillOption(MyNumbersChartMode.gross, title: "analytics.chart.gross"),
+                        CabinPillOption(MyNumbersChartMode.net, title: "analytics.chart.net"),
+                    ],
+                    accessibilityName: "analytics.chart.mode"
+                )
                 .frame(maxWidth: 160)
             }
             if values.allSatisfy({ $0 == 0 }) {
@@ -328,11 +331,14 @@ struct MyNumbersRoutesCard: View {
             Text("analytics.topRoutes")
                 .font(.appHeadline)
                 .foregroundStyle(Color.forestText)
-            Picker("analytics.routes.sort", selection: $sort) {
-                Text("analytics.routes.byRate").tag(MyNumbersRouteSort.perMile)
-                Text("analytics.routes.byGross").tag(MyNumbersRouteSort.gross)
-            }
-            .pickerStyle(.segmented)
+            CabinPillPicker(
+                selection: $sort,
+                options: [
+                    CabinPillOption(MyNumbersRouteSort.perMile, title: "analytics.routes.byRate"),
+                    CabinPillOption(MyNumbersRouteSort.gross, title: "analytics.routes.byGross"),
+                ],
+                accessibilityName: "analytics.routes.sort"
+            )
             if sorted.isEmpty {
                 Text("analytics.empty")
                     .font(.appCaption)
@@ -390,11 +396,14 @@ struct MyNumbersWeekdayCard: View {
             Text("analytics.daily")
                 .font(.appHeadline)
                 .foregroundStyle(Color.forestText)
-            Picker("analytics.weekday.mode", selection: $mode) {
-                Text("analytics.weekday.average").tag(MyNumbersWeekdayMode.average)
-                Text("analytics.weekday.total").tag(MyNumbersWeekdayMode.total)
-            }
-            .pickerStyle(.segmented)
+            CabinPillPicker(
+                selection: $mode,
+                options: [
+                    CabinPillOption(MyNumbersWeekdayMode.average, title: "analytics.weekday.average"),
+                    CabinPillOption(MyNumbersWeekdayMode.total, title: "analytics.weekday.total"),
+                ],
+                accessibilityName: "analytics.weekday.mode"
+            )
             if maxValue <= 0 {
                 Text("analytics.empty")
                     .font(.appCaption)

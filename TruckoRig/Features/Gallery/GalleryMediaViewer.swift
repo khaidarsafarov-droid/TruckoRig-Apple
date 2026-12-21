@@ -380,6 +380,7 @@ struct GalleryPageViewer: View {
             }
         }
         .preferredColorScheme(.dark)
+        .cabinDragDismiss(enabled: !zoomed, onDismiss: onClose)
         .sheet(isPresented: sharePresented) {
             ActivityShare(items: shareURLs)
         }
@@ -394,7 +395,6 @@ struct GalleryPageViewer: View {
             }
             .preferredColorScheme(nil)
         }
-        .simultaneousGesture(closeDrag)
         .onChange(of: index) { _, _ in zoomed = false }
         // Nothing is deleted until the driver confirms (Android audit A5).
         .alert(
@@ -487,17 +487,6 @@ struct GalleryPageViewer: View {
         guard let url = store.url(for: item.fileName, kind: item.kind),
               FileManager.default.fileExists(atPath: url.path) else { return }
         shareURLs = [url]
-    }
-
-    private var closeDrag: some Gesture {
-        DragGesture(minimumDistance: 28)
-            .onEnded { value in
-                guard !zoomed else { return }
-                let down = value.translation.height
-                if down > 110, down > abs(value.translation.width) {
-                    onClose()
-                }
-            }
     }
 
     private func viewerButton(_ symbol: String, label: LocalizedStringKey, action: @escaping () -> Void) -> some View {

@@ -74,6 +74,7 @@ struct WeeklyGoalView: View {
             }
         }
         .forestBackground()
+        .cabinEntranceScope()
         // The offer field uses a decimal pad, which has no Return key: Done / drag / tap-away must close it.
         .keyboardDismissable()
         .sheet(isPresented: $showPaywall) {
@@ -113,12 +114,13 @@ struct WeeklyGoalView: View {
         // current week when this screen recomputes it.
         .task(id: progress) {
             if viewModel.isCurrentWeek(in: calendar) {
-                if progress.paceStatus == .goalMet {
-                    FeedbackManager.goalReachedIfNew(
-                        weekNumber: progress.weekNumber,
-                        year: progress.year,
-                        goalAmount: progress.targetAmount
-                    )
+                if progress.paceStatus == .goalMet,
+                   FeedbackManager.goalReachedIfNew(
+                    weekNumber: progress.weekNumber,
+                    year: progress.year,
+                    goalAmount: progress.targetAmount
+                   ) {
+                    appState.noteCabinWin(.goalReached)
                 }
                 WidgetBridge.publishWeek(
                     loads: appState.catalog.loads,
@@ -145,6 +147,7 @@ struct WeeklyGoalView: View {
                 streakWeeks: goalUnlocked ? GoalPlanTools.streak(metNewestFirst: pastWeeksMet(progress)) : 0,
                 premium: goalUnlocked
             )
+            .cabinStagger(index: 0, id: "goalHero")
             if goalUnlocked {
                 paceCard(header)
                 historyCard(progress)

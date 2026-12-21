@@ -12,6 +12,14 @@ struct RootView: View {
 
     var body: some View {
         journalOrStartupFailure
+            .cabinSheetDepth()
+            .overlay {
+                if let win = appState.cabinWin, !UITestLaunch.isEnabled {
+                    CabinCelebrationOverlay(win: win) {
+                        appState.cabinWin = nil
+                    }
+                }
+            }
             .safeAreaInset(edge: .top, spacing: 0) {
                 // The full-screen failure carries the ephemeral actions; the banner keeps the key-loss note.
                 StoreStatusBanner(

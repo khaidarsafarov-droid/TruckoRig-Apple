@@ -50,6 +50,7 @@ struct JournalView: View {
     @State private var goalFixedCostsDraft = ""
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.suppressesJournalSplit) private var suppressesJournalSplit
+    @Environment(\.cabinReduceMotion) private var reduceMotion
 
     private var showsSplit: Bool { horizontalSizeClass == .regular && !suppressesJournalSplit }
     /// iPad sidebar: list and load side by side in the sidebar's detail column (no nested split).
@@ -155,7 +156,9 @@ struct JournalView: View {
             JournalHomeHeader(
                 showsTools: horizontalSizeClass != .regular,
                 onSearch: {
-                    isSearching.toggle()
+                    withAnimation(reduceMotion ? nil : .easeOut(duration: 0.18)) {
+                        isSearching.toggle()
+                    }
                     if !isSearching { viewModel.searchText = "" }
                 },
                 onShare: { isChoosingShareFormat = true },
@@ -274,6 +277,7 @@ struct JournalView: View {
                     .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 16))
                     .listRowSeparator(.hidden)
                     .listRowBackground(Color.clear)
+                    .transition(.opacity.combined(with: .move(edge: .top)))
             }
 
             journalFilter
@@ -290,21 +294,8 @@ struct JournalView: View {
 
             ForEach(grouped) { section in
                 Section {
-                    ForEach(section.loads) { load in
-                        loadLink(load)
-                        .id(load.id)
-                        .buttonStyle(.plain)
-                        .listRowInsets(EdgeInsets(top: 6, leading: 16, bottom: 6, trailing: 16))
-                        .listRowSeparator(.hidden)
-                        .listRowBackground(Color.clear)
-                        .swipeActions(edge: .trailing) {
-                            Button(role: .destructive) {
-                                FeedbackManager.play(.swipeAction)
-                                requestDelete(load)
-                            } label: {
-                                Label("action.delete", systemImage: "trash")
-                            }
-                        }
+                    ForEach(Array(section.loads.enumerated()), id: \.element.id) { index, load in
+                        journalLoadRow(load, index: index)
                     }
                 } header: {
                     // Multi-week views (This month, All loads, ranges) show every week header;
@@ -346,6 +337,8 @@ struct JournalView: View {
         // iPad sidebar shows the journal as one column; stop cards stretching across 13 inches.
         .padReadable()
         .forestBackground()
+        .cabinEntranceScope()
+        .cabinResultsReveal(id: "\(viewModel.filter)-\(viewModel.searchText)")
         .refreshable {
             isSyncing = true
             let notice = await appState.telegram.pullToRefresh()
@@ -786,8 +779,9 @@ struct JournalView: View {
                     in: Capsule()
                 )
         }
-        .buttonStyle(.borderless)
+        .buttonStyle(.cabinPress)
         .accessibilityIdentifier(id)
+        .animation(reduceMotion ? nil : CabinMotionStyle.pillSpring, value: selected)
     }
 
     private var journalSearch: some View {
@@ -806,6 +800,7 @@ struct JournalView: View {
                 } label: {
                     Image(systemName: "xmark.circle.fill")
                         .foregroundStyle(Color.forestTextSecondary)
+                        .minimumHitTarget()
                 }
                 .accessibilityLabel("action.clear")
             }
@@ -827,6 +822,7 @@ struct JournalView: View {
                 .foregroundStyle(Color.forestText)
         }
         .tint(Color.forestPrimary)
+        .animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: compactCardsPreferred)
         .accessibilityIdentifier("qa.journal.compactToggle")
     }
 
@@ -876,6 +872,24 @@ struct JournalView: View {
         }
     }
 
+    /// One journal card. Kept out of the list builder so the type checker stays fast.
+    private func journalLoadRow(_ load: Load, index: Int) -> some View {
+        loadLink(load)
+            .id(load.id)
+            .cabinStagger(index: index, id: load.id)
+            .listRowInsets(EdgeInsets(top: 6, leading: 16, bottom: 6, trailing: 16))
+            .listRowSeparator(.hidden)
+            .listRowBackground(Color.clear)
+            .swipeActions(edge: .trailing) {
+                Button(role: .destructive) {
+                    FeedbackManager.play(.swipeAction)
+                    requestDelete(load)
+                } label: {
+                    Label("action.delete", systemImage: "trash")
+                }
+            }
+    }
+
     private func loadLink(_ load: Load) -> some View {
         let card = JournalLoadCard(
             load: load,
@@ -901,7 +915,7 @@ struct JournalView: View {
                 Button { openedLoad = load } label: { card }
             }
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.cabinPress)
     }
 
     /// Lets the action sheet finish dismissing before the system share sheet is presented.

@@ -425,6 +425,7 @@ struct PaywallPlanCard: View {
                         .padding(.horizontal, 8)
                         .padding(.vertical, 2)
                         .background(Color.brandGold, in: Capsule())
+                        .modifier(PaywallSavingsBadgeMotion())
                 }
             }
             .padding(12)
@@ -438,8 +439,71 @@ struct PaywallPlanCard: View {
                     .stroke(selected ? Color.brandGold : Color.forestSeparator, lineWidth: selected ? 2 : 1)
             )
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.cabinPress)
         .accessibilityAddTraits(selected ? .isSelected : [])
         .accessibilityIdentifier(identifier)
+        .modifier(PaywallAnnualChrome(elevated: identifier == "paywall.plan.annual", selected: selected))
+    }
+}
+
+/// One settle of the savings badge. It does not loop.
+private struct PaywallSavingsBadgeMotion: ViewModifier {
+    @Environment(\.cabinReduceMotion) private var reduceMotion
+    @State private var shown = false
+
+    func body(content: Content) -> some View {
+        content
+            .scaleEffect(shown || reduceMotion ? 1 : 0.86)
+            .opacity(shown || reduceMotion ? 1 : 0)
+            .onAppear {
+                if reduceMotion {
+                    shown = true
+                } else {
+                    withAnimation(.spring(response: 0.4, dampingFraction: 0.68)) { shown = true }
+                }
+            }
+    }
+}
+
+/// Annual plan sits forward: gold edge, a quiet outer glow, and a one-shot badge settle.
+private struct PaywallAnnualChrome: ViewModifier {
+    var elevated: Bool
+    var selected: Bool
+    @Environment(\.cabinReduceMotion) private var reduceMotion
+    @Environment(\.colorScheme) private var colorScheme
+    @State private var settled = false
+
+    func body(content: Content) -> some View {
+        content
+            .overlay {
+                if elevated {
+                    RoundedRectangle(cornerRadius: Spacing.cardRadius, style: .continuous)
+                        .stroke(
+                            LinearGradient(
+                                colors: [Color.goldStart, Color.brandGold],
+                                startPoint: .leading,
+                                endPoint: .trailing
+                            ),
+                            lineWidth: selected ? 2 : 1.5
+                        )
+                }
+            }
+            .shadow(
+                color: elevated ? Color.brandGold.opacity(colorScheme == .dark ? 0.38 : 0.22) : .clear,
+                radius: elevated ? 10 : 0,
+                y: elevated ? 2 : 0
+            )
+            .scaleEffect(elevated && !settled && !reduceMotion ? 0.98 : 1)
+            .onAppear {
+                guard elevated else {
+                    settled = true
+                    return
+                }
+                if reduceMotion {
+                    settled = true
+                } else {
+                    withAnimation(.spring(response: 0.42, dampingFraction: 0.7)) { settled = true }
+                }
+            }
     }
 }

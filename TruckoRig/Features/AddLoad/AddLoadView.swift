@@ -290,6 +290,7 @@ struct AddLoadView: View {
 
     private func finishSaved(_ repository: LoadRepository, offerAlarm: Bool) {
         onSaved?()
+        appState.noteCabinWin(onSaved == nil ? .loadSaved : .imported)
         if let source, let load = viewModel.savedLoad {
             let fileName = LoadSourceAttachment.attach(source, to: load, appState: appState)
             // The pickup day printed on the rate con drives the pickup alarm (Android does the same).

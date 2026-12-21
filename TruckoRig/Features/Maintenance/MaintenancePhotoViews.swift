@@ -150,6 +150,7 @@ struct MaintenancePhotoViewer: View {
                     .disabled(paths.isEmpty)
                 }
             }
+            .cabinDragDismiss { dismiss() }
             .alert("maintenance.photo.delete.title", isPresented: $confirmsDelete) {
                 Button("action.delete", role: .destructive) { deleteCurrent() }
                 Button("action.cancel", role: .cancel) {}

@@ -100,7 +100,7 @@ struct PaycheckDetailView: View {
                 PaycheckEditorView(paycheck: paycheck)
             }
             .sheet(item: $preview) { item in
-                PaycheckQuickLook(url: item.url)
+                PaycheckQuickLookSheet(url: item.url)
             }
             .confirmationDialog("paycheck.delete.title", isPresented: $confirmDelete, titleVisibility: .visible) {
                 Button("action.delete", role: .destructive) {
