@@ -194,13 +194,19 @@ struct MediaStore {
 
     func receiptImage(relativePath: String) -> UIImage? {
         guard let url = receiptFile(relativePath: relativePath) else { return nil }
+        if url.pathExtension.lowercased() == "pdf" {
+            return ScanPDFWriter.firstPageImage(at: url)
+        }
         return UIImage(contentsOfFile: url.path)
     }
 
     /// Small preview of a stored receipt or attached photo, decoded without loading the full image.
     func receiptThumbnail(relativePath: String, maxPixel: CGFloat = 200) -> UIImage? {
-        guard let url = receiptFile(relativePath: relativePath),
-              let source = CGImageSourceCreateWithURL(url as CFURL, nil)
+        guard let url = receiptFile(relativePath: relativePath) else { return nil }
+        if url.pathExtension.lowercased() == "pdf" {
+            return ScanPDFWriter.firstPageImage(at: url)
+        }
+        guard let source = CGImageSourceCreateWithURL(url as CFURL, nil)
         else { return nil }
         let options: [CFString: Any] = [
             kCGImageSourceCreateThumbnailFromImageAlways: true,

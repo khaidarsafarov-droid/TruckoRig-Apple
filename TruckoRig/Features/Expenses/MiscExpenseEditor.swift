@@ -21,6 +21,7 @@ struct MiscExpenseEditor: View {
     @State private var loadId: UUID?
     @State private var receiptName: String?
     @State private var pendingImage: UIImage?
+    @State private var pendingPDF: Data?
     @State private var viewer: ExpenseReceiptItem?
     @State private var formError: ExpenseRecordRules.FormError?
     @State private var errorMessage: String?
@@ -30,12 +31,14 @@ struct MiscExpenseEditor: View {
     init(
         expense: MiscExpense?,
         photo: UIImage? = nil,
+        pdfReceipt: Data? = nil,
         onDelete: ((MiscExpense) -> Void)? = nil,
         onAdded: ((MiscExpense) -> Void)? = nil
     ) {
         self.expense = expense
         self.onDelete = onDelete
         self.onAdded = onAdded
+        _pendingPDF = State(initialValue: pdfReceipt)
         _amountText = State(initialValue: expense.map { MoneyCents(cents: $0.amountCents).formatPlain() } ?? "")
         _category = State(initialValue: expense?.category ?? .other)
         _descriptionText = State(initialValue: expense?.expenseDescription ?? "")
@@ -48,8 +51,13 @@ struct MiscExpenseEditor: View {
 
     /// Scan -> expense: amount, date, category and vendor read from the receipt; a lumper receipt
     /// starts as "Pending reimbursement". Every field stays editable.
-    init(seed: ExpenseScanSeed, photo: UIImage?, onAdded: ((MiscExpense) -> Void)?) {
-        self.init(expense: nil, photo: photo)
+    init(
+        seed: ExpenseScanSeed,
+        photo: UIImage?,
+        pdfReceipt: Data? = nil,
+        onAdded: ((MiscExpense) -> Void)?
+    ) {
+        self.init(expense: nil, photo: photo, pdfReceipt: pdfReceipt)
         self.onAdded = onAdded
         _amountText = State(initialValue: seed.totalCents.map { MoneyCents(cents: $0).formatPlain() } ?? "")
         _category = State(initialValue: ExpenseCategory(raw: seed.categoryKey))
@@ -221,7 +229,10 @@ struct MiscExpenseEditor: View {
                     Label("expense.receipt.attached", systemImage: "checkmark.circle")
                         .font(.appCaption)
                 }
-                Button("expense.receipt.remove", role: .destructive) { self.pendingImage = nil }
+                Button("expense.receipt.remove", role: .destructive) {
+                    self.pendingImage = nil
+                    self.pendingPDF = nil
+                }
             } else if let storedURL {
                 HStack(spacing: Spacing.standard) {
                     Button { viewer = ExpenseReceiptItem(url: storedURL) } label: {
@@ -279,7 +290,13 @@ struct MiscExpenseEditor: View {
         let store = media
         var fileName = receiptName
         do {
-            if let pendingImage {
+            if let pendingPDF {
+                fileName = try store.writeReceipt(
+                    data: pendingPDF,
+                    fileName: "receipt_\(UUID().uuidString).pdf"
+                )
+                fileName = ExpenseRecordRules.receiptName(fileName) ?? fileName
+            } else if let pendingImage {
                 fileName = try store.saveReceiptJPEGName(pendingImage)
             }
             let draft = MiscExpenseDraft(

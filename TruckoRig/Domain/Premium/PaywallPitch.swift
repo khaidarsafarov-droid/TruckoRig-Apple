@@ -9,7 +9,7 @@ public enum PaywallPresentation: Equatable, Sendable {
         switch entry {
         case .general:
             return .full
-        case .telegram, .map, .analytics, .tax, .scanner, .camera, .export, .goal:
+        case .telegram, .map, .analytics, .tax, .scanner, .camera, .export, .goal, .smartFileImport:
             return .short
         }
     }
@@ -50,7 +50,7 @@ public enum PaywallBullet: String, CaseIterable, Sendable {
         case .telegram: return .telegram
         case .tax: return .tax
         case .scanner, .camera: return .proof
-        case .general, .map, .analytics: return .rate
+        case .general, .map, .analytics, .smartFileImport: return .rate
         }
     }
 

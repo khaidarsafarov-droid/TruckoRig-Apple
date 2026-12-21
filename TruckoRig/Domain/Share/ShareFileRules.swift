@@ -31,7 +31,7 @@ public enum ShareFileRules {
     }
 
     public static let allowedExtensions: Set<String> = [
-        "pdf", "jpg", "jpeg", "png", "heic", "xlsx", "xls", "csv",
+        "pdf", "jpg", "jpeg", "png", "heic", "heif", "webp", "xlsx", "xls", "csv", "txt", "text",
     ]
 
     /// Extension to store, or nil when the header is not an allowed type.
@@ -46,6 +46,7 @@ public enum ShareFileRules {
         if header.starts(with: Data([0xFF, 0xD8, 0xFF])) { return "jpg" }
         if header.starts(with: Data([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A])) { return "png" }
         if isHEIC(header) { return "heic" }
+        if isWebP(header) { return "webp" }
         if isZip(header) { return "xlsx" }
         if isOLE(header) { return "xls" }
         return nil
@@ -61,13 +62,15 @@ public enum ShareFileRules {
             return header.starts(with: Data([0xFF, 0xD8, 0xFF]))
         case "png":
             return header.starts(with: Data([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A]))
-        case "heic":
+        case "heic", "heif":
             return isHEIC(header)
+        case "webp":
+            return isWebP(header)
         case "xlsx":
             return isZip(header)
         case "xls":
             return isOLE(header)
-        case "csv":
+        case "csv", "txt", "text":
             return !isForeignDocument(header)
         default:
             return false
@@ -98,6 +101,12 @@ public enum ShareFileRules {
         let brand = header.subdata(in: 4..<8)
         guard brand == Data("ftyp".utf8) else { return false }
         let major = String(data: header.subdata(in: 8..<12), encoding: .ascii)?.lowercased() ?? ""
-        return ["heic", "heix", "mif1", "msf1"].contains(major)
+        return ["heic", "heix", "heif", "mif1", "msf1"].contains(major)
+    }
+
+    private static func isWebP(_ header: Data) -> Bool {
+        guard header.count >= 12 else { return false }
+        return header.starts(with: Data("RIFF".utf8))
+            && header.subdata(in: 8..<12) == Data("WEBP".utf8)
     }
 }

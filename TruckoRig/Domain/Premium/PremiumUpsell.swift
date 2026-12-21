@@ -14,4 +14,5 @@ public enum PaywallEntry: String, CaseIterable, Equatable, Identifiable, Sendabl
     case camera
     case export
     case goal
+    case smartFileImport
 }

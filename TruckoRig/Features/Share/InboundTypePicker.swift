@@ -5,6 +5,7 @@ struct InboundTypePicker: View {
     var fileName: String
     var format: InboundFileFormat
     var suggested: InboundFileKind?
+    var looksLike: InboundFileKind? = nil
     var onImport: (InboundFileKind) -> Void
     @Environment(\.dismiss) private var dismiss
     @State private var selected: InboundFileKind?
@@ -13,11 +14,13 @@ struct InboundTypePicker: View {
         fileName: String,
         format: InboundFileFormat,
         suggested: InboundFileKind? = nil,
+        looksLike: InboundFileKind? = nil,
         onImport: @escaping (InboundFileKind) -> Void
     ) {
         self.fileName = fileName
         self.format = format
         self.suggested = suggested
+        self.looksLike = looksLike
         self.onImport = onImport
         let rows = InboundFileCatalog.rows(for: format)
         _selected = State(initialValue: InboundFileCatalog.selection(rows, preselect: suggested))
@@ -35,6 +38,11 @@ struct InboundTypePicker: View {
                         .foregroundStyle(Color.forestTextSecondary)
                     if InboundFileCatalog.showsXlsHint(format) {
                         Text("share.choose.xls")
+                            .font(.appCaption)
+                            .foregroundStyle(Color.forestTextSecondary)
+                    }
+                    if let looksLike {
+                        Text("share.smart.looksLike \(looksLikeTitle(looksLike))")
                             .font(.appCaption)
                             .foregroundStyle(Color.forestTextSecondary)
                     }
@@ -74,5 +82,9 @@ struct InboundTypePicker: View {
                 .padding()
             }
         }
+    }
+
+    private func looksLikeTitle(_ kind: InboundFileKind) -> String {
+        String(localized: String.LocalizationValue(kind.titleKey))
     }
 }

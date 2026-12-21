@@ -252,6 +252,8 @@ struct MaintenancePendingPhotos: View {
 struct MaintenanceArchiveEditor: View {
     @State var draft: MaintenanceArchiveDraft
     var isEditing = false
+    var seedPhotos: [UIImage] = []
+    var seedPDF: Data? = nil
     var onSave: ([MaintenanceArchiveEntry], [Data]) throws -> Void
 
     @Environment(\.dismiss) private var dismiss
@@ -324,6 +326,9 @@ struct MaintenanceArchiveEditor: View {
                 serviceDate = MaintenanceMileage.parseDay(draft.serviceDate, calendar: calendar) ?? Date()
                 if let miles = DecimalInput.parse(draft.odometer) {
                     odometer = format.fieldText(miles)
+                }
+                if photos.isEmpty, !seedPhotos.isEmpty {
+                    photos = seedPhotos
                 }
             }
             .keyboardDismissable()
