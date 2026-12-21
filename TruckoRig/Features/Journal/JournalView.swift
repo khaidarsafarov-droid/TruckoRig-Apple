@@ -294,25 +294,8 @@ struct JournalView: View {
 
             ForEach(grouped) { section in
                 Section {
-                    ForEach(section.loads) { load in
-                        loadLink(load)
-                        .id(load.id)
-                        .buttonStyle(.cabinPress)
-                        .cabinStagger(
-                            index: section.loads.firstIndex(where: { $0.id == load.id }) ?? 0,
-                            id: load.id
-                        )
-                        .listRowInsets(EdgeInsets(top: 6, leading: 16, bottom: 6, trailing: 16))
-                        .listRowSeparator(.hidden)
-                        .listRowBackground(Color.clear)
-                        .swipeActions(edge: .trailing) {
-                            Button(role: .destructive) {
-                                FeedbackManager.play(.swipeAction)
-                                requestDelete(load)
-                            } label: {
-                                Label("action.delete", systemImage: "trash")
-                            }
-                        }
+                    ForEach(Array(section.loads.enumerated()), id: \.element.id) { index, load in
+                        journalLoadRow(load, index: index)
                     }
                 } header: {
                     // Multi-week views (This month, All loads, ranges) show every week header;
@@ -889,6 +872,24 @@ struct JournalView: View {
         }
     }
 
+    /// One journal card. Kept out of the list builder so the type checker stays fast.
+    private func journalLoadRow(_ load: Load, index: Int) -> some View {
+        loadLink(load)
+            .id(load.id)
+            .cabinStagger(index: index, id: load.id)
+            .listRowInsets(EdgeInsets(top: 6, leading: 16, bottom: 6, trailing: 16))
+            .listRowSeparator(.hidden)
+            .listRowBackground(Color.clear)
+            .swipeActions(edge: .trailing) {
+                Button(role: .destructive) {
+                    FeedbackManager.play(.swipeAction)
+                    requestDelete(load)
+                } label: {
+                    Label("action.delete", systemImage: "trash")
+                }
+            }
+    }
+
     private func loadLink(_ load: Load) -> some View {
         let card = JournalLoadCard(
             load: load,
@@ -914,7 +915,7 @@ struct JournalView: View {
                 Button { openedLoad = load } label: { card }
             }
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.cabinPress)
     }
 
     /// Lets the action sheet finish dismissing before the system share sheet is presented.
