@@ -1,9 +1,9 @@
 import SwiftUI
 import UIKit
 
-/// Scales and dims the presenter while a sheet, cover, or preview is open.
-/// The transform is applied to the root controller only, so the presented sheet
-/// keeps its own size and still scrolls.
+/// Dims the presenter while a sheet, cover, or preview is open.
+/// The dim does not take hits, and the presenter is not transformed, so the
+/// presented form keeps its size, scroll position, and accessibility frames.
 struct CabinSheetDepthModifier: ViewModifier {
     @Environment(\.cabinReduceMotion) private var reduceMotion
     @State private var presented = false
@@ -16,11 +16,12 @@ struct CabinSheetDepthModifier: ViewModifier {
                         .opacity(reduceMotion ? 0.12 : CabinMotion.sheetDim)
                         .ignoresSafeArea()
                         .allowsHitTesting(false)
+                        .accessibilityHidden(true)
                 }
             }
             .animation(reduceMotion ? nil : CabinMotionStyle.sheetEase, value: presented)
             .background {
-                CabinModalProbe(reduceMotion: reduceMotion) { presented = $0 }
+                CabinModalProbe { presented = $0 }
                     .frame(width: 0, height: 0)
                     .allowsHitTesting(false)
                     .accessibilityHidden(true)
@@ -37,12 +38,10 @@ extension View {
 /// Reads the window's presented controller after layout. Presentation changes layout,
 /// so this stays event-driven and does not poll.
 private struct CabinModalProbe: UIViewRepresentable {
-    var reduceMotion: Bool
     var onChange: (Bool) -> Void
 
     func makeUIView(context: Context) -> ProbeView {
         let view = ProbeView()
-        view.reduceMotion = reduceMotion
         view.onChange = onChange
         view.isUserInteractionEnabled = false
         view.backgroundColor = .clear
@@ -50,17 +49,11 @@ private struct CabinModalProbe: UIViewRepresentable {
     }
 
     func updateUIView(_ uiView: ProbeView, context: Context) {
-        uiView.reduceMotion = reduceMotion
         uiView.onChange = onChange
         uiView.report()
     }
 
-    static func dismantleUIView(_ uiView: ProbeView, coordinator: ()) {
-        uiView.window?.rootViewController?.view.transform = .identity
-    }
-
     final class ProbeView: UIView {
-        var reduceMotion = false
         var onChange: ((Bool) -> Void)?
         private var last = false
 
@@ -75,33 +68,11 @@ private struct CabinModalProbe: UIViewRepresentable {
         }
 
         func report() {
-            let root = window?.rootViewController
-            let next = Self.modalPresented(from: root)
-            applyDepth(on: root, presented: next)
+            let next = Self.modalPresented(from: window?.rootViewController)
             guard next != last else { return }
             last = next
             DispatchQueue.main.async { [onChange] in
                 onChange?(next)
-            }
-        }
-
-        private func applyDepth(on root: UIViewController?, presented: Bool) {
-            guard let view = root?.view else { return }
-            let scale = CGFloat(CabinMotion.sheetScale(presented: presented, reduceMotion: reduceMotion))
-            let transform = scale == 1 ? CGAffineTransform.identity : CGAffineTransform(scaleX: scale, y: scale)
-            guard view.transform != transform else { return }
-            let animations = {
-                view.transform = transform
-            }
-            if reduceMotion || !UIView.areAnimationsEnabled {
-                animations()
-            } else {
-                UIView.animate(
-                    withDuration: 0.32,
-                    delay: 0,
-                    options: [.curveEaseOut, .allowUserInteraction, .beginFromCurrentState],
-                    animations: animations
-                )
             }
         }
 

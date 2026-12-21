@@ -11,7 +11,7 @@ struct CabinStaggerModifier: ViewModifier {
     @State private var shown = false
 
     func body(content: Content) -> some View {
-        let instant = reduceMotion || !entranceOpen
+        let instant = reduceMotion || !entranceOpen || UITestLaunch.isEnabled
         content
             .opacity(shown || instant ? 1 : 0)
             .offset(y: shown || instant ? 0 : CabinMotion.staggerRise)
@@ -24,7 +24,7 @@ struct CabinStaggerModifier: ViewModifier {
 
     private func reveal() {
         if shown { return }
-        if reduceMotion || !entranceOpen {
+        if reduceMotion || !entranceOpen || UITestLaunch.isEnabled {
             shown = true
             return
         }

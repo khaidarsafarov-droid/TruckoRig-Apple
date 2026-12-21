@@ -23,9 +23,8 @@ final class CabinMotionTests: XCTestCase {
     func testPressAndSheetScaleStayInTheRequestedBand() {
         XCTAssertEqual(CabinMotion.pressScale(pressed: true, reduceMotion: false), 0.96)
         XCTAssertEqual(CabinMotion.pressScale(pressed: false, reduceMotion: false), 1)
-        XCTAssertEqual(CabinMotion.sheetScale(presented: true, reduceMotion: false), 0.96)
-        XCTAssertGreaterThanOrEqual(CabinMotion.sheetScale, 0.95)
-        XCTAssertLessThanOrEqual(CabinMotion.sheetScale, 0.97)
+        XCTAssertEqual(CabinMotion.sheetScale(presented: true, reduceMotion: false), 1)
+        XCTAssertEqual(CabinMotion.sheetScale(presented: false, reduceMotion: false), 1)
         XCTAssertGreaterThanOrEqual(CabinMotion.pressScale, 0.96)
         XCTAssertLessThanOrEqual(CabinMotion.pressScale, 0.97)
     }

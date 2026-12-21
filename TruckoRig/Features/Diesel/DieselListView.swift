@@ -113,7 +113,7 @@ struct DieselListView: View {
                 } label: {
                     row(fill)
                 }
-                .buttonStyle(.cabinPress)
+                .buttonStyle(.borderless)
                 .cabinStagger(index: index, id: fill.id)
                 .accessibilityIdentifier("qa.diesel.row")
                 .listRowBackground(Color.forestCard)

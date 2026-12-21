@@ -7,7 +7,8 @@ public enum CabinMotion {
     /// Pressed control scale. Matches Android `PressScale` (0.96).
     public static let pressScale: Double = 0.96
     /// Background recede while a sheet or cover is open.
-    public static let sheetScale: Double = 0.96
+    /// Kept at 1 in the live UI so a presented form is not transformed; the dim carries the depth.
+    public static let sheetScale: Double = 1
     /// Dim over the receded background.
     public static let sheetDim: Double = 0.28
 

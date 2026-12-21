@@ -117,7 +117,7 @@ struct MiscExpenseListView: View {
                             onOpenReceipt: { url in viewer = ExpenseReceiptItem(url: url) }
                         )
                     }
-                    .buttonStyle(.cabinPress)
+                    .buttonStyle(.borderless)
                     .cabinStagger(index: index, id: expense.id)
                     .accessibilityIdentifier("expenseRow")
                     .listRowBackground(Color.forestCard)
