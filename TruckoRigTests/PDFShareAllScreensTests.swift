@@ -90,7 +90,7 @@ final class PDFShareAllScreensTests: XCTestCase {
                     origin: "Chicago, IL",
                     destination: "Dallas, TX",
                     equipmentCode: "DRY_VAN",
-                    source: nil,
+                    source: .relay,
                     isDispute: false,
                     disputeCompleted: false,
                     notes: [],
@@ -122,14 +122,14 @@ final class PDFShareAllScreensTests: XCTestCase {
                 FinanceLoad(
                     id: "L1",
                     tripId: "T-AN-1",
-                    businessDate: anchor,
+                    loadDate: anchor,
                     rateCents: 320_000,
-                    penaltiesCents: 0,
-                    miles: 1000
+                    loadedMiles: 1000,
+                    penaltiesCents: 0
                 ),
             ],
             fuel: [
-                FinanceFuel(id: "F1", fillDate: anchor, totalCostCents: 65_000, gallons: 160),
+                FinanceFuel(id: "F1", fillDate: anchor, totalCents: 65_000, gallons: 160),
             ],
             expenses: [],
             maintenance: [],
@@ -227,11 +227,11 @@ final class PDFShareAllScreensTests: XCTestCase {
                 id: "P-\(idx)",
                 week: ref,
                 depositDate: now,
-                company: "Freight Carrier #\(idx)",
+                net: 2500,
                 gross: 3000,
                 deductions: 500,
-                net: 2500,
-                miles: 1200
+                miles: 1200,
+                company: "Freight Carrier #\(idx)"
             )
         }
         let data = PaycheckPDFMapper.pdfData(items, title: "YTD 2026", trucking: week, system: .miles)
