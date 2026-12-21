@@ -83,12 +83,11 @@ struct DieselListView: View {
         return List {
             if !fills.isEmpty {
                 Section {
-                    Picker("diesel.scope", selection: $scope) {
-                        ForEach(DieselScope.allCases) { item in
-                            Text(item.title).tag(item)
-                        }
-                    }
-                    .pickerStyle(.segmented)
+                    CabinPillPicker(
+                        selection: $scope,
+                        options: DieselScope.allCases.map { CabinPillOption($0, title: $0.title) },
+                        accessibilityName: "diesel.scope"
+                    )
                     .accessibilityIdentifier("qa.diesel.scope")
                     HStack {
                         StatTile(title: "diesel.totalCost", value: Formatters.money(totalCost))
@@ -107,14 +106,15 @@ struct DieselListView: View {
                 .listRowBackground(Color.forestCard)
             }
 
-            ForEach(visibleFills) { fill in
+            ForEach(Array(visibleFills.enumerated()), id: \.element.id) { index, fill in
                 Button {
                     isAdding = false
                     editing = fill
                 } label: {
                     row(fill)
                 }
-                .buttonStyle(.borderless)
+                .buttonStyle(.cabinPress)
+                .cabinStagger(index: index, id: fill.id)
                 .accessibilityIdentifier("qa.diesel.row")
                 .listRowBackground(Color.forestCard)
                 .swipeActions {
@@ -139,6 +139,8 @@ struct DieselListView: View {
         .listStyle(.insetGrouped)
         .scrollContentBackground(.hidden)
         .forestBackground()
+        .cabinEntranceScope()
+        .cabinResultsReveal(id: scope)
         .navigationTitle("screen.diesel")
         .toolbar {
             ToolbarItemGroup(placement: .topBarTrailing) {
@@ -584,6 +586,7 @@ struct DieselEditorView: View {
                 )
             }
             onSaved?()
+            if onSaved != nil { appState.noteCabinWin(.imported) }
             close()
         } catch {
             errorMessage = error.localizedDescription

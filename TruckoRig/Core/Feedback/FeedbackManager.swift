@@ -35,12 +35,19 @@ enum FeedbackManager {
         play(.tick)
     }
 
-    /// Goal reached once per week and goal amount.
-    static func goalReachedIfNew(weekNumber: Int, year: Int, goalAmount: Double, defaults: UserDefaults = .standard) {
+    /// Goal reached once per week and goal amount. Returns true the first time this win is recorded.
+    @discardableResult
+    static func goalReachedIfNew(
+        weekNumber: Int,
+        year: Int,
+        goalAmount: Double,
+        defaults: UserDefaults = .standard
+    ) -> Bool {
         let key = FeedbackPolicy.celebrationKey(weekNumber: weekNumber, year: year, goalAmount: goalAmount)
-        guard !defaults.bool(forKey: key) else { return }
+        guard !defaults.bool(forKey: key) else { return false }
         defaults.set(true, forKey: key)
         play(FeedbackEvent.goalReached)
+        return true
     }
 
     private static func play(_ sound: FeedbackSound) {

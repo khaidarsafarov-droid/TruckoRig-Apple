@@ -110,12 +110,13 @@ struct MiscExpenseEditor: View {
                 }
 
                 Section("expense.status") {
-                    Picker("expense.status", selection: $status) {
-                        ForEach(ReimbursementStatus.allCases, id: \.self) { item in
-                            Text(ExpenseFormat.status(item)).tag(item)
-                        }
-                    }
-                    .pickerStyle(.segmented)
+                    CabinPillPicker(
+                        selection: $status,
+                        options: ReimbursementStatus.allCases.map {
+                            CabinPillOption($0, verbatim: ExpenseFormat.status($0))
+                        },
+                        accessibilityName: "expense.status"
+                    )
                     Text("expense.status.hint")
                         .font(.appCaption)
                         .foregroundStyle(Color.forestTextSecondary)
@@ -302,6 +303,7 @@ struct MiscExpenseEditor: View {
             } else {
                 let added = try repository.addExpense(draft)
                 onAdded?(added)
+                if onAdded != nil { appState.noteCabinWin(.imported) }
             }
             dismiss()
         } catch {

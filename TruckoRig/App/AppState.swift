@@ -110,6 +110,13 @@ final class AppState {
     /// A shared document stayed in the inbox because the journal could not store it.
     var shareImportFailure: String?
 
+    /// Peak-End overlay for a goal, a delivered load, or a key save. Cleared when the burst ends.
+    var cabinWin: CabinWin?
+
+    func noteCabinWin(_ win: CabinWin) {
+        cabinWin = win
+    }
+
     func noteJournalFailure(_ error: Error) {
         journalWriteFailure = error.localizedDescription
         AppLog.persistence.error("Journal write failed: \(error.localizedDescription, privacy: .public)")

@@ -26,11 +26,14 @@ struct StopEditorView: View {
         NavigationStack {
             FocusedForm(focus: $focus) {
                 Section {
-                    Picker("stop.type", selection: $draft.type) {
-                        Text("stop.type.pickup").tag(StopType.pickup)
-                        Text("stop.type.delivery").tag(StopType.delivery)
-                    }
-                    .pickerStyle(.segmented)
+                    CabinPillPicker(
+                        selection: $draft.type,
+                        options: [
+                            CabinPillOption(StopType.pickup, title: "stop.type.pickup"),
+                            CabinPillOption(StopType.delivery, title: "stop.type.delivery"),
+                        ],
+                        accessibilityName: "stop.type"
+                    )
                 }
 
                 Section("stop.location") {

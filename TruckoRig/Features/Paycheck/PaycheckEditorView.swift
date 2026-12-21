@@ -110,7 +110,7 @@ struct PaycheckEditorView: View {
                 }
             }
             .sheet(item: $preview) { item in
-                PaycheckQuickLook(url: item.url)
+                PaycheckQuickLookSheet(url: item.url)
             }
             .fullScreenCover(isPresented: $isScanningDocument) {
                 DocumentScanner { pages in
@@ -238,6 +238,7 @@ struct PaycheckEditorView: View {
             }
             duplicates = []
             onSaved?()
+            if onSaved != nil { appState.noteCabinWin(.imported) }
             dismiss()
         } catch {
             errorMessage = error.localizedDescription

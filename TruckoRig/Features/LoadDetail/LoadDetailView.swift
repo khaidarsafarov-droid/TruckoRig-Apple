@@ -216,6 +216,7 @@ struct LoadDetailView: View {
         do {
             try appState.loadRepository().update(load, with: draft)
             notice = String(localized: "load.markedDelivered")
+            appState.noteCabinWin(.loadCompleted)
         } catch {
             errorMessage = error.localizedDescription
         }

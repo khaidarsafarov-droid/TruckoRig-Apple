@@ -44,6 +44,12 @@
 		36107F6D84E24D8F457E88F2 /* Photo.swift */ = {isa = PBXBuildFile; fileRef = 58A888E0ED9328C63568EB39 /* Photo.swift */; };
 		1654D96F28037987D0458F80 /* Scan.swift */ = {isa = PBXBuildFile; fileRef = B904A08B51E6EA1DE2D02909 /* Scan.swift */; };
 		F58E092E92A6BF4E747EBA6E /* Stop.swift */ = {isa = PBXBuildFile; fileRef = 37D55A7EEAEF2EDB8431BA56 /* Stop.swift */; };
+		770E5B5256A1522FDD8CB988 /* CabinCelebration.swift */ = {isa = PBXBuildFile; fileRef = D5FBA6787B40B116E6947D4A /* CabinCelebration.swift */; };
+		6A0E128D5A34F4E5198AD89E /* CabinDragDismiss.swift */ = {isa = PBXBuildFile; fileRef = 1EE2BE82DEB6E71D45B3CC2A /* CabinDragDismiss.swift */; };
+		8D2F79DEBBA117385E7066CA /* CabinEntrance.swift */ = {isa = PBXBuildFile; fileRef = 0A383293A21ABB50EF19DCBF /* CabinEntrance.swift */; };
+		D6810938BF94C7E1E37CF9D6 /* CabinPillPicker.swift */ = {isa = PBXBuildFile; fileRef = D89B9AB04C4FB4CEAAC23F42 /* CabinPillPicker.swift */; };
+		384BEE16D4687272B1B88E25 /* CabinPress.swift */ = {isa = PBXBuildFile; fileRef = 04256CE8D4DC1E91B6FD2903 /* CabinPress.swift */; };
+		804B880821FA12870A52FA6A /* CabinSheetDepth.swift */ = {isa = PBXBuildFile; fileRef = CDB1D7B28875A67BDCF13787 /* CabinSheetDepth.swift */; };
 		3FE8E5CD0716B06823E46388 /* Day7SurveyStore.swift */ = {isa = PBXBuildFile; fileRef = 586D369752FB8BE5D228DECE /* Day7SurveyStore.swift */; };
 		AB7A5D3F0BE204E5AD5813D9 /* StackTransition.swift */ = {isa = PBXBuildFile; fileRef = 7CBD954124E3CB4A051B6739 /* StackTransition.swift */; };
 		E566BC65850F8207F427AF69 /* GoalNudgeCenter.swift */ = {isa = PBXBuildFile; fileRef = 1800E50EE8AE22363FE3BC82 /* GoalNudgeCenter.swift */; };
@@ -212,6 +218,7 @@
 		3C5066B1955F354C41E32FFF /* WeeklyGoalProgress.swift */ = {isa = PBXBuildFile; fileRef = FCE29958ABE39B524970D198 /* WeeklyGoalProgress.swift */; };
 		2B622C76080980852957735F /* WidgetGoalSnapshot.swift */ = {isa = PBXBuildFile; fileRef = EF4F8A4BB5CD07D0CE6C5B11 /* WidgetGoalSnapshot.swift */; };
 		A8C2A8577BDC4BDA7AA7022C /* MoneyCents.swift */ = {isa = PBXBuildFile; fileRef = 52D8E9B550BD5E2EF23FDB29 /* MoneyCents.swift */; };
+		7A0C06247676947D81D39816 /* CabinMotion.swift */ = {isa = PBXBuildFile; fileRef = 35B16BC8D237ACD94CA2AD35 /* CabinMotion.swift */; };
 		2A5BC3A4152C6ADFEB9819D5 /* HomeMotivation.swift */ = {isa = PBXBuildFile; fileRef = 2EEE84D2085B196DD9903BD1 /* HomeMotivation.swift */; };
 		7609DA16BAF5A2C04274DCA6 /* GoalNudgePlan.swift */ = {isa = PBXBuildFile; fileRef = CEAD9387DDF70EBF06679CAF /* GoalNudgePlan.swift */; };
 		50DF519892CF6F294853CB57 /* LoadAlarmPlanner.swift */ = {isa = PBXBuildFile; fileRef = 82A30ED2AA48CAD6129DDC17 /* LoadAlarmPlanner.swift */; };
@@ -554,6 +561,7 @@
 		28AAAED0CEE24BA308845F15 /* WeeklyGoalProgress.swift */ = {isa = PBXBuildFile; fileRef = FCE29958ABE39B524970D198 /* WeeklyGoalProgress.swift */; };
 		94D3ECCA65828BA090F31137 /* WidgetGoalSnapshot.swift */ = {isa = PBXBuildFile; fileRef = EF4F8A4BB5CD07D0CE6C5B11 /* WidgetGoalSnapshot.swift */; };
 		D90776AC54B989617062B664 /* MoneyCents.swift */ = {isa = PBXBuildFile; fileRef = 52D8E9B550BD5E2EF23FDB29 /* MoneyCents.swift */; };
+		4CD52B113790D4F9D584654C /* CabinMotion.swift */ = {isa = PBXBuildFile; fileRef = 35B16BC8D237ACD94CA2AD35 /* CabinMotion.swift */; };
 		1E17F8209CA47E42FE355A00 /* HomeMotivation.swift */ = {isa = PBXBuildFile; fileRef = 2EEE84D2085B196DD9903BD1 /* HomeMotivation.swift */; };
 		F772E938D3F30829051EF416 /* GoalNudgePlan.swift */ = {isa = PBXBuildFile; fileRef = CEAD9387DDF70EBF06679CAF /* GoalNudgePlan.swift */; };
 		56406D97F54CE91C873EAE5E /* LoadAlarmPlanner.swift */ = {isa = PBXBuildFile; fileRef = 82A30ED2AA48CAD6129DDC17 /* LoadAlarmPlanner.swift */; };
@@ -815,6 +823,12 @@
 		58A888E0ED9328C63568EB39 /* Photo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Photo.swift"; sourceTree = "<group>"; };
 		B904A08B51E6EA1DE2D02909 /* Scan.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Scan.swift"; sourceTree = "<group>"; };
 		37D55A7EEAEF2EDB8431BA56 /* Stop.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Stop.swift"; sourceTree = "<group>"; };
+		D5FBA6787B40B116E6947D4A /* CabinCelebration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CabinCelebration.swift"; sourceTree = "<group>"; };
+		1EE2BE82DEB6E71D45B3CC2A /* CabinDragDismiss.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CabinDragDismiss.swift"; sourceTree = "<group>"; };
+		0A383293A21ABB50EF19DCBF /* CabinEntrance.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CabinEntrance.swift"; sourceTree = "<group>"; };
+		D89B9AB04C4FB4CEAAC23F42 /* CabinPillPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CabinPillPicker.swift"; sourceTree = "<group>"; };
+		04256CE8D4DC1E91B6FD2903 /* CabinPress.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CabinPress.swift"; sourceTree = "<group>"; };
+		CDB1D7B28875A67BDCF13787 /* CabinSheetDepth.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CabinSheetDepth.swift"; sourceTree = "<group>"; };
 		586D369752FB8BE5D228DECE /* Day7SurveyStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Day7SurveyStore.swift"; sourceTree = "<group>"; };
 		7CBD954124E3CB4A051B6739 /* StackTransition.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "StackTransition.swift"; sourceTree = "<group>"; };
 		1800E50EE8AE22363FE3BC82 /* GoalNudgeCenter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GoalNudgeCenter.swift"; sourceTree = "<group>"; };
@@ -983,6 +997,7 @@
 		FCE29958ABE39B524970D198 /* WeeklyGoalProgress.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "WeeklyGoalProgress.swift"; sourceTree = "<group>"; };
 		EF4F8A4BB5CD07D0CE6C5B11 /* WidgetGoalSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "WidgetGoalSnapshot.swift"; sourceTree = "<group>"; };
 		52D8E9B550BD5E2EF23FDB29 /* MoneyCents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MoneyCents.swift"; sourceTree = "<group>"; };
+		35B16BC8D237ACD94CA2AD35 /* CabinMotion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CabinMotion.swift"; sourceTree = "<group>"; };
 		2EEE84D2085B196DD9903BD1 /* HomeMotivation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "HomeMotivation.swift"; sourceTree = "<group>"; };
 		CEAD9387DDF70EBF06679CAF /* GoalNudgePlan.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GoalNudgePlan.swift"; sourceTree = "<group>"; };
 		82A30ED2AA48CAD6129DDC17 /* LoadAlarmPlanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "LoadAlarmPlanner.swift"; sourceTree = "<group>"; };
@@ -1391,6 +1406,7 @@
 				CE8BEEE2EF490FF44D3F4018 /* Localization */,
 				7B46438A6EE8560A29A047FC /* Media */,
 				FEFCE8C6556E50EF09698C6E /* Models */,
+				0E91953C6582DA96A3F1723C /* Motion */,
 				6A663B7AF52D5502F21E175A /* Motivation */,
 				9C367BF8778EF441F99A5C2A /* Navigation */,
 				7286F81711A383D0B6A2BF46 /* Notifications */,
@@ -1483,6 +1499,19 @@
 				37D55A7EEAEF2EDB8431BA56 /* Stop.swift */,
 			);
 			path = "Models";
+			sourceTree = "<group>";
+		};
+		0E91953C6582DA96A3F1723C /* Motion */ = {
+			isa = PBXGroup;
+			children = (
+				D5FBA6787B40B116E6947D4A /* CabinCelebration.swift */,
+				1EE2BE82DEB6E71D45B3CC2A /* CabinDragDismiss.swift */,
+				0A383293A21ABB50EF19DCBF /* CabinEntrance.swift */,
+				D89B9AB04C4FB4CEAAC23F42 /* CabinPillPicker.swift */,
+				04256CE8D4DC1E91B6FD2903 /* CabinPress.swift */,
+				CDB1D7B28875A67BDCF13787 /* CabinSheetDepth.swift */,
+			);
+			path = "Motion";
 			sourceTree = "<group>";
 		};
 		6A663B7AF52D5502F21E175A /* Motivation */ = {
@@ -1644,6 +1673,7 @@
 				4E989472DC1835293771EC03 /* Media */,
 				E9AFEDA3544FB266955C1976 /* Models */,
 				42904B510FE1177696359109 /* Money */,
+				C45BB297BAE47F70E82D4B90 /* Motion */,
 				87450CE697409CE8C14BC407 /* Motivation */,
 				9CC53B5E694E7834C93D7E32 /* Notifications */,
 				CAFE8EED3C3F427590492A24 /* Parsers */,
@@ -1853,6 +1883,14 @@
 				52D8E9B550BD5E2EF23FDB29 /* MoneyCents.swift */,
 			);
 			path = "Money";
+			sourceTree = "<group>";
+		};
+		C45BB297BAE47F70E82D4B90 /* Motion */ = {
+			isa = PBXGroup;
+			children = (
+				35B16BC8D237ACD94CA2AD35 /* CabinMotion.swift */,
+			);
+			path = "Motion";
 			sourceTree = "<group>";
 		};
 		87450CE697409CE8C14BC407 /* Motivation */ = {
@@ -2791,6 +2829,12 @@
 				36107F6D84E24D8F457E88F2 /* Photo.swift */,
 				1654D96F28037987D0458F80 /* Scan.swift */,
 				F58E092E92A6BF4E747EBA6E /* Stop.swift */,
+				770E5B5256A1522FDD8CB988 /* CabinCelebration.swift */,
+				6A0E128D5A34F4E5198AD89E /* CabinDragDismiss.swift */,
+				8D2F79DEBBA117385E7066CA /* CabinEntrance.swift */,
+				D6810938BF94C7E1E37CF9D6 /* CabinPillPicker.swift */,
+				384BEE16D4687272B1B88E25 /* CabinPress.swift */,
+				804B880821FA12870A52FA6A /* CabinSheetDepth.swift */,
 				3FE8E5CD0716B06823E46388 /* Day7SurveyStore.swift */,
 				AB7A5D3F0BE204E5AD5813D9 /* StackTransition.swift */,
 				E566BC65850F8207F427AF69 /* GoalNudgeCenter.swift */,
@@ -2959,6 +3003,7 @@
 				3C5066B1955F354C41E32FFF /* WeeklyGoalProgress.swift */,
 				2B622C76080980852957735F /* WidgetGoalSnapshot.swift */,
 				A8C2A8577BDC4BDA7AA7022C /* MoneyCents.swift */,
+				7A0C06247676947D81D39816 /* CabinMotion.swift */,
 				2A5BC3A4152C6ADFEB9819D5 /* HomeMotivation.swift */,
 				7609DA16BAF5A2C04274DCA6 /* GoalNudgePlan.swift */,
 				50DF519892CF6F294853CB57 /* LoadAlarmPlanner.swift */,
@@ -3290,6 +3335,7 @@
 				28AAAED0CEE24BA308845F15 /* WeeklyGoalProgress.swift */,
 				94D3ECCA65828BA090F31137 /* WidgetGoalSnapshot.swift */,
 				D90776AC54B989617062B664 /* MoneyCents.swift */,
+				4CD52B113790D4F9D584654C /* CabinMotion.swift */,
 				1E17F8209CA47E42FE355A00 /* HomeMotivation.swift */,
 				F772E938D3F30829051EF416 /* GoalNudgePlan.swift */,
 				56406D97F54CE91C873EAE5E /* LoadAlarmPlanner.swift */,

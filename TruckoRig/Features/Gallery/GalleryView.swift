@@ -31,6 +31,8 @@ struct GalleryView: View {
             }
         }
         .forestBackground()
+        .cabinEntranceScope()
+        .cabinResultsReveal(id: "\(section)-\(query)")
         .navigationTitle(load == nil ? Text("screen.gallery") : Text(load?.tripId ?? ""))
         .sheet(item: $capture) { capture in
             NavigationStack {
@@ -76,12 +78,11 @@ struct GalleryView: View {
     private var library: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Spacing.standard) {
-                Picker("gallery.section", selection: $section) {
-                    ForEach(GallerySection.allCases) { section in
-                        Text(section.title).tag(section)
-                    }
-                }
-                .pickerStyle(.segmented)
+                CabinPillPicker(
+                    selection: $section,
+                    options: GallerySection.allCases.map { CabinPillOption($0, title: $0.title) },
+                    accessibilityName: "gallery.section"
+                )
 
                 filters
                 searchField
@@ -102,13 +103,14 @@ struct GalleryView: View {
                     )
                 case .hasItems:
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 340), spacing: 16)], spacing: 16) {
-                        ForEach(groups) { group in
+                        ForEach(Array(groups.enumerated()), id: \.element.id) { index, group in
                             NavigationLink {
                                 GalleryLoadGrid(title: group.title, items: group.items, store: store)
                             } label: {
                                 GalleryLoadCard(group: group, store: store, section: section)
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(.cabinPress)
+                            .cabinStagger(index: index, id: group.id)
                         }
                     }
                 }
@@ -135,6 +137,7 @@ struct GalleryView: View {
                     query = ""
                 } label: {
                     Image(systemName: "xmark.circle.fill")
+                        .minimumHitTarget()
                 }
                 .buttonStyle(.plain)
                 .foregroundStyle(Color.forestTextSecondary)

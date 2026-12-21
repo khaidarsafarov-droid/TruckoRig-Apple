@@ -123,8 +123,8 @@ struct SoftPrimaryButtonStyle: ButtonStyle {
                     .opacity(isEnabled ? 1 : 0.4),
                 in: RoundedRectangle(cornerRadius: Spacing.buttonRadius, style: .continuous)
             )
-            .scaleEffect(reduceMotion ? 1 : (configuration.isPressed ? 0.98 : 1))
-            .animation(reduceMotion ? nil : .easeOut(duration: 0.12), value: configuration.isPressed)
+            .scaleEffect(CGFloat(CabinMotion.pressScale(pressed: configuration.isPressed, reduceMotion: reduceMotion)))
+            .animation(reduceMotion ? nil : CabinMotionStyle.pressSpring, value: configuration.isPressed)
     }
 }
 
@@ -144,8 +144,8 @@ struct GoldButtonStyle: ButtonStyle {
                     .opacity(isEnabled ? 1 : 0.4),
                 in: RoundedRectangle(cornerRadius: Spacing.buttonRadius, style: .continuous)
             )
-            .scaleEffect(reduceMotion ? 1 : (configuration.isPressed ? 0.98 : 1))
-            .animation(reduceMotion ? nil : .easeOut(duration: 0.12), value: configuration.isPressed)
+            .scaleEffect(CGFloat(CabinMotion.pressScale(pressed: configuration.isPressed, reduceMotion: reduceMotion)))
+            .animation(reduceMotion ? nil : CabinMotionStyle.pressSpring, value: configuration.isPressed)
     }
 }
 
@@ -163,8 +163,8 @@ struct SoftSecondaryButtonStyle: ButtonStyle {
                 Color.forestSurfaceMuted,
                 in: RoundedRectangle(cornerRadius: Spacing.buttonRadius, style: .continuous)
             )
-            .scaleEffect(reduceMotion ? 1 : (configuration.isPressed ? 0.98 : 1))
-            .animation(reduceMotion ? nil : .easeOut(duration: 0.12), value: configuration.isPressed)
+            .scaleEffect(CGFloat(CabinMotion.pressScale(pressed: configuration.isPressed, reduceMotion: reduceMotion)))
+            .animation(reduceMotion ? nil : CabinMotionStyle.pressSpring, value: configuration.isPressed)
     }
 }
 

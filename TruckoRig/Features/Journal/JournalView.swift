@@ -50,6 +50,7 @@ struct JournalView: View {
     @State private var goalFixedCostsDraft = ""
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.suppressesJournalSplit) private var suppressesJournalSplit
+    @Environment(\.cabinReduceMotion) private var reduceMotion
 
     private var showsSplit: Bool { horizontalSizeClass == .regular && !suppressesJournalSplit }
     /// iPad sidebar: list and load side by side in the sidebar's detail column (no nested split).
@@ -155,7 +156,9 @@ struct JournalView: View {
             JournalHomeHeader(
                 showsTools: horizontalSizeClass != .regular,
                 onSearch: {
-                    isSearching.toggle()
+                    withAnimation(reduceMotion ? nil : .easeOut(duration: 0.18)) {
+                        isSearching.toggle()
+                    }
                     if !isSearching { viewModel.searchText = "" }
                 },
                 onShare: { isChoosingShareFormat = true },
@@ -274,6 +277,7 @@ struct JournalView: View {
                     .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 16))
                     .listRowSeparator(.hidden)
                     .listRowBackground(Color.clear)
+                    .transition(.opacity.combined(with: .move(edge: .top)))
             }
 
             journalFilter
@@ -293,7 +297,11 @@ struct JournalView: View {
                     ForEach(section.loads) { load in
                         loadLink(load)
                         .id(load.id)
-                        .buttonStyle(.plain)
+                        .buttonStyle(.cabinPress)
+                        .cabinStagger(
+                            index: section.loads.firstIndex(where: { $0.id == load.id }) ?? 0,
+                            id: load.id
+                        )
                         .listRowInsets(EdgeInsets(top: 6, leading: 16, bottom: 6, trailing: 16))
                         .listRowSeparator(.hidden)
                         .listRowBackground(Color.clear)
@@ -346,6 +354,8 @@ struct JournalView: View {
         // iPad sidebar shows the journal as one column; stop cards stretching across 13 inches.
         .padReadable()
         .forestBackground()
+        .cabinEntranceScope()
+        .cabinResultsReveal(id: "\(viewModel.filter)-\(viewModel.searchText)")
         .refreshable {
             isSyncing = true
             let notice = await appState.telegram.pullToRefresh()
@@ -786,8 +796,9 @@ struct JournalView: View {
                     in: Capsule()
                 )
         }
-        .buttonStyle(.borderless)
+        .buttonStyle(.cabinPress)
         .accessibilityIdentifier(id)
+        .animation(reduceMotion ? nil : CabinMotionStyle.pillSpring, value: selected)
     }
 
     private var journalSearch: some View {
@@ -806,6 +817,7 @@ struct JournalView: View {
                 } label: {
                     Image(systemName: "xmark.circle.fill")
                         .foregroundStyle(Color.forestTextSecondary)
+                        .minimumHitTarget()
                 }
                 .accessibilityLabel("action.clear")
             }
@@ -827,6 +839,7 @@ struct JournalView: View {
                 .foregroundStyle(Color.forestText)
         }
         .tint(Color.forestPrimary)
+        .animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: compactCardsPreferred)
         .accessibilityIdentifier("qa.journal.compactToggle")
     }
 

@@ -108,7 +108,7 @@ struct MiscExpenseListView: View {
                     .listRowBackground(Color.clear)
                 }
 
-                ForEach(rows) { expense in
+                ForEach(Array(rows.enumerated()), id: \.element.id) { index, expense in
                     Button { editing = expense } label: {
                         ExpenseCard(
                             expense: expense,
@@ -117,7 +117,8 @@ struct MiscExpenseListView: View {
                             onOpenReceipt: { url in viewer = ExpenseReceiptItem(url: url) }
                         )
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.cabinPress)
+                    .cabinStagger(index: index, id: expense.id)
                     .accessibilityIdentifier("expenseRow")
                     .listRowBackground(Color.forestCard)
                     .swipeActions(edge: .trailing) {
@@ -131,6 +132,8 @@ struct MiscExpenseListView: View {
         .listStyle(.insetGrouped)
         .scrollContentBackground(.hidden)
         .forestBackground()
+        .cabinEntranceScope()
+        .cabinResultsReveal(id: "\(period)-\(step)-\(search)-\(category?.rawValue ?? "")-\(pendingOnly)")
         .searchable(text: $search, prompt: Text("expense.search"))
         .safeAreaInset(edge: .bottom) { bottomBar }
         .navigationTitle("screen.expenses")
@@ -189,12 +192,11 @@ struct MiscExpenseListView: View {
 
     private func periodBar(title: String) -> some View {
         VStack(spacing: Spacing.tight) {
-            Picker("expense.period", selection: $period) {
-                ForEach(ExpensePeriod.allCases) { item in
-                    Text(item.label).tag(item)
-                }
-            }
-            .pickerStyle(.segmented)
+            CabinPillPicker(
+                selection: $period,
+                options: ExpensePeriod.allCases.map { CabinPillOption($0, title: $0.label) },
+                accessibilityName: "expense.period"
+            )
             .onChange(of: period) { step = 0 }
 
             if period != .all {

@@ -68,6 +68,7 @@ private struct DieselImportRoute: View {
             fills: created
         )) != nil {
             onSaved?()
+            appState.noteCabinWin(.imported)
         }
         dismiss()
     }

@@ -379,6 +379,7 @@ struct SettingsAppearancePage: View {
             Section {
                 Toggle("settings.reduceMotion", isOn: $settings.reduceMotion)
                     .accessibilityIdentifier("qa.settings.motion")
+                    .animation(.easeInOut(duration: 0.2), value: settings.reduceMotion)
                 Text("settings.reduceMotion.hint")
                     .font(.appCaption)
                     .foregroundStyle(Color.forestTextSecondary)

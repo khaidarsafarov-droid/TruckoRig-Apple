@@ -137,19 +137,8 @@ private struct SessionPhotoViewer: View {
             }
         }
         .preferredColorScheme(.dark)
-        .simultaneousGesture(closeDrag)
+        .cabinDragDismiss(enabled: !zoomed, onDismiss: onClose)
         .onChange(of: index) { _, _ in zoomed = false }
-    }
-
-    private var closeDrag: some Gesture {
-        DragGesture(minimumDistance: 28)
-            .onEnded { value in
-                guard !zoomed else { return }
-                let down = value.translation.height
-                if down > 110, down > abs(value.translation.width) {
-                    onClose()
-                }
-            }
     }
 
     private func viewerButton(_ symbol: String, label: LocalizedStringKey, action: @escaping () -> Void) -> some View {
