@@ -24,6 +24,8 @@ struct LoadDetailView: View {
     @State private var isConfirmingRestore = false
     @State private var notice: String?
     @State private var isImportingFiles = false
+    @State private var pdfPreview: PDFPreviewItem?
+    @State private var isExportingPDF = false
     @State private var isAttachingFiles = false
 
     /// The catalog instance, so a reload of photos and scans does not leave a stale copy on screen.
@@ -65,6 +67,10 @@ struct LoadDetailView: View {
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
+                    Button { shareLoadPDF() } label: {
+                        Label("load.share.pdf", systemImage: "doc.richtext")
+                    }
+                    .disabled(isExportingPDF)
                     Button { isEditing = true } label: {
                         Label("action.edit", systemImage: "pencil")
                     }
@@ -85,6 +91,9 @@ struct LoadDetailView: View {
         }
         .sheet(isPresented: $isCancelSheetShown) {
             LoadCancelSheet(load: load) { tonu in cancelLoad(tonu: tonu) }
+        }
+        .sheet(item: $pdfPreview) { item in
+            PDFSharePreviewSheet(item: item)
         }
         .confirmationDialog(
             "load.cancel.undo.title",
@@ -431,6 +440,23 @@ struct LoadDetailView: View {
             .padding(.top, 4)
             if isAttachingFiles { ProgressView() }
 
+            Button { shareLoadPDF() } label: {
+                HStack(spacing: 6) {
+                    if isExportingPDF {
+                        ProgressView()
+                            .controlSize(.small)
+                    } else {
+                        Image(systemName: "doc.richtext")
+                    }
+                    Text("load.share.pdf")
+                }
+                .font(.appCaptionMedium)
+                .foregroundStyle(Color.brandGold)
+            }
+            .buttonStyle(.plain)
+            .disabled(isExportingPDF)
+            .accessibilityIdentifier("qa.load.sharePdf")
+
             let packet = packetURLs
             if !packet.isEmpty {
                 // Every attached file in one share sheet for the broker or dispatcher (GB-138 2.7).
@@ -449,6 +475,36 @@ struct LoadDetailView: View {
         ) { result in
             guard case .success(let urls) = result, !urls.isEmpty else { return }
             Task { await attachFiles(urls) }
+        }
+    }
+
+    private func shareLoadPDF() {
+        guard !isExportingPDF else { return }
+        let urls = packetURLs
+        let snapshot = LoadDetailPDFMapper.snapshot(from: load, attachmentCount: urls.count)
+        let system = appState.settings.measurementSystem
+        let slug = PDFShareFiles.safeSlug(load.tripId)
+        let name = "TruckoRig_Load_\(slug)_\(DateUtils.isoDay(load.date)).pdf"
+        let title = String(localized: "share.pdf.load.title \(load.tripId)")
+        isExportingPDF = true
+        Task {
+            let result = await Task.detached(priority: .userInitiated) { () -> Result<URL, Error> in
+                Result {
+                    let data = LoadDetailPDFMapper.pdfData(
+                        snapshot,
+                        system: system,
+                        attachmentURLs: urls
+                    )
+                    return try PDFShareFiles.write(data: data, fileName: name)
+                }
+            }.value
+            isExportingPDF = false
+            switch result {
+            case .success(let url):
+                pdfPreview = PDFPreviewItem(url: url, title: title)
+            case .failure(let error):
+                errorMessage = error.localizedDescription
+            }
         }
     }
 

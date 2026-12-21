@@ -140,6 +140,16 @@ enum PeriodReportShare {
         }
     }
 
+    /// Writes the PDF to temporary preview storage for `PDFSharePreviewSheet`.
+    static func previewItem(for prepared: Prepared) throws -> PDFPreviewItem? {
+        guard case .pdf(let report, let statement, let stem, let subject) = prepared else {
+            return nil
+        }
+        let data = PeriodReportPDF.data(for: report, statement: statement)
+        let url = try PDFShareFiles.write(data: data, fileName: "\(stem).pdf")
+        return PDFPreviewItem(url: url, title: subject)
+    }
+
     /// Draws a PDF on the caller. Call this on the main thread. Text does not touch UIKit.
     static func activity(
         for prepared: Prepared,
