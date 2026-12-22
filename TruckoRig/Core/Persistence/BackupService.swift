@@ -129,7 +129,7 @@ enum BackupService {
     }
 
     /// Newest change anywhere in the journal, not only loads: a new paycheck, fill, expense or
-    /// maintenance entry must make iCloud sync upload and the restore warning fire (GB-138 5.4).
+    /// maintenance entry must make the restore warning fire (GB-138 5.4).
     static func newestJournalMillis(in database: AppDatabase) throws -> Int64 {
         let graph = try database.fetchGraph()
         var stamps: [Int64] = graph.loads.map { max(millis($0.updatedAt), millis($0.parsedAt)) }
@@ -278,29 +278,6 @@ enum BackupService {
             diesel: backup.diesel.count,
             trialStartedAt: backup.trialStartedAt
         )
-    }
-
-    /// iCloud media lands after the journal, so scan and photo rows it creates miss what restoreScans
-    /// and restorePhotos could not attach yet (tag, load and record links, recognized text). Applies
-    /// them again from the same backup.json. Never fails the restore.
-    @MainActor
-    static func reapplyMediaMetadata(
-        _ json: String,
-        into database: AppDatabase,
-        settings: AppSettings,
-        identity: BackupIdentityStore,
-        media: MediaStore
-    ) {
-        guard let backup = try? decode(json) else { return }
-        let plan = BackupJournalMapper.importBackup(backup, settings: settings, identity: identity)
-        database.withoutMutationStamp {
-            do {
-                try BackupJournalMapper.restoreScans(backup, plan: plan, database: database, media: media)
-                try BackupJournalMapper.restorePhotos(backup, plan: plan, database: database, media: media)
-            } catch {
-                AppLog.media.notice("iCloud restore: media details were not re-applied")
-            }
-        }
     }
 
     static func userMessage(for error: Failure) -> String {

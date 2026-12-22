@@ -10,6 +10,7 @@ enum ProfileRoute: Hashable {
 struct ProfileView: View {
 
     @Environment(AppState.self) private var appState
+    @AppStorage(FileBackupStamp.defaultsKey) private var lastFileExport: Double = 0
 
     @State private var isEditing = false
     @State private var showPaywall = false
@@ -108,22 +109,12 @@ struct ProfileView: View {
         appState.premium.subscriptionActive ? "profile.premium.active" : "profile.premium.inactive"
     }
 
+    /// Last backup file saved from this device, or the plain "Create or restore" hint.
     private var backupStatus: String {
-        let icloud = appState.icloud
-        switch icloud.availability {
-        case .available:
-            if icloud.lastSyncAt > 0 {
-                let date = ICloudCopyPresentation.dateText(icloud.lastSyncAt)
-                return String(localized: "settings.icloud.lastSync \(date)")
-            }
-            return String(localized: "profile.backup.subtitle")
-        case .signedOut:
-            return String(localized: "settings.icloud.unavailable")
-        case .containerMissing:
-            return String(localized: "settings.icloud.container")
-        case .unknown:
-            return String(localized: "settings.icloud.checking")
-        }
+        guard lastFileExport > 0 else { return String(localized: "profile.backup.subtitle") }
+        let date = Date(timeIntervalSince1970: lastFileExport)
+        let text = DateFormatCache.string(from: date, dateStyle: .medium, timeStyle: .short, locale: AppLocale.locale)
+        return String(localized: "settings.backupStatus.file \(text)")
     }
 
     private var headerRow: some View {

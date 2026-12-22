@@ -89,7 +89,7 @@ public enum BackupDataCodec {
             throw BackupDecodeError.corrupted
         }
         // The media manifest sits beside this file. It is not a journal and must not restore as one.
-        if (root["kind"] as? String) == ICloudMediaPolicy.manifestKind {
+        if (root["kind"] as? String) == "truckorig-media" {
             throw BackupDecodeError.invalidFormat
         }
         // `{}` and an unrelated object are not a journal. Restoring one would wipe the phone.

@@ -78,7 +78,6 @@ final class AppState {
     let catalog: RecordCatalog
     let premium: PremiumController
     let telegram: TelegramCoordinator
-    let icloud: ICloudBackupController
     let lock: AppLock
     let link = DeviceLink()
 
@@ -204,27 +203,15 @@ final class AppState {
             scope: persistence.scope
         )
         self.telegram = telegram
-        let icloud = ICloudBackupController()
-        // A throwaway in-memory journal must never reach iCloud: a few fresh rows would look
-        // "newer" and replace the real backup. Unbound, the controller has nothing to upload
-        // or restore into.
-        if !persistence.isEphemeral {
-            icloud.bind(database: persistence.database, settings: resolved, scope: persistence.scope)
-        }
-        self.icloud = icloud
         if !persistence.isEphemeral {
             TelegramRuntime.coordinator = telegram
         }
-        ICloudBackupRuntime.controller = icloud
         telegram.isPremium = { [weak controller] in controller?.isActive ?? false }
         telegram.onJournalChanged = { [weak self] tables in
             self?.reloadJournal(tables)
         }
         lock.onPasscodeUnavailable = { [weak self] in
             self?.settings.appLockEnabled = false
-        }
-        icloud.onJournalRestored = { [weak self] in
-            self?.reloadJournal()
         }
         journalSaves.deliver = { [weak self] tables in
             self?.reloadJournal(tables)
@@ -288,8 +275,6 @@ final class AppState {
 
     private func adoptOpenedJournal() {
         catalog.reloadNow(from: persistence.database)
-        icloud.bind(database: persistence.database, settings: settings, scope: persistence.scope)
-        icloud.start()
         telegram.launch()
     }
 
@@ -308,7 +293,6 @@ final class AppState {
             telegram.launch()
             TelegramBackgroundRegistrar.submit()
         }
-        icloud.start()
         link.start()
     }
 
@@ -336,7 +320,6 @@ final class AppState {
         if !tables.isDisjoint(with: [.loads, .paychecks, .diesel, .maintenance]) {
             scheduleReminders()
         }
-        icloud.noteLocalChange()
     }
 
     /// Replaces pending smart reminders. Does not reload the journal.
@@ -638,11 +621,9 @@ final class AppState {
     ///
     /// Empties the journal, removes photos, scans and receipts, the Telegram token and pairing,
     /// pending notifications, the widget snapshot and this store's preferences, then returns to
-    /// onboarding. iCloud auto-sync is switched off first so the empty journal never replaces the
-    /// copy in iCloud; that copy and backup files saved outside the app stay. The subscription
+    /// onboarding. Backup files saved outside the app stay. The subscription
     /// belongs to the Apple ID and is not touched.
     func eraseAllData() throws {
-        icloud.setAutoSync(false)
         telegram.forgetEverything()
         try persistence.database.eraseJournal()
         try? FileManager.default.removeItem(at: MediaStore(scope: persistence.scope).root)

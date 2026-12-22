@@ -125,6 +125,8 @@ struct PaywallView: View {
                     )
                 }
                 .padding(16)
+                // Room under the legal links so they scroll clear of the pinned purchase bar (GB-195).
+                .padding(.bottom, 12)
                 .background {
                     GeometryReader { geo in
                         Color.clear.preference(key: PaywallContentHeightKey.self, value: geo.size.height)
@@ -240,15 +242,17 @@ struct PaywallView: View {
 
     private var planPicker: some View {
         ViewThatFits(in: .horizontal) {
-            HStack(spacing: 8) { planCards }
-            VStack(spacing: 8) { planCards }
+            // Both plans share the taller card's height, top-aligned (GB-195).
+            HStack(alignment: .top, spacing: 8) { planCards(fillsHeight: true) }
+                .fixedSize(horizontal: false, vertical: true)
+            VStack(spacing: 8) { planCards(fillsHeight: false) }
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel("premium.plan.choose")
     }
 
     @ViewBuilder
-    private var planCards: some View {
+    private func planCards(fillsHeight: Bool) -> some View {
         PaywallPlanCard(
             title: "premium.plan.annual",
             price: annualPriceText.map { "premium.plan.perYear \($0)" },
@@ -256,6 +260,7 @@ struct PaywallView: View {
             badge: annualBadge,
             trial: cardTrial(.annual, free: annualIncludesFreeMonth, length: annualTrialLength),
             selected: plan == .annual,
+            fillsHeight: fillsHeight,
             identifier: "paywall.plan.annual"
         ) { chosenPlan = .annual }
         PaywallPlanCard(
@@ -265,6 +270,7 @@ struct PaywallView: View {
             badge: nil,
             trial: cardTrial(.monthly, free: includesFreeMonth, length: trialLength),
             selected: plan == .monthly,
+            fillsHeight: fillsHeight,
             identifier: "paywall.plan.monthly"
         ) { chosenPlan = .monthly }
     }
@@ -385,6 +391,8 @@ struct PaywallPlanCard: View {
     /// "14 days free" inside the card when this plan has the store trial.
     var trial: LocalizedStringKey? = nil
     var selected: Bool
+    /// Side-by-side picker: stretch to the row height so both cards match.
+    var fillsHeight: Bool = false
     var identifier: String
     var action: () -> Void
 
@@ -429,7 +437,8 @@ struct PaywallPlanCard: View {
                 }
             }
             .padding(12)
-            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+            .frame(maxWidth: .infinity, minHeight: 44, alignment: .topLeading)
+            .frame(maxHeight: fillsHeight ? .infinity : nil, alignment: .topLeading)
             .background(
                 Color.forestSurfaceMuted,
                 in: RoundedRectangle(cornerRadius: Spacing.cardRadius, style: .continuous)
@@ -440,6 +449,7 @@ struct PaywallPlanCard: View {
             )
         }
         .buttonStyle(.cabinPress)
+        .frame(maxHeight: fillsHeight ? .infinity : nil)
         .accessibilityAddTraits(selected ? .isSelected : [])
         .accessibilityIdentifier(identifier)
         .modifier(PaywallAnnualChrome(elevated: identifier == "paywall.plan.annual", selected: selected))

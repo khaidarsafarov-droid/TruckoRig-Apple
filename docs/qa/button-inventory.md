@@ -55,8 +55,6 @@ Prices stay $4.99 / month and $49.99 / year. The only trial is the 14-day App St
 | Settings | Paywall Back | Closes the paywall | yes | Screen tour |
 | Settings | Export backup | System share sheet | no | Manual |
 | Settings | Import backup | System file picker | no | Manual |
-| Settings | iCloud toggles | Turns iCloud backup on or off | no | Manual |
-| Settings | iCloud sync, delete, restore | Syncs or replaces the journal | no | Manual |
 | Settings | Export CSV | System share sheet | no | Manual |
 | Settings | Privacy | Opens the privacy screen | yes | Screen tour |
 | Settings | About | Opens the about screen | yes | Screen tour |
@@ -77,4 +75,4 @@ Prices stay $4.99 / month and $49.99 / year. The only trial is the 14-day App St
 | Load | Delete | Confirms and the row is gone | yes | Load-chip test |
 | Widget on the Home Screen | Tap | Opens the app | no | Manual. The in-app widget form is covered |
 
-70 controls are listed. 58 are covered by a test. The other 12 need a real phone: the system share sheet, the file picker, iCloud, the live camera, the document scanner, and BotFather.
+68 controls are listed. 58 are covered by a test. The other 10 need a real phone: the system share sheet, the file picker, the live camera, the document scanner, and BotFather.

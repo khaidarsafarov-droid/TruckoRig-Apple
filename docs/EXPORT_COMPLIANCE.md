@@ -7,7 +7,7 @@ This is the basis for `ITSAppUsesNonExemptEncryption` in `Info.plist` and `InfoS
 | Piece | Algorithm | Where it runs |
 |---|---|---|
 | Journal database | AES-256 | SQLCipher 4.20.0, linked in the app |
-| iCloud backup and share inbox | AES-GCM | Apple CryptoKit |
+| Share inbox | AES-GCM | Apple CryptoKit |
 | Telegram and Google Maps | TLS | `URLSession` |
 | Passphrase and backup key | Keychain | Apple operating system |
 | Photos, scans, receipts on device | Data Protection | `NSFileProtectionCompleteUntilFirstUserAuthentication` |

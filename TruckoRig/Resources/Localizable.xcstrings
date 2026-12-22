@@ -616,25 +616,25 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "How to use TruckoRig: loads, disputes, weekly goal, diesel, paychecks, taxes, map, reports, Telegram, widget, and backups. Your data is stored on this device. Copies go to iCloud or a backup file only when you turn them on."
+            "value": "How to use TruckoRig: loads, disputes, weekly goal, diesel, paychecks, taxes, map, reports, Telegram, widget, and backups. Your data is stored on this device. A copy goes to a backup file only when you create one."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cómo usar TruckoRig: cargas, disputas, meta semanal, diésel, pagos, impuestos, mapa, informes, Telegram, widget y copias de seguridad. Tus datos se guardan en este dispositivo. Solo se copian a iCloud o a un archivo de respaldo si lo activas."
+            "value": "Cómo usar TruckoRig: cargas, disputas, meta semanal, diésel, pagos, impuestos, mapa, informes, Telegram, widget y copias de seguridad. Tus datos se guardan en este dispositivo. Solo se crea un archivo de respaldo si lo haces tú."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Как пользоваться TruckoRig: грузы, споры, цель недели, дизель, выплаты, налоги, карта, отчёты, Telegram, виджет и бэкапы. Данные хранятся на этом устройстве. Копия уходит в iCloud или в файл бэкапа, только если вы это включите."
+            "value": "Как пользоваться TruckoRig: грузы, споры, цель недели, дизель, выплаты, налоги, карта, отчёты, Telegram, виджет и бэкапы. Данные хранятся на этом устройстве. Файл бэкапа создаётся, только если вы его сохраните."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Comment utiliser TruckoRig : chargements, litiges, objectif de la semaine, diesel, paies, impôts, carte, rapports, Telegram, widget et sauvegardes. Vos données restent sur cet appareil. Une copie va dans iCloud ou dans un fichier de sauvegarde seulement si vous l'activez."
+            "value": "Comment utiliser TruckoRig : chargements, litiges, objectif de la semaine, diesel, paies, impôts, carte, rapports, Telegram, widget et sauvegardes. Vos données restent sur cet appareil. Un fichier de sauvegarde n'est créé que si vous le faites."
           }
         }
       }
@@ -8226,25 +8226,25 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The damaged file is kept next to the new journal. Restore loads from iCloud or a backup file. Notes typed into this temporary journal are not saved."
+            "value": "The damaged file is kept next to the new journal. Restore loads from a backup file. Notes typed into this temporary journal are not saved."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "El archivo dañado se conserva junto al diario nuevo. Restaura los viajes desde iCloud o un archivo de copia. Lo escrito en este diario temporal no se guarda."
+            "value": "El archivo dañado se conserva junto al diario nuevo. Restaura los viajes desde un archivo de copia. Lo escrito en este diario temporal no se guarda."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Повреждённый файл сохранится рядом с новым журналом. Рейсы можно вернуть из iCloud или файла копии. Записи из временного журнала не сохранятся."
+            "value": "Повреждённый файл сохранится рядом с новым журналом. Рейсы можно вернуть из файла копии. Записи из временного журнала не сохранятся."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le fichier endommagé est conservé à côté du nouveau journal. Restaurez les voyages depuis iCloud ou un fichier de sauvegarde. Ce qui a été saisi dans ce journal temporaire n'est pas enregistré."
+            "value": "Le fichier endommagé est conservé à côté du nouveau journal. Restaurez les voyages depuis un fichier de sauvegarde. Ce qui a été saisi dans ce journal temporaire n'est pas enregistré."
           }
         }
       }
@@ -8284,25 +8284,25 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your journal from the old phone could not be unlocked on this one, so it was set aside and a new journal was started. Restore from iCloud in Settings to bring your loads back."
+            "value": "Your journal from the old phone could not be unlocked on this one, so it was set aside and a new journal was started. Restore from a backup file in Settings to bring your loads back."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tu diario del teléfono anterior no se pudo desbloquear en este, así que se apartó y se empezó uno nuevo. Restaura desde iCloud en Ajustes para recuperar tus viajes."
+            "value": "Tu diario del teléfono anterior no se pudo desbloquear en este, así que se apartó y se empezó uno nuevo. Restaura desde un archivo de copia en Ajustes para recuperar tus viajes."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Журнал со старого телефона не удалось разблокировать на этом, поэтому он отложен, а начат новый. Восстановите данные из iCloud в настройках, чтобы вернуть рейсы."
+            "value": "Журнал со старого телефона не удалось разблокировать на этом, поэтому он отложен, а начат новый. Восстановите данные из файла копии в настройках, чтобы вернуть рейсы."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Votre journal de l’ancien téléphone n’a pas pu être déverrouillé ici : il a été mis de côté et un nouveau journal a été créé. Restaurez depuis iCloud dans Réglages pour retrouver vos voyages."
+            "value": "Votre journal de l’ancien téléphone n’a pas pu être déverrouillé ici : il a été mis de côté et un nouveau journal a été créé. Restaurez depuis un fichier de sauvegarde dans Réglages pour retrouver vos voyages."
           }
         }
       }
@@ -10720,13 +10720,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "No backup in the last 7 days. Make one in Settings → Backup & sync before deleting."
+            "value": "No backup in the last 7 days. Make one in Settings → Backup before deleting."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "No hay respaldo en los últimos 7 días. Haz uno en Ajustes → Respaldo y sincronización antes de borrar."
+            "value": "No hay respaldo en los últimos 7 días. Haz uno en Ajustes → Copia de seguridad antes de borrar."
           }
         },
         "ru": {
@@ -10738,7 +10738,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aucune sauvegarde depuis 7 jours. Faites-en une dans Réglages → Sauvegarde et synchro avant de supprimer."
+            "value": "Aucune sauvegarde depuis 7 jours. Faites-en une dans Réglages → Sauvegarde avant de supprimer."
           }
         }
       }
@@ -15836,54 +15836,25 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Paste an Amazon Relay trip or add a load by hand to track rate per mile and weekly net."
+            "value": "Add your first load to track rate per mile and weekly net."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pega un viaje de Amazon Relay o añade una carga a mano para ver la tarifa por milla y el neto semanal."
+            "value": "Añade tu primera carga para ver la tarifa por milla y el neto semanal."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Вставьте рейс из Amazon Relay или добавьте груз вручную, чтобы видеть ставку за милю и чистый доход за неделю."
+            "value": "Добавьте первый груз, чтобы видеть ставку за милю и чистый доход за неделю."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Collez un trajet Amazon Relay ou ajoutez un chargement à la main pour suivre le tarif par mile et le net hebdomadaire."
-          }
-        }
-      }
-    },
-    "home.welcome.paste": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Paste from Amazon Relay"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pegar desde Amazon Relay"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Вставить из Amazon Relay"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Coller depuis Amazon Relay"
+            "value": "Ajoutez votre premier chargement pour suivre le tarif par mile et le net hebdomadaire."
           }
         }
       }
@@ -17315,25 +17286,25 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Paste a trip from Amazon Relay or add one by hand to start your journal."
+            "value": "Paste a load message from a broker or add a load by hand to start your journal."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pega un viaje de Amazon Relay o añádelo a mano para empezar el diario."
+            "value": "Pega un mensaje de carga de un broker o añade una carga a mano para empezar el diario."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Вставьте рейс из Amazon Relay или добавьте его вручную, чтобы начать журнал."
+            "value": "Вставьте сообщение о грузе от брокера или добавьте груз вручную, чтобы начать журнал."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Collez un voyage d'Amazon Relay ou ajoutez-le à la main pour commencer le journal."
+            "value": "Collez un message de chargement d'un courtier ou ajoutez un chargement à la main pour commencer le journal."
           }
         }
       }
@@ -28254,25 +28225,25 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The load journal is free. Telegram import needs TruckoRig Premium — subscribe now or later."
+            "value": "The load journal stays free. Premium unlocks these tools:"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "El diario de cargas es gratis. La importación desde Telegram requiere TruckoRig Premium: suscríbete ahora o más tarde."
+            "value": "El diario de cargas sigue gratis. Premium abre estas herramientas:"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Журнал грузов бесплатный. Импорт из Telegram работает с подпиской TruckoRig Premium — оформить её можно сейчас или позже."
+            "value": "Журнал грузов остаётся бесплатным. Premium открывает эти инструменты:"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le journal des chargements est gratuit. L’import depuis Telegram nécessite TruckoRig Premium : abonnez-vous maintenant ou plus tard."
+            "value": "Le journal des chargements reste gratuit. Premium ouvre ces outils :"
           }
         }
       }
@@ -28341,25 +28312,25 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The bot is part of Premium"
+            "value": "Try TruckoRig Premium"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "El bot está incluido en Premium"
+            "value": "Prueba TruckoRig Premium"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Бот входит в Premium"
+            "value": "Попробуйте TruckoRig Premium"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le bot est inclus dans Premium"
+            "value": "Essayez TruckoRig Premium"
           }
         }
       }
@@ -32709,7 +32680,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sachez chaque dollar qui vous reste."
+            "value": "Sachez exactement ce qui vous reste."
           }
         }
       }
@@ -33331,25 +33302,25 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Loads, rates, and document photos stay on this phone in an encrypted journal. iCloud backup is off until you turn it on in Settings. When it is on, TruckoRig encrypts the journal and the document files and stores them in your private iCloud Drive container. That container is not shown in the Files app. Telegram receives load text only after you save a bot token. Google Maps receives the map view when you open the map and this build includes a Maps key. TruckoRig has no account of its own."
+            "value": "Loads, rates, and document photos stay on this phone in an encrypted journal. A backup file is created only when you tap Create backup file in Settings. Telegram receives load text only after you save a bot token. Google Maps receives the map view when you open the map and this build includes a Maps key. TruckoRig has no account of its own."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Los viajes, las tarifas y las fotos de documentos se quedan en este teléfono, en un diario cifrado. La copia en iCloud está apagada hasta que la actives en Ajustes. Cuando está activa, TruckoRig cifra el diario y los documentos y los guarda en tu contenedor privado de iCloud Drive. Ese contenedor no aparece en la app Archivos. Telegram recibe el texto del viaje solo después de que guardas un token de bot. Google Maps recibe la vista del mapa cuando lo abres y esta compilación incluye una clave de Maps. TruckoRig no tiene una cuenta propia."
+            "value": "Los viajes, las tarifas y las fotos de documentos se quedan en este teléfono, en un diario cifrado. Un archivo de respaldo se crea solo cuando tocas Crear archivo de copia en Ajustes. Telegram recibe el texto del viaje solo después de que guardas un token de bot. Google Maps recibe la vista del mapa cuando lo abres y esta compilación incluye una clave de Maps. TruckoRig no tiene una cuenta propia."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Рейсы, ставки и фото документов хранятся на этом телефоне в зашифрованном журнале. Копия в iCloud выключена, пока вы не включите её в Настройках. Когда она включена, TruckoRig шифрует журнал и файлы документов и кладёт их в ваш закрытый контейнер iCloud Drive. Этот контейнер не показывается в приложении «Файлы». Telegram получает текст рейса только после того, как вы сохраните токен бота. Google Maps получает вид карты, когда вы её открываете и в этой сборке есть ключ Maps. Своего аккаунта у TruckoRig нет."
+            "value": "Рейсы, ставки и фото документов хранятся на этом телефоне в зашифрованном журнале. Файл бэкапа создаётся, только когда вы нажимаете «Создать файл бэкапа» в Настройках. Telegram получает текст рейса только после того, как вы сохраните токен бота. Google Maps получает вид карты, когда вы её открываете и в этой сборке есть ключ Maps. Своего аккаунта у TruckoRig нет."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Les voyages, les taux et les photos de documents restent sur ce téléphone, dans un journal chiffré. La copie iCloud est désactivée jusqu'à ce que vous l'activiez dans Réglages. Une fois activée, TruckoRig chiffre le journal et les documents et les enregistre dans votre conteneur iCloud Drive privé. Ce conteneur n'apparaît pas dans l'app Fichiers. Telegram reçoit le texte d'un voyage seulement après l'enregistrement d'un jeton de bot. Google Maps reçoit la vue de la carte lorsque vous l'ouvrez et que cette version contient une clé Maps. TruckoRig n'a pas de compte propre."
+            "value": "Les voyages, les taux et les photos de documents restent sur ce téléphone, dans un journal chiffré. Un fichier de sauvegarde n'est créé que lorsque vous touchez Créer un fichier de sauvegarde dans Réglages. Telegram reçoit le texte d'un voyage seulement après l'enregistrement d'un jeton de bot. Google Maps reçoit la vue de la carte lorsque vous l'ouvrez et que cette version contient une clé Maps. TruckoRig n'a pas de compte propre."
           }
         }
       }
@@ -34793,25 +34764,25 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Copy the trip message from Amazon Relay and paste it here. Trip ID, rate, miles and stops are filled in for you."
+            "value": "Paste a load message from a broker, dispatcher, or load board. Trip ID, rate, miles, and stops are filled in for you."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Copia el mensaje del viaje desde Amazon Relay y pégalo aquí. El ID, la tarifa, las millas y las paradas se rellenan solos."
+            "value": "Pega un mensaje de carga de un broker, dispatcher o load board. El ID, la tarifa, las millas y las paradas se rellenan solos."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Скопируйте сообщение о рейсе из Amazon Relay и вставьте сюда. Trip ID, ставка, мили и стопы заполнятся сами."
+            "value": "Вставьте сообщение о грузе от брокера, диспетчера или с load board. Номер рейса, ставка, мили и остановки заполнятся сами."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Copiez le message de voyage d'Amazon Relay et collez-le ici. Le Trip ID, le taux, les miles et les arrêts se remplissent seuls."
+            "value": "Collez un message de chargement d'un courtier, d'un dispatcher ou d'un load board. Le Trip ID, le taux, les miles et les arrêts se remplissent seuls."
           }
         }
       }
@@ -34851,25 +34822,25 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Paste from Relay"
+            "value": "Paste load message"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pegar desde Relay"
+            "value": "Pegar mensaje de carga"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Вставить из Relay"
+            "value": "Вставить текст груза"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Coller depuis Relay"
+            "value": "Coller le message de chargement"
           }
         }
       }
@@ -37206,6 +37177,35 @@
         }
       }
     },
+    "settings.backup.dateUnknown": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not recorded"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No consta"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не указано"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non indiqué"
+          }
+        }
+      }
+    },
     "settings.backup.done": {
       "extractionState": "manual",
       "localizations": {
@@ -37583,60 +37583,31 @@
         }
       }
     },
-    "settings.backup.restoreBody": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Your current journal (loads, paychecks, diesel) will be replaced by the file. Photos and scans linked to removed loads will be deleted; other media on this device will be kept."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tu diario actual (cargas, pagos, diésel) se reemplazará por el archivo. Se eliminarán fotos y escaneos vinculados a cargas quitadas; el resto de multimedia en este dispositivo se conservará."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Текущий журнал (грузы, зарплаты, дизель) будет заменён данными из файла. Фото и сканы, привязанные к удалённым грузам, будут удалены; остальные медиафайлы на устройстве сохранятся."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Votre journal actuel (voyages, paies, diesel) sera remplacé par le fichier. Les photos et les numérisations liées aux voyages retirés seront supprimées; les autres médias de cet appareil seront conservés."
-          }
-        }
-      }
-    },
     "settings.backup.restoreHint": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": ".json / .tlb file from Downloads/TruckoRig (legacy Loads_….txt still works if it contains JSON)"
+            "value": ".json / .tlb backup file from Files (legacy Loads_….txt still works if it contains JSON)"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Archivo .json / .tlb de Downloads/TruckoRig (el Loads_….txt antiguo sigue funcionando si contiene JSON)"
+            "value": "Archivo de respaldo .json / .tlb desde Archivos (el Loads_….txt antiguo sigue funcionando si contiene JSON)"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Файл .json / .tlb из Загрузки/TruckoRig (старые Loads_….txt тоже читаются, если внутри есть JSON)"
+            "value": "Файл бэкапа .json / .tlb из «Файлов» (старые Loads_….txt тоже читаются, если внутри есть JSON)"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fichier .json / .tlb de Téléchargements/TruckoRig (les anciens Loads_….txt fonctionnent encore s'ils contiennent du JSON)"
+            "value": "Fichier de sauvegarde .json / .tlb depuis Fichiers (les anciens Loads_….txt fonctionnent encore s'ils contiennent du JSON)"
           }
         }
       }
@@ -37972,151 +37943,6 @@
         }
       }
     },
-    "settings.backupStatus.icloudNever": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "iCloud auto-backup is on. No backup has been made yet."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Copia automática en iCloud activada. Aún no hay ninguna copia."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Автобэкап в iCloud включён. Бэкапа ещё не было."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sauvegarde iCloud auto activée. Aucune sauvegarde pour l'instant."
-          }
-        }
-      }
-    },
-    "settings.backupStatus.icloudOff": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "iCloud auto-backup is off. Turn it on or save a backup file."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La copia automática en iCloud está desactivada. Actívala o guarda un archivo de respaldo."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Автобэкап в iCloud выключен. Включите его или сохраните файл бэкапа."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La sauvegarde iCloud auto est désactivée. Activez-la ou enregistrez un fichier de sauvegarde."
-          }
-        }
-      }
-    },
-    "settings.backupStatus.icloudOn %@": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "iCloud auto-backup is on. Last backup: %@"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Copia automática en iCloud activada. Última: %@"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Автобэкап в iCloud включён. Последний: %@"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sauvegarde iCloud auto activée. Dernière : %@"
-          }
-        }
-      }
-    },
-    "settings.backupStatus.icloudStale %@": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "iCloud auto-backup is on, but the last backup is old: %@. Open iCloud backup and tap Sync now."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La copia automática en iCloud está activada, pero la última es antigua: %@. Abre la copia de iCloud y toca Sincronizar ahora."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Автобэкап в iCloud включён, но последний бэкап старый: %@. Откройте бэкап iCloud и нажмите «Синхронизировать»."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La sauvegarde iCloud auto est activée, mais la dernière est ancienne : %@. Ouvrez la sauvegarde iCloud et touchez Synchroniser."
-          }
-        }
-      }
-    },
-    "settings.backupStatus.icloudUnavailable": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "iCloud backup is not available. Save a backup file to keep a copy."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La copia en iCloud no está disponible. Guarda un archivo de respaldo para tener una copia."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Бэкап в iCloud недоступен. Сохраните файл бэкапа, чтобы была копия."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La sauvegarde iCloud n'est pas disponible. Enregistrez un fichier de sauvegarde pour garder une copie."
-          }
-        }
-      }
-    },
     "settings.backupStatus.title": {
       "extractionState": "manual",
       "localizations": {
@@ -38297,25 +38123,25 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Every journal entry, file and setting on this device is deleted and the app starts over. The iCloud copy and backup files saved outside the app stay; iCloud auto-sync is turned off. Your subscription is not affected."
+            "value": "Every journal entry, file and setting on this device is deleted and the app starts over. Backup files saved outside the app stay. Your subscription is not affected."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Se eliminan todas las entradas, archivos y ajustes de este dispositivo y la app empieza de cero. La copia en iCloud y los archivos de respaldo guardados fuera de la app se conservan; la sincronización automática con iCloud se desactiva. Tu suscripción no cambia."
+            "value": "Se eliminan todas las entradas, archivos y ajustes de este dispositivo y la app empieza de cero. Los archivos de respaldo guardados fuera de la app se conservan. Tu suscripción no cambia."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Все записи журнала, файлы и настройки на этом устройстве будут удалены, приложение начнётся заново. Копия в iCloud и файлы бэкапа, сохранённые вне приложения, останутся; автосинхронизация iCloud выключится. Подписка не изменится."
+            "value": "Все записи журнала, файлы и настройки на этом устройстве будут удалены, приложение начнётся заново. Файлы бэкапа, сохранённые вне приложения, останутся. Подписка не изменится."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Toutes les entrées, fichiers et réglages de cet appareil sont supprimés et l’app repart de zéro. La copie iCloud et les sauvegardes enregistrées hors de l’app sont conservées ; la synchro auto iCloud est désactivée. Votre abonnement n’est pas modifié."
+            "value": "Toutes les entrées, fichiers et réglages de cet appareil sont supprimés et l’app repart de zéro. Les sauvegardes enregistrées hors de l’app sont conservées. Votre abonnement n’est pas modifié."
           }
         }
       }
@@ -38577,1079 +38403,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Экспорт журнала в PDF"
-          }
-        }
-      }
-    },
-    "settings.icloud.auto": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sync when data changes"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sincronizar cuando cambien los datos"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Синхронизировать при изменении данных"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Synchroniser lorsque les données changent"
-          }
-        }
-      }
-    },
-    "settings.icloud.checking": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Checking iCloud…"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Comprobando iCloud…"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Проверка iCloud…"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vérification d'iCloud…"
-          }
-        }
-      }
-    },
-    "settings.icloud.container": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "iCloud is signed in, but the TruckoRig folder is not available yet."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "iCloud tiene sesión iniciada, pero la carpeta TruckoRig todavía no está disponible."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Вход в iCloud выполнен, но папка TruckoRig ещё недоступна."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "iCloud est connecté, mais le dossier TruckoRig n'est pas encore disponible."
-          }
-        }
-      }
-    },
-    "settings.icloud.date": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Copy date"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fecha de la copia"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Дата копии"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Date de la copie"
-          }
-        }
-      }
-    },
-    "settings.icloud.delete": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Delete iCloud copy"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Eliminar copia de iCloud"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Удалить копию iCloud"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Supprimer la copie iCloud"
-          }
-        }
-      }
-    },
-    "settings.icloud.delete.confirm": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Delete the encrypted journal and document files from iCloud? This phone keeps its copy. iCloud sync turns off and stays off until you turn it on again."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "¿Eliminar el diario cifrado y los documentos de iCloud? Este teléfono conserva su copia. La sincronización con iCloud se apaga y sigue apagada hasta que la vuelvas a activar."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Удалить зашифрованный журнал и документы из iCloud? Копия на этом телефоне останется. Синхронизация с iCloud выключится и не включится, пока вы сами её не включите."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Supprimer le journal chiffré et les documents d'iCloud ? Ce téléphone garde sa copie. La synchro iCloud s'éteint et reste éteinte jusqu'à ce que vous la rallumiez."
-          }
-        }
-      }
-    },
-    "settings.icloud.device": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Device"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dispositivo"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Устройство"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Appareil"
-          }
-        }
-      }
-    },
-    "settings.icloud.downloading": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The iCloud copy is still downloading."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La copia de iCloud todavía se está descargando."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Копия из iCloud ещё загружается."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La copie iCloud est encore en téléchargement."
-          }
-        }
-      }
-    },
-    "settings.icloud.empty": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No backup in iCloud yet."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Todavía no hay una copia en iCloud."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "В iCloud пока нет копии."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aucune copie dans iCloud pour le moment."
-          }
-        }
-      }
-    },
-    "settings.icloud.failed": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Could not sync with iCloud Drive."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No se pudo sincronizar con iCloud Drive."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Не удалось синхронизировать с iCloud Drive."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Impossible de synchroniser avec iCloud Drive."
-          }
-        }
-      }
-    },
-    "settings.icloud.hint": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Off until you turn it on. When it is on, one encrypted backup of this journal is stored in your private iCloud Drive container. The Telegram token stays on this phone."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apagada hasta que la actives. Cuando está activa, una copia cifrada de este diario se guarda en tu contenedor privado de iCloud Drive. El token de Telegram se queda en este teléfono."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Выключена, пока вы её не включите. Когда она включена, одна зашифрованная копия этого журнала хранится в вашем закрытом контейнере iCloud Drive. Токен Telegram остаётся на этом телефоне."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Désactivée jusqu'à ce que vous l'activiez. Une fois activée, une copie chiffrée de ce journal est enregistrée dans votre conteneur iCloud Drive privé. Le jeton Telegram reste sur ce téléphone."
-          }
-        }
-      }
-    },
-    "settings.icloud.lastSync %@": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Last sync: %@"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Última sincronización: %@"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Последняя синхронизация: %@"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dernière synchronisation : %@"
-          }
-        }
-      }
-    },
-    "settings.icloud.media": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Photos and scans in iCloud"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fotos y escaneos en iCloud"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Фото и сканы в iCloud"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Photos et numérisations dans iCloud"
-          }
-        }
-      }
-    },
-    "settings.icloud.media.downloading": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Photos and scans are still downloading from iCloud."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Las fotos y los escaneos todavía se están descargando de iCloud."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Фото и сканы ещё скачиваются из iCloud."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Les photos et les numérisations sont encore en téléchargement depuis iCloud."
-          }
-        }
-      }
-    },
-    "settings.icloud.media.hint": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Off until you turn it on. Photos and scans are encrypted before they go to iCloud. A photo keeps its location, date, and time. Recognized document text is not stored in the iCloud index. The Telegram token is not uploaded."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apagado hasta que lo actives. Las fotos y los escaneos se cifran antes de ir a iCloud. Una foto conserva su ubicación, fecha y hora. El texto reconocido de los documentos no se guarda en el índice de iCloud. El token de Telegram no se sube."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Выключено, пока вы его не включите. Фото и сканы шифруются перед отправкой в iCloud. У фото сохраняются место, дата и время. Распознанный текст документов в индекс iCloud не попадает. Токен Telegram не выгружается."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Désactivé jusqu'à ce que vous l'activiez. Les photos et les numérisations sont chiffrées avant d'aller sur iCloud. Une photo garde son lieu, sa date et son heure. Le texte reconnu des documents n'est pas enregistré dans l'index iCloud. Le jeton Telegram n'est pas envoyé."
-          }
-        }
-      }
-    },
-    "settings.icloud.media.kept": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A photo or scan you remove on this phone stays in iCloud until you tap Delete iCloud copy. The container is private and is not shown in the Files app."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Una foto o un escaneo que quites en este teléfono permanece en iCloud hasta que pulses Eliminar copia de iCloud. El contenedor es privado y no aparece en Archivos."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Фото или скан, удалённые на этом телефоне, остаются в iCloud, пока вы не нажмёте «Удалить копию iCloud». Контейнер закрыт и не показывается в «Файлах»."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Une photo ou une numérisation retirée de cet appareil reste dans iCloud jusqu'à ce que vous touchiez Supprimer la copie iCloud. Le conteneur est privé et n'apparaît pas dans Fichiers."
-          }
-        }
-      }
-    },
-    "settings.icloud.media.none": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No photos or scans in iCloud yet."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Todavía no hay fotos ni escaneos en iCloud."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "В iCloud пока нет фото и сканов."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aucune photo ni numérisation dans iCloud pour le moment."
-          }
-        }
-      }
-    },
-    "settings.icloud.media.partial %lld": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Restored. Files skipped because they were not available: %lld."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Restaurado. Archivos omitidos porque no estaban disponibles: %lld."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Восстановлено. Пропущено недоступных файлов: %lld."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Restauration terminée. Fichiers ignorés parce qu'ils n'étaient pas disponibles : %lld."
-          }
-        }
-      }
-    },
-    "settings.icloud.media.power": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Photos and scans upload in the background while the device is charging."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Las fotos y los escaneos se suben en segundo plano mientras el dispositivo se carga."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Фото и сканы выгружаются в фоне, когда устройство на зарядке."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Les photos et les numérisations partent en arrière-plan pendant que l'appareil est en charge."
-          }
-        }
-      }
-    },
-    "settings.icloud.media.progress %lld %lld": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld of %lld"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld de %lld"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld из %lld"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld sur %lld"
-          }
-        }
-      }
-    },
-    "settings.icloud.media.size %@": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "In iCloud: %@"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "En iCloud: %@"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "В iCloud: %@"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dans iCloud : %@"
-          }
-        }
-      }
-    },
-    "settings.icloud.media.unsupported": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The photo list was saved by a newer TruckoRig. The journal was restored. Photos were left in iCloud."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La lista de fotos la guardó una versión más nueva de TruckoRig. El diario se restauró. Las fotos se quedaron en iCloud."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Список фото сохранён более новой версией TruckoRig. Журнал восстановлен. Фото оставлены в iCloud."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La liste de photos a été enregistrée par une version plus récente de TruckoRig. Le journal a été restauré. Les photos sont restées dans iCloud."
-          }
-        }
-      }
-    },
-    "settings.icloud.media.uploaded %@": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Last photo upload: %@"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Última subida de fotos: %@"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Последняя выгрузка фото: %@"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dernier envoi des photos : %@"
-          }
-        }
-      }
-    },
-    "settings.icloud.media.wifiWait": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Photos and scans wait for Wi-Fi."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Las fotos y los escaneos esperan al Wi-Fi."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Фото и сканы ждут Wi-Fi."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Les photos et les numérisations attendent le Wi-Fi."
-          }
-        }
-      }
-    },
-    "settings.icloud.newerRemote": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A newer copy is in iCloud. Open restore to apply it."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hay una copia más reciente en iCloud. Abre la restauración para aplicarla."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "В iCloud есть более новая копия. Откройте восстановление, чтобы применить её."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Une copie plus récente se trouve dans iCloud. Ouvrez la restauration pour l'appliquer."
-          }
-        }
-      }
-    },
-    "settings.icloud.platform": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Platform"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Plataforma"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Платформа"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Plateforme"
-          }
-        }
-      }
-    },
-    "settings.icloud.platform.android": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Android"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Android"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Android"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Android"
-          }
-        }
-      }
-    },
-    "settings.icloud.platform.ios": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "iOS"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "iOS"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "iOS"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "iOS"
-          }
-        }
-      }
-    },
-    "settings.icloud.restore": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Restore from iCloud"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Restaurar desde iCloud"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Восстановить из iCloud"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Restaurer depuis iCloud"
-          }
-        }
-      }
-    },
-    "settings.icloud.restoreAction": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Restore this copy"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Restaurar esta copia"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Восстановить эту копию"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Restaurer cette copie"
-          }
-        }
-      }
-    },
-    "settings.icloud.restoreTitle": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Restore from iCloud?"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "¿Restaurar desde iCloud?"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Восстановить из iCloud?"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Restaurer depuis iCloud?"
-          }
-        }
-      }
-    },
-    "settings.icloud.saved": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "iCloud backup updated."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La copia de iCloud se actualizó."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Копия в iCloud обновлена."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La copie iCloud a été mise à jour."
-          }
-        }
-      }
-    },
-    "settings.icloud.section": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "iCloud Drive"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "iCloud Drive"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "iCloud Drive"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "iCloud Drive"
-          }
-        }
-      }
-    },
-    "settings.icloud.sync": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sync now"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sincronizar ahora"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Синхронизировать сейчас"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Synchroniser maintenant"
-          }
-        }
-      }
-    },
-    "settings.icloud.unavailable": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "iCloud Drive is off, or this device is not signed in to iCloud. Exporting a backup file still works."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "iCloud Drive está desactivado o este dispositivo no ha iniciado sesión en iCloud. Exportar un archivo sigue funcionando."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "iCloud Drive выключен, или это устройство не вошло в iCloud. Экспорт в файл по-прежнему работает."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "iCloud Drive est désactivé, ou cet appareil n'est pas connecté à iCloud. Vous pouvez toujours exporter un fichier de sauvegarde."
-          }
-        }
-      }
-    },
-    "settings.icloud.unknown": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Not recorded"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No consta"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Не указано"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Non indiqué"
-          }
-        }
-      }
-    },
-    "settings.icloud.wifi": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wi-Fi only"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Solo por Wi-Fi"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Только по Wi‑Fi"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wi-Fi seulement"
           }
         }
       }
@@ -40153,13 +38906,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Backup & sync"
+            "value": "Backup"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Respaldo y sincronización"
+            "value": "Copia de seguridad"
           }
         },
         "ru": {
@@ -40171,7 +38924,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sauvegarde et synchro"
+            "value": "Sauvegarde"
           }
         }
       }

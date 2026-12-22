@@ -167,8 +167,6 @@ struct RootView: View {
                     appState.importSharedLoads()
                     appState.scheduleReminders()
                     TelegramBackgroundRegistrar.submit()
-                    ICloudBackgroundRegistrar.submit()
-                    appState.icloud.start()
                     Task { await appState.premium.refreshIfStale() }
                 } else if phase == .background {
                     if appState.settings.appLockEnabled, !AppLock.isAvailable {
@@ -178,8 +176,6 @@ struct RootView: View {
                         appState.lock.noteBackground(enabled: appState.settings.appLockEnabled)
                     }
                     TelegramBackgroundRegistrar.submit()
-                    ICloudBackgroundRegistrar.submit()
-                    appState.icloud.syncOnBackground()
                 }
             }
     }
@@ -246,7 +242,7 @@ struct StoreStatusBanner: View {
                 Text("error.store.recover.message")
             }
         } else if recoveredFromKeyLoss {
-            banner("error.store.recovered", systemImage: "icloud.and.arrow.down")
+            banner("error.store.recovered", systemImage: "exclamationmark.triangle")
         }
     }
 

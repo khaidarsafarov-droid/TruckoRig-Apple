@@ -65,7 +65,7 @@ final class AppDatabase {
     static let legacyImportKey = "swiftDataImport"
 
     private let queue: DatabaseQueue
-    /// Last committed journal write, for iCloud freshness and the restore warning (GB-138 5.4).
+    /// Last committed journal write, for the restore warning (GB-138 5.4).
     private var mutations: JournalMutationObserver?
 
     private init(queue: DatabaseQueue) {
@@ -88,7 +88,7 @@ final class AppDatabase {
     }
 
     /// Internal bookkeeping (alert-sent markers) is not new journal data: no stamp, so it does not
-    /// make iCloud upload again.
+    /// count as a journal change.
     func bookkeeping<T>(_ work: () throws -> T) rethrows -> T {
         let wasSuspended = mutations?.suspended ?? false
         mutations?.suspended = true

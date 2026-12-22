@@ -34,7 +34,7 @@ final class SettingsAndLoadUITests: XCTestCase {
         let backup = UITestDriver.any(app, "qa.profile.backup")
         XCTAssertTrue(backup.waitForExistence(timeout: 8), app.debugDescription)
         backup.tap()
-        XCTAssertTrue(app.navigationBars["Backup & sync"].waitForExistence(timeout: 8), app.debugDescription)
+        XCTAssertTrue(app.navigationBars["Backup"].waitForExistence(timeout: 8), app.debugDescription)
         let backToProfile = app.navigationBars.buttons["BackButton"].firstMatch
         XCTAssertTrue(backToProfile.waitForExistence(timeout: 4), app.debugDescription)
         backToProfile.tap()

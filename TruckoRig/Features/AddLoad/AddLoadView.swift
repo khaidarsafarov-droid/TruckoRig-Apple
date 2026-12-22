@@ -330,7 +330,7 @@ struct LoadFormFields: View {
             SoftTextField(
                 title: "load.tripId",
                 text: $draft.tripId,
-                placeholder: "T-116KYL6KW",
+                placeholder: "LD-4821",
                 autocapitalization: .characters,
                 fieldID: "addLoad.tripId"
             )
