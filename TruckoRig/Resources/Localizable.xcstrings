@@ -15836,54 +15836,25 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Paste an Amazon Relay trip or add a load by hand to track rate per mile and weekly net."
+            "value": "Add your first load to track rate per mile and weekly net."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pega un viaje de Amazon Relay o añade una carga a mano para ver la tarifa por milla y el neto semanal."
+            "value": "Añade tu primera carga para ver la tarifa por milla y el neto semanal."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Вставьте рейс из Amazon Relay или добавьте груз вручную, чтобы видеть ставку за милю и чистый доход за неделю."
+            "value": "Добавьте первый груз, чтобы видеть ставку за милю и чистый доход за неделю."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Collez un trajet Amazon Relay ou ajoutez un chargement à la main pour suivre le tarif par mile et le net hebdomadaire."
-          }
-        }
-      }
-    },
-    "home.welcome.paste": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Paste from Amazon Relay"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pegar desde Amazon Relay"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Вставить из Amazon Relay"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Coller depuis Amazon Relay"
+            "value": "Ajoutez votre premier chargement pour suivre le tarif par mile et le net hebdomadaire."
           }
         }
       }
@@ -17315,25 +17286,25 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Paste a trip from Amazon Relay or add one by hand to start your journal."
+            "value": "Paste a load message from a broker or add a load by hand to start your journal."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pega un viaje de Amazon Relay o añádelo a mano para empezar el diario."
+            "value": "Pega un mensaje de carga de un broker o añade una carga a mano para empezar el diario."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Вставьте рейс из Amazon Relay или добавьте его вручную, чтобы начать журнал."
+            "value": "Вставьте сообщение о грузе от брокера или добавьте груз вручную, чтобы начать журнал."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Collez un voyage d'Amazon Relay ou ajoutez-le à la main pour commencer le journal."
+            "value": "Collez un message de chargement d'un courtier ou ajoutez un chargement à la main pour commencer le journal."
           }
         }
       }
@@ -35083,25 +35054,25 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Copy the trip message from Amazon Relay and paste it here. Trip ID, rate, miles and stops are filled in for you."
+            "value": "Paste a load message from a broker, dispatcher, or load board. Trip ID, rate, miles, and stops are filled in for you."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Copia el mensaje del viaje desde Amazon Relay y pégalo aquí. El ID, la tarifa, las millas y las paradas se rellenan solos."
+            "value": "Pega un mensaje de carga de un broker, dispatcher o load board. El ID, la tarifa, las millas y las paradas se rellenan solos."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Скопируйте сообщение о рейсе из Amazon Relay и вставьте сюда. Trip ID, ставка, мили и стопы заполнятся сами."
+            "value": "Вставьте сообщение о грузе от брокера, диспетчера или с load board. Номер рейса, ставка, мили и остановки заполнятся сами."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Copiez le message de voyage d'Amazon Relay et collez-le ici. Le Trip ID, le taux, les miles et les arrêts se remplissent seuls."
+            "value": "Collez un message de chargement d'un courtier, d'un dispatcher ou d'un load board. Le Trip ID, le taux, les miles et les arrêts se remplissent seuls."
           }
         }
       }
@@ -35141,25 +35112,25 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Paste from Relay"
+            "value": "Paste load message"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pegar desde Relay"
+            "value": "Pegar mensaje de carga"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Вставить из Relay"
+            "value": "Вставить текст груза"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Coller depuis Relay"
+            "value": "Coller le message de chargement"
           }
         }
       }

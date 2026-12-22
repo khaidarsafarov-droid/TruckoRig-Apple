@@ -207,7 +207,7 @@ struct SoftNumberField: View {
     @Previewable @State var amount: Double = 2500
 
     VStack(spacing: Spacing.standard) {
-        SoftTextField(title: "load.tripId", text: $text, placeholder: "T-116KYL6KW", autocapitalization: .characters)
+        SoftTextField(title: "load.tripId", text: $text, placeholder: "LD-4821", autocapitalization: .characters)
         SoftNumberField(title: "load.totalRate", value: $amount)
         SoftTextField(title: "profile.licensePlate", text: $text, isSecure: true)
     }
