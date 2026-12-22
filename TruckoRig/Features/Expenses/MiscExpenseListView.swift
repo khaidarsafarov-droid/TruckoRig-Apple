@@ -19,6 +19,7 @@ struct MiscExpenseListView: View {
     @State private var viewer: ExpenseReceiptItem?
     @State private var shareFile: ExportedBackup?
     @State private var shareText: ExpenseShareText?
+    @State private var pdfPreview: PDFPreviewItem?
     @State private var paywallEntry: PaywallEntry?
     @State private var errorMessage: String?
     @State private var isExporting = false
@@ -152,6 +153,7 @@ struct MiscExpenseListView: View {
         .sheet(item: $viewer) { item in ExpenseReceiptViewer(item: item) }
         .sheet(item: $shareFile) { file in ShareSheet(items: [file.url]) }
         .sheet(item: $shareText) { text in ShareSheet(items: [text.text]) }
+        .sheet(item: $pdfPreview) { item in PDFSharePreviewSheet(item: item) }
         .sheet(item: $paywallEntry) { entry in
             PremiumPaywallSheet(entry: entry, onClose: { paywallEntry = nil })
         }
@@ -321,6 +323,10 @@ struct MiscExpenseListView: View {
             } label: {
                 Label("expense.share.text", systemImage: "text.alignleft")
             }
+            Button { exportPDF(rows: rows, summary: summary, window: window, title: title) } label: {
+                Label("expense.share.pdf", systemImage: premium ? "doc.richtext" : "lock.fill")
+            }
+            .accessibilityIdentifier("expensesSharePdf")
             Button { exportFile(rows: rows, window: window, zip: false) } label: {
                 Label("expense.share.csv", systemImage: premium ? "tablecells" : "lock.fill")
             }
@@ -334,6 +340,35 @@ struct MiscExpenseListView: View {
         .disabled(rows.isEmpty)
         .accessibilityLabel("expense.share")
         .accessibilityIdentifier("expensesShare")
+    }
+
+    private func exportPDF(
+        rows: [MiscExpense],
+        summary: ExpenseSummary,
+        window: FinanceWindow,
+        title: String
+    ) {
+        guard appState.premium.isActive else {
+            paywallEntry = .export
+            return
+        }
+        let csvRows = ExpenseExport.csvRows(rows, loadRefs: loadRefs)
+        let csvName = ExpenseRecordRules.csvFileName(kind: period.kind, window: window, today: today)
+        let pdfName = (csvName as NSString).deletingPathExtension + ".pdf"
+        let sheetTitle = String(localized: "share.pdf.expense.title")
+        isExporting = true
+        Task {
+            let result = await Task.detached(priority: .userInitiated) { () -> Result<URL, Error> in
+                Result {
+                    try ExpenseExport.writePDF(title: title, summary: summary, rows: csvRows, fileName: pdfName)
+                }
+            }.value
+            isExporting = false
+            switch result {
+            case .success(let url): pdfPreview = PDFPreviewItem(url: url, title: sheetTitle)
+            case .failure(let error): errorMessage = error.localizedDescription
+            }
+        }
     }
 
     private func exportFile(rows: [MiscExpense], window: FinanceWindow, zip: Bool) {

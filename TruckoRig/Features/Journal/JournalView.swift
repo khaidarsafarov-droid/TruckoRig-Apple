@@ -25,6 +25,7 @@ struct JournalView: View {
     @AppStorage("periodReport.includeMaintenance") private var reportIncludesMaintenance = true
     @State private var isShowingCalendar = false
     @State private var shareActivity: PeriodReportActivity?
+    @State private var pdfPreview: PDFPreviewItem?
     /// Shown while the period report is built, so a slow PDF doesn't look like a dead tap (Android C8).
     @State private var isPreparingReport = false
     /// iPad split view. The phone list uses `NavigationLink` instead.
@@ -551,6 +552,9 @@ struct JournalView: View {
         .sheet(item: $shareActivity) { activity in
             ShareSheet(items: activity.items)
         }
+        .sheet(item: $pdfPreview) { item in
+            PDFSharePreviewSheet(item: item)
+        }
         .task {
             let store = Day7SurveyStore(scope: appState.persistence.scope)
             var record = store.load(now: Date())
@@ -957,7 +961,11 @@ struct JournalView: View {
             PeriodReportShare.prepare(request, format: format)
         }.value
         do {
-            shareActivity = try PeriodReportShare.activity(for: prepared)
+            if let preview = try PeriodReportShare.previewItem(for: prepared) {
+                pdfPreview = preview
+            } else {
+                shareActivity = try PeriodReportShare.activity(for: prepared)
+            }
         } catch {
             viewModel.errorMessage = error.localizedDescription
         }

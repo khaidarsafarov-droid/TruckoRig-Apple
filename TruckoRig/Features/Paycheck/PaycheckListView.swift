@@ -14,6 +14,7 @@ struct PaycheckListView: View {
     @State private var pendingDelete: Paycheck?
     @State private var undo: PaycheckUndo?
     @State private var exportFile: PaycheckExportFile?
+    @State private var pdfPreview: PDFPreviewItem?
     @State private var errorMessage: String?
     @State private var preview: PaycheckPreview?
 
@@ -150,6 +151,9 @@ struct PaycheckListView: View {
         .sheet(item: $exportFile) { file in
             ShareSheet(items: [file.url])
         }
+        .sheet(item: $pdfPreview) { item in
+            PDFSharePreviewSheet(item: item)
+        }
         .sheet(item: $preview) { item in
             PaycheckQuickLookSheet(url: item.url)
         }
@@ -251,8 +255,39 @@ struct PaycheckListView: View {
     private func export(_ format: PaycheckExportFormat) {
         let figures = visible.map(\.figures)
         let title = PaycheckFormat.periodTitle(period, offset: offset, trucking: trucking)
+        let week = trucking
+        let system = appState.settings.measurementSystem
+        if format == .pdf {
+            let sheetTitle = String(localized: "paycheck.export.pdf.title")
+            Task {
+                let result = await Task.detached(priority: .userInitiated) { () -> Result<URL, Error> in
+                    Result {
+                        try PaycheckExport.write(
+                            figures,
+                            format: .pdf,
+                            title: title,
+                            trucking: week,
+                            system: system
+                        ).url
+                    }
+                }.value
+                switch result {
+                case .success(let url):
+                    pdfPreview = PDFPreviewItem(url: url, title: sheetTitle)
+                case .failure(let error):
+                    errorMessage = error.localizedDescription
+                }
+            }
+            return
+        }
         do {
-            exportFile = try PaycheckExport.write(figures, format: format, title: title, trucking: trucking)
+            exportFile = try PaycheckExport.write(
+                figures,
+                format: format,
+                title: title,
+                trucking: week,
+                system: system
+            )
         } catch {
             errorMessage = error.localizedDescription
         }

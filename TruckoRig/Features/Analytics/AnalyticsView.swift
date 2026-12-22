@@ -17,6 +17,7 @@ struct AnalyticsView: View {
     @State private var givenName = ""
     @State private var familyName = ""
     @State private var shareItem: AnalyticsShareFile?
+    @State private var pdfPreview: PDFPreviewItem?
     @State private var shareFailed = false
     @State private var isExporting = false
     @State private var chartMode: MyNumbersChartMode = .gross
@@ -89,6 +90,7 @@ struct AnalyticsView: View {
         }
         .sheet(isPresented: $isSharing) { shareSheet }
         .sheet(item: $shareItem) { item in ShareSheet(items: [item.url]) }
+        .sheet(item: $pdfPreview) { item in PDFSharePreviewSheet(item: item) }
         .sheet(item: $drill) { drill in MyNumbersBucketSheet(drill: drill) }
         .sheet(isPresented: $showsPaychecks) {
             NavigationStack {
@@ -271,6 +273,7 @@ struct AnalyticsView: View {
                 Text("analytics.share.hint")
                     .font(.appCaption)
                     .foregroundStyle(Color.forestTextSecondary)
+                Button("analytics.share.pdf") { share(as: "pdf") }
                 Button("analytics.share.text") { share(as: "txt") }
                 Button("analytics.share.csv") { share(as: "csv") }
             }
@@ -320,21 +323,47 @@ struct AnalyticsView: View {
         isExporting = true
         Task {
             let result = await Task.detached(priority: .userInitiated) { () -> URL? in
-                let body: String
-                if format == "csv" {
-                    body = MyNumbersExportLines.csv(page, labels: netLabels) + "\n\n" + AnalyticsReportBuilder.csv(
-                        summary: summary, finance: finance, weeks: weeks, routes: routes, days: days, labels: labels
-                    )
-                } else {
-                    body = MyNumbersExportLines.text(page, labels: netLabels) + "\n\n"
-                        + AnalyticsReportBuilder.readableText(
-                            summary: summary, finance: finance, weeks: weeks, routes: routes, days: days,
-                            labels: labels,
-                            distance: { shown in "\(USMoneyFormat.number(shown)) \(shownSystem.distanceSymbol)" }
-                        )
-                }
-                let url = FileManager.default.temporaryDirectory.appendingPathComponent(name)
                 do {
+                    if format == "pdf" {
+                        let data = AnalyticsPDFMapper.pdfData(
+                            page: page,
+                            summary: summary,
+                            finance: finance,
+                            weeks: weeks,
+                            routes: routes,
+                            days: days,
+                            labels: labels,
+                            netLabels: netLabels,
+                            system: shownSystem
+                        )
+                        return try PDFShareFiles.write(data: data, fileName: name)
+                    }
+                    let body: String
+                    if format == "csv" {
+                        body = MyNumbersExportLines.csv(page, labels: netLabels) + "\n\n"
+                            + AnalyticsReportBuilder.csv(
+                                summary: summary,
+                                finance: finance,
+                                weeks: weeks,
+                                routes: routes,
+                                days: days,
+                                labels: labels
+                            )
+                    } else {
+                        body = MyNumbersExportLines.text(page, labels: netLabels) + "\n\n"
+                            + AnalyticsReportBuilder.readableText(
+                                summary: summary,
+                                finance: finance,
+                                weeks: weeks,
+                                routes: routes,
+                                days: days,
+                                labels: labels,
+                                distance: { shown in
+                                    "\(USMoneyFormat.number(shown)) \(shownSystem.distanceSymbol)"
+                                }
+                            )
+                    }
+                    let url = FileManager.default.temporaryDirectory.appendingPathComponent(name)
                     try Data(body.utf8).write(to: url, options: .atomic)
                     return url
                 } catch {
@@ -343,7 +372,11 @@ struct AnalyticsView: View {
             }.value
             isExporting = false
             if let result {
-                shareItem = AnalyticsShareFile(url: result)
+                if format == "pdf" {
+                    pdfPreview = PDFPreviewItem(url: result, title: labels.title)
+                } else {
+                    shareItem = AnalyticsShareFile(url: result)
+                }
             } else {
                 shareFailed = true
             }

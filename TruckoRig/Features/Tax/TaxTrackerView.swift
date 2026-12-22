@@ -9,6 +9,8 @@ struct TaxTrackerView: View {
     @State private var year = Calendar.current.component(.year, from: Date())
     @State private var month = Calendar.current.component(.month, from: Date())
     @State private var exportURL: ExportedBackup?
+    @State private var pdfPreview: PDFPreviewItem?
+    @State private var exportFormat: TaxExportFormat = .excel
     @State private var isChoosingExport = false
     @State private var isChoosingProfile = false
     @State private var isRecordingPayment = false
@@ -183,6 +185,9 @@ struct TaxTrackerView: View {
         }
         .sheet(item: $exportURL) { export in
             ShareSheet(items: [WorkbookShareSource(url: export.url)])
+        }
+        .sheet(item: $pdfPreview) { item in
+            PDFSharePreviewSheet(item: item)
         }
     }
 
@@ -520,6 +525,13 @@ struct TaxTrackerView: View {
                     Text("tax.send.hint \(year)")
                         .font(.appBody)
                         .foregroundStyle(Color.forestTextSecondary)
+                    Picker("tax.send.format", selection: $exportFormat) {
+                        Text("tax.send.format.excel").tag(TaxExportFormat.excel)
+                        Text("tax.send.format.pdf").tag(TaxExportFormat.pdf)
+                    }
+                    .pickerStyle(.segmented)
+                    .disabled(isExporting)
+                    .padding(.vertical, 4)
                     Text("tax.send.what")
                         .font(.appHeadline)
                         .padding(.top, Spacing.tight)
@@ -651,6 +663,34 @@ struct TaxTrackerView: View {
             exportMessage = String(localized: "tax.send.empty")
             return
         }
+        if exportFormat == .pdf {
+            let system = appState.settings.measurementSystem
+            let baseName = AccountantWorkbook.fileName(year: year, sections: sections, calendar: calendar)
+            let pdfName = (baseName as NSString).deletingPathExtension + ".pdf"
+            let sheetTitle = String(localized: "share.pdf.tax.title \(year)")
+            Task {
+                let result = await Task.detached(priority: .userInitiated) { () -> Result<URL, Error> in
+                    Result {
+                        let data = TaxAccountantPDFMapper.pdfData(
+                            input: input,
+                            sections: sections,
+                            system: system
+                        )
+                        return try PDFShareFiles.write(data: data, fileName: pdfName)
+                    }
+                }.value
+                isExporting = false
+                switch result {
+                case .success(let url):
+                    isChoosingExport = false
+                    try? await Task.sleep(nanoseconds: 250_000_000)
+                    pdfPreview = PDFPreviewItem(url: url, title: sheetTitle)
+                case .failure(let error):
+                    exportMessage = String(localized: "tax.export.error \(error.localizedDescription)")
+                }
+            }
+            return
+        }
         let bytes = AccountantWorkbook.data(
             input: input,
             sections: sections,
@@ -767,6 +807,11 @@ struct TaxTrackerView: View {
             location: fill.location ?? ""
         )
     }
+}
+
+private enum TaxExportFormat: String, CaseIterable {
+    case excel
+    case pdf
 }
 
 /// Share item that sets the mail subject to the workbook name, matching Android `EXTRA_SUBJECT`.

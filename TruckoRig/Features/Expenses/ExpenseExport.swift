@@ -54,6 +54,17 @@ enum ExpenseExport {
         return lines.joined(separator: "\n")
     }
 
+    /// Writes a formatted US Letter PDF report to temporary preview storage. Call off main thread.
+    static func writePDF(
+        title: String,
+        summary: ExpenseSummary,
+        rows: [ExpenseRecordRules.CsvRow],
+        fileName: String
+    ) throws -> URL {
+        let data = ExpensePDFMapper.pdfData(title: title, summary: summary, rows: rows)
+        return try PDFShareFiles.write(data: data, fileName: fileName)
+    }
+
     /// Writes the CSV (UTF-8 BOM, CRLF) to a temporary file. Call off the main thread.
     static func writeCSV(rows: [ExpenseRecordRules.CsvRow], fileName: String) throws -> URL {
         let url = try exportDirectory().appendingPathComponent(fileName)
