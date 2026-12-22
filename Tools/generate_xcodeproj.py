@@ -53,8 +53,8 @@ CONFIG_FILES = [
     "Config/Signing.xcconfig",
     "Config/Signing.local.xcconfig.example",
 ]
-MARKETING_VERSION = "1.6.9"
-CURRENT_PROJECT_VERSION = "11"
+MARKETING_VERSION = "1.6.10"
+CURRENT_PROJECT_VERSION = "12"
 DEPLOYMENT_TARGET = "17.0"
 
 # App sources the widget extension also compiles. Kept deliberately small: the widget only needs
