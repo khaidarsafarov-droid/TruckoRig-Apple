@@ -36,6 +36,9 @@ struct CameraView: View {
 
     private var cameraAvailable: Bool { CameraPreviewController.isCameraAvailable }
 
+    /// Live preview is on screen (not review, not the denied or unavailable states).
+    private var showsLiveCamera: Bool { cameraAvailable && !cameraDenied && !reviewing }
+
     var body: some View {
         Group {
             if reviewing {
@@ -62,19 +65,27 @@ struct CameraView: View {
         .navigationTitle("camera.title")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.hidden, for: .tabBar)
+        // The live camera draws its own top bar (CameraTopBar): the system bar shows the middle
+        // item as bare text, which is unreadable over a bright preview.
+        .toolbar(showsLiveCamera ? .hidden : .automatic, for: .navigationBar)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
                 Button("action.cancel") { requestLeave() }
             }
-            if cameraAvailable && !reviewing {
+            if cameraAvailable && cameraDenied && !reviewing {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("camera.openLibrary") { showLibrary = true }
                 }
             }
-            if !photos.isEmpty && !reviewing {
-                ToolbarItem(placement: .principal) {
-                    Button("camera.finishBatch \(photos.count)") { reviewing = true }
-                }
+        }
+        .safeAreaInset(edge: .top, spacing: 0) {
+            if showsLiveCamera {
+                CameraTopBar(
+                    photoCount: photos.count,
+                    onCancel: { requestLeave() },
+                    onLibrary: { showLibrary = true },
+                    onDone: { reviewing = true }
+                )
             }
         }
         .task {

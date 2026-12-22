@@ -331,6 +331,7 @@
 		5D4445621318D96CF624066F /* MyNumbersCards.swift */ = {isa = PBXBuildFile; fileRef = 97D916346E7F084EE8735FF9 /* MyNumbersCards.swift */; };
 		3691DEFC423A8C153DA6025D /* AttachLoadPickView.swift */ = {isa = PBXBuildFile; fileRef = E99DC286A3461F6FB5D24180 /* AttachLoadPickView.swift */; };
 		27647AA16ADDB3DD3BB2CA3F /* CameraCaptureController.swift */ = {isa = PBXBuildFile; fileRef = 407E5E82D10634AE388AC897 /* CameraCaptureController.swift */; };
+		AE39F5F061F9F8B47463D6AF /* CameraTopBar.swift */ = {isa = PBXBuildFile; fileRef = BB04EB5A4BFEED1276892FD0 /* CameraTopBar.swift */; };
 		52C9F08523232DB78029A37B /* CameraView.swift */ = {isa = PBXBuildFile; fileRef = F08D5723B5C077F5995808F8 /* CameraView.swift */; };
 		DDEC5D57E977095109C40D7A /* PhotoBatchReviewView.swift */ = {isa = PBXBuildFile; fileRef = 882C7447184D25E9C06C69F2 /* PhotoBatchReviewView.swift */; };
 		7DBD6B2ADDDA8836EF666D60 /* DieselImportSheet.swift */ = {isa = PBXBuildFile; fileRef = 3CF289DCFB326ACD416631F1 /* DieselImportSheet.swift */; };
@@ -1119,6 +1120,7 @@
 		97D916346E7F084EE8735FF9 /* MyNumbersCards.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MyNumbersCards.swift"; sourceTree = "<group>"; };
 		E99DC286A3461F6FB5D24180 /* AttachLoadPickView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AttachLoadPickView.swift"; sourceTree = "<group>"; };
 		407E5E82D10634AE388AC897 /* CameraCaptureController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CameraCaptureController.swift"; sourceTree = "<group>"; };
+		BB04EB5A4BFEED1276892FD0 /* CameraTopBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CameraTopBar.swift"; sourceTree = "<group>"; };
 		F08D5723B5C077F5995808F8 /* CameraView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CameraView.swift"; sourceTree = "<group>"; };
 		882C7447184D25E9C06C69F2 /* PhotoBatchReviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PhotoBatchReviewView.swift"; sourceTree = "<group>"; };
 		3CF289DCFB326ACD416631F1 /* DieselImportSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DieselImportSheet.swift"; sourceTree = "<group>"; };
@@ -2184,6 +2186,7 @@
 			children = (
 				E99DC286A3461F6FB5D24180 /* AttachLoadPickView.swift */,
 				407E5E82D10634AE388AC897 /* CameraCaptureController.swift */,
+				BB04EB5A4BFEED1276892FD0 /* CameraTopBar.swift */,
 				F08D5723B5C077F5995808F8 /* CameraView.swift */,
 				882C7447184D25E9C06C69F2 /* PhotoBatchReviewView.swift */,
 			);
@@ -3149,6 +3152,7 @@
 				5D4445621318D96CF624066F /* MyNumbersCards.swift */,
 				3691DEFC423A8C153DA6025D /* AttachLoadPickView.swift */,
 				27647AA16ADDB3DD3BB2CA3F /* CameraCaptureController.swift */,
+				AE39F5F061F9F8B47463D6AF /* CameraTopBar.swift */,
 				52C9F08523232DB78029A37B /* CameraView.swift */,
 				DDEC5D57E977095109C40D7A /* PhotoBatchReviewView.swift */,
 				7DBD6B2ADDDA8836EF666D60 /* DieselImportSheet.swift */,
