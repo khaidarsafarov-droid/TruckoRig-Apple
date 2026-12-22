@@ -115,11 +115,15 @@ final class SettingsAndLoadUITests: XCTestCase {
             cancel.tap()
         }
 
+        // Settings is pushed from the journal menu now, so leaving it lands on the
+        // Journal, not Profile. Pop back to the Journal root, then open the Profile tab.
         for _ in 0..<4 {
-            if app.buttons["Edit"].exists { break }
-            let back = app.navigationBars.buttons.firstMatch
+            let back = app.navigationBars.buttons["BackButton"].firstMatch
             if back.exists, back.isHittable { back.tap() } else { break }
         }
+        let profileTab = app.tabBars.buttons["Profile"]
+        XCTAssertTrue(profileTab.waitForExistence(timeout: 6), app.debugDescription)
+        profileTab.tap()
         let edit = app.buttons["Edit"]
         XCTAssertTrue(edit.waitForExistence(timeout: 6), app.debugDescription)
         edit.tap()
