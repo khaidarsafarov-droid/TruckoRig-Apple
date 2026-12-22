@@ -14,31 +14,26 @@ enum FileBackupStamp {
     }
 }
 
-/// Top-of-Settings status: is iCloud auto-backup on, when did it last copy, and when was a file last saved.
+/// Top-of-Backup status: when a backup file was last saved from this device.
 struct BackupStatusRow: View {
-    @Environment(AppState.self) private var appState
-    /// Observed so the file line updates as soon as an export finishes.
+    /// Observed so the line updates as soon as an export finishes.
     @AppStorage(FileBackupStamp.defaultsKey) private var lastFileExport: Double = 0
 
     var body: some View {
-        let summary = currentSummary
-        let level = summary.level(now: Date())
+        let saved = lastFileExport > 0
+        let level = BackupStatusSummary.level(lastFileExport: lastFileExport, now: Date())
         HStack(alignment: .top, spacing: 12) {
-            Image(systemName: level == .protected ? "checkmark.icloud" : "exclamationmark.icloud")
+            Image(systemName: saved ? "checkmark.circle" : "exclamationmark.circle")
                 .font(.title3)
-                .foregroundStyle(tint(level, protected: Color.forestPrimary))
+                .foregroundStyle(tint(level))
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 4) {
                 Text("settings.backupStatus.title")
                     .font(.appBodyMedium)
                     .foregroundStyle(Color.forestText)
-                Text(icloudLine(summary))
-                    .font(.appCaption)
-                    .foregroundStyle(tint(level, protected: Color.forestTextSecondary))
-                    .fixedSize(horizontal: false, vertical: true)
                 Text(fileLine)
                     .font(.appCaption)
-                    .foregroundStyle(Color.forestTextSecondary)
+                    .foregroundStyle(tint(level, plain: Color.forestTextSecondary))
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -46,50 +41,12 @@ struct BackupStatusRow: View {
         .accessibilityIdentifier("qa.settings.backupStatus")
     }
 
-    /// Amber for a week-old copy, red when nothing copies the journal.
-    private func tint(_ level: BackupStatusSummary.Level, protected: Color) -> Color {
+    /// Amber for a backup file older than a week, red when no backup file was saved yet.
+    private func tint(_ level: BackupStatusSummary.Level, plain: Color? = nil) -> Color {
         switch level {
-        case .protected: protected
+        case .protected: plain ?? Color.forestPrimary
         case .stale: Color.forestWarning
         case .unprotected: Color.forestError
-        }
-    }
-
-    private var currentSummary: BackupStatusSummary {
-        #if SIDELOAD
-        return .icloudUnavailable
-        #else
-        let icloud = appState.icloud
-        let state: BackupStatusSummary.ICloudState
-        switch icloud.availability {
-        case .unknown: state = .unknown
-        case .available: state = .available
-        case .signedOut, .containerMissing: state = .unavailable
-        }
-        return BackupStatusSummary.make(
-            icloud: state,
-            autoBackupOn: icloud.autoSyncEnabled,
-            lastSyncMillis: icloud.lastSyncAt
-        )
-        #endif
-    }
-
-    private func icloudLine(_ summary: BackupStatusSummary) -> String {
-        switch summary {
-        case .icloudOn(let millis):
-            let date = ICloudCopyPresentation.dateText(millis)
-            if summary.isStale(now: Date()) {
-                return String(localized: "settings.backupStatus.icloudStale \(date)")
-            }
-            return String(localized: "settings.backupStatus.icloudOn \(date)")
-        case .icloudOnNever:
-            return String(localized: "settings.backupStatus.icloudNever")
-        case .icloudOff:
-            return String(localized: "settings.backupStatus.icloudOff")
-        case .icloudUnavailable:
-            return String(localized: "settings.backupStatus.icloudUnavailable")
-        case .checking:
-            return String(localized: "settings.icloud.checking")
         }
     }
 

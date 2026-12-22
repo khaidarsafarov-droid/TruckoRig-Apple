@@ -76,22 +76,14 @@ final class DrawerReviewTests: XCTestCase {
 
     func testBackupStatusSummary() {
         typealias Summary = BackupStatusSummary
-        XCTAssertEqual(Summary.make(icloud: .unknown, autoBackupOn: true, lastSyncMillis: 5), .checking)
-        XCTAssertEqual(Summary.make(icloud: .unavailable, autoBackupOn: true, lastSyncMillis: 5), .icloudUnavailable)
-        XCTAssertEqual(Summary.make(icloud: .available, autoBackupOn: false, lastSyncMillis: 5), .icloudOff)
-        XCTAssertEqual(Summary.make(icloud: .available, autoBackupOn: true, lastSyncMillis: 0), .icloudOnNever)
-        let on = BackupStatusSummary.make(icloud: .available, autoBackupOn: true, lastSyncMillis: 1_000_000)
-        XCTAssertEqual(on, .icloudOn(lastBackupMillis: 1_000_000))
-        XCTAssertTrue(on.isProtected)
-        XCTAssertFalse(BackupStatusSummary.icloudOff.isProtected)
-        let last = Date(timeIntervalSince1970: 1_000)
-        XCTAssertFalse(on.isStale(now: last.addingTimeInterval(3600)))
-        XCTAssertTrue(on.isStale(now: last.addingTimeInterval(8 * 24 * 3600)))
-        XCTAssertFalse(BackupStatusSummary.icloudOff.isStale(now: Date()))
-        // GB-138 5.19: a week-old copy is amber, not green.
-        XCTAssertEqual(on.level(now: last.addingTimeInterval(3600)), .protected)
-        XCTAssertEqual(on.level(now: last.addingTimeInterval(8 * 24 * 3600)), .stale)
-        XCTAssertEqual(BackupStatusSummary.icloudOff.level(now: Date()), .unprotected)
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        let hourAgo = now.timeIntervalSince1970 - 3600
+        let old = now.timeIntervalSince1970 - 8 * 24 * 3600
+        // No backup file saved from this device yet.
+        XCTAssertEqual(Summary.level(lastFileExport: 0, now: now), .unprotected)
+        // A recent backup file is green; a week-old one is amber (GB-138 5.19).
+        XCTAssertEqual(Summary.level(lastFileExport: hourAgo, now: now), .protected)
+        XCTAssertEqual(Summary.level(lastFileExport: old, now: now), .stale)
     }
 
     // MARK: Gallery

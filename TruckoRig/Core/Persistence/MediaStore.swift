@@ -113,8 +113,8 @@ struct MediaStore {
         return (url, fallback)
     }
 
-    /// Data Protection encrypts the file after the first unlock, including while a background
-    /// iCloud upload runs. The file stays in the device backup: Apple's backup guidance says a
+    /// Data Protection encrypts the file after the first unlock, including while the app
+    /// runs in the background. The file stays in the device backup: Apple's backup guidance says a
     /// document the driver cannot download again must survive a restore. Backup exclusion is
     /// reserved for the temporary share inbox, which the journal replaces.
     static let writeOptions: Data.WritingOptions = [

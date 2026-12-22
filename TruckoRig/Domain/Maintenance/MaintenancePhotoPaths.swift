@@ -5,7 +5,7 @@ import Foundation
 /// A visit is several archive lines. Every line of the visit carries the same `photoPath` text,
 /// which holds the relative paths of all the visit's photos (`receipts/<file>`), one per line of
 /// text. Older data holds a single path, which is the same format with one entry. Keeping the
-/// list inside the existing `photoPath` field means backups, iCloud sync and restore carry the
+/// list inside the existing `photoPath` field means backups and restore carry the
 /// photos without a new table or a new backup field.
 public enum MaintenancePhotoPaths {
     public static let separator: Character = "\n"

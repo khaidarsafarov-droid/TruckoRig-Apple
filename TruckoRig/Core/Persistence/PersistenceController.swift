@@ -5,7 +5,7 @@ import Foundation
 /// The passphrase item is `ThisDeviceOnly`, so a phone restored from a device backup (or a new
 /// phone) gets the encrypted file but not the key. The file can never be opened again, and a
 /// new key can only open a new file. The old file is moved aside, never deleted, so nothing is
-/// lost that was recoverable. The driver restores from iCloud into the new journal.
+/// lost that was recoverable. The driver restores from a backup file into the new journal.
 enum JournalKeyLoss {
 
     static let suffixes = ["", "-wal", "-shm"]
@@ -44,8 +44,7 @@ enum JournalKeyLoss {
 /// A previous Sign in with Apple file is adopted first (see `LocalStoreMigration`). A SwiftData
 /// file from the build before SQLCipher is then copied in. If the encrypted file cannot be
 /// opened, the UI still comes up on an empty in-memory database. That database saves nothing,
-/// so `isEphemeral` is set and the app shows a banner; iCloud backup is not bound to it, and
-/// can therefore not overwrite the real backup with a few throwaway rows.
+/// so `isEphemeral` is set and the app shows a banner; nothing writes it back over the real journal.
 @Observable
 final class PersistenceController {
 
@@ -115,7 +114,7 @@ final class PersistenceController {
     }
 
     /// Moves the damaged file aside, after the driver confirms, and opens a new journal.
-    /// The old file stays on disk. Loads can come back from iCloud or a backup file.
+    /// The old file stays on disk. Loads can come back from a backup file.
     @discardableResult
     func recoverCorruptStore() -> Bool {
         guard isEphemeral else { return false }

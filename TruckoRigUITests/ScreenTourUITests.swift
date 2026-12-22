@@ -4,7 +4,7 @@ import XCTest
 ///
 /// Billing uses the StoreKit test file. Location and the photo library are stubbed while
 /// `UITestLaunch` is set, so this does not ask for GPS, the camera, or the system picker.
-/// Destructive actions (delete everything, iCloud delete) and the system share sheet are left
+/// Destructive actions (delete everything) and the system share sheet are left
 /// for the manual checklist.
 final class ScreenTourUITests: XCTestCase {
     override func setUpWithError() throws {

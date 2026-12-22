@@ -670,4 +670,14 @@ final class BackupFileFormatTests: XCTestCase {
         XCTAssertFalse(plain.contains("trialStartedAt"))
         XCTAssertNil(try BackupDataCodec.decode(plain).trialStartedAt)
     }
+
+    /// A media manifest (older manifests used `kind: truckorig-media`) is not a journal.
+    func testMediaManifestIsNotRestoredAsAJournal() {
+        let manifest =
+            #"{"accountId":"local_dev","items":[],"kind":"truckorig-media","manifestVersion":1,"updatedAt":9}"#
+        XCTAssertThrowsError(try BackupDataCodec.decode(manifest)) { error in
+            XCTAssertEqual(error as? BackupDecodeError, .invalidFormat)
+        }
+    }
+
 }

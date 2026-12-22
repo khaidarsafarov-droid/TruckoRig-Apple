@@ -16,7 +16,7 @@ public struct BackupData: Equatable, Sendable {
     public var maintenanceArchive: [BackupMaintenanceArchive]
     public var appSettings: BackupAppSettings?
     /// Optional. Omitted when empty so a manual export stays byte-compatible with Android Gson.
-    /// iCloud writes the device model and `ios`. Android ignores unknown keys.
+    /// The device model and `ios`, written by earlier iOS copies. Android ignores unknown keys.
     public var originDevice: String?
     public var originPlatform: String?
     public var miscExpenses: [BackupMiscExpense]?

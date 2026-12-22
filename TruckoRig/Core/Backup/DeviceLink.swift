@@ -2,7 +2,7 @@ import Foundation
 import Network
 import Observation
 
-/// Whether this phone can reach Telegram and iCloud. The journal does not use it.
+/// Whether this phone can reach Telegram. The journal does not use it.
 @MainActor
 @Observable
 final class DeviceLink {

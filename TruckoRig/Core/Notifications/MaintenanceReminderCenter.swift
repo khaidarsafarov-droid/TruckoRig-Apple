@@ -152,7 +152,7 @@ enum MaintenanceReminderCenter {
         for id in ids {
             guard var task = appState.catalog.maintenance.first(where: { $0.id == id }) else { continue }
             // An alert-sent marker is bookkeeping, not an edit: updatedAt and the journal stamp stay,
-            // so it does not trigger an iCloud upload (GB-138 5.4).
+            // so it does not count as a journal change (GB-138 5.4).
             task.notifiedAt = millis
             do {
                 try appState.persistence.database.bookkeeping { try appState.persistence.database.save(task) }

@@ -332,7 +332,7 @@ struct BackupRestoreDialog: View {
         let fuel = session.dieselCount
         let counts = String(localized: "settings.backup.fileCounts \(loads) \(paychecks) \(fuel)")
         guard session.fileExportedAt > 0 else { return counts }
-        let date = ICloudCopyPresentation.dateText(session.fileExportedAt)
+        let date = BackupDateText.text(session.fileExportedAt)
         return String(localized: "settings.backup.fileSaved \(date)") + "\n" + counts
     }
 
