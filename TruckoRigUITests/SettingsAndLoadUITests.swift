@@ -38,9 +38,13 @@ final class SettingsAndLoadUITests: XCTestCase {
         let backToProfile = app.navigationBars.buttons["BackButton"].firstMatch
         XCTAssertTrue(backToProfile.waitForExistence(timeout: 4), app.debugDescription)
         backToProfile.tap()
-        // Settings is reached from its own Profile row.
+        // Settings is the last item of the journal menu (moved from Profile).
+        app.tabBars.buttons["Journal"].tap()
+        let menu = UITestDriver.any(app, "journalToolsMenu")
+        XCTAssertTrue(UITestDriver.reveal(menu, in: app), app.debugDescription)
+        menu.tap()
         let settingsRow = UITestDriver.any(app, "qa.open.settings")
-        XCTAssertTrue(UITestDriver.reveal(settingsRow, in: app), app.debugDescription)
+        XCTAssertTrue(settingsRow.waitForExistence(timeout: 6), app.debugDescription)
         settingsRow.tap()
         XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 8), app.debugDescription)
         // Settings is a hub; each group opens its own page.
@@ -111,11 +115,15 @@ final class SettingsAndLoadUITests: XCTestCase {
             cancel.tap()
         }
 
+        // Settings is pushed from the journal menu now, so leaving it lands on the
+        // Journal, not Profile. Pop back to the Journal root, then open the Profile tab.
         for _ in 0..<4 {
-            if app.buttons["Edit"].exists { break }
-            let back = app.navigationBars.buttons.firstMatch
+            let back = app.navigationBars.buttons["BackButton"].firstMatch
             if back.exists, back.isHittable { back.tap() } else { break }
         }
+        let profileTab = app.tabBars.buttons["Profile"]
+        XCTAssertTrue(profileTab.waitForExistence(timeout: 6), app.debugDescription)
+        profileTab.tap()
         let edit = app.buttons["Edit"]
         XCTAssertTrue(edit.waitForExistence(timeout: 6), app.debugDescription)
         edit.tap()
@@ -329,7 +337,8 @@ final class ZDeleteAllDataUITests: XCTestCase {
         UITestDriver.save(app)
         XCTAssertTrue(UITestDriver.waitForText(app, "QASTOP"), app.debugDescription)
 
-        app.tabBars.buttons["Profile"].tap()
+        app.tabBars.buttons["Journal"].tap()
+        UITestDriver.tap(app, "journalToolsMenu")
         UITestDriver.tap(app, "qa.open.settings")
         // The P0 backup status row pushes "Delete all data" down behind the tab bar; bring it up first.
         scrollRowIntoVisibleBand(UITestDriver.any(app, "truckorig.settings.deleteAll"), in: app)

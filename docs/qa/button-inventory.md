@@ -39,7 +39,7 @@ Prices stay $4.99 / month and $49.99 / year. The only trial is the 14-day App St
 | Profile | Save | Writes the name | yes | Settings test saves QA DRIVER |
 | Profile | Premium row | Opens the paywall when Premium is off | yes | Billing test buys; the tour closes |
 | Profile | Backup row | Opens Settings | yes | Settings test |
-| Profile | Settings | Opens Settings | yes | Screen tour |
+| Journal | Menu → Settings (last item) | Opens Settings | yes | Screen tour |
 | Settings | Light theme | Switches to light | yes | Settings test |
 | Settings | System and Dark | Switches the theme | yes | Settings test |
 | Settings | Motion, sound, vibration | Toggles those preferences | yes | Settings test. OLED appears only while Dark is on |

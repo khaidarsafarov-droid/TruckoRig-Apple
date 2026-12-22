@@ -15,6 +15,8 @@ struct JournalView: View {
     @State private var isAddingLoad = false
     @State private var isSearching = false
     @State private var tool: JournalTool?
+    /// Settings, opened from the last item of the journal menu (moved from Profile).
+    @State private var isShowingSettings = false
     @State private var cameraLoad: Load?
     @State private var scannerLoad: Load?
     @State private var syncNotice: String?
@@ -164,6 +166,7 @@ struct JournalView: View {
                 },
                 onShare: { isChoosingShareFormat = true },
                 onTool: { tool = $0 },
+                onSettings: { isShowingSettings = true },
                 onPrivacy: { isShowingPrivacy = true }
             )
             .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 4, trailing: 12))
@@ -451,6 +454,10 @@ struct JournalView: View {
         }
         .navigationDestination(item: $tool) { tool in
             JournalToolScreen(tool: tool)
+        }
+        .navigationDestination(isPresented: $isShowingSettings) {
+            SettingsView()
+                .toolbar(.visible, for: .navigationBar)
         }
         .sheet(isPresented: $isShowingCalendar) {
             LoadCalendarSheet(

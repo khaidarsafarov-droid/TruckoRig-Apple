@@ -531,7 +531,6 @@ extension View {
     func profileRouteDestinations() -> some View {
         navigationDestination(for: ProfileRoute.self) { route in
             switch route {
-            case .settings: SettingsView()
             case .backup: SettingsBackupPage()
             }
         }
