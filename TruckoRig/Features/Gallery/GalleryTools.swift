@@ -112,15 +112,9 @@ enum GalleryMediaActions {
         }
     }
 
-    /// Newest of the iCloud copy and the last backup file.
+    /// When the last backup file was saved from this device.
     static func lastBackup(appState: AppState) -> Date? {
-        var dates: [Date] = []
-        if let file = FileBackupStamp.lastExport { dates.append(file) }
-        #if !SIDELOAD
-        let millis = appState.icloud.lastSyncAt
-        if millis > 0 { dates.append(Date(timeIntervalSince1970: TimeInterval(millis) / 1000)) }
-        #endif
-        return dates.max()
+        FileBackupStamp.lastExport
     }
 
     static func sizeText(_ bytes: Int64) -> String {
@@ -304,7 +298,7 @@ struct GalleryCleanupSheet: View {
                 }
                 Section {
                     if needsBackup {
-                        Label("gallery.cleanup.backupFirst", systemImage: "exclamationmark.icloud")
+                        Label("gallery.cleanup.backupFirst", systemImage: "exclamationmark.triangle")
                             .font(.appCaption)
                             .foregroundStyle(Color.forestError)
                             .fixedSize(horizontal: false, vertical: true)

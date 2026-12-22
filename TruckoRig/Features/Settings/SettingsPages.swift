@@ -5,7 +5,7 @@ import UniformTypeIdentifiers
 
 // Settings subpages. Each one is a short Form opened from the Settings hub.
 
-/// Backup file, CSV export, and iCloud backup on one page.
+/// Backup file, CSV export, and restore from file on one page.
 struct SettingsBackupPage: View {
     @State private var exportRequest = 0
     @State private var importRequest = 0
@@ -28,9 +28,6 @@ struct SettingsBackupPage: View {
                     .font(.appCaption)
                     .foregroundStyle(Color.forestTextSecondary)
             }
-            #if !SIDELOAD
-            ICloudBackupSection()
-            #endif
         }
         .navigationTitle("settings.page.backup")
         .navigationBarTitleDisplayMode(.inline)

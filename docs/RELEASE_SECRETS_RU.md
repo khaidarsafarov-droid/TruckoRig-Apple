@@ -24,6 +24,9 @@ Mac не нужен. Все шаги ниже — с Windows.
 включается iCloud Documents и этот контейнер. Отдельную схему CloudKit создавать
 не нужно.
 
+Бэкап в iCloud из приложения убран. Entitlement iCloud в `TruckoRig.entitlements` пока оставлен,
+чтобы не менять подпись и профили TestFlight; приложение его больше не использует.
+
 У приложения в Release также есть capability Time Sensitive Notifications.
 У виджета и у Share Extension — только App Group `group.com.truckorig`.
 

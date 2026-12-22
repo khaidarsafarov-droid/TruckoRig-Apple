@@ -2,7 +2,7 @@ import CryptoKit
 import Foundation
 import Security
 
-/// AES-GCM envelope shared by the iCloud backup and the share inbox.
+/// AES-GCM envelope used by the share inbox.
 ///
 /// `open` only reads the key. A missing item throws `keyUnavailable` and does not call
 /// `SecItemAdd`. `seal` creates the key, under a lock, and on `errSecDuplicateItem` it reads the
@@ -213,30 +213,6 @@ final class MemorySealerKeyStore: SealerKeyStore {
     }
 }
 #endif
-
-/// iCloud journal, manifest, and media bytes. The key syncs through iCloud Keychain so another
-/// phone signed into the same account can open a sealed backup. `ThisDeviceOnly` cannot sync.
-enum CloudPayloadSealer {
-    static let magic = Data("TRBK1".utf8)
-    static let engine = PayloadSealer(PayloadSealer.Configuration(
-        magic: Data("TRBK1".utf8),
-        service: "com.truckorig.icloud-payload-key",
-        account: "backup",
-        accessGroup: nil,
-        synchronizable: true,
-        accessibility: kSecAttrAccessibleAfterFirstUnlock
-    ))
-
-    #if DEBUG
-    static var testingKey: Data? {
-        get { engine.testingKey }
-        set { engine.testingKey = newValue }
-    }
-    #endif
-
-    static func seal(_ plain: Data) throws -> Data { try engine.seal(plain) }
-    static func open(_ data: Data) throws -> Data { try engine.open(data) }
-}
 
 /// Share-inbox bytes. The key lives in the App Group keychain access group and does not sync.
 enum ShareInboxCrypto {

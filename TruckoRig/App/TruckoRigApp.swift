@@ -18,7 +18,6 @@ struct TruckoRigApp: App {
         AppLocale.install()
         DiagnosticReporter.start()
         TelegramBackgroundRegistrar.register()
-        ICloudBackgroundRegistrar.register()
         _ = LaunchStore.task
     }
 

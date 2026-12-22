@@ -1,6 +1,6 @@
 import Foundation
 
-/// Cadence and size limits shared with Android auto-backup. Stage 2 reuses them for iCloud.
+/// Cadence and size limits shared with Android auto-backup.
 /// Android `BackupService` debounce is 45 seconds; `DriveSyncWorker` is 12 hours, network required.
 public enum BackupSchedule {
     public static let periodicIntervalSeconds: Int64 = 12 * 60 * 60

@@ -1,6 +1,6 @@
 import Foundation
 
-/// Android `BackupScan`: one saved document's row (the bytes travel separately: iCloud media on iOS,
+/// Android `BackupScan`: one saved document's row (the bytes travel separately:
 /// `media/scans/<id>` in an Android zip). Same JSON keys on both phones.
 ///
 /// `linkedEntityType` / `linkedEntityId` are new keys (Camera/Scan). Files that predate them read as no link.

@@ -214,8 +214,8 @@ enum BackupJournalMapper {
             timestamp: millis(scan.timestamp),
             fileSizeBytes: scan.fileSizeBytes,
             pageCount: scan.pageCount,
-            // A token in a scanned page must never reach the file (the iCloud secret check would refuse it all).
-            ocrText: ICloudMediaPolicy.redactBackupText(scan.ocrText ?? ""),
+            // A token in a scanned page must never reach the file so a backup file never carries a token.
+            ocrText: BackupTextRedaction.redact(scan.ocrText ?? ""),
             loadId: (scan.loadId ?? scan.load?.id).flatMap { loadIds[$0] },
             category: scan.category,
             linkedEntityType: linkId == nil ? nil : scan.linkedEntityType,
@@ -226,7 +226,7 @@ enum BackupJournalMapper {
 
     /// Restores scan rows after the journal commits. A scan already on this phone (same file name) gets
     /// the file's category, load and record link; a missing row is added only when its file is here
-    /// (iCloud media brings the bytes otherwise). Returns how many rows changed.
+    /// (a row without its file is skipped). Returns how many rows changed.
     @discardableResult
     static func restoreScans(
         _ backup: BackupData,
@@ -277,7 +277,7 @@ enum BackupJournalMapper {
                 scan.linkedEntityType = row.linkedEntityType
                 scan.linkedEntityId = linkId
             }
-            // iCloud media rows arrive without recognized text; the file's text fills only a blank one.
+            // Older rows arrive without recognized text; the file's text fills only a blank one.
             if (scan.ocrText ?? "").isEmpty, !row.ocrText.isEmpty { scan.ocrText = row.ocrText }
             try database.save(scan)
             changed += 1
