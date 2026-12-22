@@ -1,0 +1,25 @@
+schema: spec-driven
+skillsScope: project
+
+# Project context for TruckoRig (shared by Android MyFinance/truckerload and iOS TruckoRig-Apple).
+context: |
+  TruckoRig is an offline-first app for US owner-operator truck drivers.
+
+  Strict feature parity: every feature or fix must exist in both
+  - Android: khaidarsafarov-droid/MyFinance, module truckerload (Kotlin/Compose; production .kt files max 600 lines)
+  - iOS: khaidarsafarov-droid/TruckoRig-Apple (SwiftUI, iOS 17.0+; run `python3 Tools/generate_xcodeproj.py` after adding, renaming, or deleting Swift files)
+  Cross-platform changes ship as separate PRs in both repos, based on the same spec.
+
+  Theme: Midnight & Gold in dark mode; Light mode matches the Home screen tokens.
+
+  Pricing: $4.99/month, $49.99/year, 14-day free trial. Never change pricing without explicit owner approval. Never put prices in store descriptions.
+
+  When to use OpenSpec: medium and large features, especially cross-platform Android+iOS features.
+  Skip OpenSpec for tiny bug fixes or one-line UI tweaks.
+
+rules:
+  proposal:
+    - State whether the change applies to Android, iOS, or both; for both, list the parity requirements.
+  tasks:
+    - For cross-platform changes, include tasks for both Android (MyFinance/truckerload) and iOS (TruckoRig-Apple).
+    - "Include the repo's CI checks (Android: ktlint, detekt, Kotlin file size; iOS: SwiftLint, Project file and strings)."
