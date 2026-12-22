@@ -52,7 +52,7 @@ Summary card rules:
 ## 5. Checklist and empty states
 | Place | Text (EN) | Rule |
 |---|---|---|
-| Welcome card (0 loads in journal) | "Start your load journal" / "Paste an Amazon Relay trip or add a load by hand to track rate per mile and weekly net." / "+ Add your first load" / "Paste from Amazon Relay" | Only when the journal has 0 loads. Replaces the $0 summary. |
+| Welcome card (0 loads in journal) | "Start your load journal" / "Add your first load to track rate per mile and weekly net." / "+ Add your first load" | Only when the journal has 0 loads. Replaces the $0 summary. |
 | Checklist, full | Title "Quick setup", badge "X of 4", close "x". Steps: 1 Add your first load, 2 Set a weekly goal, 3 Log a fuel stop, 4 Add your name | Journal has 0 loads and not dismissed. No fake pre-completed step (starts at "0 of 4"). |
 | Checklist, collapsed | "Quick setup · 2 of 4 · Next: Log a fuel stop" > x | After the first load. Hidden at 4 of 4 or after x. |
 | Empty filter | "No loads in Last week" / "Pick another period or add a load for these dates." / "Show This week" / "Add load" | Journal has loads, the selected filter has none. |

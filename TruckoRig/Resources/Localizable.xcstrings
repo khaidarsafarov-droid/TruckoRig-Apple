@@ -15836,54 +15836,25 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Paste an Amazon Relay trip or add a load by hand to track rate per mile and weekly net."
+            "value": "Add your first load to track rate per mile and weekly net."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pega un viaje de Amazon Relay o añade una carga a mano para ver la tarifa por milla y el neto semanal."
+            "value": "Añade tu primera carga para ver la tarifa por milla y el neto semanal."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Вставьте рейс из Amazon Relay или добавьте груз вручную, чтобы видеть ставку за милю и чистый доход за неделю."
+            "value": "Добавьте первый груз, чтобы видеть ставку за милю и чистый доход за неделю."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Collez un trajet Amazon Relay ou ajoutez un chargement à la main pour suivre le tarif par mile et le net hebdomadaire."
-          }
-        }
-      }
-    },
-    "home.welcome.paste": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Paste from Amazon Relay"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pegar desde Amazon Relay"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Вставить из Amazon Relay"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Coller depuis Amazon Relay"
+            "value": "Ajoutez votre premier chargement pour suivre le tarif par mile et le net hebdomadaire."
           }
         }
       }
