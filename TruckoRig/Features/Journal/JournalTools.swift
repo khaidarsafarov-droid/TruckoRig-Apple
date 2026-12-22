@@ -73,6 +73,7 @@ enum JournalTool: String, CaseIterable, Identifiable, Hashable {
 
 struct JournalToolsMenu: View {
     var onTool: (JournalTool) -> Void
+    var onSettings: () -> Void = {}
 
     var body: some View {
         Menu {
@@ -87,6 +88,15 @@ struct JournalToolsMenu: View {
                         .accessibilityIdentifier(tool.uiTestID)
                     }
                 }
+            }
+            // Settings moved here from the bottom of Profile; always the last item.
+            Section {
+                Button {
+                    onSettings()
+                } label: {
+                    Label("screen.settings", systemImage: "gearshape")
+                }
+                .accessibilityIdentifier("qa.open.settings")
             }
         } label: {
             Image(systemName: "line.3.horizontal")

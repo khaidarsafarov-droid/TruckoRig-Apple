@@ -38,9 +38,13 @@ final class SettingsAndLoadUITests: XCTestCase {
         let backToProfile = app.navigationBars.buttons["BackButton"].firstMatch
         XCTAssertTrue(backToProfile.waitForExistence(timeout: 4), app.debugDescription)
         backToProfile.tap()
-        // Settings is reached from its own Profile row.
+        // Settings is the last item of the journal menu (moved from Profile).
+        app.tabBars.buttons["Journal"].tap()
+        let menu = UITestDriver.any(app, "journalToolsMenu")
+        XCTAssertTrue(UITestDriver.reveal(menu, in: app), app.debugDescription)
+        menu.tap()
         let settingsRow = UITestDriver.any(app, "qa.open.settings")
-        XCTAssertTrue(UITestDriver.reveal(settingsRow, in: app), app.debugDescription)
+        XCTAssertTrue(settingsRow.waitForExistence(timeout: 6), app.debugDescription)
         settingsRow.tap()
         XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 8), app.debugDescription)
         // Settings is a hub; each group opens its own page.
@@ -329,7 +333,8 @@ final class ZDeleteAllDataUITests: XCTestCase {
         UITestDriver.save(app)
         XCTAssertTrue(UITestDriver.waitForText(app, "QASTOP"), app.debugDescription)
 
-        app.tabBars.buttons["Profile"].tap()
+        app.tabBars.buttons["Journal"].tap()
+        UITestDriver.tap(app, "journalToolsMenu")
         UITestDriver.tap(app, "qa.open.settings")
         // The P0 backup status row pushes "Delete all data" down behind the tab bar; bring it up first.
         scrollRowIntoVisibleBand(UITestDriver.any(app, "truckorig.settings.deleteAll"), in: app)

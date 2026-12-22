@@ -160,8 +160,13 @@ final class ScreenTourUITests: XCTestCase {
             closePaywall.tap()
         }
 
+        // Settings is the last item of the journal menu (moved from Profile).
+        tab(app, "qa.tab.journal", ["Journal", "Журнал"]).tap()
+        let menu = any(app, "journalToolsMenu")
+        XCTAssertTrue(reveal(menu, in: app), app.debugDescription)
+        menu.tap()
         let settings = any(app, "qa.open.settings")
-        XCTAssertTrue(reveal(settings, in: app), app.debugDescription)
+        XCTAssertTrue(settings.waitForExistence(timeout: 6), app.debugDescription)
         settings.tap()
         let light = button(app, "Light", "Светлая", "Claro", "Claire")
         if light.waitForExistence(timeout: 6) {

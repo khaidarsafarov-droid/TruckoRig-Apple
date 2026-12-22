@@ -7,12 +7,13 @@ struct JournalHomeHeader: View {
     var onSearch: () -> Void
     var onShare: () -> Void = {}
     var onTool: (JournalTool) -> Void = { _ in }
+    var onSettings: () -> Void = {}
     var onPrivacy: () -> Void = {}
 
     var body: some View {
         HStack(spacing: 6) {
             if showsTools {
-                JournalToolsMenu(onTool: onTool)
+                JournalToolsMenu(onTool: onTool, onSettings: onSettings)
             }
             Text("home.brand")
                 .font(.appTitle)
