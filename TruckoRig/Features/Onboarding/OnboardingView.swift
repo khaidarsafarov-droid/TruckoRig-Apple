@@ -33,7 +33,8 @@ struct OnboardingView: View {
                     if step == 0 {
                         nameStep
                     } else {
-                        if telegramWizardStep != .pair {
+                        // The Premium step sells every paid tool, so the Telegram pitch waits for the bot steps (t740u).
+                        if telegramWizardStep != .pair && telegramWizardStep != .premium {
                             Text("onboard.telegram.subtitle")
                                 .font(.appBody)
                                 .foregroundStyle(Color.forestTextSecondary)
@@ -159,11 +160,14 @@ struct OnboardingView: View {
             .font(.appCaption)
             .foregroundStyle(Color.forestTextSecondary)
             .fixedSize(horizontal: false, vertical: true)
+            // Every paid tool, not only the Telegram bot (t740u).
+            PaywallBulletList(entry: .general)
+                .accessibilityIdentifier("qa.onboard.premium.features")
             premiumPlans
             SoftButton(title: "onboard.telegram.premiumOpen") { showPaywall = true }
-            Button("onboard.telegram.later") { finish(name: enteredName) }
-                .font(.appCaptionMedium)
-                .foregroundStyle(Color.forestTextSecondary)
+            // Real secondary button: full width, 44 pt+ tall, readable contrast (t739u).
+            SoftButton(title: "onboard.telegram.later", role: .secondary) { finish(name: enteredName) }
+                .accessibilityIdentifier("qa.onboard.premium.later")
             Text("onboard.telegram.skipHint")
                 .font(.appCaption)
                 .foregroundStyle(Color.forestTextSecondary)
@@ -323,7 +327,8 @@ struct OnboardingView: View {
     }
 
     private var title: LocalizedStringKey {
-        step == 0 ? "onboard.title" : "onboard.telegram.title"
+        if step == 0 { return "onboard.title" }
+        return telegramWizardStep == .premium ? "premium.title" : "onboard.telegram.title"
     }
 
     private var enteredName: String? {

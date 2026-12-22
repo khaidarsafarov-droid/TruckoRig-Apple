@@ -243,6 +243,6 @@ final class PaywallFeatureListTests: XCTestCase {
         ("en", "Know every dollar you keep."),
         ("ru", "Знайте каждый доллар, который остаётся вам."),
         ("es", "Conoce cada dólar que te queda."),
-        ("fr", "Sachez chaque dollar qui vous reste."),
+        ("fr", "Sachez exactement ce qui vous reste."),
     ]
 }

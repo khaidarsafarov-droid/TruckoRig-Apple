@@ -28225,25 +28225,25 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The load journal is free. Telegram import needs TruckoRig Premium — subscribe now or later."
+            "value": "The load journal stays free. Premium unlocks these tools:"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "El diario de cargas es gratis. La importación desde Telegram requiere TruckoRig Premium: suscríbete ahora o más tarde."
+            "value": "El diario de cargas sigue gratis. Premium abre estas herramientas:"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Журнал грузов бесплатный. Импорт из Telegram работает с подпиской TruckoRig Premium — оформить её можно сейчас или позже."
+            "value": "Журнал грузов остаётся бесплатным. Premium открывает эти инструменты:"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le journal des chargements est gratuit. L’import depuis Telegram nécessite TruckoRig Premium : abonnez-vous maintenant ou plus tard."
+            "value": "Le journal des chargements reste gratuit. Premium ouvre ces outils :"
           }
         }
       }
@@ -28312,25 +28312,25 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The bot is part of Premium"
+            "value": "Try TruckoRig Premium"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "El bot está incluido en Premium"
+            "value": "Prueba TruckoRig Premium"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Бот входит в Premium"
+            "value": "Попробуйте TruckoRig Premium"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le bot est inclus dans Premium"
+            "value": "Essayez TruckoRig Premium"
           }
         }
       }
@@ -32680,7 +32680,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sachez chaque dollar qui vous reste."
+            "value": "Sachez exactement ce qui vous reste."
           }
         }
       }
