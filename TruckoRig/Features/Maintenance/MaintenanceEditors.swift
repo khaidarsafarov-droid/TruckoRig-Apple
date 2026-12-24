@@ -38,6 +38,9 @@ struct MaintenanceTaskEditor: View {
     @State private var errorKey: String?
     @State private var isSaving = false
     @State private var loaded = false
+    @State private var isAskingToDiscard = false
+    /// The form as it opened (after `load()`), so Cancel and swipe-down only ask when something changed.
+    @State private var baseline: TaskSnapshot?
 
     private var system: MeasurementSystem { appState.settings.measurementSystem }
     private var calendar: Calendar { appState.settings.truckingWeek.calendar }
@@ -117,14 +120,45 @@ struct MaintenanceTaskEditor: View {
             .keyboardDismissable()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("action.cancel") { dismiss() }
+                    Button("action.cancel") {
+                        if isDirty { isAskingToDiscard = true } else { dismiss() }
+                    }
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("action.save") { save() }
                         .disabled(isSaving)
                 }
             }
+            .discardChangesGuard(isDirty: isDirty, isAsking: $isAskingToDiscard) { dismiss() }
         }
+    }
+
+    /// Everything the driver can change on the reminder form.
+    private struct TaskSnapshot: Equatable {
+        var title: String
+        var start: String
+        var odometer: String
+        var interval: String
+        var repeatDays: String
+        var hasDueDate: Bool
+        var due: String
+    }
+
+    private var snapshot: TaskSnapshot {
+        TaskSnapshot(
+            title: draft.title,
+            start: MaintenanceMileage.isoDay(start, calendar: calendar),
+            odometer: odometer,
+            interval: interval,
+            repeatDays: draft.repeatDays,
+            hasDueDate: hasDueDate,
+            due: hasDueDate ? MaintenanceMileage.isoDay(due, calendar: calendar) : ""
+        )
+    }
+
+    private var isDirty: Bool {
+        guard let baseline else { return false }
+        return snapshot != baseline
     }
 
     /// "Next due at 442,150 mi" when an odometer and a mile interval are typed.
@@ -148,6 +182,7 @@ struct MaintenanceTaskEditor: View {
         interval = editing == nil ? draft.intervalMiles : displayText(draft.intervalMiles)
         odometer = editing == nil ? draft.odometerAtStart : displayText(draft.odometerAtStart)
         if editing == nil { syncDueDate() }
+        baseline = snapshot
     }
 
     /// Saved values are stored miles; the fields show the driver's unit.
@@ -264,6 +299,9 @@ struct MaintenanceArchiveEditor: View {
     @State private var photos: [UIImage] = []
     @State private var errorKey: String?
     @State private var isSaving = false
+    @State private var isAskingToDiscard = false
+    /// The form as it opened (after the first `onAppear`), so Cancel and swipe-down only ask on changes.
+    @State private var baseline: VisitSnapshot?
 
     private var format: MaintenanceFormat {
         MaintenanceFormat(appState.settings)
@@ -330,18 +368,45 @@ struct MaintenanceArchiveEditor: View {
                 if photos.isEmpty, !seedPhotos.isEmpty {
                     photos = seedPhotos
                 }
+                if baseline == nil { baseline = snapshot }
             }
             .keyboardDismissable()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("action.cancel") { dismiss() }
+                    Button("action.cancel") {
+                        if isDirty { isAskingToDiscard = true } else { dismiss() }
+                    }
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("action.save") { save() }
                         .disabled(isSaving)
                 }
             }
+            .discardChangesGuard(isDirty: isDirty, isAsking: $isAskingToDiscard) { dismiss() }
         }
+    }
+
+    /// Everything the driver can change on the visit form, including photos picked before Save.
+    private struct VisitSnapshot: Equatable {
+        var draft: MaintenanceArchiveDraft
+        var day: String
+        var odometer: String
+        var photos: [ObjectIdentifier]
+    }
+
+    private var snapshot: VisitSnapshot {
+        let calendar = appState.settings.truckingWeek.calendar
+        return VisitSnapshot(
+            draft: draft,
+            day: MaintenanceMileage.isoDay(serviceDate, calendar: calendar),
+            odometer: odometer,
+            photos: photos.map(ObjectIdentifier.init)
+        )
+    }
+
+    private var isDirty: Bool {
+        guard let baseline else { return false }
+        return snapshot != baseline
     }
 
     private func lineFields(_ line: Binding<MaintenanceArchiveLineDraft>) -> some View {
@@ -395,6 +460,10 @@ struct MaintenanceDoneSheet: View {
     @State private var errorKey: String?
     @State private var isSaving = false
     @State private var loaded = false
+    @State private var isAskingToDiscard = false
+    /// The form as it opened (after `load()`), so Cancel and swipe-down only ask when something changed.
+    @State private var baseline: MaintenanceDoneDraft?
+    @State private var baselinePhotos = 0
 
     private var system: MeasurementSystem { appState.settings.measurementSystem }
     private var calendar: Calendar { appState.settings.truckingWeek.calendar }
@@ -490,14 +559,23 @@ struct MaintenanceDoneSheet: View {
             .keyboardDismissable()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("action.cancel") { dismiss() }
+                    Button("action.cancel") {
+                        if isDirty { isAskingToDiscard = true } else { dismiss() }
+                    }
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("action.save") { save() }
                         .disabled(isSaving)
                 }
             }
+            .discardChangesGuard(isDirty: isDirty, isAsking: $isAskingToDiscard) { dismiss() }
         }
+    }
+
+    /// Changed fields, added lines, or photos picked before Save.
+    private var isDirty: Bool {
+        guard loaded, let baseline else { return false }
+        return current != baseline || photos.count != baselinePhotos
     }
 
     /// "Next: 442,150 mi · Jun 9, 2027"
@@ -533,6 +611,8 @@ struct MaintenanceDoneSheet: View {
         let today = MaintenanceMileage.isoDay(Date(), calendar: calendar)
         draft = MaintenanceDoneDraft(task: task, today: today, estimate: estimate)
         if let estimate { odometer = format.fieldText(Double(estimate)) }
+        baseline = current
+        baselinePhotos = photos.count
     }
 
     private func save() {
@@ -569,6 +649,12 @@ struct MaintenanceOdometerSheet: View {
 
     @State private var text = ""
     @State private var invalid = false
+    @State private var isAskingToDiscard = false
+
+    /// The field starts empty, so anything typed would be lost on Cancel or swipe-down.
+    private var isDirty: Bool {
+        !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
 
     private var format: MaintenanceFormat {
         MaintenanceFormat(appState.settings)
@@ -602,12 +688,15 @@ struct MaintenanceOdometerSheet: View {
             .keyboardDismissable()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("action.cancel") { dismiss() }
+                    Button("action.cancel") {
+                        if isDirty { isAskingToDiscard = true } else { dismiss() }
+                    }
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("action.save") { save() }
                 }
             }
+            .discardChangesGuard(isDirty: isDirty, isAsking: $isAskingToDiscard) { dismiss() }
         }
     }
 

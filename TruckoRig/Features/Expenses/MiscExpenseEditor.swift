@@ -27,6 +27,9 @@ struct MiscExpenseEditor: View {
     @State private var errorMessage: String?
     @State private var isSaving = false
     @State private var confirmDelete = false
+    @State private var isAskingToDiscard = false
+    /// The form as it opened (including a scanned receipt and its parsed values).
+    @State private var baseline: Snapshot?
 
     init(
         expense: MiscExpense?,
@@ -164,8 +167,14 @@ struct MiscExpenseEditor: View {
                         .accessibilityIdentifier("expenseEditorSave")
                 }
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("action.cancel") { dismiss() }
+                    Button("action.cancel") {
+                        if isDirty { isAskingToDiscard = true } else { dismiss() }
+                    }
                 }
+            }
+            .discardChangesGuard(isDirty: isDirty, isAsking: $isAskingToDiscard) { dismiss() }
+            .onAppear {
+                if baseline == nil { baseline = snapshot }
             }
             .sheet(item: $viewer) { item in ExpenseReceiptViewer(item: item) }
             .confirmationDialog("expense.delete.title", isPresented: $confirmDelete, titleVisibility: .visible) {
@@ -180,6 +189,38 @@ struct MiscExpenseEditor: View {
             }
         }
         .presentationDetents([.large])
+    }
+
+    /// Everything the driver can change on the expense form, including the receipt.
+    private struct Snapshot: Equatable {
+        var amountText: String
+        var category: ExpenseCategory
+        var descriptionText: String
+        var day: Date
+        var status: ReimbursementStatus
+        var loadId: UUID?
+        var receiptName: String?
+        var pendingImage: ObjectIdentifier?
+        var pendingPDF: Data?
+    }
+
+    private var snapshot: Snapshot {
+        Snapshot(
+            amountText: amountText,
+            category: category,
+            descriptionText: descriptionText,
+            day: Calendar.current.startOfDay(for: date),
+            status: status,
+            loadId: loadId,
+            receiptName: receiptName,
+            pendingImage: pendingImage.map(ObjectIdentifier.init),
+            pendingPDF: pendingPDF
+        )
+    }
+
+    private var isDirty: Bool {
+        guard let baseline else { return false }
+        return snapshot != baseline
     }
 
     private func errorText(_ key: LocalizedStringKey) -> some View {

@@ -427,8 +427,9 @@ private extension View {
     }
 }
 
-/// Swipe-down and Cancel on an edited load form ask before the changes are thrown away
-/// (GB-138 1.10, same as Android rememberFormBack).
+/// Swipe-down and Cancel on an edited form ask before the changes are thrown away
+/// (GB-138 1.10, same as Android rememberFormBack). Shared by the load, maintenance, diesel,
+/// paycheck and expense forms.
 private struct DiscardChangesGuard: ViewModifier {
     let isDirty: Bool
     @Binding var isAsking: Bool
@@ -437,11 +438,11 @@ private struct DiscardChangesGuard: ViewModifier {
     func body(content: Content) -> some View {
         content
             .interactiveDismissDisabled(isDirty)
-            .confirmationDialog("load.discard.title", isPresented: $isAsking, titleVisibility: .visible) {
-                Button("load.discard.confirm", role: .destructive, action: onDiscard)
-                Button("load.discard.keep", role: .cancel) {}
+            .confirmationDialog("action.discard.title", isPresented: $isAsking, titleVisibility: .visible) {
+                Button("action.discard.confirm", role: .destructive, action: onDiscard)
+                Button("action.discard.keep", role: .cancel) {}
             } message: {
-                Text("load.discard.message")
+                Text("action.discard.message")
             }
     }
 }
