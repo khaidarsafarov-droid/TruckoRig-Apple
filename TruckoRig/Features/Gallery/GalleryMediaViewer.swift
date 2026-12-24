@@ -62,6 +62,9 @@ struct GalleryLoadGrid: View {
         .forestBackground()
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
+        // Like Android BackHandler(selecting): Back leaves selection mode first, then the screen.
+        .navigationBarBackButtonHidden(selecting)
+        .background(SelectionPopGesture(locked: selecting))
         .toolbar { toolbarContent }
         .safeAreaInset(edge: .bottom) {
             if selecting {
@@ -112,8 +115,23 @@ struct GalleryLoadGrid: View {
         )
     }
 
+    private func endSelection() {
+        selecting = false
+        selected = []
+    }
+
     @ToolbarContentBuilder
     private var toolbarContent: some ToolbarContent {
+        if selecting {
+            ToolbarItem(placement: .topBarLeading) {
+                Button(action: endSelection) {
+                    Image(systemName: "chevron.backward")
+                        .fontWeight(.semibold)
+                }
+                .accessibilityLabel("action.back")
+                .accessibilityIdentifier("qa.gallery.selectionBack")
+            }
+        }
         ToolbarItem(placement: .topBarTrailing) {
             Button(selecting ? "action.done" : "gallery.select") {
                 selecting.toggle()
@@ -128,7 +146,7 @@ struct GalleryLoadGrid: View {
                     .font(.appBodyMedium)
                     .monospacedDigit()
             }
-            ToolbarItem(placement: .topBarLeading) {
+            ToolbarItem(placement: .topBarTrailing) {
                 Button(allSelected ? "gallery.deselectAll" : "gallery.selectAll") {
                     selected = GalleryRules.toggleAll(selected: selected, all: items.map(\.id))
                 }
@@ -547,6 +565,43 @@ private struct GalleryZoomPage: View {
         )
         .task(id: item.id) {
             image = store.loadImage(named: item.fileName, filePath: item.filePath, kind: item.kind)
+        }
+    }
+}
+
+/// While selection mode is on, the edge swipe does not pop the screen (Back leaves selection first).
+/// When selection ends or the screen leaves, the swipe is handed back to the navigation controller.
+private struct SelectionPopGesture: UIViewControllerRepresentable {
+    var locked: Bool
+
+    func makeUIViewController(context: Context) -> Controller { Controller() }
+
+    func updateUIViewController(_ controller: Controller, context: Context) {
+        controller.locked = locked
+        controller.apply()
+    }
+
+    static func dismantleUIViewController(_ controller: Controller, coordinator: ()) {
+        controller.locked = false
+        controller.apply()
+    }
+
+    final class Controller: UIViewController {
+        var locked = false
+
+        override func viewDidAppear(_ animated: Bool) {
+            super.viewDidAppear(animated)
+            apply()
+        }
+
+        override func viewWillDisappear(_ animated: Bool) {
+            super.viewWillDisappear(animated)
+            navigationController?.interactivePopGestureRecognizer?.isEnabled = true
+        }
+
+        func apply() {
+            guard let navigationController else { return }
+            navigationController.interactivePopGestureRecognizer?.isEnabled = !locked
         }
     }
 }

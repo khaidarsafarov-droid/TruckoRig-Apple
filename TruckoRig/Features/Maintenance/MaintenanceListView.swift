@@ -144,7 +144,12 @@ struct MaintenanceListView: View {
     private var toolbarContent: some ToolbarContent {
         if showsClose {
             ToolbarItem(placement: .cancellationAction) {
-                Button("action.done") { dismiss() }
+                Button {
+                    dismiss()
+                } label: {
+                    Image(systemName: "xmark")
+                }
+                .accessibilityLabel("action.close")
             }
         }
         ToolbarItem(placement: .primaryAction) {

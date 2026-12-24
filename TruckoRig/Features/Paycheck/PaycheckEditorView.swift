@@ -34,6 +34,9 @@ struct PaycheckEditorView: View {
     @State private var duplicates: [Paycheck] = []
     @State private var errorMessage: String?
     @State private var preview: PaycheckPreview?
+    @State private var isAskingToDiscard = false
+    /// The form as it opened (including values parsed from a shared statement).
+    @State private var baseline: Snapshot?
     @FocusState private var focus: String?
 
     private var focusBinding: Binding<String?> {
@@ -106,9 +109,12 @@ struct PaycheckEditorView: View {
                         .disabled(isSaving || PaycheckSalaryFields.validate(netText: String(amount)) != nil)
                 }
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("action.cancel") { dismiss() }
+                    Button("action.cancel") {
+                        if isDirty { isAskingToDiscard = true } else { dismiss() }
+                    }
                 }
             }
+            .discardChangesGuard(isDirty: isDirty, isAsking: $isAskingToDiscard) { dismiss() }
             .sheet(item: $preview) { item in
                 PaycheckQuickLookSheet(url: item.url)
             }
@@ -144,8 +150,49 @@ struct PaycheckEditorView: View {
                 actions: { Button("action.ok") {} },
                 message: { Text(errorMessage ?? "") }
             )
+            .onAppear {
+                if baseline == nil { baseline = snapshot }
+            }
             .task { await recognizeSeedImageIfNeeded() }
         }
+    }
+
+    /// Everything the driver can change on the paycheck form, including an attached statement.
+    private struct Snapshot: Equatable {
+        var amount: Double
+        var gross: Double
+        var deductions: Double
+        var miles: Double
+        var day: Date
+        var hasSettlementDate: Bool
+        var settlementDay: Date
+        var company: String
+        var driverName: String
+        var notes: String
+        var rawText: String?
+        var sourceFileName: String?
+    }
+
+    private var snapshot: Snapshot {
+        Snapshot(
+            amount: amount,
+            gross: gross,
+            deductions: deductions,
+            miles: miles,
+            day: Calendar.current.startOfDay(for: date),
+            hasSettlementDate: hasSettlementDate,
+            settlementDay: Calendar.current.startOfDay(for: settlementDate),
+            company: company,
+            driverName: driverName,
+            notes: notes,
+            rawText: rawText,
+            sourceFileName: sourceFileName
+        )
+    }
+
+    private var isDirty: Bool {
+        guard let baseline else { return false }
+        return snapshot != baseline
     }
 
     private var statementSection: some View {

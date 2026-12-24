@@ -366,6 +366,9 @@ struct DieselEditorView: View {
     @State private var isSaving = false
     @State private var errorMessage: String?
     @State private var didPresentOdometer = false
+    @State private var isAskingToDiscard = false
+    /// The form as it opened (after the odometer is shown in the driver's unit).
+    @State private var baseline: Snapshot?
 
     private var system: MeasurementSystem { appState.settings.measurementSystem }
 
@@ -504,7 +507,10 @@ struct DieselEditorView: View {
             }
             .navigationTitle(fill == nil ? "diesel.add" : "diesel.edit")
             .navigationBarTitleDisplayMode(.inline)
-            .onAppear(perform: presentOdometer)
+            .onAppear {
+                presentOdometer()
+                if baseline == nil { baseline = snapshot }
+            }
             .keyboardDismissable()
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
@@ -513,9 +519,12 @@ struct DieselEditorView: View {
                         .accessibilityIdentifier("qa.form.save")
                 }
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("action.cancel") { close() }
+                    Button("action.cancel") {
+                        if isDirty { isAskingToDiscard = true } else { close() }
+                    }
                 }
             }
+            .discardChangesGuard(isDirty: isDirty, isAsking: $isAskingToDiscard) { close() }
             .alert(
                 "error.title",
                 isPresented: .isPresented($errorMessage),
@@ -523,6 +532,44 @@ struct DieselEditorView: View {
                 message: { Text(errorMessage ?? "") }
             )
         }
+    }
+
+    /// Everything the driver can change on the diesel form, including a scanned receipt.
+    private struct Snapshot: Equatable {
+        var gallons: Double
+        var totalCost: Double
+        var pricePerGallon: Double
+        var discountPrice: Double
+        var location: String
+        var state: String
+        var day: Date
+        var odometerText: String
+        var rawText: String?
+        var receiptFileName: String?
+        var sourceFileName: String?
+        var pendingImage: ObjectIdentifier?
+    }
+
+    private var snapshot: Snapshot {
+        Snapshot(
+            gallons: gallons,
+            totalCost: totalCost,
+            pricePerGallon: pricePerGallon,
+            discountPrice: discountPrice,
+            location: location,
+            state: state,
+            day: Calendar.current.startOfDay(for: date),
+            odometerText: odometerText,
+            rawText: rawText,
+            receiptFileName: receiptFileName,
+            sourceFileName: sourceFileName,
+            pendingImage: pendingImage.map(ObjectIdentifier.init)
+        )
+    }
+
+    private var isDirty: Bool {
+        guard let baseline else { return false }
+        return snapshot != baseline
     }
 
     private func close() {
