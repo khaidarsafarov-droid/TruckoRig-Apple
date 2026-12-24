@@ -3,7 +3,7 @@
 
 Frames, in order: journal, load detail with chips, weekly goal, gallery,
 maintenance, premium, analytics. Same Midnight & Gold plate as the Android
-listing. Sizes are the App Store 6.9-inch and 6.5-inch slots. Copy is demo
+listing. Renders the iPad 13-inch frames; the iPhone 6.9-inch frames are 3D composites that are only checked. Copy is demo
 data only: no real names, phones, or addresses. PNG is RGB, no alpha.
 
     python3 Tools/render_app_store_screenshots.py
@@ -21,10 +21,21 @@ OUT = ROOT / "store" / "app-store"
 FONTS = ROOT / "TruckoRig" / "Resources" / "Fonts"
 
 SIZES = {
-    "iphone-6.9": (1320, 2868),
-    "iphone-6.5": (1284, 2778),
     "ipad-13": (2752, 2064),
 }
+
+# iPhone 6.9-inch frames are pre-rendered 3D composites checked in under these
+# names, in this order. The widget slide is intentionally not used on the App Store.
+IPHONE_69_SIZE = (1320, 2868)
+IPHONE_69_SLIDES = (
+    "01_journal",
+    "02_weekly_goal",
+    "03_broker_plan",
+    "04_rate_map",
+    "05_maintenance",
+    "06_gallery",
+    "07_offline_trial",
+)
 
 SLIDES = (
     "01_journal",
@@ -154,8 +165,10 @@ def check() -> int:
     for text in COPY.values():
         if "Play" in text:
             problems.append(f"listing copy mentions Play: {text}")
-    for folder, (width, height) in SIZES.items():
-        for slide in SLIDES:
+    expected = [("iphone-6.9", IPHONE_69_SIZE, IPHONE_69_SLIDES)]
+    expected += [(folder, size, SLIDES) for folder, size in SIZES.items()]
+    for folder, (width, height), slides in expected:
+        for slide in slides:
             path = OUT / folder / f"{slide}.png"
             if not path.is_file():
                 problems.append(f"missing {path.relative_to(ROOT)}")
@@ -172,7 +185,8 @@ def check() -> int:
         for problem in problems:
             print(f"error: {problem}")
         return 1
-    print(f"App Store frames OK — {len(SIZES) * len(SLIDES)} PNGs, 6.9-inch and 6.5-inch")
+    count = len(IPHONE_69_SLIDES) + len(SIZES) * len(SLIDES)
+    print(f"App Store frames OK — {count} PNGs, iPhone 6.9-inch and iPad 13-inch")
     return 0
 
 
